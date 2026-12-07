@@ -56,14 +56,14 @@ function wv_campagne_standaard(string $r): array
     foreach ($kw as $k) { $zoek[] = $k; foreach (array_slice(WV_ADS_REGIO[$r][2], 0, 4) as $p) $zoek[] = "$k $p"; }
     return [
         'naam' => 'Zoeken · ' . WV_ADS_REGIO[$r][0],
-        'koppen' => ['Website laten maken', 'Eerst je site, dan jouw prijs', 'Binnen enkele dagen live', 'Website op maat', 'Jij bepaalt de prijs', 'Webdesign uit ' . $plek[0], 'Zie eerst het resultaat', 'Strak, snel en mobiel', $plek[1], 'Geen vaste prijs vooraf', 'Vraag een voorbeeld aan', 'W&V Websites', 'Nieuwe website nodig?', 'Persoonlijk contact', $plek[2]],
+        'koppen' => ['Website laten maken', 'Eerst je site, dan jouw prijs', 'Binnen enkele dagen live', 'Website op maat', 'Jij bepaalt de prijs', 'Webdesign uit ' . $plek[0], 'Zie eerst het resultaat', 'Strak, snel en mobiel', $plek[1], 'Bepaal zelf wat je betaalt', 'Vraag een voorbeeld aan', 'W&V Websites', 'Nieuwe website nodig?', 'Persoonlijk contact', $plek[2]],
         'teksten' => ['Een website op maat, binnen enkele dagen live. Je ziet eerst het resultaat.', 'Pas als je tevreden bent, bepaal jij wat het waard is. Persoonlijk contact.', "Voor zzp'ers en het mkb in {$plek[3]} en omgeving.", "Stuur je wensen via WhatsApp of het formulier. {$plek[4]} komt graag langs."],
         'zoekwoorden' => $zoek,
         'uitsluiten' => ['gratis', 'zelf', 'vacature', 'cursus', 'opleiding', 'stage', 'template', 'thema', 'wix', 'wordpress plugin'],
-        'budget' => 10,
+        'budget' => 5,
         'meta_tekst' => "Een nieuwe website, maar eerst zien wat je krijgt? Wij bouwen binnen enkele dagen een website op maat. Pas als je tevreden bent, bepaal jij de prijs.\n\nVoor ondernemers in {$plek[3]} en omgeving. {$plek[4]} komt graag langs.",
         'meta_kop' => 'Eerst je website. Dan jouw prijs.',
-        'status' => 'concept',
+        'status' => 'klaar',
     ];
 }
 
