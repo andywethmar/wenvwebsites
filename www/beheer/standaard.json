@@ -1,0 +1,1250 @@
+{
+ "nl": {
+  "title": "Website laten maken in dagen | W&V Websites",
+  "fam": [
+   [
+    "01",
+    "websites.wvinnovations.nl",
+    1
+   ],
+   [
+    "02",
+    "ai.wvinnovations.nl",
+    0
+   ],
+   [
+    "03",
+    "training.wvinnovations.nl",
+    0
+   ]
+  ],
+  "soon": "binnenkort",
+  "n1": "Hoe het werkt",
+  "n2": "Wat je krijgt",
+  "n3": "Prijs",
+  "n4": "Over ons",
+  "n5": "Vragen",
+  "ncta": "Start je website",
+  "menu": "Menu",
+  "hk": "W&V Websites",
+  "hh": "Eerst je website. Dan jouw prijs.",
+  "hp": "Een website op maat, binnen dagen live. Je ziet eerst het resultaat en bepaalt daarna zelf wat het je waard is.",
+  "hc1": "Start je website",
+  "hc2": "Zo werkt het",
+  "hticks": [
+   "Jij bepaalt de prijs",
+   "Live in dagen",
+   "Jouw tekst, foto's en domein blijven van jou"
+  ],
+  "rv_k": "Reviews",
+  "rv_h": "Zij gingen je voor",
+  "rv_p": "Echte ervaringen van klanten, zoals ze op Google staan.",
+  "rv_top": "op Google",
+  "rv_n": "Google-reviews",
+  "rv_g": "Geplaatst op Google",
+  "rv_eh": "Hier komen onze eerste reviews",
+  "rv_ep": "W&V Websites is net gestart. Ben jij klant van ons? We horen graag hoe het was, met een eerlijke review op Google. Zo helpen we elkaar.",
+  "rv_b": "Schrijf een review",
+  "rv_url": "",
+  "reviews": [],
+  "ub": [
+   "Jij bepaalt de prijs",
+   "Live binnen dagen",
+   "Direct contact met Alex en Andy"
+  ],
+  "pr_k": "Herken je dit?",
+  "pr_h": "Waar loop jij tegenaan?",
+  "pr_p": "Kies wat bij je past. Dan weten we meteen waar we beginnen.",
+  "probs": [
+   [
+    "Ik heb nog geen website",
+    "Klanten zoeken je online en vinden niets. Wij zetten je bedrijf binnen dagen online.",
+    "Ik wil een website"
+   ],
+   [
+    "Mijn website is verouderd",
+    "Hij ziet er oud uit of werkt slecht op de telefoon. Wij maken hem fris, snel en goed op elk scherm.",
+    "Vernieuw mijn website"
+   ],
+   [
+    "Niemand vindt me",
+    "Je hebt een website, maar er komt weinig binnen. Wij werken aan je vindbaarheid in Google en maken contact opnemen makkelijk.",
+    "Maak me vindbaar"
+   ],
+   [
+    "Een website is te duur voor mij",
+    "Een website laten maken voelt als een grote uitgave. Bij ons zie je eerst het resultaat en bepaal jij daarna de prijs.",
+    "Zo werkt de prijs"
+   ]
+  ],
+  "wa_l": "WhatsApp ons",
+  "wa_or": "Of app ons",
+  "wa_t": "Hoi W&V, ik heb een vraag over een website.",
+  "wa_nr": "31621255374",
+  "g_k": "Wat je krijgt",
+  "g_h": "Op maat. Voor iedereen betaalbaar.",
+  "g_p": "Jij bepaalt de prijs. Je krijgt een website die bij je bedrijf past, zonder vast tarief en zonder verrassingen.",
+  "disc": "Start",
+  "tiles": [
+   [
+    "Ontwerp op maat",
+    "Een eigen, rustige look die bij je bedrijf past. Geen standaardsjabloon."
+   ],
+   [
+    "Mobiel en snel",
+    "Prettig op telefoon, tablet en laptop. Snel geladen."
+   ],
+   [
+    "Vindbaar in Google",
+    "De basis van SEO zit erin, zodat mensen je kunnen vinden."
+   ],
+   [
+    "Domein en hosting",
+    "We denken mee over naam, domein en waar je site komt te staan."
+   ]
+  ],
+  "h_k": "Zo werkt het",
+  "h_h": "Vier stappen naar live",
+  "steps": [
+   [
+    "Aanleveren",
+    "Je stuurt je tekst en foto's. Heb je nog niets? Dan helpen we je op weg."
+   ],
+   [
+    "Ontwerp",
+    "Binnen enkele dagen zie je de eerste versie van je website."
+   ],
+   [
+    "Bouw",
+    "We bouwen alles uit en jij kijkt mee. Aanpassingen verwerken we direct."
+   ],
+   [
+    "Live",
+    "Je website gaat online. Daarna bepaal jij wat het jou waard is."
+   ]
+  ],
+  "w_k": "Jouw branche",
+  "w_h": "Voor welk bedrijf bouwen we?",
+  "w_p": "Kies een branche en zie een voorbeeldkop en drie dingen die we op je website zetten.",
+  "ind": [
+   {
+    "n": "Winkels",
+    "h": "Een winkel die ook online verkoopt.",
+    "i": [
+     [
+      "Producten",
+      "Productpagina's die verkopen"
+     ],
+     [
+      "Vindbaar",
+      "Bovenaan in Google op wat klanten zoeken"
+     ],
+     [
+      "Contact",
+      "Bestelvragen en WhatsApp-knop binnen handbereik"
+     ]
+    ]
+   },
+   {
+    "n": "Horeca",
+    "h": "Volle tafels, begint bij je website.",
+    "i": [
+     [
+      "Menu",
+      "Menukaart en sfeerbeelden die honger maken"
+     ],
+     [
+      "Reserveren",
+      "Reserveren in een paar klikken"
+     ],
+     [
+      "Route",
+      "Openingstijden en route altijd up-to-date"
+     ]
+    ]
+   },
+   {
+    "n": "Praktijken",
+    "h": "Een rustige eerste indruk.",
+    "i": [
+     [
+      "Behandelingen",
+      "Duidelijk wat je doet, voor wie"
+     ],
+     [
+      "Afspraak",
+      "Afspraak maken zonder bellen"
+     ],
+     [
+      "Vertrouwen",
+      "Gezichten en verhalen die vertrouwen wekken"
+     ]
+    ]
+   },
+   {
+    "n": "Bouw en techniek",
+    "h": "Zichtbaar werk, eerlijke offerte.",
+    "i": [
+     [
+      "Projecten",
+      "Foto's van je werk die voor zich spreken"
+     ],
+     [
+      "Offerte",
+      "Offerte aanvragen in één formulier"
+     ],
+     [
+      "Regio",
+      "Gevonden in jouw werkgebied"
+     ]
+    ]
+   },
+   {
+    "n": "Coaches",
+    "h": "Jouw verhaal, jouw aanpak.",
+    "i": [
+     [
+      "Aanbod",
+      "Trajecten en tarieven helder neergezet"
+     ],
+     [
+      "Kennismaking",
+      "Gratis kennismaking boeken"
+     ],
+     [
+      "Ervaringen",
+      "Reacties van mensen die je hielpen"
+     ]
+    ]
+   },
+   {
+    "n": "Zzp en bureaus",
+    "h": "Professioneel vanaf dag één.",
+    "i": [
+     [
+      "Portfolio",
+      "Je beste werk in één oogopslag"
+     ],
+     [
+      "Diensten",
+      "Wat je doet en wat het oplevert"
+     ],
+     [
+      "Contact",
+      "Direct bereikbaar voor nieuwe klanten"
+     ]
+    ]
+   }
+  ],
+  "p_k": "Prijs",
+  "p_h": "Jij bepaalt de prijs",
+  "p_p": "Geen prijslijst en geen onderhandeling vooraf. Je ziet eerst wat we maken. Daarna bepaal jij het bedrag.",
+  "pts": [
+   [
+    "1",
+    "We spreken de scope af",
+    "Wat er op je website komt en wanneer hij live gaat."
+   ],
+   [
+    "2",
+    "Je ziet het resultaat",
+    "Eerst gebruiken en beoordelen, daarna pas beslissen."
+   ],
+   [
+    "3",
+    "Jij bepaalt het bedrag",
+    "Het bedrag dat het jou waard is. Details in een vrijblijvend gesprek."
+   ]
+  ],
+  "f_k": "W&V Innovations",
+  "f_h": "Websites is stap 1",
+  "f_p": "Daarna kun je verder groeien. Elke stap heeft zijn eigen plek.",
+  "road": [
+   [
+    "Websites",
+    "Je website, binnen dagen live.",
+    "Nu beschikbaar"
+   ],
+   [
+    "AI",
+    "Assistenten, automatisering en dashboards die werk uit handen nemen.",
+    "Binnenkort"
+   ],
+   [
+    "Training",
+    "Nieuw met AI? We leren je team wat het kan, op hun eigen werk.",
+    "Binnenkort"
+   ]
+  ],
+  "ab_k": "Over ons",
+  "ab_h": "Van Ierland naar jouw bedrijf",
+  "ab_p": "Alex Vermolen en Andy Wethmar leerden elkaar kennen in Ierland, waar ze samenwerkten bij een groot internationaal techbedrijf. Daar zagen ze hoe goede technologie en een sterk team een bedrijf verder helpen. Met W&V brengen ze die ervaring naar ondernemers hier: persoonlijk, betaalbaar en zonder gedoe.",
+  "ab_s": [
+   [
+    "Ierland",
+    "Hier leerden we elkaar kennen. We werkten met klanten, teams en nieuwe technologie, en zagen wat goed werk oplevert."
+   ],
+   [
+    "Het idee",
+    "Veel ondernemers willen een goede website, maar vinden het duur, ingewikkeld of tijdrovend. Dat kan anders."
+   ],
+   [
+    "W&V",
+    "Een website op maat, binnen dagen live, en jij bepaalt de prijs. Persoonlijk en zonder gedoe."
+   ]
+  ],
+  "ab_pr": "Aanspreekpunt voor",
+  "ab_vh": "Waar we voor staan",
+  "ab_v": [
+   [
+    "Persoonlijk",
+    "Je hebt direct contact met ons. Geen tussenpersonen, korte lijnen."
+   ],
+   [
+    "Eerlijk",
+    "Jij bepaalt de prijs, nadat je het resultaat hebt gezien. Geen kleine lettertjes."
+   ],
+   [
+    "Snel",
+    "Dagen, geen maanden. Je ziet snel een eerste versie."
+   ]
+  ],
+  "people": [
+   [
+    "AV",
+    "Alex Vermolen",
+    "Teams & structuur",
+    "Alex brengt structuur en coacht teams. Hij zorgt dat iedereen zijn rol kent, dat de juiste cijfers in beeld zijn en dat het werk blijft lopen, ook na de oplevering.",
+    [
+     "Teamcoaching",
+     "Structuur",
+     "KPI's"
+    ],
+    "avermolen@wenvwebsites.nl",
+    "planning en overleg"
+   ],
+   [
+    "AW",
+    "Andy Wethmar",
+    "Klanten & technologie",
+    "Andy heeft 16 jaar ervaring in software. Hij luistert eerst naar wat je nodig hebt en maakt daar een website van die werkt, voor jou en je klanten.",
+    [
+     "Software",
+     "Technologie",
+     "Klanten"
+    ],
+    "awethmar@wenvwebsites.nl",
+    "ontwerp en techniek"
+   ]
+  ],
+  "n6": "Portfolio",
+  "wk_k": "Portfolio",
+  "wk_h": "Zo ziet het eruit",
+  "wk_p": "Op laptop en telefoon. Kies een project en wissel tussen desktop en mobiel.",
+  "wk_c": "Klantproject",
+  "wk_x": "Voorbeeldontwerp",
+  "wk_v": [
+   "Beide",
+   "Desktop",
+   "Mobiel"
+  ],
+  "wk_cta": "Zoiets voor jouw bedrijf",
+  "wk_note": "Voorbeeldontwerpen zijn fictieve bedrijven. Reviews en gegevens daarin zijn ter illustratie.",
+  "wk_f": "Wat erin zit",
+  "wk_live": "Bekijk de live site",
+  "nh": "Home",
+  "cta_k": "Klaar om te beginnen?",
+  "cta_h": "Je website binnen dagen live",
+  "cta_w": "Bekijk ons portfolio",
+  "nx": "Verder",
+  "pages": {
+   "home": "",
+   "werk": "Portfolio",
+   "werkwijze": "Hoe het werkt",
+   "over": "Over ons",
+   "vragen": "Vragen",
+   "contact": "Contact"
+  },
+  "work": [
+   [
+    "Van Doorn Schreuder Infra",
+    "Grondwerk en infra",
+    "Website",
+    "Website voor een infrabedrijf, met een aparte ingang voor zakelijke opdrachtgevers en voor particulieren. Met diensten, projecten, het team en vacatures.",
+    "Sleuven, graafwerk en gasaansluitingen",
+    "Voor aannemers en particulieren in de regio.",
+    "Offerte aanvragen",
+    [
+     "Zakelijk",
+     "Particulier",
+     "Projecten",
+     "Team"
+    ],
+    [
+     "Gasaansluitingen",
+     "Mantelbuizen",
+     "Raketboring"
+    ],
+    [
+     "Aparte ingang zakelijk en particulier",
+     "Offerteformulier",
+     "WhatsApp-knop",
+     "Vacatures"
+    ],
+    [],
+    [
+     "Projecten",
+     "Gasaansluitingen",
+     "Graafwerk"
+    ]
+   ],
+   [
+    "De Buurt Fietsenmaker",
+    "Fietsenmaker aan huis, Dongen",
+    "Website met aanvraagformulier",
+    "Website voor een mobiele fietsenmaker: ze komen vrijblijvend langs, nemen je fiets mee en brengen hem gerepareerd terug. Met per reparatie een aanvraagknop, de werkwijze in vier stappen, Google-reviews, veelgestelde vragen en een eigen pagina per plaats.",
+    "Kapotte fiets? Wij komen langs.",
+    "Vóór 12:00 aangemeld? Vaak dezelfde dag weer thuis.",
+    "Aanvraag doen",
+    [
+     "Reparaties",
+     "Zo werkt het",
+     "Reviews",
+     "Contact"
+    ],
+    [
+     "Lekke band",
+     "Remmen",
+     "Onderhoudsbeurt"
+    ],
+    [
+     "Aanvraagformulier",
+     "Google-reviews",
+     "WhatsApp-knop",
+     "Pagina per plaats"
+    ],
+    [],
+    [
+     "Zo werkt het",
+     "Doe een aanvraag, wij komen langs",
+     "Gerepareerd weer thuis"
+    ]
+   ],
+   [
+    "Bakkerij Koren",
+    "Winkel",
+    "Website met bestellen",
+    "Een buurtbakkerij die laat zien wat er vandaag ligt, met bestellen om af te halen.",
+    "Vers uit de oven, elke ochtend",
+    "Bestel vandaag, haal morgen af.",
+    "Bestel nu",
+    [
+     "Assortiment",
+     "Taarten",
+     "Over ons",
+     "Contact"
+    ],
+    [
+     "Brood",
+     "Taart",
+     "Lunch"
+    ],
+    [
+     "Google-reviews",
+     "Online bestellen",
+     "Openingstijden en route",
+     "WhatsApp-knop"
+    ],
+    [
+     "Google-reviews",
+     "Het lekkerste zuurdesem van de buurt.",
+     "Sanne",
+     "Taart besteld voor een verjaardag. Prachtig gemaakt.",
+     "Mark"
+    ],
+    [
+     "Openingstijden",
+     "Ma t/m za 7.00 tot 17.00",
+     "Zondag gesloten"
+    ]
+   ],
+   [
+    "Praktijk Rust",
+    "Praktijk",
+    "Website met afspraak maken",
+    "Een rustige praktijksite met behandelingen, tarieven en online een afspraak maken.",
+    "Even tijd voor jezelf",
+    "Plan je afspraak online, zonder te bellen.",
+    "Maak een afspraak",
+    [
+     "Behandelingen",
+     "Tarieven",
+     "Over mij",
+     "Contact"
+    ],
+    [
+     "Massage",
+     "Coaching",
+     "Ontspanning"
+    ],
+    [
+     "Google-reviews",
+     "Online afspraak maken",
+     "Tarieven",
+     "Route en parkeren"
+    ],
+    [
+     "Google-reviews",
+     "Rustige plek, je voelt je meteen welkom.",
+     "Ilse",
+     "Makkelijk online een afspraak gemaakt.",
+     "Tom"
+    ],
+    [
+     "Route",
+     "Gratis parkeren voor de deur",
+     "Vijf minuten lopen van het station"
+    ]
+   ],
+   [
+    "Studio Lijn",
+    "Zzp",
+    "Portfoliosite",
+    "Een portfolio voor een zelfstandig ontwerper: het werk vooraan, diensten en contact daarna.",
+    "Ontwerp dat werkt",
+    "Logo's, huisstijl en drukwerk voor kleine merken.",
+    "Bekijk werk",
+    [
+     "Werk",
+     "Diensten",
+     "Over",
+     "Contact"
+    ],
+    [
+     "Logo",
+     "Huisstijl",
+     "Drukwerk"
+    ],
+    [
+     "Portfolio",
+     "Google-reviews",
+     "Contactformulier",
+     "Instagram-feed"
+    ],
+    [
+     "Google-reviews",
+     "Ons nieuwe logo past precies bij wie we zijn.",
+     "Eva",
+     "Snel, helder en mooi werk.",
+     "Joost"
+    ],
+    [
+     "Contact",
+     "Bel of app voor een kennismaking",
+     "Reactie binnen een werkdag"
+    ]
+   ]
+  ],
+  "q_k": "Vragen",
+  "q_h": "Veelgestelde vragen",
+  "faq": [
+   [
+    "Hoe snel staat mijn website online?",
+    "Binnen enkele dagen nadat we je tekst en foto's hebben. De eerste versie zie je meestal al eerder."
+   ],
+   [
+    "Wat kost een website?",
+    "Er is geen prijslijst. Jij bepaalt het bedrag nadat je het resultaat hebt gezien. Details bespreken we in een vrijblijvend gesprek."
+   ],
+   [
+    "Waarom mag ik zelf de prijs bepalen?",
+    "W&V Websites is nieuw en we willen laten zien wat we kunnen. Daarom bouwen we eerst en bepaal jij daarna wat het je waard is. Wat we graag terugkrijgen: je eerlijke ervaring, als review of als referentie voor nieuwe klanten."
+   ],
+   [
+    "Heb ik zelf een domeinnaam nodig?",
+    "Heb je er een, dan gebruiken we die. Zo niet, dan denken we mee over een goede naam en regelen we het samen."
+   ],
+   [
+    "Wat als ik nog geen tekst of foto's heb?",
+    "Dat is geen probleem. Stuur op wat je hebt, wij helpen met de opzet van de tekst en kijken samen welke beelden werken."
+   ],
+   [
+    "Kunnen jullie later ook meer voor me doen?",
+    "Ja, als je dat wilt. Hier draait alles om je website. Wil je daarna slimme hulpmiddelen of iets automatiseren, dan denken we graag mee."
+   ],
+   [
+    "Voor welke bedrijven is dit?",
+    "Voor elke ondernemer die snel een professionele website wil, van zzp'er tot team."
+   ],
+   [
+    "Waarom W&V en niet een groot bureau?",
+    "Je hebt direct contact met Alex en Andy, en zij maken je website ook. Geen tussenpersonen, korte lijnen."
+   ],
+   [
+    "Kan ik na de livegang nog iets laten aanpassen?",
+    "Ja. Ook na de livegang blijven we bereikbaar. Hoe we kleine en grotere aanpassingen regelen, spreken we samen af."
+   ],
+   [
+    "Kan ik voorbeelden van jullie werk zien?",
+    "Ja, in ons portfolio. Je ziet daar klantprojecten en voorbeeldontwerpen, op laptop en telefoon."
+   ]
+  ],
+  "s_k": "Start hier",
+  "s_h": "Stuur ons je tekst en foto's",
+  "s_p": "Vul in wat je wilt vertellen en voeg je beelden toe. We reageren binnen één werkdag.",
+  "f1": "Naam",
+  "f2": "E-mail",
+  "f3": "Bedrijf",
+  "f4": "Ik wil",
+  "f5": "Wat moet er op je website komen?",
+  "up_l": "Foto's, logo en bestanden",
+  "up_h": "Voeg foto's en bestanden toe",
+  "up_p": "Sleep ze hierheen of klik om te kiezen.",
+  "f7": "Verstuur mijn aanvraag",
+  "f8": "Bedankt, je aanvraag is verstuurd. Alex of Andy neemt zo snel mogelijk contact met je op.",
+  "f_busy": "Bezig met versturen…",
+  "f_err": "Versturen lukte nu niet. Je aanvraag staat hieronder klaar: mail hem naar het adres hieronder en voeg je bestanden bij.",
+  "f_big": "Je bestanden zijn samen te groot (maximaal 10 MB, 6 bestanden). Haal er een paar weg, of mail ze los na het versturen.",
+  "f_priv": "We gebruiken je gegevens alleen om op je aanvraag te reageren.",
+  "f9": "Kopieer aanvraag",
+  "f_or": "Of mail naar",
+  "copy": "Kopieer",
+  "need": [
+   "Een nieuwe website",
+   "Mijn website vernieuwen",
+   "Beter gevonden worden",
+   "Ik weet het nog niet"
+  ],
+  "b_text": "Tekst voor de site",
+  "b_files": "Bij te voegen bestanden",
+  "fd": "Websites, in dagen live. Een onderdeel van W&V Innovations.",
+  "fh1": "Verken",
+  "fh2": "Contact",
+  "fh3": "Meer van W&V",
+  "foot": "© 2026 W&V Innovations. Alle rechten voorbehouden."
+ },
+ "en": {
+  "title": "Get a website in days | W&V Websites",
+  "fam": [
+   [
+    "01",
+    "websites.wvinnovations.nl",
+    1
+   ],
+   [
+    "02",
+    "ai.wvinnovations.nl",
+    0
+   ],
+   [
+    "03",
+    "training.wvinnovations.nl",
+    0
+   ]
+  ],
+  "soon": "soon",
+  "n1": "How it works",
+  "n2": "What you get",
+  "n3": "Pricing",
+  "n4": "About",
+  "n5": "FAQ",
+  "ncta": "Start your website",
+  "menu": "Menu",
+  "hk": "W&V Websites",
+  "hh": "Your website first. Your price after.",
+  "hp": "A made-to-measure website, live within days. You see the result first, then decide what it is worth to you.",
+  "hc1": "Start your website",
+  "hc2": "How it works",
+  "hticks": [
+   "You set the price",
+   "Live in days",
+   "Your text, photos and domain stay yours"
+  ],
+  "rv_k": "Reviews",
+  "rv_h": "They went before you",
+  "rv_p": "Real experiences from clients, as posted on Google.",
+  "rv_top": "on Google",
+  "rv_n": "Google reviews",
+  "rv_g": "Posted on Google",
+  "rv_eh": "Our first reviews will appear here",
+  "rv_ep": "W&V Websites has just started. Are you a client? We would love to hear how it went, with an honest review on Google. That way we help each other.",
+  "rv_b": "Write a review",
+  "rv_url": "",
+  "reviews": [],
+  "ub": [
+   "You set the price",
+   "Live within days",
+   "Direct contact with Alex and Andy"
+  ],
+  "pr_k": "Sound familiar?",
+  "pr_h": "What are you running into?",
+  "pr_p": "Pick what fits. Then we know right away where to start.",
+  "probs": [
+   [
+    "I don't have a website yet",
+    "Customers look for you online and find nothing. We get your business online within days.",
+    "I want a website"
+   ],
+   [
+    "My website is outdated",
+    "It looks old or works poorly on phones. We make it fresh, fast and good on every screen.",
+    "Renew my website"
+   ],
+   [
+    "Nobody finds me",
+    "You have a website, but little comes in. We work on how you show up in Google and make it easy to get in touch.",
+    "Make me findable"
+   ],
+   [
+    "A website is too expensive for me",
+    "Getting a website made feels like a big expense. With us you see the result first, then you set the price.",
+    "How the price works"
+   ]
+  ],
+  "wa_l": "WhatsApp us",
+  "wa_or": "Or message us",
+  "wa_t": "Hi W&V, I have a question about a website.",
+  "wa_nr": "31621255374",
+  "g_k": "What you get",
+  "g_h": "Made to measure. Affordable for everyone.",
+  "g_p": "You set the price. You get a website that fits your business, with no fixed rate and no surprises.",
+  "disc": "Start",
+  "tiles": [
+   [
+    "Custom design",
+    "A calm look of your own that fits your business. No stock template."
+   ],
+   [
+    "Mobile and fast",
+    "Great on phone, tablet and laptop. Loads quickly."
+   ],
+   [
+    "Findable on Google",
+    "The basics of SEO are included, so people can find you."
+   ],
+   [
+    "Domain and hosting",
+    "We think along on name, domain and where your site lives."
+   ]
+  ],
+  "h_k": "How it works",
+  "h_h": "Four steps to live",
+  "steps": [
+   [
+    "Send",
+    "You send your text and photos. Nothing yet? We help you get started."
+   ],
+   [
+    "Design",
+    "Within days you see the first version of your website."
+   ],
+   [
+    "Build",
+    "We build it all out and you follow along. Changes are made straight away."
+   ],
+   [
+    "Live",
+    "Your website goes online. Then you decide what it is worth to you."
+   ]
+  ],
+  "w_k": "Your industry",
+  "w_h": "Which business do we build for?",
+  "w_p": "Pick an industry to see an example headline and three things we put on your website.",
+  "ind": [
+   {
+    "n": "Shops",
+    "h": "A shop that sells online too.",
+    "i": [
+     [
+      "Products",
+      "Product pages that sell"
+     ],
+     [
+      "Findable",
+      "Top of Google for what customers search"
+     ],
+     [
+      "Contact",
+      "Order questions and a WhatsApp button at hand"
+     ]
+    ]
+   },
+   {
+    "n": "Hospitality",
+    "h": "Full tables start with your website.",
+    "i": [
+     [
+      "Menu",
+      "Menus and atmosphere shots that make people hungry"
+     ],
+     [
+      "Booking",
+      "Book a table in a few clicks"
+     ],
+     [
+      "Route",
+      "Opening hours and route always up to date"
+     ]
+    ]
+   },
+   {
+    "n": "Practices",
+    "h": "A calm first impression.",
+    "i": [
+     [
+      "Treatments",
+      "Clear what you do and who it is for"
+     ],
+     [
+      "Appointment",
+      "Book without calling"
+     ],
+     [
+      "Trust",
+      "Faces and stories that build trust"
+     ]
+    ]
+   },
+   {
+    "n": "Construction and trades",
+    "h": "Visible work, honest quote.",
+    "i": [
+     [
+      "Projects",
+      "Photos of your work that speak for themselves"
+     ],
+     [
+      "Quote",
+      "Request a quote in one form"
+     ],
+     [
+      "Region",
+      "Found in your working area"
+     ]
+    ]
+   },
+   {
+    "n": "Coaches",
+    "h": "Your story, your approach.",
+    "i": [
+     [
+      "Offer",
+      "Programmes and rates made clear"
+     ],
+     [
+      "Intro call",
+      "Book a free intro call"
+     ],
+     [
+      "Reviews",
+      "Words from people you helped"
+     ]
+    ]
+   },
+   {
+    "n": "Freelancers and agencies",
+    "h": "Professional from day one.",
+    "i": [
+     [
+      "Portfolio",
+      "Your best work at a glance"
+     ],
+     [
+      "Services",
+      "What you do and what it delivers"
+     ],
+     [
+      "Contact",
+      "Reachable for new clients right away"
+     ]
+    ]
+   }
+  ],
+  "p_k": "Pricing",
+  "p_h": "You set the price",
+  "p_p": "No price list and no haggling up front. You see what we make first. Then you decide the amount.",
+  "pts": [
+   [
+    "1",
+    "We agree the scope",
+    "What goes on your website and when it goes live."
+   ],
+   [
+    "2",
+    "You see the result",
+    "Use it and judge it first, decide afterwards."
+   ],
+   [
+    "3",
+    "You set the amount",
+    "The amount it is worth to you. Details in a free conversation."
+   ]
+  ],
+  "f_k": "W&V Innovations",
+  "f_h": "Websites is step 1",
+  "f_p": "After that you can keep growing. Every step has its own place.",
+  "road": [
+   [
+    "Websites",
+    "Your website, live in days.",
+    "Available now"
+   ],
+   [
+    "AI",
+    "Assistants, automation and dashboards that take work off your hands.",
+    "Soon"
+   ],
+   [
+    "Training",
+    "New to AI? We teach your team what it can do, on their own work.",
+    "Soon"
+   ]
+  ],
+  "ab_k": "About us",
+  "ab_h": "From Ireland to your business",
+  "ab_p": "Alex Vermolen and Andy Wethmar met in Ireland, where they worked together at a large international tech company. There they saw how good technology and a strong team move a business forward. With W&V they bring that experience to business owners here: personal, affordable and without hassle.",
+  "ab_s": [
+   [
+    "Ireland",
+    "Where we met. We worked with clients, teams and new technology, and saw what good work delivers."
+   ],
+   [
+    "The idea",
+    "Many business owners want a good website, but find it expensive, complicated or time-consuming. It can be different."
+   ],
+   [
+    "W&V",
+    "A made-to-measure website, live within days, and you set the price. Personal and without hassle."
+   ]
+  ],
+  "ab_pr": "Your contact for",
+  "ab_vh": "What we stand for",
+  "ab_v": [
+   [
+    "Personal",
+    "You talk to us directly. No middlemen, short lines."
+   ],
+   [
+    "Honest",
+    "You set the price, after you have seen the result. No small print."
+   ],
+   [
+    "Fast",
+    "Days, not months. You see a first version quickly."
+   ]
+  ],
+  "people": [
+   [
+    "AV",
+    "Alex Vermolen",
+    "Teams & structure",
+    "Alex brings structure and coaches teams. He makes sure everyone knows their role, the right numbers are in view and work keeps running after delivery.",
+    [
+     "Team coaching",
+     "Structure",
+     "KPIs"
+    ],
+    "avermolen@wenvwebsites.nl",
+    "planning and meetings"
+   ],
+   [
+    "AW",
+    "Andy Wethmar",
+    "Clients & technology",
+    "Andy has 16 years of experience in software. He first listens to what you need and turns it into a website that works, for you and your customers.",
+    [
+     "Software",
+     "Technology",
+     "Clients"
+    ],
+    "awethmar@wenvwebsites.nl",
+    "design and technology"
+   ]
+  ],
+  "n6": "Portfolio",
+  "wk_k": "Portfolio",
+  "wk_h": "What it looks like",
+  "wk_p": "On laptop and phone. Pick a project and switch between desktop and mobile.",
+  "wk_c": "Client project",
+  "wk_x": "Example design",
+  "wk_v": [
+   "Both",
+   "Desktop",
+   "Mobile"
+  ],
+  "wk_cta": "Something like this for you",
+  "wk_note": "Example designs are fictional businesses. Reviews and details in them are for illustration.",
+  "wk_f": "What is in it",
+  "wk_live": "See the live site",
+  "nh": "Home",
+  "cta_k": "Ready to start?",
+  "cta_h": "Your website live in days",
+  "cta_w": "See our portfolio",
+  "nx": "Next",
+  "pages": {
+   "home": "",
+   "werk": "Portfolio",
+   "werkwijze": "How it works",
+   "over": "About",
+   "vragen": "FAQ",
+   "contact": "Contact"
+  },
+  "work": [
+   [
+    "Van Doorn Schreuder Infra",
+    "Groundwork and infrastructure",
+    "Website",
+    "Website for an infrastructure company, with separate entrances for business clients and homeowners. With services, projects, the team and vacancies.",
+    "Trenches, digging and gas connections",
+    "For contractors and homeowners in the region.",
+    "Request a quote",
+    [
+     "Business",
+     "Homeowners",
+     "Projects",
+     "Team"
+    ],
+    [
+     "Gas connections",
+     "Ducting",
+     "Directional drilling"
+    ],
+    [
+     "Separate business and homeowner entrance",
+     "Quote form",
+     "WhatsApp button",
+     "Vacancies"
+    ],
+    [],
+    [
+     "Projects",
+     "Gas connections",
+     "Groundwork"
+    ]
+   ],
+   [
+    "De Buurt Fietsenmaker",
+    "Mobile bike repair, Dongen",
+    "Website with request form",
+    "Website for a mobile bike repair service: they visit free of obligation, take your bike and bring it back repaired. With a request button per repair, the process in four steps, Google reviews, FAQ and a page per town.",
+    "Broken bike? We come to you.",
+    "Request before 12:00? Often back home the same day.",
+    "Request a repair",
+    [
+     "Repairs",
+     "How it works",
+     "Reviews",
+     "Contact"
+    ],
+    [
+     "Flat tyre",
+     "Brakes",
+     "Service"
+    ],
+    [
+     "Request form",
+     "Google reviews",
+     "WhatsApp button",
+     "Page per town"
+    ],
+    [],
+    [
+     "How it works",
+     "Send a request, we come over",
+     "Back home, repaired"
+    ]
+   ],
+   [
+    "Bakkerij Koren",
+    "Shop",
+    "Website with ordering",
+    "A neighbourhood bakery showing what is on the shelves today, with ordering for pick-up.",
+    "Fresh from the oven, every morning",
+    "Order today, pick up tomorrow.",
+    "Order now",
+    [
+     "Range",
+     "Cakes",
+     "About",
+     "Contact"
+    ],
+    [
+     "Bread",
+     "Cake",
+     "Lunch"
+    ],
+    [
+     "Google reviews",
+     "Online ordering",
+     "Opening hours and route",
+     "WhatsApp button"
+    ],
+    [
+     "Google reviews",
+     "The best sourdough in the neighbourhood.",
+     "Sanne",
+     "Ordered a birthday cake. Beautifully made.",
+     "Mark"
+    ],
+    [
+     "Opening hours",
+     "Mon to Sat 7.00 to 17.00",
+     "Closed on Sunday"
+    ]
+   ],
+   [
+    "Praktijk Rust",
+    "Practice",
+    "Website with booking",
+    "A calm practice site with treatments, rates and online booking.",
+    "Time for yourself",
+    "Book online, no phone call needed.",
+    "Book now",
+    [
+     "Treatments",
+     "Rates",
+     "About",
+     "Contact"
+    ],
+    [
+     "Massage",
+     "Coaching",
+     "Relaxation"
+    ],
+    [
+     "Google reviews",
+     "Online booking",
+     "Rates",
+     "Route and parking"
+    ],
+    [
+     "Google reviews",
+     "Calm place, you feel welcome right away.",
+     "Ilse",
+     "Booked an appointment online, easy.",
+     "Tom"
+    ],
+    [
+     "Route",
+     "Free parking at the door",
+     "Five minutes walk from the station"
+    ]
+   ],
+   [
+    "Studio Lijn",
+    "Freelancer",
+    "Portfolio site",
+    "A portfolio for an independent designer: the work up front, services and contact after.",
+    "Design that works",
+    "Logos, identity and print for small brands.",
+    "See work",
+    [
+     "Work",
+     "Services",
+     "About",
+     "Contact"
+    ],
+    [
+     "Logo",
+     "Identity",
+     "Print"
+    ],
+    [
+     "Portfolio",
+     "Google reviews",
+     "Contact form",
+     "Instagram feed"
+    ],
+    [
+     "Google reviews",
+     "Our new logo fits exactly who we are.",
+     "Eva",
+     "Fast, clear and beautiful work.",
+     "Joost"
+    ],
+    [
+     "Contact",
+     "Call or message for an intro",
+     "Reply within one working day"
+    ]
+   ]
+  ],
+  "q_k": "Questions",
+  "q_h": "Frequently asked questions",
+  "faq": [
+   [
+    "How fast is my website online?",
+    "Within days of receiving your text and photos. You usually see a first version even sooner."
+   ],
+   [
+    "What does a website cost?",
+    "There is no price list. You decide the amount after seeing the result. We talk through the details in a free conversation."
+   ],
+   [
+    "Why can I set the price myself?",
+    "W&V Websites is new and we want to show what we can do. So we build first, and then you decide what it is worth to you. What we would love in return: your honest experience, as a review or as a reference for new clients."
+   ],
+   [
+    "Do I need my own domain name?",
+    "If you have one, we use it. If not, we help you pick a good name and set it up together."
+   ],
+   [
+    "What if I have no text or photos yet?",
+    "No problem. Send what you have, we help shape the text and look at which images work."
+   ],
+   [
+    "Can you do more for me later?",
+    "Yes, if you want. Here it is all about your website. If you later want smart tools or to automate something, we are happy to think along."
+   ],
+   [
+    "Which businesses is this for?",
+    "Any business owner who wants a professional website fast, from freelancer to team."
+   ],
+   [
+    "Why W&V and not a large agency?",
+    "You talk directly to Alex and Andy, who also build your website. No middlemen, short lines."
+   ],
+   [
+    "Can I get changes after launch?",
+    "Yes. We stay reachable after launch. We agree together how small and larger changes are handled."
+   ],
+   [
+    "Can I see examples of your work?",
+    "Yes, in our portfolio. You will find client projects and example designs, on laptop and phone."
+   ]
+  ],
+  "s_k": "Start here",
+  "s_h": "Send us your text and photos",
+  "s_p": "Tell us what you want to say and add your images. We reply within one working day.",
+  "f1": "Name",
+  "f2": "Email",
+  "f3": "Company",
+  "f4": "I want",
+  "f5": "What should go on your website?",
+  "up_l": "Photos, logo and files",
+  "up_h": "Add photos and files",
+  "up_p": "Drop them here or click to choose.",
+  "f7": "Send my request",
+  "f8": "Thank you, your request has been sent. Alex or Andy will get back to you as soon as possible.",
+  "f_busy": "Sending…",
+  "f_err": "Sending did not work just now. Your request is ready below: email it to the address below and attach your files.",
+  "f_big": "Your files are too large together (max 10 MB, 6 files). Remove a few, or email them separately after sending.",
+  "f_priv": "We only use your details to respond to your request.",
+  "f9": "Copy request",
+  "f_or": "Or email",
+  "copy": "Copy",
+  "need": [
+   "A new website",
+   "To renew my website",
+   "To be found more easily",
+   "Not sure yet"
+  ],
+  "b_text": "Text for the site",
+  "b_files": "Files to attach",
+  "fd": "Websites, live in days. Part of W&V Innovations.",
+  "fh1": "Explore",
+  "fh2": "Contact",
+  "fh3": "More from W&V",
+  "foot": "© 2026 W&V Innovations. All rights reserved."
+ }
+}

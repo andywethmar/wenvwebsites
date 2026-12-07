@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /beheer/
+Allow: /
+
+Sitemap: https://wenvwebsites.nl/sitemap.xml

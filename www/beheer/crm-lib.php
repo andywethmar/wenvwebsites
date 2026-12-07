@@ -1,0 +1,153 @@
+<?php
+// Aanvragen (van het formulier) en prospects (van de hunter) voor het portaal.
+if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
+
+const WV_LEAD_STATUS = ['nieuw' => 'Nieuw', 'contact' => 'Contact gehad', 'voorstel' => 'Voorbeeld/voorstel gestuurd', 'klant' => 'Klant', 'afgerond' => 'Afgerond', 'geen' => 'Geen interesse'];
+const WV_PROS_STATUS = ['gemaild' => 'Gemaild', 'klaar' => 'Mail klaar (zelf versturen)', 'bellen' => 'Bellen of langsgaan', 'geantwoord' => 'Heeft geantwoord', 'gesprek' => 'In gesprek', 'klant' => 'Klant', 'geen' => 'Geen interesse'];
+const WV_OPVOLG_DAGEN = 5;
+// Wie gaat er langs? Andy woont in Vinkeveen, Alex in Dongen.
+const WV_TEAM = ['andy' => ['Andy', 'Vinkeveen'], 'alex' => ['Alex', 'Dongen']];
+const WV_REGIO = [
+    'andy' => ['vinkeveen', 'mijdrecht', 'wilnis', 'waverveen', 'demmerik', 'uithoorn', 'de kwakel', 'abcoude', 'baambrugge', 'loenen', 'breukelen', 'nieuwer ter aa', 'kockengen', 'maarssen', 'woerden', 'harmelen', 'kamerik', 'amstelveen', 'ouderkerk aan de amstel', 'aalsmeer', 'amsterdam', 'diemen', 'duivendrecht', 'utrecht', 'nieuwegein', 'vleuten', 'de meern', 'hilversum', 'almere', 'alphen aan den rijn', 'nieuwkoop', 'vinkeveen e.o.', 'de ronde venen'],
+    'alex' => ['dongen', "'s gravenmoer", 's gravenmoer', 'oosterhout', 'tilburg', 'rijen', 'gilze', 'molenschot', 'kaatsheuvel', 'loon op zand', 'waalwijk', 'sprang-capelle', 'waspik', 'geertruidenberg', 'raamsdonksveer', 'raamsdonk', 'made', 'drimmelen', 'breda', 'teteringen', 'goirle', 'berkel-enschot', 'udenhout', 'oisterwijk', 'dongen e.o.'],
+];
+function wv_regio_wie(string $plaats): string
+{
+    $p = strtolower(trim($plaats));
+    foreach (WV_REGIO as $wie => $lijst) foreach ($lijst as $pl) if ($p !== '' && (str_contains($p, $pl) || (strlen($p) >= 4 && str_contains($pl, $p)))) return $wie;
+    return '';
+}
+function wv_maps_url(array $p): string { return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(trim(($p['bedrijf'] ?? '') . ' ' . ($p['plaats'] ?? ''))); }
+function wv_route_url(array $p, string $wie): string { $van = WV_TEAM[$wie][1] ?? ''; return 'https://www.google.com/maps/dir/?api=1&travelmode=driving' . ($van ? '&origin=' . rawurlencode($van) : '') . '&destination=' . rawurlencode(trim(($p['bedrijf'] ?? '') . ' ' . ($p['plaats'] ?? ''))); }
+function wv_prospect_wie(array $p): string { return isset(WV_TEAM[$p['wie'] ?? '']) ? $p['wie'] : wv_regio_wie((string)($p['plaats'] ?? '')); }   // na zoveel dagen zonder reactie: opvolgen
+
+function wv_crm_id(): string { return 'w' . date('ymd') . '-' . bin2hex(random_bytes(3)); }
+function wv_crm_schoon($s, int $max = 300): string { return mb_substr(trim(str_replace(["\r", "\0"], '', (string)$s)), 0, $max); }
+function wv_crm_sleutel_naam(string $s): string { return preg_replace('/[^a-z0-9]/', '', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) ?: $s)); }
+
+// ---------- aanvragen ----------
+function wv_leads(): array { return wv_lees('aanvragen', []); }
+function wv_lead_toevoegen(array $l): void
+{
+    $alle = wv_leads();
+    array_unshift($alle, $l + ['id' => wv_crm_id(), 'tijd' => time(), 'status' => 'nieuw', 'notitie' => '', 'opvolgen' => '']);
+    wv_schrijf('aanvragen', array_slice($alle, 0, 500));
+}
+function wv_lead_bijwerken(string $id, array $velden, string $wie): bool
+{
+    $alle = wv_leads();
+    foreach ($alle as &$l) if (($l['id'] ?? '') === $id) {
+        if (isset($velden['status']) && isset(WV_LEAD_STATUS[$velden['status']])) $l['status'] = $velden['status'];
+        if (array_key_exists('notitie', $velden)) $l['notitie'] = wv_crm_schoon($velden['notitie'], 2000);
+        if (array_key_exists('opvolgen', $velden)) $l['opvolgen'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$velden['opvolgen']) ? $velden['opvolgen'] : '';
+        $l['bijgewerkt'] = time(); $l['door'] = $wie;
+        return wv_schrijf('aanvragen', $alle);
+    }
+    return false;
+}
+
+// ---------- prospects ----------
+function wv_prospects(): array { return wv_lees('prospects', []); }
+function wv_prospect_zoek(array $alle, string $bedrijf, string $url = ''): ?int
+{
+    $k = wv_crm_sleutel_naam($bedrijf); $u = strtolower(preg_replace('#^https?://(www\.)?#', '', rtrim($url, '/')));
+    foreach ($alle as $i => $p) {
+        if ($k !== '' && wv_crm_sleutel_naam($p['bedrijf'] ?? '') === $k) return $i;
+        if ($u !== '' && strtolower(preg_replace('#^https?://(www\.)?#', '', rtrim((string)($p['url'] ?? ''), '/'))) === $u) return $i;
+    }
+    return null;
+}
+function wv_prospect_opslaan(array $in, string $wie): array
+{
+    $alle = wv_prospects();
+    $bedrijf = wv_crm_schoon($in['bedrijf'] ?? '', 120);
+    if ($bedrijf === '') return ['ok' => false, 'fout' => 'bedrijf ontbreekt'];
+    $i = wv_prospect_zoek($alle, $bedrijf, (string)($in['url'] ?? ''));
+    $status = isset(WV_PROS_STATUS[$in['status'] ?? '']) ? $in['status'] : null;
+    if ($i === null) {
+        $p = ['id' => wv_crm_id(), 'tijd' => time(), 'bedrijf' => $bedrijf, 'plaats' => wv_crm_schoon($in['plaats'] ?? '', 80), 'branche' => wv_crm_schoon($in['branche'] ?? '', 80),
+              'url' => wv_crm_schoon($in['url'] ?? '', 200), 'mail' => wv_crm_schoon($in['mail'] ?? '', 160), 'kanaal' => wv_crm_schoon($in['kanaal'] ?? '', 80),
+              'status' => $status ?? 'klaar', 'gemaild' => ($status === 'gemaild') ? time() : 0, 'notitie' => wv_crm_schoon($in['notitie'] ?? '', 2000), 'opvolgen' => '', 'bron' => $wie,
+              'contact' => wv_crm_schoon($in['contact'] ?? '', 80), 'rol' => wv_crm_schoon($in['rol'] ?? '', 60), 'telefoon' => wv_crm_schoon($in['telefoon'] ?? '', 30), 'reden' => wv_crm_schoon($in['reden'] ?? '', 300), 'berichten' => []];
+        wv_crm_bericht_erbij($p, $in);
+        array_unshift($alle, $p);
+        wv_schrijf('prospects', array_slice($alle, 0, 3000));
+        return ['ok' => true, 'nieuw' => true, 'id' => $p['id']];
+    }
+    // bestaat al: alleen status/notitie bijwerken, nooit 'geen' overschrijven
+    if (($alle[$i]['status'] ?? '') === 'geen' && $status !== 'geen') return ['ok' => true, 'nieuw' => false, 'id' => $alle[$i]['id'], 'let_op' => 'geen interesse, niet benaderen'];
+    if ($status) { $alle[$i]['status'] = $status; if ($status === 'gemaild' && empty($alle[$i]['gemaild'])) $alle[$i]['gemaild'] = time(); }
+    if (!empty($in['notitie'])) $alle[$i]['notitie'] = trim(($alle[$i]['notitie'] ?? '') . "\n" . wv_crm_schoon($in['notitie'], 500));
+    foreach (['contact' => 80, 'rol' => 60, 'telefoon' => 30, 'reden' => 300, 'mail' => 160, 'url' => 200, 'plaats' => 80, 'branche' => 80] as $k => $max)
+        if (!empty($in[$k]) && empty($alle[$i][$k])) $alle[$i][$k] = wv_crm_schoon($in[$k], $max);
+    wv_crm_bericht_erbij($alle[$i], $in);
+    $alle[$i]['bijgewerkt'] = time();
+    wv_schrijf('prospects', $alle);
+    return ['ok' => true, 'nieuw' => false, 'id' => $alle[$i]['id']];
+}
+function wv_prospect_bijwerken(string $id, array $velden, string $wie): bool
+{
+    $alle = wv_prospects();
+    foreach ($alle as &$p) if (($p['id'] ?? '') === $id) {
+        if (isset($velden['status']) && isset(WV_PROS_STATUS[$velden['status']])) { $p['status'] = $velden['status']; if ($velden['status'] === 'gemaild' && empty($p['gemaild'])) $p['gemaild'] = time(); }
+        if (array_key_exists('notitie', $velden)) $p['notitie'] = wv_crm_schoon($velden['notitie'], 2000);
+        if (array_key_exists('opvolgen', $velden)) $p['opvolgen'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$velden['opvolgen']) ? $velden['opvolgen'] : '';
+        foreach (['contact' => 80, 'telefoon' => 30] as $k => $max) if (array_key_exists($k, $velden)) $p[$k] = wv_crm_schoon($velden[$k], $max);
+        if (array_key_exists('wie', $velden)) $p['wie'] = isset(WV_TEAM[$velden['wie']]) ? $velden['wie'] : '';
+        $p['bijgewerkt'] = time(); $p['door'] = $wie;
+        return wv_schrijf('prospects', $alle);
+    }
+    return false;
+}
+
+// Verstuurd bericht bij een prospect bewaren (onderwerp en tekst), zodat jullie kunnen nalezen wat er is gestuurd.
+function wv_crm_bericht_erbij(array &$p, array $in): void
+{
+    $tekst = wv_crm_schoon($in['bericht'] ?? '', 4000);
+    if ($tekst === '') return;
+    $p['berichten'] = $p['berichten'] ?? [];
+    $p['berichten'][] = ['t' => time(), 'onderwerp' => wv_crm_schoon($in['onderwerp'] ?? '', 160), 'tekst' => $tekst, 'aan' => wv_crm_schoon($in['mail'] ?? ($p['mail'] ?? ''), 160)];
+    $p['berichten'] = array_slice($p['berichten'], -10);
+}
+
+// ---------- agent: activiteit en rondes ----------
+const WV_AGENT_SOORT = ['ronde' => 'Ronde', 'gevonden' => 'Gevonden', 'gemaild' => 'Gemaild', 'status' => 'Status', 'antwoord' => 'Antwoord', 'notitie' => 'Notitie', 'fout' => 'Probleem'];
+function wv_agent_log(): array { return wv_lees('agent-log', []); }
+function wv_agent_noteer(string $soort, string $tekst, string $bedrijf = '', string $id = ''): void
+{
+    $l = wv_agent_log();
+    array_unshift($l, ['t' => time(), 'soort' => isset(WV_AGENT_SOORT[$soort]) ? $soort : 'notitie', 'tekst' => wv_crm_schoon($tekst, 400), 'bedrijf' => wv_crm_schoon($bedrijf, 120), 'id' => $id]);
+    wv_schrijf('agent-log', array_slice($l, 0, 1500));
+}
+function wv_agent_rondes(): array { return wv_lees('agent-rondes', []); }
+function wv_agent_ronde(array $in): void
+{
+    $r = wv_agent_rondes();
+    array_unshift($r, ['t' => time(), 'gezocht' => wv_crm_schoon($in['gezocht'] ?? '', 300), 'bekeken' => (int)($in['bekeken'] ?? 0), 'gevonden' => (int)($in['gevonden'] ?? 0), 'gemaild' => (int)($in['gemaild'] ?? 0), 'notitie' => wv_crm_schoon($in['notitie'] ?? '', 600)]);
+    wv_schrijf('agent-rondes', array_slice($r, 0, 400));
+}
+function wv_agent_contact(): void { wv_schrijf('agent-status', ['laatst' => time()]); }
+function wv_agent_laatst(): int { return (int)(wv_lees('agent-status', [])['laatst'] ?? 0); }
+
+// ---------- opvolgen ----------
+// Geeft een lijst met dingen die vandaag aandacht nodig hebben.
+function wv_opvolgen(): array
+{
+    $vandaag = date('Y-m-d'); $uit = [];
+    foreach (wv_leads() as $l) {
+        $st = $l['status'] ?? 'nieuw';
+        if (in_array($st, ['klant', 'afgerond', 'geen'], true)) continue;
+        if (!empty($l['opvolgen']) && $l['opvolgen'] <= $vandaag) $uit[] = ['soort' => 'aanvraag', 'id' => $l['id'], 'naam' => ($l['bedrijf'] ?: $l['naam']), 'reden' => 'Opvolgdatum ' . date('d-m', strtotime($l['opvolgen'])), 'prio' => 1];
+        elseif ($st === 'nieuw') $uit[] = ['soort' => 'aanvraag', 'id' => $l['id'], 'naam' => ($l['bedrijf'] ?: $l['naam']), 'reden' => 'Nieuwe aanvraag, nog niet opgepakt', 'prio' => 0];
+    }
+    foreach (wv_prospects() as $p) {
+        $st = $p['status'] ?? '';
+        if (in_array($st, ['klant', 'geen'], true)) continue;
+        if (!empty($p['opvolgen']) && $p['opvolgen'] <= $vandaag) { $uit[] = ['soort' => 'prospect', 'id' => $p['id'], 'naam' => $p['bedrijf'], 'reden' => 'Opvolgdatum ' . date('d-m', strtotime($p['opvolgen'])), 'prio' => 1]; continue; }
+        if ($st === 'geantwoord') $uit[] = ['soort' => 'prospect', 'id' => $p['id'], 'naam' => $p['bedrijf'], 'reden' => 'Heeft geantwoord: reageer', 'prio' => 0];
+        elseif ($st === 'gemaild' && !empty($p['gemaild']) && time() - (int)$p['gemaild'] > WV_OPVOLG_DAGEN * 86400 && empty($p['opvolgen']))
+            $uit[] = ['soort' => 'prospect', 'id' => $p['id'], 'naam' => $p['bedrijf'], 'reden' => 'Gemaild op ' . date('d-m', (int)$p['gemaild']) . ', geen reactie: bellen', 'prio' => 2];
+    }
+    usort($uit, fn($a, $b) => $a['prio'] <=> $b['prio']);
+    return $uit;
+}

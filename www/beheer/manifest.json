@@ -1,0 +1,20 @@
+{
+ "name": "W&V Beheer",
+ "short_name": "W&V",
+ "start_url": "./?p=dashboard",
+ "display": "standalone",
+ "background_color": "#faf8f5",
+ "theme_color": "#111111",
+ "icons": [
+  {
+   "src": "icoon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icoon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
