@@ -1,4 +1,5 @@
 User-agent: *
+Allow: /beheer/hunter-api.php
 Disallow: /beheer/
 Allow: /
 
