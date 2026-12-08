@@ -151,3 +151,56 @@ function wv_opvolgen(): array
     usort($uit, fn($a, $b) => $a['prio'] <=> $b['prio']);
     return $uit;
 }
+
+// ---------- bellen ----------
+const WV_BEL_UITKOMST = ['interesse' => 'Interesse', 'terugbellen' => 'Terugbellen', 'geengehoor' => 'Geen gehoor', 'geen' => 'Geen interesse'];
+function wv_volgende_werkdag(int $dagen = 1): string { $d = new DateTime('today'); for ($i = 0; $i < $dagen; ) { $d->modify('+1 day'); if ((int)$d->format('N') <= 5) $i++; } return $d->format('Y-m-d'); }
+function wv_naam_van(string $wie): string { foreach (WV_TEAM as $k => [$n]) if (str_contains(strtolower($wie), $k)) return $n; return ucfirst(explode('@', $wie)[0]); }
+
+// De bellijst: alles wat nog loopt, verdeeld in 'nu' (vandaag bellen) en 'later'.
+function wv_bellijst(string $filter = 'alle'): array
+{
+    $vandaag = date('Y-m-d'); $nu = []; $later = [];
+    foreach (wv_prospects() as $p) {
+        $st = $p['status'] ?? '';
+        if (in_array($st, ['klant', 'geen'], true)) continue;
+        if (isset(WV_TEAM[$filter]) && wv_prospect_wie($p) !== $filter) continue;
+        $op = (string)($p['opvolgen'] ?? '');
+        $vers = $st === 'gemaild' && !empty($p['gemaild']) && date('Y-m-d', (int)$p['gemaild']) === $vandaag;
+        if (($op !== '' && $op > $vandaag) || $vers) { $p['_wanneer'] = $op ?: wv_volgende_werkdag(); $later[] = $p; continue; }
+        $p['_prio'] = in_array($st, ['geantwoord', 'gesprek'], true) ? 0 : ($op !== '' ? 1 : ($st === 'bellen' ? 2 : ($st === 'gemaild' ? 3 : 4)));
+        $nu[] = $p;
+    }
+    usort($nu, fn($a, $b) => [$a['_prio'], empty($a['telefoon']), (int)($a['gemaild'] ?: $a['tijd'])] <=> [$b['_prio'], empty($b['telefoon']), (int)($b['gemaild'] ?: $b['tijd'])]);
+    usort($later, fn($a, $b) => $a['_wanneer'] <=> $b['_wanneer']);
+    return ['nu' => $nu, 'later' => $later];
+}
+
+// Uitkomst van een belpoging vastleggen.
+function wv_prospect_gebeld(string $id, array $in, string $wie): bool
+{
+    $alle = wv_prospects(); $u = (string)($in['uitkomst'] ?? '');
+    foreach ($alle as &$p) if (($p['id'] ?? '') === $id) {
+        foreach (['contact' => 80, 'telefoon' => 30] as $k => $max) if (trim((string)($in[$k] ?? '')) !== '') $p[$k] = wv_crm_schoon($in[$k], $max);
+        $notitie = wv_crm_schoon($in['notitie'] ?? '', 600);
+        $datum = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($in['datum'] ?? '')) ? $in['datum'] : '';
+        if (isset(WV_BEL_UITKOMST[$u])) {
+            if ($u === 'interesse') { $p['status'] = 'gesprek'; $p['opvolgen'] = $datum; }
+            elseif ($u === 'terugbellen') { $p['status'] = 'bellen'; $p['opvolgen'] = $datum ?: wv_volgende_werkdag(); }
+            elseif ($u === 'geengehoor') { $p['opvolgen'] = wv_volgende_werkdag(); }
+            else { $p['status'] = 'geen'; $p['opvolgen'] = ''; }
+            $p['gesprekken'] = array_slice(array_merge($p['gesprekken'] ?? [], [['t' => time(), 'wie' => wv_naam_van($wie), 'uitkomst' => $u, 'notitie' => $notitie, 'datum' => $p['opvolgen']]]), -20);
+            $regel = date('d-m H:i') . ' · ' . wv_naam_van($wie) . ' · ' . WV_BEL_UITKOMST[$u] . ($p['opvolgen'] && $u !== 'geen' ? ' (opvolgen ' . date('d-m', strtotime($p['opvolgen'])) . ')' : '') . ($notitie !== '' ? ': ' . $notitie : '');
+            $p['notitie'] = wv_crm_schoon(trim($regel . "\n" . ($p['notitie'] ?? '')), 2000);
+        } elseif ($notitie !== '') $p['notitie'] = wv_crm_schoon(trim(date('d-m H:i') . ' · ' . wv_naam_van($wie) . ': ' . $notitie . "\n" . ($p['notitie'] ?? '')), 2000);
+        $p['bijgewerkt'] = time(); $p['door'] = $wie;
+        return wv_schrijf('prospects', $alle);
+    }
+    return false;
+}
+function wv_gebeld_vandaag(): array
+{
+    $v = date('Y-m-d'); $uit = ['totaal' => 0, 'interesse' => 0, 'terugbellen' => 0, 'geengehoor' => 0, 'geen' => 0];
+    foreach (wv_prospects() as $p) foreach (($p['gesprekken'] ?? []) as $g) if (date('Y-m-d', (int)$g['t']) === $v) { $uit['totaal']++; $uit[$g['uitkomst']] = ($uit[$g['uitkomst']] ?? 0) + 1; }
+    return $uit;
+}
