@@ -862,7 +862,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
         <ol>
           <li><span>Openen</span><p>Stel je voor, noem de mail en vraag of het uitkomt. Komt het niet uit: vraag wanneer wel en kies <em>Terugbellen</em>.</p></li>
           <li><span>De kern</span><p>"Wij werken net even anders: we maken eerst je website. Je ziet het resultaat, en pas daarna bepaal jij wat het je waard is. Geen offerte vooraf en geen risico."</p></li>
-          <li><span>Vragen</span><p>"Hoe komen nieuwe klanten nu bij jullie terecht?"<br>"Wat zou je willen dat een website voor je doet?"<br>"Wat vind je zelf mooi aan jullie zaak?"</p></li>
+          <li><span>Open vraag</span><p>Al een site: "Staan jullie open voor iets nieuws?"<br>Nog niets: "Hebben jullie wel eens aan een eigen website gedacht?"<br>Daarna: "Wat zou je willen dat een website voor je doet?"</p></li>
           <li><span>Voorstel</span><p>"Zal ik een voorbeeld maken van hoe jullie site eruit kan zien? Vrijblijvend." Vraag naar het mailadres en wat er zeker op moet.</p></li>
           <li><span>Afspreken</span><p>"Dan stuur ik je het voorbeeld en bel ik je daarna even om het samen door te lopen. Past [dag] je?" Zet die dag bij de datum en kies <em>Interesse</em>.</p></li>
         </ol>
@@ -875,7 +875,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
           <dt>"Wat is het addertje?"</dt><dd>"Er zit er geen onder. Je ziet eerst wat je krijgt en bepaalt daarna zelf wat het je waard is."</dd>
         </dl>
         <h3>Goed om te weten</h3>
-        <ul class="tips"><li>Kort, vriendelijk en geen druk. Een nee is prima: kies <em>Geen interesse</em>, dan mailt de hunter ze nooit meer.</li><li>Noem alleen wat je zelf zeker weet. Geen opmerkingen over fouten op hun site.</li><li>Live binnen enkele dagen, persoonlijk contact met Andy of Alex.</li></ul>
+        <ul class="tips"><li>Kort en positief: een compliment, een open vraag en "jij bepaalt de prijs".</li><li>Geen druk. Een nee is prima: kies <em>Geen interesse</em>, dan mailt de hunter ze nooit meer.</li><li>Noem alleen wat je zelf zeker weet. Geen opmerkingen over fouten op hun site.</li><li>Live binnen enkele dagen, persoonlijk contact met Andy of Alex.</li></ul>
       </details>
     </aside>
   </div>
