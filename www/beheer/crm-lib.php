@@ -171,7 +171,8 @@ function wv_bellijst(string $filter = 'alle'): array
         $p['_prio'] = in_array($st, ['geantwoord', 'gesprek'], true) ? 0 : ($op !== '' ? 1 : ($st === 'bellen' ? 2 : ($st === 'gemaild' ? 3 : 4)));
         $nu[] = $p;
     }
-    usort($nu, fn($a, $b) => [$a['_prio'], empty($a['telefoon']), (int)($a['gemaild'] ?: $a['tijd'])] <=> [$b['_prio'], empty($b['telefoon']), (int)($b['gemaild'] ?: $b['tijd'])]);
+    $kv = fn($x) => array_search(wv_kans($x), WV_KANS, true);
+    usort($nu, fn($a, $b) => [$a['_prio'], $kv($a), empty($a['telefoon']), (int)($a['gemaild'] ?: $a['tijd'])] <=> [$b['_prio'], $kv($b), empty($b['telefoon']), (int)($b['gemaild'] ?: $b['tijd'])]);
     usort($later, fn($a, $b) => $a['_wanneer'] <=> $b['_wanneer']);
     return ['nu' => $nu, 'later' => $later];
 }
@@ -203,4 +204,15 @@ function wv_gebeld_vandaag(): array
     $v = date('Y-m-d'); $uit = ['totaal' => 0, 'interesse' => 0, 'terugbellen' => 0, 'geengehoor' => 0, 'geen' => 0];
     foreach (wv_prospects() as $p) foreach (($p['gesprekken'] ?? []) as $g) if (date('Y-m-d', (int)$g['t']) === $v) { $uit['totaal']++; $uit[$g['uitkomst']] = ($uit[$g['uitkomst']] ?? 0) + 1; }
     return $uit;
+}
+
+// Kleurcode voor de bellijst: hoe groot is de kans dat ze een (nieuwe) website willen?
+const WV_KANS = [['Reageerde', 'warm'], ['Geen site gevonden', 'hoog'], ['Simpele site', 'mid'], ['Eigen site', 'laag']];
+function wv_kans(array $p): array
+{
+    if (in_array($p['status'] ?? '', ['geantwoord', 'gesprek'], true)) return WV_KANS[0];
+    $u = strtolower((string)($p['url'] ?? ''));
+    if ($u === '') return WV_KANS[1];
+    foreach (['wix', 'jouwweb', 'webnode', 'wordpress.com', 'site123', 'godaddysites', 'business.site', 'weebly', 'strikingly', 'mijnwebsite', 'yolasite', 'jimdo', 'one.com', 'blogspot', 'facebook.com', 'instagram.com'] as $b) if (str_contains($u, $b)) return WV_KANS[2];
+    return WV_KANS[3];
 }

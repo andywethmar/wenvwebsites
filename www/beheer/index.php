@@ -488,55 +488,34 @@ a.tl-i:hover{background:var(--s2)}
 @media(max-width:640px){.ac-x span:nth-child(even){display:none}.twee,.velden{grid-template-columns:1fr}.w3{grid-column:span 6}.kpi .wd b{font-size:1.6rem}.raster{gap:.7rem}.paneel{padding:1rem}.paneel .lijst{margin:0 -1rem -1rem}.kpi{padding:.9rem .95rem .3rem}.kpi .spark{width:calc(100% + 1.9rem);margin:.3rem -.95rem 0}.tov{display:none}}
 @media(max-width:380px){.w3{grid-column:span 12}}
 /* bellijst */
-.bel-kop{display:flex;justify-content:space-between;align-items:flex-end;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.4rem}.bel-kop .sub{margin:0;max-width:40rem}
-.bel-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 1.6rem;border:1px solid var(--line);border-radius:14px;background:var(--s1);overflow:hidden}
-.bel-stats div{padding:1rem 1.2rem;border-left:1px solid var(--line)}.bel-stats div:first-child{border-left:0}
-.bel-stats dt{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:500}.bel-stats dd{margin:.2rem 0 0;font-size:2.1rem;font-weight:300;line-height:1.1}
-.bel-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.4rem;align-items:start}
-.bel-lijst{display:grid;gap:1rem}
-.bel-leeg{display:grid;gap:.3rem;padding:2rem}
-.bk{background:var(--s1);border:1px solid var(--line);border-radius:16px;box-shadow:var(--schaduw);padding:1.4rem 1.5rem 1.2rem;scroll-margin-top:5rem;display:grid;gap:1rem}
-.bk:target{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
-.bk-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1.1rem;align-items:start}
-.bk-nr{font-size:1.5rem;font-weight:300;color:var(--acc);line-height:1.2;min-width:2.2rem}
-.bk-naam h2{font-size:1.35rem;font-weight:400;letter-spacing:.005em;text-transform:none;margin:0;line-height:1.25}
-.bk-naam>.klein{margin:.15rem 0 .5rem}
-.bk-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
-.pil.blauw{background:color-mix(in srgb,var(--blauw) 13%,transparent);color:var(--blauw)}.pil.acc{background:color-mix(in srgb,var(--acc) 18%,transparent);color:color-mix(in srgb,var(--acc) 70%,var(--ink))}.pil.paars{background:color-mix(in srgb,var(--paars) 14%,transparent);color:var(--paars)}
-.bk-bel{display:flex;align-items:center;gap:.75rem;text-decoration:none;background:var(--ink);color:var(--bg);padding:.85rem 1.2rem .85rem 1rem;border-radius:12px;min-width:13rem;transition:transform .15s}
-.bk-bel:active{transform:scale(.98)}.bk-bel svg{width:22px;height:22px;flex:none}
-.bk-bel small{display:block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;opacity:.7}.bk-bel b{display:block;font-size:1.12rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
-.bk-bel.leeg{background:var(--s2);color:var(--ink);border:1px dashed var(--line)}.bk-bel.leeg b{font-size:.95rem}
-.bk-info{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1.4rem;padding:1rem 0 0;border-top:1px solid var(--line)}
-.bk-info b{font-weight:500}.bk-links{display:flex;gap:1rem;flex-wrap:wrap}.bk-links a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-.bk-lb{display:block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:500;margin-bottom:.25rem}
-.bk-open{margin:0;background:var(--s2);border-radius:12px;padding:.9rem 1.05rem;font-size:1rem;line-height:1.55;font-weight:300}
-.bk-mail summary{cursor:pointer;list-style:none}.bk-mail summary::-webkit-details-marker{display:none}
-.bk-mail summary b{font-weight:500}.bk-mail[open] summary{margin-bottom:.6rem}
-.bk-let{margin:0;font-size:.82rem;color:color-mix(in srgb,var(--fout) 80%,var(--ink));background:color-mix(in srgb,var(--fout) 8%,transparent);border-radius:10px;padding:.6rem .8rem}
-.bk-not{margin:0;font-size:.88rem;color:var(--mute);line-height:1.6}
-.bk-uit{border-top:1px solid var(--line);padding-top:1rem;margin:0}
-.bk-velden{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-width:0;gap:.55rem;margin-bottom:.7rem}.bk-velden input[name=notitie]{grid-column:1/-1}
-.bk-datum{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;font-size:.8rem;color:var(--mute);min-width:0}.bk-datum input{width:auto;flex:1;min-width:0}
-.bk-knoppen{display:flex;flex-wrap:wrap;gap:.45rem}
-.bk-knoppen button{flex:1 1 auto;justify-content:center;padding:.8rem .9rem;font-size:.66rem;border-radius:10px;letter-spacing:.14em}
-.bk-knoppen .u-ja{background:var(--ok);color:#fff}.bk-knoppen .u-later{background:var(--s1);color:var(--ink);border-color:var(--ink)}
-.bk-knoppen .u-niet{background:var(--s2);color:var(--ink);border-color:var(--line)}.bk-knoppen .u-nee{background:var(--s1);color:var(--fout);border-color:color-mix(in srgb,var(--fout) 40%,var(--line))}
-.bk-knoppen .u-bewaar{flex:0 1 auto;background:none;border-color:transparent;color:var(--mute)}
-.bel-later ul{list-style:none;margin:0;padding:0}.bel-later li{display:grid;grid-template-columns:4.8rem minmax(0,1fr) auto;gap:.2rem .8rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line)}
-.bel-later li .klein{grid-column:2}.bel-later li .mini{grid-row:1/span 2;grid-column:3}.bel-later li>span:first-child{grid-row:1/span 2;color:var(--mute);font-size:.85rem}.bel-later b{font-weight:500}
-.bel-script{position:sticky;top:1.5rem;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.35rem;max-height:calc(100vh - 3rem);overflow:auto}
-.bel-script summary{list-style:none;cursor:pointer;display:grid;gap:.15rem;margin-bottom:1rem}.bel-script summary::-webkit-details-marker{display:none}.bel-script summary b{font-size:1.15rem;font-weight:400}
-.bel-script ol{list-style:none;margin:0;padding:0;counter-reset:s}
-.bel-script ol li{counter-increment:s;display:grid;grid-template-columns:1.9rem 1fr;gap:0 .4rem;padding:.7rem 0;border-top:1px solid var(--line)}
-.bel-script ol li::before{content:counter(s,decimal-leading-zero);color:var(--acc);font-weight:300;grid-row:span 2}
-.bel-script ol span{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500}.bel-script ol p{margin:.2rem 0 0;font-size:.88rem;line-height:1.55;color:var(--mute)}
-.bel-script h3{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin:1.3rem 0 .5rem;color:var(--ink)}
-.bezwaar{margin:0}.bezwaar dt{font-size:.88rem;font-weight:500;margin-top:.6rem}.bezwaar dd{margin:.15rem 0 0;font-size:.86rem;color:var(--mute);line-height:1.5}
-.tips{margin:0;padding-left:1rem;font-size:.85rem;color:var(--mute);line-height:1.55}.tips li{margin:.3rem 0}
-@media(max-width:1100px){.bel-grid{grid-template-columns:1fr}.bel-script{position:static;max-height:none;order:-1}.bel-script details:not([open]) summary{margin:0}}
-@media(max-width:640px){.bel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bel-stats div:nth-child(3){border-left:0}.bel-stats div:nth-child(n+3){border-top:1px solid var(--line)}
- .bk{padding:1.1rem 1.05rem}.bk-top{grid-template-columns:auto minmax(0,1fr)}.bk-bel{grid-column:1/-1;justify-content:center}.bk-info,.bk-velden{grid-template-columns:minmax(0,1fr)}.bk-datum input{width:100%;flex:1 1 100%}.bk-knoppen button{flex:1 1 45%}.bk-knoppen .u-bewaar{flex-basis:100%}}
+.bel-kop{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.bel-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.6rem;margin-bottom:1.2rem;color:var(--mute);font-size:.9rem}.bel-meta b{color:var(--ink);font-weight:500;font-size:1.15rem;margin-right:.2rem}
+.bel-leg{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+.kans{display:inline-flex;align-items:center;gap:.35rem;font-style:normal;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .6rem;border-radius:99px;white-space:nowrap;justify-self:start}
+.kans::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.kans.hoog{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.kans.mid{background:color-mix(in srgb,#e0a030 20%,transparent);color:color-mix(in srgb,#c98410 85%,var(--ink))}
+.kans.laag{background:var(--s3);color:var(--mute)}
+.kans.warm{background:color-mix(in srgb,var(--blauw) 15%,transparent);color:var(--blauw)}
+.bl{background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bl-kop,.bl-r{display:grid;grid-template-columns:8.5rem minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) 12rem 6.5rem;gap:1rem;align-items:center;padding:.85rem 1.2rem}
+.bl-kop{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:500;padding-top:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.bl-r{border-top:1px solid var(--line);scroll-margin-top:5rem}.bl-kop+.bl-r{border-top:0}.bl-r:target{background:color-mix(in srgb,var(--acc) 10%,var(--s1))}
+.bl-b{display:grid;min-width:0}.bl-b b{font-weight:500;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-w a{text-decoration:none;border-bottom:1px solid var(--line);font-size:.9rem;overflow-wrap:anywhere}.bl-w a.dim{color:var(--mute)}
+.bl-c{font-size:.92rem;min-width:0}
+.bl-tel{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;background:var(--ink);color:var(--bg);padding:.55rem .85rem;border-radius:10px;font-weight:500;white-space:nowrap}.bl-tel svg{width:16px;height:16px}
+.bl-tel.leeg{background:none;color:var(--mute);border:1px dashed var(--line);font-size:.85rem}
+.bl-u{justify-self:end}.bl-u summary{list-style:none;cursor:pointer;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem}.bl-u summary::-webkit-details-marker{display:none}
+.bl-u[open]{grid-column:1/-1;justify-self:stretch}.bl-u[open] summary{display:inline-block;margin-bottom:.7rem}
+.bl-u form{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:.5rem;margin:0}.bl-u form>div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.45rem}
+.bl-u button{flex:1 1 auto;justify-content:center;font-size:.64rem;border-radius:10px;padding:.75rem .8rem}
+.u-ja{background:var(--ok)!important;color:#fff!important}.u-later{background:var(--s1)!important;color:var(--ink)!important;border-color:var(--ink)!important}.u-niet{background:var(--s2)!important;color:var(--ink)!important;border-color:var(--line)!important}.u-nee{background:var(--s1)!important;color:var(--fout)!important;border-color:color-mix(in srgb,var(--fout) 40%,var(--line))!important}
+.bel-later{margin-top:1rem}.bel-later summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.bel-later summary::-webkit-details-marker{display:none}
+.bel-later ul{list-style:none;margin:.8rem 0 0;padding:0}.bel-later li{display:grid;grid-template-columns:4.5rem 8.5rem minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--line)}.bel-later b{font-weight:500}.bel-later li>span:first-child{color:var(--mute);font-size:.85rem}
+@media(max-width:1000px){.bl-kop{display:none}.bl-r{grid-template-columns:minmax(0,1fr) auto;gap:.5rem .8rem;padding:1rem}
+ .bl-r .kans{grid-column:1}.bl-b{grid-column:1/-1;grid-row:2}.bl-w{grid-column:1/-1}.bl-c{grid-column:1}.bl-n{grid-column:2;grid-row:4}.bl-u{grid-column:2;grid-row:1}
+ .bl-u form{grid-template-columns:1fr}.bel-leg{margin-left:0}.bel-later li{grid-template-columns:4rem minmax(0,1fr)}.bel-later li .kans,.bel-later li .klein{display:none}}
 /* merk: zelfde typografie als wenvwebsites.nl */
 body{font-family:Jost,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15.5px;letter-spacing:.005em}
 h1{font-weight:300;letter-spacing:.01em;font-size:clamp(1.7rem,3.4vw,2.5rem)}
@@ -764,121 +743,48 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <?php elseif ($pagina === 'bellen'):
   $f = isset(WV_TEAM[$_GET['f'] ?? '']) ? $_GET['f'] : 'alle';
   $bl = wv_bellijst($f); $nuL = $bl['nu']; $laterL = $bl['later'];
-  $gv = wv_gebeld_vandaag(); $ikNaam = wv_naam_van($wie);
+  $gv = wv_gebeld_vandaag();
   $dagNl = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
-  $geleden = function (int $t): string { if (!$t) return ''; $d = (int)floor((strtotime('today') - strtotime(date('Y-m-d', $t))) / 86400); return $d <= 0 ? 'vandaag' : ($d === 1 ? 'gisteren' : $d . ' dagen geleden'); };
-  $stLabel = ['gemaild' => ['Gemaild', 'blauw'], 'klaar' => ['Nog niet gemaild', ''], 'bellen' => ['Bellen', 'acc'], 'geantwoord' => ['Heeft gereageerd', 'ok'], 'gesprek' => ['Interesse', 'paars']];
   $telLink = fn(string $t) => 'tel:' . preg_replace('/[^0-9+]/', '', $t);
   $zoekNr = fn(array $p) => 'https://www.google.com/search?q=' . rawurlencode(trim($p['bedrijf'] . ' ' . ($p['plaats'] ?? '') . ' telefoon'));
+  $stLabel = ['gemaild' => 'Gemaild', 'klaar' => 'Niet gemaild', 'bellen' => 'Bellen', 'geantwoord' => 'Reageerde', 'gesprek' => 'Interesse'];
 ?>
   <header class="bel-kop">
-    <div>
-      <p class="oog"><?= wv_e(ucfirst(strftime_nl())) ?> · bellijst</p>
-      <h1>Vandaag bellen</h1>
-      <p class="sub">Alles wat nu een telefoontje verdient, in de beste volgorde: eerst wie reageerde, dan afspraken, dan de mails van de afgelopen dagen. Tik op het nummer om te bellen en leg daarna met één tik vast hoe het ging.</p>
-    </div>
-    <div class="seg" role="tablist"><?php foreach (['alle' => 'Iedereen'] + array_map(fn($t) => $t[0], WV_TEAM) as $k => $n): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="./?p=bellen&amp;f=<?= $k ?>"><?= wv_e($n) ?></a><?php endforeach; ?></div>
+    <div><p class="oog"><?= wv_e(ucfirst(strftime_nl())) ?></p><h1>Bellen</h1></div>
+    <div class="seg"><?php foreach (['alle' => 'Iedereen'] + array_map(fn($t) => $t[0], WV_TEAM) as $k => $n): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="./?p=bellen&amp;f=<?= $k ?>"><?= wv_e($n) ?></a><?php endforeach; ?></div>
   </header>
-
-  <dl class="bel-stats">
-    <div><dt>Te bellen</dt><dd class="num"><?= count($nuL) ?></dd></div>
-    <div><dt>Gebeld vandaag</dt><dd class="num"><?= $gv['totaal'] ?></dd></div>
-    <div><dt>Interesse</dt><dd class="num"><?= $gv['interesse'] ?></dd></div>
-    <div><dt>Later deze week</dt><dd class="num"><?= count($laterL) ?></dd></div>
-  </dl>
-
-  <div class="bel-grid">
-    <div class="bel-lijst">
-      <?php if (!$nuL): ?><div class="paneel bel-leeg"><b>Niets meer te bellen.</b><span class="klein">Alles is gebeld of staat ingepland. Nieuwe bedrijven van de hunter verschijnen hier vanzelf.</span></div><?php endif; ?>
-      <?php foreach ($nuL as $i => $p):
-        $st = $stLabel[$p['status'] ?? ''] ?? [ucfirst((string)($p['status'] ?? '')), ''];
-        $pw = wv_prospect_wie($p); $lb = !empty($p['berichten']) ? end($p['berichten']) : null;
-        $volgende = $nuL[$i + 1]['id'] ?? '';
-        $gesprek = $p['gesprekken'] ?? []; $pogingen = count($gesprek);
-        $opener = ((int)date('G') < 12 ? 'Goedemorgen' : 'Goedemiddag') . ', u spreekt met ' . $ikNaam . ' van W&V Websites. ' . (!empty($p['gemaild']) ? 'Ik stuurde ' . $geleden((int)$p['gemaild']) . ' een mailtje over een nieuwe website voor ' . $p['bedrijf'] . '. Komt het even uit?' : 'Ik bel even kort over jullie website. Komt het even uit?');
-      ?>
-      <article class="bk" id="<?= wv_e($p['id']) ?>">
-        <div class="bk-top">
-          <span class="bk-nr num"><?= sprintf('%02d', $i + 1) ?></span>
-          <div class="bk-naam">
-            <h2><?= wv_e($p['bedrijf']) ?></h2>
-            <p class="klein"><?= wv_e(trim(($p['branche'] ?? '') . ' · ' . ($p['plaats'] ?? ''), ' ·')) ?></p>
-            <div class="bk-chips">
-              <span class="pil <?= $st[1] ?>"><i></i><?= wv_e($st[0]) ?></span>
-              <?php if ($pw): ?><span class="wie wie-<?= $pw ?>"><?= WV_TEAM[$pw][0] ?></span><?php endif; ?>
-              <?php if (!empty($p['gemaild'])): ?><span class="klein">mail <?= wv_e($geleden((int)$p['gemaild'])) ?></span><?php endif; ?>
-              <?php if ($pogingen): ?><span class="klein">· <?= $pogingen ?>× gebeld</span><?php endif; ?>
-              <?php if (!empty($p['opvolgen'])): ?><span class="klein">· afgesproken <?= wv_e(date('d-m', strtotime($p['opvolgen']))) ?></span><?php endif; ?>
-            </div>
-          </div>
-          <?php if (!empty($p['telefoon'])): ?>
-            <a class="bk-bel" href="<?= wv_e($telLink($p['telefoon'])) ?>"><?= ico('tel') ?><span><small>Bellen</small><b class="num"><?= wv_e($p['telefoon']) ?></b></span></a>
-          <?php else: ?>
-            <a class="bk-bel leeg" href="<?= wv_e($zoekNr($p)) ?>" target="_blank" rel="noopener"><?= ico('tel') ?><span><small>Geen nummer</small><b>Zoek op Google ↗</b></span></a>
-          <?php endif; ?>
-        </div>
-
-        <div class="bk-info">
-          <div><span class="bk-lb">Vraag naar</span><b><?= $p['contact'] ? wv_e($p['contact']) . (($p['rol'] ?? '') !== '' ? ' <span class="klein">· ' . wv_e($p['rol']) . '</span>' : '') : '<span class="klein">de eigenaar</span>' ?></b></div>
-          <div><span class="bk-lb">Online</span><span class="bk-links"><?= $p['url'] ? '<a href="' . wv_e($p['url']) . '" target="_blank" rel="noopener">' . wv_e(preg_replace('#^https?://(www\.)?#', '', rtrim($p['url'], '/'))) . ' ↗</a>' : '<span class="klein">geen website bekend</span>' ?><a href="<?= wv_e(wv_maps_url($p)) ?>" target="_blank" rel="noopener">Maps ↗</a></span></div>
-        </div>
-
-        <p class="bk-open"><span class="bk-lb">Zo open je</span>“<?= wv_e($opener) ?>”</p>
-
-        <?php if ($lb): ?><details class="bk-mail"><summary><span class="bk-lb">Onze mail</span><b><?= wv_e($lb['onderwerp'] ?: 'Bericht') ?></b><span class="klein"> · <?= wv_e($dagNl[(int)date('w', (int)$lb['t'])] . ' ' . date('d-m', (int)$lb['t'])) ?></span></summary><div class="bubbel"><?= nl2br(wv_e($lb['tekst'])) ?></div><p class="bk-let">Noem aan de telefoon geen verbeterpunten uit deze mail: die zijn niet allemaal gecontroleerd. Houd het bij het compliment en "jij bepaalt de prijs".</p></details><?php endif; ?>
-        <?php if (!empty($p['notitie'])): ?><details class="bk-mail"><summary><span class="bk-lb">Notities</span><span class="klein"><?= wv_e(mb_strimwidth(strtok($p['notitie'], "\n"), 0, 70, '…')) ?></span></summary><p class="bk-not"><?= nl2br(wv_e($p['notitie'])) ?></p></details><?php endif; ?>
-
-        <form method="post" class="bk-uit">
-          <?= wv_csrf_veld() ?><input type="hidden" name="actie" value="gebeld"><input type="hidden" name="id" value="<?= wv_e($p['id']) ?>"><input type="hidden" name="volgende" value="<?= wv_e($volgende) ?>"><input type="hidden" name="f" value="<?= wv_e($f) ?>">
-          <span class="bk-lb">Hoe ging het?</span>
-          <div class="bk-velden">
-            <input type="text" name="notitie" placeholder="Korte notitie, bijv. wil voorbeeld zien, mail naar …" aria-label="Notitie">
-            <?php if (empty($p['telefoon'])): ?><input type="text" name="telefoon" inputmode="tel" placeholder="Nummer gevonden? Zet het hier" aria-label="Telefoon"><?php endif; ?>
-            <?php if (empty($p['contact'])): ?><input type="text" name="contact" placeholder="Naam contactpersoon" aria-label="Contactpersoon"><?php endif; ?>
-            <label class="bk-datum">Terugbellen of afspraak op<input type="date" name="datum" value="<?= wv_e(wv_volgende_werkdag(2)) ?>"></label>
-          </div>
-          <div class="bk-knoppen">
-            <button name="uitkomst" value="interesse" class="u-ja">Interesse</button>
-            <button name="uitkomst" value="terugbellen" class="u-later">Terugbellen</button>
-            <button name="uitkomst" value="geengehoor" class="u-niet">Geen gehoor</button>
-            <button name="uitkomst" value="geen" class="u-nee">Geen interesse</button>
-            <button name="uitkomst" value="" class="u-bewaar ghost">Alleen bewaren</button>
-          </div>
-        </form>
-      </article>
-      <?php endforeach; ?>
-
-      <?php if ($laterL): ?>
-      <section class="paneel bel-later">
-        <div class="pkp"><h2>Later ingepland</h2><span class="klein"><?= count($laterL) ?></span></div>
-        <ul><?php foreach ($laterL as $p): ?><li><span class="num"><?= wv_e($dagNl[(int)date('w', strtotime($p['_wanneer']))] . ' ' . date('d-m', strtotime($p['_wanneer']))) ?></span><b><?= wv_e($p['bedrijf']) ?></b><span class="klein"><?= wv_e($p['plaats'] ?? '') ?><?= ($p['status'] ?? '') === 'gemaild' && empty($p['opvolgen']) ? ' · vandaag gemaild' : '' ?></span><?php if (!empty($p['telefoon'])): ?><a class="mini" href="<?= wv_e($telLink($p['telefoon'])) ?>"><?= ico('tel') ?>Bel</a><?php endif; ?></li><?php endforeach; ?></ul>
-      </section>
-      <?php endif; ?>
-    </div>
-
-    <aside class="bel-script">
-      <details open>
-        <summary><span class="oog">Belscript</span><b>Zo voer je het gesprek</b></summary>
-        <ol>
-          <li><span>Openen</span><p>Stel je voor, noem de mail en vraag of het uitkomt. Komt het niet uit: vraag wanneer wel en kies <em>Terugbellen</em>.</p></li>
-          <li><span>De kern</span><p>"Wij werken net even anders: we maken eerst je website. Je ziet het resultaat, en pas daarna bepaal jij wat het je waard is. Geen offerte vooraf en geen risico."</p></li>
-          <li><span>Open vraag</span><p>Al een site: "Staan jullie open voor iets nieuws?"<br>Nog niets: "Hebben jullie wel eens aan een eigen website gedacht?"<br>Daarna: "Wat zou je willen dat een website voor je doet?"</p></li>
-          <li><span>Voorstel</span><p>"Zal ik een voorbeeld maken van hoe jullie site eruit kan zien? Vrijblijvend." Vraag naar het mailadres en wat er zeker op moet.</p></li>
-          <li><span>Afspreken</span><p>"Dan stuur ik je het voorbeeld en bel ik je daarna even om het samen door te lopen. Past [dag] je?" Zet die dag bij de datum en kies <em>Interesse</em>.</p></li>
-        </ol>
-        <h3>Als ze zeggen…</h3>
-        <dl class="bezwaar">
-          <dt>"Wat kost het?"</dt><dd>"Dat bepaal jij, nadat je het resultaat hebt gezien."</dd>
-          <dt>"We hebben al een website."</dt><dd>"Klopt. We laten graag vrijblijvend zien hoe het er ook uit kan zien. Dan vergelijk je gewoon."</dd>
-          <dt>"Geen tijd."</dt><dd>"Snap ik. Wij doen het werk, jij kijkt alleen. Mag ik het voorbeeld mailen?"</dd>
-          <dt>"Stuur maar wat info."</dt><dd>"Doe ik. Naar welk adres? Dan zet ik er meteen een eerste idee bij."</dd>
-          <dt>"Wat is het addertje?"</dt><dd>"Er zit er geen onder. Je ziet eerst wat je krijgt en bepaalt daarna zelf wat het je waard is."</dd>
-        </dl>
-        <h3>Goed om te weten</h3>
-        <ul class="tips"><li>Kort en positief: een compliment, een open vraag en "jij bepaalt de prijs".</li><li>Geen druk. Een nee is prima: kies <em>Geen interesse</em>, dan mailt de hunter ze nooit meer.</li><li>Noem alleen wat je zelf zeker weet. Geen opmerkingen over fouten op hun site.</li><li>Live binnen enkele dagen, persoonlijk contact met Andy of Alex.</li></ul>
-      </details>
-    </aside>
+  <div class="bel-meta">
+    <span><b class="num"><?= count($nuL) ?></b> te bellen</span><span><b class="num"><?= $gv['totaal'] ?></b> gebeld vandaag</span><span><b class="num"><?= $gv['interesse'] ?></b> interesse</span>
+    <span class="bel-leg"><?php foreach (WV_KANS as [$lab, $kl]): ?><i class="kans <?= $kl ?>"><?= wv_e($lab) ?></i><?php endforeach; ?></span>
   </div>
+
+  <?php if (!$nuL): ?><div class="paneel" style="padding:1.6rem">Niets meer te bellen. Nieuwe bedrijven verschijnen hier vanzelf.</div><?php endif; ?>
+  <div class="bl">
+    <div class="bl-kop"><span>Kans</span><span>Bedrijf</span><span>Website</span><span>Contact</span><span>Nummer</span><span></span></div>
+    <?php foreach ($nuL as $i => $p): [$kLab, $kKl] = wv_kans($p); $volgende = $nuL[$i + 1]['id'] ?? ''; $pw = wv_prospect_wie($p); ?>
+    <div class="bl-r" id="<?= wv_e($p['id']) ?>">
+      <span class="kans <?= $kKl ?>"><?= wv_e($kLab) ?></span>
+      <div class="bl-b"><b><?= wv_e($p['bedrijf']) ?></b><span class="klein"><?= wv_e(trim(($p['plaats'] ?? '') . ' · ' . ($p['branche'] ?? ''), ' ·')) ?> · <?= wv_e($stLabel[$p['status'] ?? ''] ?? $p['status']) ?><?= $pw ? ' · ' . WV_TEAM[$pw][0] : '' ?></span></div>
+      <div class="bl-w"><?= $p['url'] ? '<a href="' . wv_e($p['url']) . '" target="_blank" rel="noopener">' . wv_e(preg_replace('#^https?://(www\.)?#', '', rtrim($p['url'], '/'))) . ' ↗</a>' : '<a class="dim" href="' . wv_e(wv_maps_url($p)) . '" target="_blank" rel="noopener">Google Maps ↗</a>' ?></div>
+      <div class="bl-c"><?= !empty($p['contact']) ? wv_e($p['contact']) . (!empty($p['rol']) ? ' <span class="klein">· ' . wv_e($p['rol']) . '</span>' : '') : '<span class="klein">geen contactpersoon</span>' ?></div>
+      <div class="bl-n"><?php if (!empty($p['telefoon'])): ?><a class="bl-tel" href="<?= wv_e($telLink($p['telefoon'])) ?>"><?= ico('tel') ?><span class="num"><?= wv_e($p['telefoon']) ?></span></a><?php else: ?><a class="bl-tel leeg" href="<?= wv_e($zoekNr($p)) ?>" target="_blank" rel="noopener">Zoek nummer ↗</a><?php endif; ?></div>
+      <details class="bl-u"><summary aria-label="Uitkomst vastleggen">Gebeld</summary>
+        <form method="post"><?= wv_csrf_veld() ?><input type="hidden" name="actie" value="gebeld"><input type="hidden" name="id" value="<?= wv_e($p['id']) ?>"><input type="hidden" name="volgende" value="<?= wv_e($volgende) ?>"><input type="hidden" name="f" value="<?= wv_e($f) ?>">
+          <input type="text" name="notitie" placeholder="Notitie (optioneel)">
+          <?php if (empty($p['telefoon'])): ?><input type="text" name="telefoon" inputmode="tel" placeholder="Nummer"><?php endif; ?><?php if (empty($p['contact'])): ?><input type="text" name="contact" placeholder="Contactpersoon"><?php endif; ?>
+          <input type="date" name="datum" value="<?= wv_e(wv_volgende_werkdag(2)) ?>" aria-label="Terugbellen op">
+          <div><button name="uitkomst" value="interesse" class="u-ja">Interesse</button><button name="uitkomst" value="terugbellen" class="u-later">Terugbellen</button><button name="uitkomst" value="geengehoor" class="u-niet">Geen gehoor</button><button name="uitkomst" value="geen" class="u-nee">Geen interesse</button></div>
+        </form>
+      </details>
+    </div>
+    <?php endforeach; ?>
+  </div>
+
+  <?php if ($laterL): ?>
+  <details class="paneel bel-later"><summary><h2>Later ingepland</h2><span class="klein"><?= count($laterL) ?></span></summary>
+    <ul><?php foreach ($laterL as $p): [$kLab, $kKl] = wv_kans($p); ?><li><span class="num"><?= wv_e($dagNl[(int)date('w', strtotime($p['_wanneer']))] . ' ' . date('d-m', strtotime($p['_wanneer']))) ?></span><span class="kans <?= $kKl ?>"><?= wv_e($kLab) ?></span><b><?= wv_e($p['bedrijf']) ?></b><span class="klein"><?= wv_e($p['plaats'] ?? '') ?></span></li><?php endforeach; ?></ul>
+  </details>
+  <?php endif; ?>
 
 <?php elseif ($pagina === 'prospects'):
   $pros = wv_prospects(); $f = $_GET['f'] ?? 'alle';
@@ -1342,7 +1248,6 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <?php endif; ?>
 <script nonce="<?= $nonce ?>">
 (function(){
-  if(matchMedia('(max-width:1100px)').matches)document.querySelectorAll('.bel-script details').forEach(d=>d.removeAttribute('open'));
   document.querySelectorAll('[data-thema-knop]').forEach(b=>b.addEventListener('click',()=>{
     const r=document.documentElement,donker=r.dataset.thema?r.dataset.thema==='donker':matchMedia('(prefers-color-scheme: dark)').matches;
     r.dataset.thema=donker?'licht':'donker';try{localStorage.setItem('wv-thema',r.dataset.thema)}catch(e){}}));
