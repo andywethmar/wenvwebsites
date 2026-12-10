@@ -148,7 +148,7 @@ const tijd = t => { const d = new Date(t * 1000), n = new Date(); const hm = Str
 const BRIEF = {
   noor: 'Leidt klantprojecten van intake tot livegang, zoals De Buurt Fietsenmaker en de Van Doorn Schreuder-site. Houdt planning en klant op de hoogte.',
   hunter: 'Zoekt elke werkdag lokale bedrijven rond Vinkeveen (Andy) en Dongen (Alex). Schrijft korte, vriendelijke en persoonlijke mails: de klant bepaalt zelf de prijs. Nooit kritisch, nooit met ongecontroleerde info.',
-  sanne: 'Ontwerpt de sites en de eigen uitstraling van W&V: layouts, stijlgidsen, portfolio en een high-end gevoel voor portaal en dashboards.',
+  sanne: 'Ontwerpt de sites en de eigen uitstraling van W&V. Concepten voor prospects: eerst eigen foto’s, logo en kleuren van het bedrijf zoeken (website, Instagram, Facebook, Google) en daarop het kleurenpalet baseren; pas als die er niet zijn passende, rechtenvrije foto’s. Alleen gecontroleerde gegevens, nooit verzonnen reviews.',
   daan: 'Bouwt de sites: responsive pagina’s, formulieren en koppelingen. Nu de Van Doorn Schreuder Infra-site met een zakelijk en particulier deel.',
   sem: 'Houdt alles online: TransIP-hosting, domeinen, SSL, e-mail (info@wenvwebsites.nl) en de automatische updates via GitHub.',
   lotte: 'Eerste aanspreekpunt na livegang: vragen, wijzigingen en onboarding. Pakt nieuwe aanvragen en reacties op.',
