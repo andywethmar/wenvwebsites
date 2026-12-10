@@ -10,9 +10,6 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as TX from './textures.js';
 import { rnd, pick } from './textures.js';
 import { buildPeople } from './people.js';
@@ -684,21 +681,7 @@ export function start(opts) {
   applyBuckets();
 
   /* ---------- real models and HDRI (loaded after the first frame) ---------- */
-  function loadAssets() {
-    if (!ASSETS) return;
-    new EXRLoader().load(ASSETS + 'env/lobby.exr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; t.dispose(); envBase = .55; applyLight(); }, undefined, () => {});
-    const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
-    const FILES = { plant: 'DiffuseTransmissionPlant', velvet: 'GlamVelvetSofa', chair: 'SheenChair', leather: 'SheenWoodLeatherSofa', fridge: 'CommercialRefrigerator' };
-    for (const key in FILES) {
-      const list = HQ.filter(p => p.model === key); if (!list.length) continue;
-      gl.load(ASSETS + 'models/' + FILES[key] + '.glb', g => {
-        const src = g.scene; src.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 1; } });
-        const bb = new THREE.Box3().setFromObject(src), sz = bb.getSize(new THREE.Vector3());
-        for (const p of list) { const o = src.clone(true); const k = p.h ? p.h / sz.y : p.w ? p.w / sz.x : 1; o.scale.setScalar(k);
-          o.position.set(-(bb.min.x + sz.x / 2) * k, (p.y || 0) - bb.min.y * k, -(bb.min.z + sz.z / 2) * k); const w = new THREE.Group(); w.position.set(p.x, 0, p.z); w.rotation.y = p.r || 0; w.add(o); scene.add(w); }
-      }, undefined, () => { for (const p of list) if (p.proc) { STATIC = false; p.proc(); } });
-    }
-  }
+  function loadAssets() { /* real glTF models are optional and switched off: the game style is built in */ }
 
   /* ---------- people ---------- */
   const P = buildPeople({ THREE, scene, SHOW, rnd, pick, DESKS, tagsEl, M, onSelect: a => opts.onSelect && opts.onSelect(a), lang: opts.lang });
