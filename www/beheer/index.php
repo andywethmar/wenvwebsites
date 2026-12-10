@@ -567,7 +567,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
   $nieuwLeads = count(array_filter(wv_leads(), fn($l) => ($l['status'] ?? '') === 'nieuw'));
   $belNu = count(wv_bellijst()['nu']);
   $hoofd = ['dashboard' => ['Overzicht', 'home', $aantalOp], 'bellen' => ['Bellen', 'tel', $belNu], 'aanvragen' => ['Aanvragen', 'inbox', $nieuwLeads], 'prospects' => ['Prospects', 'target', 0], 'agent' => ['Agent', 'agent', 0], 'statistieken' => ['Cijfers', 'chart', 0]];
-  $extra = ['team' => ['Team (3D)', 'agent'], 'groei' => ['Groei', 'groei'], 'teksten' => ['Teksten', 'pen'], 'versies' => ['Versies', 'clock'], 'account' => ['Account', 'user']];
+  $extra = ['team' => ['Live kantoor', 'agent'], 'groei' => ['Groei', 'groei'], 'teksten' => ['Teksten', 'pen'], 'versies' => ['Versies', 'clock'], 'account' => ['Account', 'user']];
   $themaKnop = '<button type="button" class="nv" data-thema-knop>' . ico('maan') . '<span>Licht / donker</span></button>';
   $uitKnop = '<form method="post">' . wv_csrf_veld() . '<input type="hidden" name="actie" value="uitloggen"><button class="nv" type="submit">' . ico('uit') . '<span>Uitloggen</span></button></form>';
 ?>
@@ -575,7 +575,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <aside class="zij">
   <a class="logo" href="./"><i>W&amp;V</i><span><b>W&amp;V Websites</b><small>Beheer</small></span></a>
   <?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="./?p=<?= $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?>
-  <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'team.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
+  <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
   <div class="zij-voet">
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
     <?= $themaKnop ?><?= $uitKnop ?>
@@ -586,7 +586,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <header class="mkop">
   <a class="logo" href="./"><i>W&amp;V</i><span><b>W&amp;V</b><small>Beheer</small></span></a>
   <details class="meer"><summary aria-label="Meer"><?= ico('meer') ?></summary><div>
-    <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'team.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
+    <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
     <?= $themaKnop ?><?= $uitKnop ?>
   </div></details>

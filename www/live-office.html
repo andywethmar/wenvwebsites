@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live office | W&amp;V Websites · Dongen &amp; Vinkeveen</title>
+<meta name="description" content="Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.">
+<link rel="canonical" href="https://wenvwebsites.nl/live-office.html">
+<meta property="og:type" content="website"><meta property="og:locale" content="nl_NL"><meta property="og:site_name" content="W&amp;V Websites">
+<meta property="og:title" content="Live office | W&amp;V Websites"><meta property="og:description" content="Stap binnen bij ons kantoor. Andy, Alex en het AI-team, nu op dit moment."><meta property="og:image" content="https://wenvwebsites.nl/og.jpg">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="kantoor/kantoor.css">
+<style>
+:root{--bg:#ffffff;--ink:#111111;--mute:#6f6b66;--line:#dcd8d2;--stone:#efebe5;--char:#262524;--font:'Jost','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font)}
+a{color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:72px;padding:0 max(16px,env(safe-area-inset-left))}
+.terug{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;text-decoration:none}
+.logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
+.logo b{font-weight:500;font-size:1.7rem;letter-spacing:.08em}.logo small{font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;margin-top:.25rem;padding-left:.42em}
+.cta{justify-self:end;border:1px solid var(--ink);padding:.6rem 1.1rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;font-weight:500}
+.cta:hover{background:var(--ink);color:#fff}
+.intro{max-width:1360px;margin:0 auto;padding:clamp(28px,5vw,56px) 16px clamp(18px,3vw,28px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px}
+.oog{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 .6rem;display:flex;align-items:center;gap:.6rem}
+.oog i{width:8px;height:8px;border-radius:50%;background:#2bd46a;box-shadow:0 0 0 0 rgba(43,212,106,.6);animation:ko-pulse 1.6s infinite}
+h1{font-weight:300;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;margin:0;letter-spacing:-.01em}
+.intro p.l{max-width:38rem;color:var(--mute);margin:0;font-weight:300;font-size:1.08rem}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap}
+.knoppen button,.knoppen select{min-height:44px;border:1px solid var(--ink);background:#fff;padding:0 1.1rem;font:500 .72rem var(--font);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.knoppen button.pri{background:var(--ink);color:#fff}
+.knoppen select{letter-spacing:.08em}
+.podium{max-width:1360px;margin:0 auto;padding:0 16px}
+#stage{height:min(78vh,820px);min-height:420px;border:1px solid var(--line)}
+.tijdregel{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:.86rem;padding:10px 2px 0}
+.team{max-width:1360px;margin:0 auto;padding:clamp(40px,6vw,80px) 16px}
+.team h2{font-weight:300;font-size:clamp(1.8rem,3.4vw,2.6rem);margin:0 0 .4rem}
+.team > p{color:var(--mute);max-width:40rem;margin:0 0 28px;font-weight:300}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.kaart{background:#fff;padding:18px 18px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
+.kaart:hover{background:var(--stone)}
+.kaart .av{grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:500}
+.kaart b{font-weight:500}.kaart span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kaart small{grid-column:2;color:var(--mute);font-size:.86rem;display:flex;align-items:center;gap:6px}
+.kaart small i{width:7px;height:7px;border-radius:50%;background:#ffbe0b}.kaart small i.w{background:#2bd46a}
+.slot{background:var(--char);color:#fff;text-align:center;padding:clamp(48px,7vw,90px) 16px}
+.slot h2{font-weight:300;font-size:clamp(1.8rem,3.6vw,2.8rem);margin:0 0 .6rem}.slot p{color:#cfc9bf;margin:0 auto 1.6rem;max-width:34rem;font-weight:300}
+.slot a{display:inline-block;border:1px solid #fff;padding:.9rem 1.6rem;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.slot a:hover{background:#fff;color:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px 16px 32px}
+@media(max-width:700px){.cta{display:none}.hd{grid-template-columns:1fr auto 1fr}#stage{height:66vh}}
+</style>
+</head>
+<body>
+<header><div class="hd"><a class="terug" href="./">← Site</a><a class="logo" href="./" aria-label="W&amp;V Websites"><b>W&amp;V</b><small>Websites</small></a><a class="cta" href="./#contact">Contact</a></div></header>
+<section class="intro">
+  <div><p class="oog"><i></i>Live vanuit Vinkeveen</p><h1>Live office</h1></div>
+  <p class="l">Stap binnen bij ons kantoor. Andy en Alex met hun AI-team, nu op dit moment, met het echte weer en daglicht buiten. Waar ze precies aan werken blijft binnen; hoe hard er gewerkt wordt, zie je hier.</p>
+  <div class="knoppen"><button class="pri" id="binnen" type="button">Binnenstappen</button><button id="overzicht" type="button">Overzicht</button>
+    <select id="tijd" aria-label="Tijd van de dag"><option value="live">Licht: live</option><option value="day">Dag</option><option value="dusk">Schemer</option><option value="night">Nacht</option></select></div>
+</section>
+<div class="podium">
+  <div id="stage" class="ko-stage"><div class="ko-loading" id="laden">Het kantoor gaat open…</div><div class="ko-tags" id="tags"></div><div class="ko-chip" id="chip"></div><div class="ko-hint">Sleep om rond te kijken · tik op de vloer om te lopen · pijltjes werken ook</div></div>
+  <div class="tijdregel"><span>Sleep om te draaien, knijp of scroll om te zoomen, tik op een naam om iemand te volgen.</span><span id="klok"></span></div>
+</div>
+<section class="team">
+  <h2>Ons team</h2>
+  <p>Twee mensen die je persoonlijk spreekt, en een team van AI-collega’s dat het werk achter de schermen snel en netjes doet.</p>
+  <div class="raster" id="raster"></div>
+</section>
+<section class="slot"><h2>Ook zo’n website?</h2><p>Je ziet eerst het resultaat en bepaalt daarna zelf de prijs.</p><a href="./#contact">Neem contact op</a></section>
+<footer>W&amp;V Websites · Dongen &amp; Vinkeveen · <a href="./">wenvwebsites.nl</a></footer>
+<script src="kantoor/kantoor.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let K;
+  try { K = WVKantoor.start({ mode: 'show', stage: $('#stage'), tags: $('#tags'), onSelect: a => K.focus(a),
+    onWeather: w => { $('#chip').textContent = w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; } }); }
+  catch (e) { $('#laden').textContent = 'Je browser kan het 3D-kantoor helaas niet tonen.'; return; }
+  $('#laden').remove();
+  $('#binnen').onclick = () => { K.enterWalk(); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('#overzicht').onclick = () => K.resetView();
+  $('#tijd').onchange = e => K.setTime(e.target.value);
+  const P = K.P;
+  const status = a => a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.role === 'Directeur' ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
+  function render() { $('#raster').innerHTML = P.people.map(a => `<button class="kaart" data-id="${a.id}" style="--c:${a.color}"><span class="av">${esc(a.name[0])}</span><b>${esc(a.name)}</b><span>${esc(a.role)}${a.role === 'Directeur' ? '' : ' · AI'}</span><small><i class="${a.state === 'work' ? 'w' : ''}"></i>${esc(status(a))}</small></button>`).join(''); }
+  $('#raster').addEventListener('click', e => { const b = e.target.closest('.kaart'); if (!b) return; K.focus(P.byId(b.dataset.id)); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  render(); setInterval(() => { if (!$('#raster').matches(':hover')) render(); const d = new Date(); $('#klok').textContent = 'Vinkeveen · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, 2000);
+})();
+</script>
+</body>
+</html>
