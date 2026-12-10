@@ -155,13 +155,16 @@ const BRIEF = {
   mila: 'Schrijft Nederlandse teksten en zorgt dat sites gevonden worden: paginateksten, metatitels, lokale SEO en het Google-bedrijfsprofiel.',
   fenna: 'Beheert de socials als @wenvwebsites: Instagram is live, Facebook, LinkedIn en TikTok volgen.',
   iris: 'Meet wat werkt: de Google Ads-campagne (€10 per dag over Vinkeveen en Dongen), SEO en rapportages via Windsor.ai.',
-  bram: 'Test elke site voor livegang: telefoons, tablets, browsers, formulieren, snelheid en toegankelijkheid.'};
+  bram: 'Test elke site voor livegang: telefoons, tablets, browsers, formulieren, snelheid en toegankelijkheid.',
+  bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
+  sophie: 'Executive assistant van Andy en Alex: houdt agenda en afspraken bij, zoekt dingen uit en houdt de kosten bij, zodat duidelijk is wie wat betaald heeft en hoe het verdeeld wordt.'};
 const SNEL = {
   noor: ['Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
   sanne: ['De Buurt Fietsenmaker in het portfolio', 'Startpagina Van Doorn Schreuder'], daan: ['Zakelijk/particulier startpagina bouwen', 'wenvwebsites.nl sneller maken'],
   sem: ['SSL en back-ups controleren', 'Windsor.ai koppelen'], lotte: ['Onboardingmail voor nieuwe klanten', 'Feedback vragen aan De Buurt Fietsenmaker'],
   mila: ['Google-bedrijfsprofiel bijwerken', 'Lokale SEO-teksten Vinkeveen en Dongen'], fenna: ['Instagram-posts voor volgende week', 'De Buurt Fietsenmaker als case posten'],
-  iris: ['Google Ads-resultaten deze week', 'Ads- en SEO-dashboard'], bram: ['wenvwebsites.nl testen op mobiel', 'Toegankelijkheidscheck']};
+  iris: ['Google Ads-resultaten deze week', 'Ads- en SEO-dashboard'], bram: ['wenvwebsites.nl testen op mobiel', 'Toegankelijkheidscheck'],
+  bob: ['Back-ups controleren', 'Updates en beveiliging nalopen'], sophie: ['Kostenoverzicht van deze maand', 'Verdeling tussen Andy en Alex bijwerken']};
 
 const K = WVKantoor.start({ mode: 'portal', stage: $('#stage'), tags: $('#tags'), onSelect: a => kies(a),
   onWeather: w => { $('#chip').textContent = w.preview ? 'Voorbeeld: ' + w.preview : w.label; },
@@ -186,7 +189,7 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('button'
 function renderKaart() { const a = sel, agent = team.includes(a); $('#kaart').style.setProperty('--c', a.color); $('#kav').style.setProperty('--c', a.color); $('#kav').textContent = a.name[0]; $('#knaam').textContent = a.name; $('#krol').textContent = a.role + (agent ? ' · AI-collega' : '');
   $('#knu').style.setProperty('--st', ST(a)); $('#kstat').textContent = P.status(a);
   const mijn = data.taken.filter(t => t.wie === a.id && t.status === 'open'); $('#ktel').textContent = agent ? `${mijn.length} open` : '';
-  $('#ktaken').innerHTML = !agent ? `<li class="leeg" style="display:block;background:none;border:0">${a.guard ? 'Bewaakt de ingang. Krijgt geen taken.' : 'Directeur: geeft de taken aan het team.'}</li>` : mijn.length ? mijn.map(t => `<li style="--c:${a.color}"><i></i><span>${esc(t.txt)}${t.auto ? '<span class="live">live</span>' : ''}${wacht.has(t.id) ? '<span class="live" style="color:#ffbe0b;border-color:#ffbe0b55">onderweg</span>' : ''}</span><span class="acties">${t.auto ? '' : `<button data-klaar="${esc(t.id)}">Klaar</button><button data-weg="${esc(t.id)}" aria-label="Verwijderen">×</button>`}</span></li>`).join('') : '<li class="leeg" style="display:block;background:none;border:0">Geen open taken. Geef hieronder iets te doen.</li>';
+  $('#ktaken').innerHTML = !agent ? `<li class="leeg" style="display:block;background:none;border:0">${a.recep ? 'Ontvangt bezoek aan de balie. Krijgt geen taken.' : a.guard ? 'Bewaakt de ingang. Krijgt geen taken.' : 'Directeur: geeft de taken aan het team.'}</li>` : mijn.length ? mijn.map(t => `<li style="--c:${a.color}"><i></i><span>${esc(t.txt)}${t.auto ? '<span class="live">live</span>' : ''}${wacht.has(t.id) ? '<span class="live" style="color:#ffbe0b;border-color:#ffbe0b55">onderweg</span>' : ''}</span><span class="acties">${t.auto ? '' : `<button data-klaar="${esc(t.id)}">Klaar</button><button data-weg="${esc(t.id)}" aria-label="Verwijderen">×</button>`}</span></li>`).join('') : '<li class="leeg" style="display:block;background:none;border:0">Geen open taken. Geef hieronder iets te doen.</li>';
   $('#geef').hidden = !agent; $('#snel').hidden = !agent; $('#overleg').parentElement.hidden = !agent; $('#brief').closest('details').hidden = !agent;
   $('#taak').placeholder = `Nieuwe taak voor ${a.name}…`;
   if (document.activeElement !== $('#brief')) $('#brief').value = data.briefs?.[a.id] ?? BRIEF[a.id] ?? '';

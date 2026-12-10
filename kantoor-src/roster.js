@@ -1,0 +1,25 @@
+// Who works here and what they look like. Andy and Alex follow their photos on the website (hair, beard, clothes).
+const NOW = new Date(), DEC = NOW.getMonth() === 11;
+export const team = [
+  { id: 'noor', name: 'Noor', role: 'Projectleider', color: '#f4a259', f: 1, h: .955, skin: '#f0c6a2', hair: '#3b2416', hs: 'long', wear: 'cardigan', jacket: '#e2954a', inner: '#f7f2e4', pants: '#3b3f4a', shoe: '#5a4636', eye: '#4a3322' },
+  { id: 'hunter', name: 'Hunter', role: 'Sales & prospectie', color: '#ffbe0b', h: 1, skin: '#e3ab84', hair: '#5a3a22', hs: 'side', wear: 'plaid', top: '#d9a520', pants: '#2b3140', shoe: '#6b4a32', glasses: 1, beard: 'full', phones: 1, mic: 1, sleeve: 'rolled', eye: '#4a6a3a' },
+  { id: 'sanne', name: 'Sanne', role: 'Design', color: '#e05297', f: 1, h: .94, skin: '#f2c9a8', hair: '#dcb055', hs: 'bun', topbun: 1, wear: 'tee', top: '#e05297', pants: '#2f3640', shoe: '#f4f4f4', sole: '#ffffff', eye: '#5d7a94', xmas: DEC ? 'hat' : 0 },
+  { id: 'daan', name: 'Daan', role: 'Frontend', color: '#3a86ff', h: 1.01, skin: '#b9794f', hair: '#19140f', hs: 'curly', wear: 'hoodie', top: '#3a78e0', pants: '#283044', shoe: '#e9e6df', phones: 2, eye: '#2a1c12', xmas: DEC ? 'antlers' : 0 },
+  { id: 'sem', name: 'Sem', role: 'Hosting & backend', color: '#8338ec', h: 1.04, bw: 1.05, skin: '#f0c8a8', hair: '#2b2622', hs: 'buzz', wear: 'hoodie', top: '#7436d1', pants: '#2b2b33', shoe: '#24252b', beard: 'full', phones: 1, eye: '#3b5a78' },
+  { id: 'lotte', name: 'Lotte', role: 'Klantenservice', color: '#ff70a6', f: 1, h: .95, skin: '#f6d1b8', hair: '#a4551f', hs: 'pony', wear: 'sweater', top: '#f06a9c', inner: '#ffffff', pants: '#3a3a46', shoe: '#f4f4f4', phones: 1, mic: 1, eye: '#4a7a5a' },
+  { id: 'mila', name: 'Mila', role: 'SEO & teksten', color: '#1fb5a4', f: 1, h: .96, skin: '#8a563a', hair: '#120c08', hs: 'afro', wear: 'shirt', top: '#1aa595', pants: '#40394a', shoe: '#2a2b30', eye: '#1c120c', lip: '#8a3a3a' },
+  { id: 'fenna', name: 'Fenna', role: 'Socials & content', color: '#fb5607', f: 1, h: .93, skin: '#efc3a2', hair: '#e6c078', hs: 'bob', bangs: 1, wear: 'tee', top: '#f25a12', pants: '#2f3542', shoe: '#f4f4f4', sole: '#ffffff', eye: '#3b6a8a', xmas: DEC ? 'hat' : 0 },
+  { id: 'iris', name: 'Iris', role: 'Analytics', color: '#00b4d8', f: 1, h: .95, skin: '#d9a07a', hair: '#2a1a12', hs: 'bun', wear: 'cardigan', jacket: '#0aa3c4', inner: '#ffffff', pants: '#2d3142', shoe: '#2a2b30', glasses: 1, frame: '#7a3b30', eye: '#2a1c12' },
+  { id: 'bram', name: 'Bram', role: 'Testen', color: '#3f7d3a', h: .99, skin: '#f1cbab', hair: '#a85a26', hs: 'short', wear: 'plaid', top: '#3f8a3a', pants: '#33373f', shoe: '#4a3a2c', phones: 1, beard: 'stubble', stub: .3, eye: '#4a7a5a', sideburn: 1 },
+  // Bob keeps the server room running; his desk is in there
+  { id: 'bob', name: 'Bob', role: 'IT & datacenter', color: '#8ac926', h: 1, bw: 1.07, skin: '#eac09c', hair: '#6f6257', hs: 'bald', beard: 'full', wear: 'cardigan', jacket: '#3d4a5c', inner: '#8ac926', pants: '#2f3440', shoe: '#2a2b30', glasses: 1, frame: '#1d1e22', lanyard: '#8ac926', eye: '#4a5a6a' },
+  // Sophie assists the directors and keeps the books; she sits in their office, by the door
+  { id: 'sophie', name: 'Sophie', role: 'Executive assistant', color: '#6d8fb3', f: 1, h: .96, skin: '#e8b995', hair: '#2a1d18', hs: 'bob', wear: 'blazer', jacket: '#27364a', inner: '#f7f2e4', pants: '#2b2d35', shoe: '#2a2b30', glasses: 1, frame: '#b08d57', eye: '#3b2a1c', badge: false }];
+export const dirs = [
+  // Andy: short dark hair, stubble, white shirt under a sand-coloured jacket. Alex: blond hair combed back, clean shaven, white shirt.
+  { id: 'andy', name: 'Andy', role: 'Directeur', dir: 1, color: '#ff6b4a', h: 1.02, bw: 1.04, skin: '#e2b08c', hair: '#33261f', hs: 'crop', beard: 'stubble', stub: .5, wear: 'blazer', jacket: '#bda98d', inner: '#ffffff', pants: '#262b36', shoe: '#5d4030', sole: '#2a2420', eye: '#5d7f9a', jaw: 1.06, browH: .013 },
+  { id: 'alex', name: 'Alex', role: 'Directeur', dir: 1, color: '#7b61ff', h: 1.03, skin: '#eec3a3', hair: '#c8ae7c', brow: '#8a7350', hs: 'quiff', wear: 'shirt', top: '#f3f2ec', pants: '#2c3340', shoe: '#6b4a32', sole: '#2a2420', eye: '#6a8aa0', jaw: 1.02, belt: '#4a3324' }];
+export const staff = [
+  { id: 'kees', name: 'Kees', role: 'Beveiliging', guard: 1, color: '#c9a24a', h: 1.03, bw: 1.06, skin: '#e6b48a', hair: '#3a2a1e', hs: 'short', wear: 'uniform', top: '#c8a56c', pants: '#4a3326', shoe: '#1f1b18', sole: '#1f1b18', beard: 'moustache', tie: '#23201c', cap: '#4a3d28', star: '#e9d28a', sideburn: 1, eye: '#3a2a1e' },
+  { id: 'mo', name: 'Mo', role: 'Beveiliging', guard: 1, color: '#4d72e0', h: 1, skin: '#c08258', hair: '#151515', hs: 'buzz', wear: 'uniform', top: '#bcd3ea', pants: '#1c1d22', shoe: '#17181b', sole: '#17181b', glasses: 2, cap: '#191b21', beard: 'stubble', stub: .35 },
+  { id: 'eva', name: 'Eva', role: 'Receptie', guard: 1, recep: 1, color: '#e76f51', f: 1, h: .95, skin: '#f1c8a5', hair: '#6b3e26', hs: 'wavy', wear: 'blazer', jacket: '#c9573c', inner: '#f7f2e4', pants: '#2b2d35', shoe: '#2a2b30', scarf: '#f1e3c4', eye: '#4a6a3a' }];

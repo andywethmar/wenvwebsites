@@ -9,11 +9,17 @@
 .ko-stage .tag .ro{color:#cfc9bf;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .ko-stage .tag .st{color:#a9b0ba}
 .ko-stage .tag i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.ko-stage .tag img{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;margin:-3px 0 -3px -5px;box-shadow:0 0 0 1.5px var(--c)}
+.ko-stage .tag img+i{display:none}
+.ko-stage.far .tag img{width:18px;height:18px;margin:-2px 0 -2px -4px}
 .ko-stage .tag[data-s=w] i{background:#2bd46a;box-shadow:0 0 0 0 rgba(43,212,106,.7);animation:ko-pulse 1.6s infinite}
 .ko-stage .tag[data-s=a] i{background:#ffbe0b}
 .ko-stage .tag .t{font-size:11px;color:#d7dde4;max-width:230px;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .ko-stage .tag.dir{background:rgba(40,30,22,.9)}
 .ko-stage .tag.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(0,0,0,.35)}
+.ko-stage .tag.mini:not(.on) .st,.ko-stage .tag.mini:not(.on) .ro{display:none}
+.ko-stage .tag.mini:not(.on){padding:2px 8px 2px 7px;opacity:.92}
+.ko-stage .tag.mini:not(.on) b{font-size:11.5px}
 .ko-stage.far .tag .st,.ko-stage.far .tag .ro{display:none}
 .ko-stage.far .tag:not(.on) .t{display:none!important}
 .ko-stage.far .tag{padding:3px 9px}

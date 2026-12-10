@@ -14,7 +14,7 @@ wv_start_sessie();
 $wie = wv_gebruiker();
 if (!$wie) { http_response_code(401); echo '{"ok":false,"fout":"uitgelogd"}'; exit; }
 
-const WV_KANTOOR_TEAM = ['noor', 'hunter', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram'];
+const WV_KANTOOR_TEAM = ['noor', 'hunter', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram', 'bob', 'sophie'];
 const WV_KANTOOR_START = [
     ['hunter', 'Dagelijkse prospectie rond Vinkeveen en Dongen'],
     ['hunter', 'Vriendelijke mails opstellen: de klant bepaalt zelf de prijs'],

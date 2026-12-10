@@ -1,3 +1,4 @@
 www/beheer/data/
 www/beheer/hunter-config.php
 *.zip
+kantoor-src/node_modules/
