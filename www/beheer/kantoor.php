@@ -146,7 +146,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tijd = t => { const d = new Date(t * 1000), n = new Date(); const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); return d.toDateString() === n.toDateString() ? hm : d.getDate() + '-' + (d.getMonth()+1); };
 const BRIEF = {
-  noor: 'Leidt klantprojecten van intake tot livegang, zoals De Buurt Fietsenmaker en de Van Doorn Schreuder-site. Houdt planning en klant op de hoogte.',
+  noor: 'Leidt klantprojecten van intake tot livegang en doet de eindcontrole: niets gaat naar een klant of prospect voordat Noor het heeft nagelopen op feiten, spelling, toon, foto’s, kleuren en werkende links.',
   hunter: 'Zoekt elke werkdag lokale bedrijven rond Vinkeveen (Andy) en Dongen (Alex). Schrijft korte, vriendelijke en persoonlijke mails: de klant bepaalt zelf de prijs. Nooit kritisch, nooit met ongecontroleerde info.',
   sanne: 'Ontwerpt de sites en de eigen uitstraling van W&V. Concepten voor prospects: eerst eigen foto’s, logo en kleuren van het bedrijf zoeken (website, Instagram, Facebook, Google) en daarop het kleurenpalet baseren; pas als die er niet zijn passende, rechtenvrije foto’s. Alleen gecontroleerde gegevens, nooit verzonnen reviews.',
   daan: 'Bouwt de sites: responsive pagina’s, formulieren en koppelingen. Nu de Van Doorn Schreuder Infra-site met een zakelijk en particulier deel.',
@@ -155,15 +155,15 @@ const BRIEF = {
   mila: 'Schrijft Nederlandse teksten en zorgt dat sites gevonden worden: paginateksten, metatitels, lokale SEO en het Google-bedrijfsprofiel.',
   fenna: 'Beheert de socials als @wenvwebsites: Instagram is live, Facebook, LinkedIn en TikTok volgen.',
   iris: 'Meet wat werkt: de Google Ads-campagne (€10 per dag over Vinkeveen en Dongen), SEO en rapportages via Windsor.ai.',
-  bram: 'Test elke site voor livegang: telefoons, tablets, browsers, formulieren, snelheid en toegankelijkheid.',
+  bram: 'Factcheck en test. Controleert vóór elk concept of mail of het bedrijf nog bestaat (KvK, Google, eigen site, socials), of naam, adres, telefoon en openingstijden kloppen en of er al een site is. Test daarna elke site op telefoons, tablets, browsers, formulieren, snelheid en toegankelijkheid.',
   bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
   sophie: 'Executive assistant van Andy en Alex: houdt agenda en afspraken bij, zoekt dingen uit en houdt de kosten bij, zodat duidelijk is wie wat betaald heeft en hoe het verdeeld wordt.'};
 const SNEL = {
-  noor: ['Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
+  noor: ['Eindcontrole van een concept', 'Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
   sanne: ['De Buurt Fietsenmaker in het portfolio', 'Startpagina Van Doorn Schreuder'], daan: ['Zakelijk/particulier startpagina bouwen', 'wenvwebsites.nl sneller maken'],
   sem: ['SSL en back-ups controleren', 'Windsor.ai koppelen'], lotte: ['Onboardingmail voor nieuwe klanten', 'Feedback vragen aan De Buurt Fietsenmaker'],
   mila: ['Google-bedrijfsprofiel bijwerken', 'Lokale SEO-teksten Vinkeveen en Dongen'], fenna: ['Instagram-posts voor volgende week', 'De Buurt Fietsenmaker als case posten'],
-  iris: ['Google Ads-resultaten deze week', 'Ads- en SEO-dashboard'], bram: ['wenvwebsites.nl testen op mobiel', 'Toegankelijkheidscheck'],
+  iris: ['Google Ads-resultaten deze week', 'Ads- en SEO-dashboard'], bram: ['Factcheck: bestaat dit bedrijf nog?', 'wenvwebsites.nl testen op mobiel', 'Toegankelijkheidscheck'],
   bob: ['Back-ups controleren', 'Updates en beveiliging nalopen'], sophie: ['Kostenoverzicht van deze maand', 'Verdeling tussen Andy en Alex bijwerken']};
 
 const K = WVKantoor.start({ mode: 'portal', stage: $('#stage'), tags: $('#tags'), onSelect: a => kies(a),
