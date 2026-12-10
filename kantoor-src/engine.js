@@ -315,7 +315,9 @@ export function start(opts) {
   box(3.3, .16, .4, M.walnutWood, 1.5, 2.5, 9);
   rbox(4.6, .16, 2.4, .03, M.cream, 1.5, 2.72, 10.1); box(4.7, .06, 2.5, M.walnutWood, 1.5, 2.86, 10.1); box(4.4, .02, 2.2, M.panel, 1.5, 2.71, 10.1).castShadow = false;
   for (const x of [-.6, 3.6]) box(.12, 2.72, .12, M.alu, x, groundY, 11.15);
-  for (const [x, r] of [[.78, 0], [2.22, 0]]) { box(1.3, 2.3, .035, M.glass, x, .06, 9.08).castShadow = false; box(1.34, .06, .06, M.alu, x, .03, 9.08); box(1.34, .06, .06, M.alu, x, 2.33, 9.08); box(.06, 2.3, .06, M.alu, x - .66, .06, 9.08); box(.04, .3, .04, M.chrome, x + (x < 1.5 ? .52 : -.52), 1, 9.12); }
+  const DOORS = []; STATIC = false;
+  for (const x of [.78, 2.22]) { const g = grp(x, 9.08); box(1.3, 2.3, .035, M.glass, 0, .06, 0, g).castShadow = false; box(1.34, .06, .06, M.alu, 0, .03, 0, g); box(1.34, .06, .06, M.alu, 0, 2.33, 0, g); box(.06, 2.3, .06, M.alu, x < 1.5 ? -.66 : .66, .06, 0, g); box(.04, .3, .04, M.chrome, x < 1.5 ? .52 : -.52, 1, .04, g); DOORS.push({ g, x, dir: x < 1.5 ? -1 : 1, open: 0 }); }
+  STATIC = true;
   box(3, .02, 1.3, M.fabricK, 1.5, 0, 8.3).castShadow = false;
   box(4.8, .06, 2.2, M.concrete, 1.5, groundY, 10.1); for (const x of [-1.6, 4.6]) box(1.3, .04, 1.6, M.grass, x, groundY + .02, 10.3);
   function bigPlant(x, z, s = 1) { const g = grp(x, z, rnd() * 6, groundY + .04); cyl(.32 * s, .25 * s, .6 * s, R('#1f2023', .5), 0, 0, 0, 8, g); cyl(.3 * s, .3 * s, .02, M.soil, 0, .58 * s, 0, 8, g);
@@ -324,9 +326,13 @@ export function start(opts) {
   bigPlant(-1.4, 9.6, 1.2); bigPlant(4.4, 9.6, 1.2);
   // reception counter just inside the door
   { const g = grp(3.25, 7.7, -Math.PI / 2); rbox(1.9, 1.05, .5, .04, M.walnutWood, 0, 0, 0, g); rbox(2, .05, .62, .02, R('#efe7d6', .4), 0, 1.05, .04, g); for (let i = 0; i < 9; i++) box(.06, .95, .02, R('#8a5a36', .6), -.86 + i * .215, .05, .26, g);
-    rbox(1.9, .05, .5, .02, R('#efe7d6', .5), 0, .72, -.35, g); box(.5, .3, .03, M.black, .3, .77, -.38, g); cyl(.05, .04, .2, R('#e8e8e8', .3), -.6, 1.1, 0, 8, g); for (let i = 0; i < 4; i++) sph(.05, R(['#e63946', '#ffd166', '#f4f1ea', '#e76f51'][i], .6), -.6 + (i - 1.5) * .04, 1.33 + (i % 2) * .04, 0, g); }
+    rbox(1.9, .05, .36, .02, R('#efe7d6', .5), 0, .72, -.2, g); box(.5, .3, .03, M.black, .3, .77, -.05, g); box(.46, .015, .14, R('#2b2d31', .5), .3, .77, -.22, g); cyl(.05, .04, .2, R('#e8e8e8', .3), -.6, 1.1, 0, 8, g); for (let i = 0; i < 4; i++) sph(.05, R(['#e63946', '#ffd166', '#f4f1ea', '#e76f51'][i], .6), -.6 + (i - 1.5) * .04, 1.33 + (i % 2) * .04, 0, g); }
   { const sign = ctexMat(512, 160, (c, w, h) => { c.fillStyle = '#7a4a2c'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#8a5634' : '#6e4227'; c.fillRect(i * 32, 0, 30, h); } c.fillStyle = '#f2e6c9'; c.font = '600 70px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('W&V', w / 2, 62); c.font = '500 22px Jost, sans-serif'; c.fillText('W E B S I T E S  ·  I N N O V A T I O N S', w / 2, 122); });
-    pic(1.9, .6, sign, 3.88, 1.75, 7.7, -Math.PI / 2); }
+    pic(1.9, .6, sign, 3.88, 1.75, 7.7, -Math.PI / 2); sign.emissive = new THREE.Color(0xffffff); sign.emissiveMap = sign.map; sign.emissiveIntensity = .55;
+    for (const dz of [-.75, .75]) { sph(.035, M.bulb, 3.84, 2.15, 7.7 + dz); }
+    const front = ctexMat(512, 128, (c, w, h) => { c.fillStyle = '#1d1d1f'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2e6c9'; c.font = '600 72px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('W&V', w / 2, 58); c.font = '500 20px Jost, sans-serif'; c.fillText('W E L K O M', w / 2, 108); }, true);
+    rbox(.06, .42, 1.1, .02, R('#1d1d1f', .4), 2.98, .45, 7.7); pic(1.0, .25 * 1.0 * 1.6, front, 2.945, .66, 7.7, -Math.PI / 2);
+    chair(3.8, 7.7, Math.PI / 2); }
   const signM = ctexMat(1024, 256, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 112px Jost, Helvetica, sans-serif'; c.fillText('W&V', w / 2, h * .42); c.font = '400 40px Jost, Helvetica, sans-serif'; c.fillText('W E B S I T E S   ·   I N N O V A T I O N S', w / 2, h * .8); }, true);
   B = 'upper'; pic(2.6, .65, signM, 1.5, 2.95, 9.22, 0); B = 'base';
   box(2.9, 1, .3, M.alu, 7.5, groundY, 10.4); pic(2.6, .65, signM, 7.5, .38 + groundY + .1, 10.56, 0);
@@ -677,7 +683,8 @@ export function start(opts) {
   })();
   STATIC = false;
   let viewMode = 'overview';
-  function applyBuckets() { const w = viewMode === 'walk'; GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; }
+  let introInside = false;
+  function applyBuckets() { const w = viewMode === 'walk' || (viewMode === 'intro' && introInside); GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; }
   applyBuckets();
 
   /* ---------- real models and HDRI (loaded after the first frame) ---------- */
@@ -750,9 +757,9 @@ export function start(opts) {
 
   /* ---------- camera: overview, follow, walk ---------- */
   let follow = null, distTo = null; const tmp = new THREE.Vector3(), v = new THREE.Vector3();
-  function focus(a) { if (viewMode === 'walk') exitWalk(); follow = a; distTo = homeD * .24; }
+  function focus(a) { if (intro) endIntro(); if (viewMode === 'walk') exitWalk(); follow = a; distTo = homeD * .24; }
   controls.addEventListener('start', () => { follow = null; distTo = null; });
-  function resetView() { if (viewMode === 'walk') exitWalk(); follow = { g: { position: HOME } }; distTo = homeD; }
+  function resetView() { if (intro) endIntro(); if (viewMode === 'walk') exitWalk(); follow = { g: { position: HOME } }; distTo = homeD; }
   function camStep() { if (viewMode !== 'overview') return; const off = cam.position.clone().sub(controls.target);
     if (follow) { const p = follow.g.position; tmp.set(p.x, .6, p.z); controls.target.lerp(tmp, .08); }
     if (distTo) { const L = off.length(); off.setLength(L + (distTo - L) * .08); if (Math.abs(distTo - L) < .05) distTo = null; }
@@ -761,6 +768,7 @@ export function start(opts) {
   const walk = { x: 1.5, z: 13, yaw: 0, pitch: -.05, target: null, keys: {}, tween: null };
   const EYE = 1.62;
   function enterWalk() {
+    if (intro) { intro = null; introInside = false; }
     viewMode = 'walk'; follow = null; distTo = null; controls.enabled = false; applyBuckets(); applyLight(); stage.classList.add('walking');
     const from = cam.position.clone(), fq = cam.quaternion.clone();
     walk.x = 1.5; walk.z = 5.6; walk.yaw = 0; walk.pitch = -.08; walk.target = null;
@@ -794,8 +802,36 @@ export function start(opts) {
   addEventListener('keyup', e => { walk.keys[e.key.toLowerCase()] = false; });
   renderer.domElement.addEventListener('wheel', e => { if (viewMode !== 'walk') return; e.preventDefault(); const s = Math.sin(walk.yaw), c = Math.cos(walk.yaw), d = -Math.sign(e.deltaY) * .5; [walk.x, walk.z] = collide(walk.x - s * d, walk.z - c * d); }, { passive: false });
 
+  const doorP = new THREE.Vector3(1.5, 1.2, 9.08);
+  function doorStep(dt) { let want = 0; if (viewMode !== 'overview') { const d = cam.position.distanceTo(doorP); want = d < 4.5 ? 1 : 0; }
+    for (const a of P.all) if (a.state === 'walk' && Math.hypot(a.g.position.x - 1.5, a.g.position.z - 9.08) < 2.2) want = 1;
+    for (const D of DOORS) { D.open += (want - D.open) * Math.min(1, dt * 3); D.g.position.x = D.x + D.dir * D.open * 1.15; } }
+  /* ---------- intro: from the street, past security, through the door, up to the overview ---------- */
+  let intro = null;
+  function startIntro(onDone) {
+    if (viewMode === 'walk') exitWalk();
+    const endPos = HOME.clone().addScaledVector(VIEW, homeD);
+    const P_ = [[1.5, 8, 22], [1.5, 3.6, 17.5], [1.5, 1.8, 13.4], [1.5, 1.66, 10.6], [1.5, 1.66, 8.4], [0, 1.8, 6.4], [-2, 3.4, 7], [-2.5, 12, 14.5], [endPos.x, endPos.y, endPos.z]].map(p => new THREE.Vector3(...p));
+    const L_ = [[1.5, 1.2, 9], [1.5, 1.3, 9], [1.5, 1.4, 8], [1.5, 1.4, 6], [3.7, 1.35, 7.5], [-5, 1, 4], [-6, .8, 3.5], [-3, .5, 0], [HOME.x, HOME.y, HOME.z]].map(p => new THREE.Vector3(...p));
+    intro = { t: 0, dur: 16, pos: new THREE.CatmullRomCurve3(P_, false, 'centripetal'), look: new THREE.CatmullRomCurve3(L_, false, 'centripetal'), onDone, fov0: cam.fov };
+    viewMode = 'intro'; introInside = false; controls.enabled = false; follow = null; distTo = null; applyBuckets(); applyLight(); opts.onView && opts.onView('intro');
+  }
+  function endIntro() { if (!intro) return; const d = intro.onDone; intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
+    controls.target.copy(HOME); cam.position.copy(HOME).addScaledVector(VIEW, homeD); controls.enabled = true; controls.update(); opts.onView && opts.onView('overview'); d && d(); }
+  function introStep(dt) {
+    intro.t += dt; const k = Math.min(1, intro.t / intro.dur);
+    const e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, u = .15 * k + .85 * e2; // gentle ease
+    cam.position.copy(intro.pos.getPointAt(u)); cam.lookAt(intro.look.getPointAt(u));
+    const fov = u < .72 ? 50 : lerp(50, 32, Math.min(1, (u - .72) / .28)); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    const inside = u < .74 && cam.position.y < 2.6 && cam.position.z < 11.2; if (inside !== introInside) { introInside = inside; applyBuckets(); }
+    if (k >= 1) endIntro();
+  }
+  for (const ev of ['pointerdown', 'wheel', 'touchstart']) renderer.domElement.addEventListener(ev, () => { if (intro) endIntro(); }, { passive: true });
+  addEventListener('keydown', e => { if (intro && (e.key === 'Escape' || e.key === ' ')) endIntro(); });
+
   /* ---------- tags ---------- */
   function tags() { const w = stage.clientWidth, h = stage.clientHeight, far = viewMode === 'overview' && cam.position.distanceTo(controls.target) > homeD * .6; stage.classList.toggle('far', far);
+    if (viewMode === 'intro') { for (const a of P.all) a.tag.style.display = 'none'; return; }
     for (const a of P.all) { const p = a.g.position; v.set(p.x, p.y + (a.seated ? 1.95 : 2.05), p.z); const dist = cam.position.distanceTo(v); v.project(cam);
       const vis = a.g.visible && v.z < 1 && !(viewMode === 'walk' && dist > 16);
       a.tag.style.display = vis ? '' : 'none'; if (!vis) continue;
@@ -807,7 +843,7 @@ export function start(opts) {
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
     if (document.hidden) { requestAnimationFrame(frame); return; }
-    weatherStep(dt, T); P.sim(dt, T); camStep(); if (viewMode === 'walk') walkStep(dt); else controls.update();
+    weatherStep(dt, T); P.sim(dt, T); camStep(); doorStep(dt); if (intro) introStep(dt); else if (viewMode === 'walk') walkStep(dt); else controls.update();
     scrT -= dt; if (scrT <= 0) { scrT = .7; for (const s of SCREENS) { if (s.kind === 'game') { paintGame(s, T); continue; } if (s.on) paintScreen(s, T); } }
     for (const a of P.all) for (const s of (DESKS[a.id] || [])) { const on = a.screenOn(); s.on = on; s.m.emissiveIntensity = on ? scrK : .03; s.text = SHOW ? '' : (a.state === 'work' ? a.task : ''); }
     if (composer) composer.render(dt); else renderer.render(scene, cam);
@@ -821,10 +857,10 @@ export function start(opts) {
   setTimeout(loadAssets, opts.capture ? 0 : 300);
 
   return {
-    people, team, dirs, P, focus, resetView, enterWalk, exitWalk, get view() { return viewMode; },
+    people, team, dirs, P, focus, resetView, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(k) { if (intro) intro.t = k * intro.dur; }, get view() { return viewMode; },
     setWeather(k) { wxPick = k; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { drawBoard(title, rows); }, setTime(k) { todPick = k; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
-    renderOnce(t = 0) { running = false; P.sim(.016, t); for (const s of SCREENS) if (s.kind !== 'game') paintScreen(s, t); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
+    renderOnce(t = 0) { running = false; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, t); for (const s of SCREENS) if (s.kind !== 'game') paintScreen(s, t); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
     cam, controls, scene, renderer, walk,
   };
 }

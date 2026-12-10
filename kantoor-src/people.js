@@ -21,6 +21,7 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
   const guards = [
     { id: 'kees', name: 'Kees', role: 'Beveiliging', color: '#c9a24a', jacket: '#c8a46a', pants: '#4a3326', skin: '#e9b98f', hair: '#3a2a1e', hs: 'short', wear: 'uniform', beard: 1, guard: 1, post: { x: -.5, z: 10.55, r: 0 }, cap: '#3d3424' },
     { id: 'mo', name: 'Mo', role: 'Beveiliging', color: '#4d72e0', jacket: '#bcd3ea', pants: '#1c1d22', skin: '#c68863', hair: '#151515', hs: 'buzz', wear: 'uniform', glasses: 2, guard: 1, post: { x: 3.5, z: 10.55, r: 0 }, cap: '#15171c' }];
+  guards.push({ id: 'eva', name: 'Eva', role: 'Receptie', color: '#e76f51', jacket: '#e76f51', inner: '#f4f1de', pants: '#2b2d35', skin: '#f1c8a5', hair: '#6b3e26', hs: 'long', wear: 'cardigan', guard: 1, recep: 1, post: { x: 3.78, z: 7.7, r: -Math.PI / 2 } });
   const people = [...dirs, ...team], all = [...people, ...guards];
   const ROWZ = { 1: 2.6, 2: 6.2 }, AISLE = { 1: 4.7, 2: 8.2 };
   const isDir = a => a.role === 'Directeur';
@@ -67,7 +68,7 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
       P(BG(.035, .3, .015), lp('#1c1c1f'), 0, 1.3, .122, body); P(BG(.05, .05, .01), lp('#d4af37'), -.08, 1.39, .124, body); P(BG(.3, .045, .2), lp('#2a1d14'), 0, 1.0, 0, body); P(BG(.05, .035, .02), lp('#d4af37'), 0, 1.0, .1, body); P(BG(.06, .1, .05), lp('#1c1c1f'), .14, .96, .03, body); }
     else if (w === 'plaid') { const pm = plaidM(a.color); tor.material = pm; for (const s2 of [-1, 1]) { const c = P(BG(.08, .045, .05), pm, s2 * .05, 1.49, .07, body); c.rotation.z = s2 * .5; } P(BG(.012, .36, .012), lp('#222'), 0, 1.28, .12, body); }
     else { P(BG(.12, .08, .02), lp('#ffffff'), 0, 1.3, .118, body); P(BG(.08, .045, .022), lp(a.color), 0, 1.3, .121, body); }
-    if (a.guard) { P(BG(.26, .03, .25), lp(a.cap), 0, 1.71, .03, body); const cp = P(IC(.125, 1), lp(a.cap), 0, 1.69, -.01, body); cp.scale.set(1, .55, 1.02); P(BG(.16, .015, .1), lp(a.cap), 0, 1.69, .14, body); P(geo('star5', () => new THREE.CylinderGeometry(.028, .028, .008, 5)), lp('#e8e8e8'), 0, 1.73, .118, body).rotation.x = Math.PI / 2; }
+    if (a.cap) { P(BG(.26, .03, .25), lp(a.cap), 0, 1.71, .03, body); const cp = P(IC(.125, 1), lp(a.cap), 0, 1.69, -.01, body); cp.scale.set(1, .55, 1.02); P(BG(.16, .015, .1), lp(a.cap), 0, 1.69, .14, body); P(geo('star5', () => new THREE.CylinderGeometry(.028, .028, .008, 5)), lp('#e8e8e8'), 0, 1.73, .118, body).rotation.x = Math.PI / 2; }
     if (!isDir(a) && !a.guard) { for (const s of [-1, 1]) { const l = P(BG(.01, .26, .01), lp('#1b1b1b'), s * .05, 1.33, .12, body); l.rotation.z = s * .2; } P(BG(.06, .085, .008), lp('#ffffff'), 0, 1.16, .127, body); P(BG(.06, .02, .01), lp(a.color), 0, 1.19, .128, body); }
     // arms
     const short = w === 'tee';
@@ -116,7 +117,7 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
 
   /* movement */
   function seatAt(a, x, z, r) { a.seated = true; a.g.position.set(x, -.42, z); a.g.rotation.y = r; }
-  function sit(a) { a.state = 'idle'; a.task = ''; a.note = ''; if (a.guard) { a.seated = false; a.g.position.set(a.post.x, -.24, a.post.z); a.g.rotation.y = a.post.r; return; } seatAt(a, a.seat.x, a.seat.z, Math.PI); if (a.queue.length) a.queue.shift()(); }
+  function sit(a) { a.state = 'idle'; a.task = ''; a.note = ''; if (a.guard) { if (a.recep) { seatAt(a, a.post.x, a.post.z, a.post.r); return; } a.seated = false; a.g.position.set(a.post.x, -.24, a.post.z); a.g.rotation.y = a.post.r; return; } seatAt(a, a.seat.x, a.seat.z, Math.PI); if (a.queue.length) a.queue.shift()(); }
   function walk(a, path, cb) { a.state = 'walk'; a.seated = false; a.g.position.y = 0; a.path = path.map(p => ({ ...p })); a.cb = cb; }
   const face = (a, b) => { a.g.rotation.y = Math.atan2(b.g.position.x - a.g.position.x, b.g.position.z - a.g.position.z); };
   const backOf = (a, path) => path.slice(0, -1).reverse().concat([{ ...a.seat }]);
@@ -189,7 +190,8 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
     const breathe = Math.sin(T * 1.6 + a.i) * .006;
     if (st === 'walk') { const s = Math.sin(a.ph); hl = s * .5; hr = -s * .5; kl = Math.max(0, -s) * .75; kr = Math.max(0, s) * .75; sl = -s * .38; sr = s * .38; el = er = -.28; bob = Math.abs(Math.cos(a.ph)) * .035; look = 0; }
     else if (a.seated) { hl = hr = -1.52; kl = kr = 1.52;
-      if (st === 'work') { sl = sr = -.5; el = -1.05 + Math.sin(T * 18 + a.i) * .05; er = -1.05 + Math.sin(T * 18 + a.i + 1.7) * .05; look = Math.sin(T * .3 + a.i) * .08; tilt = -.08; }
+      if (a.recep) { sl = sr = -.55; el = -1.0 + Math.max(0, Math.sin(T * 14)) * .06 * (Math.sin(T * .2) > 0 ? 1 : 0); er = -1.0; look = Math.sin(T * .3 + 1) * .5; }
+      else       if (st === 'work') { sl = sr = -.5; el = -1.05 + Math.sin(T * 18 + a.i) * .05; er = -1.05 + Math.sin(T * 18 + a.i + 1.7) * .05; look = Math.sin(T * .3 + a.i) * .08; tilt = -.08; }
       else if (act === 'meet') { sl = sr = -.42; el = er = -.62; look = Math.sin(T * .7 + a.i) * .35; }
       else if (act === 'sitplay') { sl = sr = -.5; el = -1.15 + Math.sin(T * 9) * .08; er = -1.15 + Math.cos(T * 11) * .08; look = 0; }
       else if (act === 'sofa') { sl = -.9; el = -1.3; sr = -.1; er = -.4; look = 0; tilt = -.25; }
@@ -205,7 +207,7 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
     a.blob.position.set(a.g.position.x, .018, a.g.position.z); a.blob.visible = a.g.visible && !a.seated;
   }
   function tagUpdate(a, on) {
-    const stt = a.guard ? 'Op post' : a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (isDir(a) ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
+    const stt = a.recep ? 'Aan de balie' : a.guard ? 'Op post' : a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (isDir(a) ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
     if (a.st.textContent !== '· ' + stt) a.st.textContent = '· ' + stt;
     const cls = 'tag' + (isDir(a) ? ' dir' : '') + (a.state === 'work' ? ' work' : '') + (on ? ' on' : ''); if (a.tag.className !== cls) a.tag.className = cls;
     a.tag.dataset.s = a.state === 'work' ? 'w' : a.state === 'idle' ? 'i' : 'a';

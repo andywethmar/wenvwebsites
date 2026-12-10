@@ -33,6 +33,7 @@ h1{font-weight:300;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;margin:0;let
 .knoppen select{letter-spacing:.08em}
 .podium{max-width:1360px;margin:0 auto;padding:0 16px}
 #stage{height:min(78vh,820px);min-height:420px;border:1px solid var(--line)}
+.ko-skip{position:absolute;right:14px;bottom:14px;z-index:3;border:1px solid rgba(255,255,255,.6);background:rgba(14,15,18,.6);color:#fff;font:500 .72rem var(--font);letter-spacing:.16em;text-transform:uppercase;padding:.7rem 1.1rem;cursor:pointer;backdrop-filter:blur(6px)}
 .tijdregel{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:.86rem;padding:10px 2px 0}
 .team{max-width:1360px;margin:0 auto;padding:clamp(40px,6vw,80px) 16px}
 .team h2{font-weight:300;font-size:clamp(1.8rem,3.4vw,2.6rem);margin:0 0 .4rem}
@@ -57,11 +58,11 @@ footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px 16px 32p
 <section class="intro">
   <div><p class="oog"><i></i>Live vanuit Vinkeveen</p><h1>Live office</h1></div>
   <p class="l">Stap binnen bij ons kantoor. Andy en Alex met hun AI-team, nu op dit moment, met het echte weer en daglicht buiten. Waar ze precies aan werken blijft binnen; hoe hard er gewerkt wordt, zie je hier.</p>
-  <div class="knoppen"><button class="pri" id="binnen" type="button">Binnenstappen</button><button id="overzicht" type="button">Overzicht</button>
+  <div class="knoppen"><button class="pri" id="binnen" type="button">Binnenstappen</button><button id="overzicht" type="button">Overzicht</button><button id="intro" type="button">Intro</button>
     <select id="tijd" aria-label="Tijd van de dag"><option value="live">Licht: live</option><option value="day">Dag</option><option value="dusk">Schemer</option><option value="night">Nacht</option></select></div>
 </section>
 <div class="podium">
-  <div id="stage" class="ko-stage"><div class="ko-loading" id="laden">Het kantoor gaat open…</div><div class="ko-tags" id="tags"></div><div class="ko-chip" id="chip"></div><div class="ko-hint">Sleep om rond te kijken · tik op de vloer om te lopen · pijltjes werken ook</div></div>
+  <div id="stage" class="ko-stage"><div class="ko-loading" id="laden">Het kantoor gaat open…</div><div class="ko-tags" id="tags"></div><div class="ko-chip" id="chip"></div><div class="ko-hint">Sleep om rond te kijken · tik op de vloer om te lopen · pijltjes werken ook</div><button type="button" class="ko-skip" id="skip" hidden>Overslaan</button></div>
   <div class="tijdregel"><span>Sleep om te draaien, knijp of scroll om te zoomen, tik op een naam om iemand te volgen.</span><span id="klok"></span></div>
 </div>
 <section class="team">
@@ -78,11 +79,14 @@ footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px 16px 32p
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let K;
   try { K = WVKantoor.start({ mode: 'show', stage: $('#stage'), tags: $('#tags'), onSelect: a => K.focus(a),
-    onWeather: w => { $('#chip').textContent = w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; } }); }
+    onWeather: w => { $('#chip').textContent = w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; $('#skip').hidden = v !== 'intro'; } }); }
   catch (e) { $('#laden').textContent = 'Je browser kan het 3D-kantoor helaas niet tonen.'; return; }
   $('#laden').remove();
   $('#binnen').onclick = () => { K.enterWalk(); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('#overzicht').onclick = () => K.resetView();
+  $('#intro').onclick = () => { K.startIntro(); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('#skip').onclick = () => K.endIntro();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) K.startIntro();
   $('#tijd').onchange = e => K.setTime(e.target.value);
   const P = K.P;
   const status = a => a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.role === 'Directeur' ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
