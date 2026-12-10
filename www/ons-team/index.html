@@ -749,7 +749,7 @@ const WXNL={clear:'zonnig',partly:'half bewolkt',cloudy:'bewolkt',fog:'mist',dri
 const WXEN={clear:'clear',partly:'partly cloudy',cloudy:'cloudy',fog:'fog',drizzle:'drizzle',rain:'rain',snow:'snow',storm:'storm'};
 let wxPick='live',todPick='live';
 async function fetchWx(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,wind_speed_10m,precipitation&timezone=Europe%2FAmsterdam`);
-  if(!r.ok)throw 0;const j=await r.json(),c=j.current;WX={code:c.weather_code,temp:c.temperature_2m,wind:c.wind_speed_10m,live:true,wet:c.precipitation>0||[51,53,55,61,63,65,80,81,82,95].includes(c.weather_code)}}catch(e){}}
+  if(!r.ok)throw 0;const j=await r.json(),c=j.current;WX={code:c.weather_code,temp:c.temperature_2m,wind:c.wind_speed_10m,live:true,wet:c.precipitation>0||[51,53,55,61,63,65,80,81,82,95].includes(c.weather_code)};if(typeof applyLight==='function')applyLight()}catch(e){}}
 fetchWx();setInterval(fetchWx,15*60*1000);
 const DROPS=5000,dropPos=new Float32Array(DROPS*6),dropV=new Float32Array(DROPS);
 const outside=()=>{let x,z;do{x=rnd()*90-45;z=rnd()*70-40}while(x>-14.6&&x<14.6&&z>-17.6&&z<9.6);return [x,z]};
