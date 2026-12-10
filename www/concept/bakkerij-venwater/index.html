@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakkerij Venwater · Ambachtelijk brood in Vinkeveen (concept)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--lake:#0f3340;--deep:#0a242e;--gold:#e3a83f;--flour:#fbf8f2;--ink:#1c2226;--soft:#5d666a;--line:#e9e2d4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--flour);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.04;text-wrap:balance;margin:0;letter-spacing:-.01em}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid currentColor;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}.btn.f{background:var(--gold);border-color:var(--gold);color:#1d1708}
+.eyebrow{font-weight:600;font-size:15px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.demo{background:#14110a;color:#f1e3c3;font-size:13px;text-align:center;padding:8px 16px}.demo b{color:var(--gold)}
+nav{position:sticky;top:0;z-index:5;background:rgba(10,36,46,.86);backdrop-filter:blur(12px);color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.logo{font-family:Fraunces,serif;font-size:23px;font-weight:600;text-decoration:none;line-height:1.1}
+.logo small{display:block;font:500 12px Figtree,sans-serif;color:var(--gold)}
+.links{display:flex;gap:6px 26px;flex-wrap:wrap;font-size:15px}.links a{text-decoration:none;opacity:.88}.links a:hover{opacity:1}
+nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+
+.hero{position:relative;min-height:min(86vh,760px);display:grid;align-items:end;color:#fff;background:var(--deep)}
+.hero>img{position:absolute;inset:0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,26,33,.88) 0%,rgba(8,26,33,.55) 45%,rgba(8,26,33,.05) 80%),linear-gradient(0deg,rgba(8,26,33,.6),transparent 40%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:96px;padding-bottom:clamp(48px,7vw,96px)}
+.hero h1{font-size:clamp(44px,7vw,86px);max-width:11ch}
+.hero p{font-size:20px;max-width:30em;color:#e4ecee;margin:22px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:40px;font-size:15px;color:#cfdde1}.facts b{color:#fff;font-weight:600;display:block;font-size:17px}
+</style>
+</head>
+<body>
+<div class="demo"><b>Concept</b> door W&amp;V Websites · fictief voorbeeldbedrijf, prijzen, tijden en adres zijn voorbeeld</div>
+<nav><div class="wrap"><a class="logo" href="#top">Bakkerij Venwater<small>Ambachtelijk brood · Vinkeveen</small></a>
+<div class="links"><a href="#assortiment">Assortiment</a><a href="#verhaal">Ons verhaal</a><a href="#tijden">Openingstijden</a><a href="#contact">Contact</a></div>
+<a class="btn f" href="#bestellen">Bestellen</a></div></nav>
+
+<header class="hero" id="top"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_202802_d418c5d7-ceed-45b6-a36f-7e4c2cc3c69d.png" alt="Planken vol vers brood in de ochtendzon" fetchpriority="high">
+<div class="wrap"><div class="eyebrow">Elke ochtend vanaf 07:00</div>
+<h1>Vers van de plank, aan de plassen.</h1>
+<p>Zuurdesem die drie dagen rijst, krentenbollen zoals ze horen en appeltaart voor bij de koffie. Gebakken in Vinkeveen, met tijd en zonder haast.</p>
+<div class="cta"><a class="btn f" href="#bestellen">Bestel voor morgen</a><a class="btn" href="#assortiment">Bekijk het assortiment</a></div>
+<div class="facts"><span><b>Elke nacht</b>vers gebakken</span><span><b>Voor 16:00</b>besteld, morgen klaar</span><span><b>Herenweg</b>Vinkeveen</span></div></div></header>
+
+<style>
+.band{padding:clamp(64px,9vw,120px) 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px 40px;flex-wrap:wrap;margin-bottom:40px}
+.head h2{font-size:clamp(36px,4.6vw,56px);max-width:14ch}.head p{max-width:30em;color:var(--soft);margin:0}
+.prod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(15,51,64,.35);display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/3.4;overflow:hidden}.card img{transition:transform .6s}.card:hover img{transform:scale(1.05)}
+.card .tx{padding:20px 22px 24px;display:grid;gap:6px;flex:1}
+.card h3{font-size:24px}.card p{margin:0;color:var(--soft);font-size:15.5px}
+.price{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:600;white-space:nowrap}
+.price span{font-size:13px;color:var(--soft);font-weight:500}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+@media(max-width:980px){.prod{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.prod{grid-template-columns:1fr}}
+</style>
+<section class="band" id="assortiment"><div class="wrap">
+<div class="head"><h2>Wat er vandaag op de plank ligt</h2><p>Een kleine, vaste kaart. Wat op is, is op. Zo is alles wat je meeneemt van vandaag.</p></div>
+<div class="prod" id="prod"></div>
+<p class="note">Voorbeeldassortiment en voorbeeldprijzen.</p></div></section>
+
+<style>
+.story{background:var(--lake);color:#fff}
+.sg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.duo{position:relative;aspect-ratio:1/1.02}
+.duo figure{margin:0;position:absolute;border-radius:24px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.duo .a{inset:0 22% 18% 0}.duo .b{inset:42% 0 0 38%;border:6px solid var(--lake)}
+.story h2{font-size:clamp(34px,4.4vw,52px)}
+.story p{color:#d3e0e4;font-size:18px;max-width:32em}
+.steps{display:grid;gap:18px;margin-top:30px}
+.steps div{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.steps b{font-family:Fraunces,serif;font-size:30px;font-weight:400;color:var(--gold);line-height:1}
+.steps strong{display:block;font-weight:600}.steps span{color:#bdd0d6;font-size:15.5px}
+@media(max-width:860px){.sg{grid-template-columns:1fr}.duo{max-width:560px}}
+</style>
+<section class="band story" id="verhaal"><div class="wrap sg">
+<div class="duo"><figure class="a"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_202804_a2ce3a64-2bda-48b4-9a15-f5053bb17b58.png" alt="Handen die deeg vormen op een houten werkbank" loading="lazy"></figure>
+<figure class="b"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_202803_8104abc2-5ed0-4e80-9e9a-5c69d7a3ed74.png" alt="Zuurdesembrood met een knapperige korst" loading="lazy"></figure></div>
+<div><div class="eyebrow">Ons verhaal</div><h2>Brood dat de tijd krijgt</h2>
+<p>Om drie uur gaat het licht aan in de bakkerij. Het deeg heeft dan al een nacht gerust. Zo krijgt elk brood zijn smaak en zijn korst, zonder kortere weg.</p>
+<div class="steps">
+<div><b>1</b><p style="margin:0"><strong>Rijzen</strong><span>Zuurdesem rijst tot drie dagen, voor smaak en een open kruim.</span></p></div>
+<div><b>2</b><p style="margin:0"><strong>Vormen</strong><span>Elk brood met de hand gevormd op de houten werkbank.</span></p></div>
+<div><b>3</b><p style="margin:0"><strong>Bakken</strong><span>Vroeg in de oven, zodat het om zeven uur warm op de plank ligt.</span></p></div>
+</div></div></div></section>
+
+<style>
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.order h2{font-size:clamp(34px,4.4vw,52px)}.order>div>p{color:var(--soft);font-size:18px}
+form{background:#fff;border-radius:24px;padding:clamp(22px,3vw,34px);display:grid;gap:16px;box-shadow:0 1px 0 var(--line),0 30px 60px -40px rgba(15,51,64,.45)}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+label{font-weight:600;font-size:14.5px;display:grid;gap:6px}
+input,select{font:16px Figtree,sans-serif;min-height:52px;padding:0 14px;border:1.5px solid #ddd3c1;border-radius:14px;background:var(--flour);color:var(--ink);width:100%}
+input:focus,select:focus,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form .btn{background:var(--lake);color:#fff;border-color:var(--lake);justify-content:center;cursor:pointer;font-size:16px}
+.ok{margin:0;font-weight:600;color:var(--lake);min-height:1.4em}
+.pie{border-radius:24px;overflow:hidden;aspect-ratio:16/10;margin-top:26px}
+@media(max-width:860px){.order{grid-template-columns:1fr}}
+</style>
+<section class="band" id="bestellen"><div class="wrap order">
+<div><div class="eyebrow">Bestellen</div><h2>Vandaag bestellen, morgen ophalen</h2>
+<p>Bestel voor 16:00 uur en je brood ligt morgenochtend voor je klaar. Geen account nodig, betalen doe je gewoon in de winkel.</p>
+<div class="pie"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_202805_7f049b02-23eb-46d9-b191-7d3a0e2c5a01.png" alt="Appeltaart met een punt eruit en een kop koffie" loading="lazy"></div></div>
+<form id="f"><label>Wat wil je reserveren?<select id="wat"></select></label>
+<div class="row"><label>Naam<input id="naam" autocomplete="name" required></label><label>Aantal<input id="n" type="number" min="1" max="20" value="1" inputmode="numeric"></label></div>
+<label>Ophalen op<select id="dag"></select></label>
+<button class="btn" type="submit">Reserveer voor morgen</button><p class="ok" id="ok" aria-live="polite"></p></form>
+</div></section>
+
+<style>
+.lake{position:relative;color:#fff;min-height:520px;display:grid;align-items:center;background:var(--deep)}
+.lake>img{position:absolute;inset:0}
+.lake::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,26,33,.15),rgba(8,26,33,.8) 62%)}
+.lake .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-top:72px;padding-bottom:72px}
+.lake .box{grid-column:2;display:grid;gap:10px}
+.lake h2{font-size:clamp(34px,4.4vw,52px)}
+table{width:100%;border-collapse:collapse;font-size:16px}td{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.18)}td:last-child{text-align:right;white-space:nowrap}
+tr.nu td{color:var(--gold);font-weight:600}
+@media(max-width:860px){.lake .wrap{grid-template-columns:1fr}.lake .box{grid-column:1}.lake::after{background:rgba(8,26,33,.72)}}
+</style>
+<section class="lake" id="tijden"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_202804_ceb05725-862b-4ec3-87e4-c0bd02dff97e.png" alt="Rustig water met riet bij zonsopkomst" loading="lazy">
+<div class="wrap"><div class="box"><div class="eyebrow">Openingstijden</div><h2>Vroeg open, net als de plassen</h2><table id="tt"></table><p style="font-size:13px;color:#cfdde1;margin:4px 0 0">Voorbeeldtijden.</p></div></div></section>
+
+<style>
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.contact div{background:#fff;border-radius:22px;padding:28px;box-shadow:0 1px 0 var(--line)}
+.contact h3{font-size:22px;margin-bottom:8px}.contact p{margin:0;color:var(--soft)}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+footer{background:var(--deep);color:#b9ccd2;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;padding-top:30px;padding-bottom:30px}
+footer a{color:var(--gold)}
+</style>
+<section class="band" id="contact"><div class="wrap">
+<div class="head"><h2>Langskomen</h2><p>Parkeren kan voor de deur. Vragen over een taart of een grotere bestelling? Bel of mail gerust.</p></div>
+<div class="contact"><div><h3>Adres</h3><p>Herenweg, Vinkeveen</p></div><div><h3>Telefoon</h3><p>0297 000 000</p></div><div><h3>E-mail</h3><p>info@bakkerijvenwater.nl</p></div></div>
+<p class="note">Adres, telefoon en e-mail zijn voorbeeld.</p></div></section>
+<footer><div class="wrap"><span>© Bakkerij Venwater · Vinkeveen</span><span>Concept door <a href="https://wenvwebsites.nl/">W&amp;V Websites</a> · eerst je website, dan jouw prijs</span></div></footer>
+
+<script>
+{
+const B='https://d8j0ntlcm91z4.cloudfront.net/user_3NI98Xz4uvcv0gAWzOuqrQLR99C/hf_20261210_';
+const P=[["Zuurdesembrood","Drie dagen gerezen, knapperige korst en een open kruim.","€ 4,95","heel",B+"202803_8104abc2-5ed0-4e80-9e9a-5c69d7a3ed74.png"],
+["Krentenbollen","Vol krenten en rozijnen, glanzend afgebakken.","€ 3,60","per 6",B+"202806_d2940039-22cd-4934-aa68-f52cdf9927fc.png"],
+["Volkoren","Het dagelijkse brood, met zaden op de korst.","€ 3,25","heel",B+"202805_a5b66cc5-5875-4a76-b1ce-24c975a8fd35.png"],
+["Appeltaart","Hoog, met kaneel en een rooster van deeg.","€ 2,75","per punt",B+"202805_7f049b02-23eb-46d9-b191-7d3a0e2c5a01.png"]];
+document.getElementById('prod').innerHTML=P.map(p=>`<article class="card"><div class="ph"><img src="${p[4]}" alt="${p[0]}" loading="lazy"></div><div class="tx"><h3>${p[0]}</h3><p>${p[1]}</p><div class="price">${p[2]}<span>${p[3]}</span></div></div></article>`).join('');
+document.getElementById('wat').innerHTML=P.map(p=>`<option>${p[0]}</option>`).join('');
+const T=[["Maandag","08:00 – 18:00"],["Dinsdag","07:00 – 18:00"],["Woensdag","07:00 – 18:00"],["Donderdag","07:00 – 18:00"],["Vrijdag","07:00 – 18:00"],["Zaterdag","07:00 – 16:00"],["Zondag","Gesloten"]];
+const d=(new Date().getDay()+6)%7;
+document.getElementById('tt').innerHTML=T.map((t,i)=>`<tr class="${i===d?'nu':''}"><td>${t[0]}${i===d?' · vandaag':''}</td><td>${t[1]}</td></tr>`).join('');
+const dg=[];for(let i=1;dg.length<3&&i<8;i++){const x=new Date();x.setDate(x.getDate()+i);if(x.getDay()!==0)dg.push(x.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}));}
+document.getElementById('dag').innerHTML=dg.map(x=>`<option>${x}</option>`).join('');
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('naam').value.trim();document.getElementById('ok').textContent=`Dit is een concept. In de echte site krijgt de bakker nu je reservering${n?', '+n:''}.`;});
+}
+</script>
+</body>
+</html>
