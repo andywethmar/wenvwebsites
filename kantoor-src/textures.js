@@ -189,20 +189,20 @@ export function foliageTex() { // canopy blotches for trees and hedges
 
 // ---- stylised (game) textures ----
 export function patternCarpet(base, light, dark, size = 2.4) { // red office carpet with blocky pattern, like a management sim
-  const N = 512, c = canvas(N, N), ctx = c.getContext('2d');
+  const N = 1024, c = canvas(N, N), ctx = c.getContext('2d');
   ctx.fillStyle = base; ctx.fillRect(0, 0, N, N);
-  const u = 16;
+  const u = 32;
   for (let i = 0; i < 420; i++) { const x = Math.floor(rnd() * N / u) * u, y = Math.floor(rnd() * N / u) * u; const w = u * (1 + Math.floor(rnd() * 3)), h = u * (rnd() > .6 ? 1 : .5);
     ctx.fillStyle = rnd() > .45 ? light : dark; ctx.fillRect(x, y, w, h); }
   for (let i = 0; i < 40; i++) { const x = Math.floor(rnd() * N / u) * u, y = Math.floor(rnd() * N / u) * u, s = u * 2; ctx.strokeStyle = light; ctx.lineWidth = 4; ctx.strokeRect(x + 2, y + 2, s, s); }
-  const img = ctx.getImageData(0, 0, N, N), d = img.data; for (let i = 0; i < d.length; i += 4) { const n = (hash(i, 7, 99991) - .5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; } ctx.putImageData(img, 0, 0);
+  const img = ctx.getImageData(0, 0, N, N), d = img.data; for (let i = 0; i < d.length; i += 4) { const n = (hash(i, 7, 99991) - .5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n; } ctx.putImageData(img, 0, 0);
   return { map: tex(c), normalMap: null, roughnessMap: null, size };
 }
 export function herringboneFlat(tones, gap = '#6b4a2e', size = 1.6) { // proper herringbone (4:1 planks), seamless 8x8 plank-width period
-  const N = 512, w = 64, L = 4, c = canvas(N, N), ctx = c.getContext('2d'); ctx.fillStyle = gap; ctx.fillRect(0, 0, N, N);
+  const N = 1024, w = 128, L = 4, c = canvas(N, N), ctx = c.getContext('2d'); ctx.fillStyle = gap; ctx.fillRect(0, 0, N, N);
   const plank = (x, y, pw, ph) => { const col = pick(tones); for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { const X = x * w + ox, Y = y * w + oy; if (X > N || Y > N || X + pw * w < 0 || Y + ph * w < 0) continue;
-      ctx.fillStyle = col; ctx.fillRect(X + 2, Y + 2, pw * w - 4, ph * w - 4); const g = ctx.createLinearGradient(X, Y, X + pw * w, Y + ph * w); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.1)'); ctx.fillStyle = g; ctx.fillRect(X + 2, Y + 2, pw * w - 4, ph * w - 4);
-      ctx.strokeStyle = 'rgba(60,30,10,.25)'; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { ctx.beginPath(); if (pw > ph) { const yy = Y + 10 + rnd() * (w - 20); ctx.moveTo(X + 6, yy); ctx.lineTo(X + pw * w - 6, yy + (rnd() - .5) * 6); } else { const xx = X + 10 + rnd() * (w - 20); ctx.moveTo(xx, Y + 6); ctx.lineTo(xx + (rnd() - .5) * 6, Y + ph * w - 6); } ctx.stroke(); } } };
+      ctx.fillStyle = col; ctx.fillRect(X + 3, Y + 3, pw * w - 6, ph * w - 6); const g = ctx.createLinearGradient(X, Y, X + pw * w, Y + ph * w); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.1)'); ctx.fillStyle = g; ctx.fillRect(X + 2, Y + 2, pw * w - 4, ph * w - 4);
+      ctx.strokeStyle = 'rgba(60,30,10,.18)'; ctx.lineWidth = 1.2; for (let k = 0; k < 9; k++) { ctx.beginPath(); if (pw > ph) { const yy = Y + 10 + rnd() * (w - 20); ctx.moveTo(X + 6, yy); ctx.lineTo(X + pw * w - 6, yy + (rnd() - .5) * 6); } else { const xx = X + 10 + rnd() * (w - 20); ctx.moveTo(xx, Y + 6); ctx.lineTo(xx + (rnd() - .5) * 6, Y + ph * w - 6); } ctx.stroke(); } } };
   for (let s8 = -1; s8 < 2; s8++) for (let t = 0; t < 8; t++) { plank(t, t + 8 * s8, L, 1); plank(t + L, t - L + 1 + 8 * s8, 1, L); }
   return { map: tex(c), normalMap: null, roughnessMap: null, size };
 }

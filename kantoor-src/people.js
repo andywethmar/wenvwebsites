@@ -1,5 +1,6 @@
 // People: rigged characters, their routines (desk, coffee, restroom, games, meetings) and the directors who walk tasks over.
 import * as TX from './textures.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect }) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,18 +32,18 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
   const mat = c => cm['m' + c] || (cm['m' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: .6 }));
   const hairM = c => cm['h' + c] || (cm['h' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: .5, metalness: .05 }));
   const GC = {}; const geo = (k, f) => GC[k] || (GC[k] = f());
-  const SG = r => geo('s' + r, () => new THREE.SphereGeometry(r, 24, 18)), CAP = (r, l) => geo('k' + r + l, () => new THREE.CapsuleGeometry(r, l, 6, 18)), CG = (a, b, h) => geo('c' + a + b + h, () => new THREE.CylinderGeometry(a, b, h, 20)), BG = (w, h, d) => geo('b' + w + h + d, () => new THREE.BoxGeometry(w, h, d));
+  const SG = r => geo('s' + r, () => new THREE.SphereGeometry(r, 24, 18)), CAP = (r, l) => geo('k' + r + l, () => new THREE.CapsuleGeometry(r, l, 6, 18)), CG = (a, b, h) => geo('c' + a + b + h, () => new THREE.CylinderGeometry(a, b, h, 20)), BG = (w, h, d) => geo('b' + w + h + d, () => Math.min(w, h, d) < .012 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * .32));
   function P(g, m, x, y, z, p) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; }
   const pivot = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
   const blobT = TX.draw(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const blobM = new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false });
 
   // low-poly people with real proportions (about 1.75 m), faceted like a management game
-  const lp = c => cm['l' + c] || (cm['l' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: .8, flatShading: true }));
-  const SKN = c => cm['k' + c] || (cm['k' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: .7, flatShading: true }));
-  const plaidM = c => cm['p' + c] || (cm['p' + c] = new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true, map: TX.draw(64, 64, (x, w, h) => { const b = new THREE.Color(c); x.fillStyle = c; x.fillRect(0, 0, w, h); x.fillStyle = '#' + b.clone().multiplyScalar(.45).getHexString(); for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 6, h); x.fillRect(0, i, w, 6); } x.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 8; i < 64; i += 16) { x.fillRect(i, 0, 1, h); x.fillRect(0, i, w, 1); } }) }));
-  const TC = (rt, rb, h, s = 7) => geo(`tc${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s));
-  const IC = (r, d = 1) => geo(`ic${r},${d}`, () => new THREE.IcosahedronGeometry(r, d));
+  const lp = c => cm['l' + c] || (cm['l' + c] = new THREE.MeshStandardMaterial({ color: c, roughness: .8, normalMap: fabN, normalScale: new THREE.Vector2(.35, .35) }));
+  const SKN = c => cm['k' + c] || (cm['k' + c] = new THREE.MeshPhysicalMaterial({ color: c, roughness: .6, sheen: .3, sheenColor: new THREE.Color('#ffd6c8') }));
+  const plaidM = c => cm['p' + c] || (cm['p' + c] = new THREE.MeshStandardMaterial({ roughness: .9, map: TX.draw(64, 64, (x, w, h) => { const b = new THREE.Color(c); x.fillStyle = c; x.fillRect(0, 0, w, h); x.fillStyle = '#' + b.clone().multiplyScalar(.45).getHexString(); for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 6, h); x.fillRect(0, i, w, 6); } x.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 8; i < 64; i += 16) { x.fillRect(i, 0, 1, h); x.fillRect(0, i, w, 1); } }) }));
+  const TC = (rt, rb, h, s = 14) => geo(`tc${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, Math.max(s, 12)));
+  const IC = (r, d = 1) => geo(`ic${r},${d}`, () => new THREE.IcosahedronGeometry(r, Math.max(d + 1, 2)));
   function build(a, i) {
     a.i = i; a.done = 0; a.state = 'idle'; a.task = ''; a.note = ''; a.wait = 0; a.queue = []; a.ph = 0; a.blink = rnd() * 4; a.breakT = (SHOW ? 15 : 40) + rnd() * (SHOW ? 120 : 260);
     const g = new THREE.Group(); scene.add(g); a.g = g; const body = pivot(g, 0, 0, 0); const L = a.L = { body };
@@ -53,8 +54,8 @@ export function buildPeople({ THREE, scene, SHOW, rnd, pick, tagsEl, onSelect })
       L[s < 0 ? 'hl' : 'hr'] = hip; L[s < 0 ? 'kl' : 'kr'] = knee; }
     // pelvis + torso
     P(BG(.29, .16, .19), pants, 0, .92, 0, body); P(BG(.3, .04, .2), dark, 0, .99, 0, body);
-    const tor = P(TC(.2, .165, .48, 8), top, 0, 1.24, 0, body); tor.scale.z = .62; tor.rotation.y = Math.PI / 8;
-    P(BG(.42, .1, .2), top, 0, 1.44, 0, body);
+    const tor = P(TC(.2, .165, .48, 16), top, 0, 1.24, 0, body); tor.scale.z = .62; tor.rotation.y = Math.PI / 8;
+    const shl = P(CAP(.09, .26), top, 0, 1.44, 0, body); shl.rotation.z = Math.PI / 2; shl.scale.z = .9;
     P(TC(.05, .055, .1, 6), sk, 0, 1.52, 0, body);
     const w = a.wear;
     if (w === 'blazer') { P(BG(.1, .34, .02), lp('#f4f4f4'), 0, 1.3, .118, body); P(BG(.035, .28, .025), lp(a.color), 0, 1.28, .125, body); for (const s of [-1, 1]) { const l = P(BG(.06, .3, .02), lp('#14171d'), s * .07, 1.3, .12, body); l.rotation.z = s * .3; } }

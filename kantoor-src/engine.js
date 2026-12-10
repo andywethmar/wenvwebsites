@@ -29,7 +29,7 @@ export function start(opts) {
 
   /* ---------- renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.capture });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 1.75 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -77,7 +77,7 @@ export function start(opts) {
   function std(key, p = {}, set = null) {
     if (MATS[key]) return MATS[key];
     const m = new (p.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)();
-    const { physical, smooth, ...rest } = p; if (!smooth) m.flatShading = true;
+    const { physical, smooth, flat, ...rest } = p; if (flat) m.flatShading = true;
     if (set) { if (set.map) m.map = set.map; if (set.normalMap) { m.normalMap = set.normalMap; m.normalScale.set(p.ns || .6, p.ns || .6); } if (set.roughnessMap) m.roughnessMap = set.roughnessMap; m.userData.wuv = set.size; }
     delete rest.ns;
     for (const k in rest) { if (k === 'color' || k === 'emissive') m[k].set(rest[k]); else m[k] = rest[k]; }
@@ -86,8 +86,8 @@ export function start(opts) {
   const C = c => std('c' + c, { color: c, roughness: .7 });
   const R = (c, r = .5, mt = 0) => std('r' + c + r + mt, { color: c, roughness: r, metalness: mt });
   const M = {
-    oak: std('oak', { color: '#ffffff', roughness: .55 }, TX.herringboneFlat(['#dcab6c', '#d09d5f', '#e3b67b', '#c99559', '#d6a466'], '#8a5a32', 1.6)),
-    walnut: std('walnut', { color: '#ffffff', roughness: .5 }, TX.herringboneFlat(['#8f5a36', '#7d4c2d', '#9a6540', '#724328'], '#3e2414', 1.6)),
+    oak: std('oak', { color: '#ffffff', roughness: .38, envMapIntensity: 1.2 }, TX.herringboneFlat(['#dcab6c', '#d09d5f', '#e3b67b', '#c99559', '#d6a466'], '#8a5a32', 1.6)),
+    walnut: std('walnut', { color: '#ffffff', roughness: .32, envMapIntensity: 1.2 }, TX.herringboneFlat(['#8f5a36', '#7d4c2d', '#9a6540', '#724328'], '#3e2414', 1.6)),
     walnutWood: R('#6e4429', .55),
     deck: std('deck', { color: '#ffffff', roughness: .8 }, TX.planks(['#8c6a4a', '#7d5d3f', '#977356'], '40,25,10', 2.2)),
     oakTop: std('oakTop', { color: '#ffffff', roughness: .45 }, TX.woodPanel('#cfa576', '90,55,25', 1.6)),
@@ -96,7 +96,7 @@ export function start(opts) {
     carpetG: std('carpetG', { color: '#ffffff', roughness: 1, ns: .5 }, TX.carpet('#2d3550', 2)),
     rug: std('rug', { color: '#ffffff', roughness: 1, ns: .8 }, TX.felt('#b08a5a', 1)),
     rugR: std('rugR', { color: '#ffffff', roughness: 1, ns: .8 }, TX.felt('#7c3a2e', 1)),
-    terrazzo: std('terrazzo', { color: '#ffffff', roughness: .35 }, TX.checker('#efe8da', '#cdbca1', 1.1)),
+    terrazzo: std('terrazzo', { color: '#ffffff', roughness: .18, envMapIntensity: 1.3 }, TX.checker('#efe8da', '#cdbca1', 1.1)),
     terrazzoT: std('terrazzoT', { color: '#ffffff', roughness: .32 }, TX.terrazzo(1.8)),
     tileW: std('tileW', { color: '#ffffff', roughness: .25 }, TX.tiles('#eceae6', '#b8b4ad', .6, 4)),
     tileG: std('tileG', { color: '#ffffff', roughness: .35 }, TX.tiles('#5f6b66', '#3a403d', .9, 3)),
@@ -147,9 +147,9 @@ export function start(opts) {
     if (STATIC) { o.userData.b = B; BUCKETS[B].push(o); } return o;
   }
   const box = (w, h, d, m, x, y, z, p) => add(G(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), m, x, y + h / 2, z, p);
-  const rbox = (w, h, d, r, m, x, y, z, p) => add(G(`r${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01))), m, x, y + h / 2, z, p);
-  const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
-  const sph = (r, m, x, y, z, p) => add(G(`s${r}`, () => new THREE.IcosahedronGeometry(r, 1)), m, x, y, z, p);
+  const rbox = (w, h, d, r, m, x, y, z, p) => add(G(`r${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01))), m, x, y + h / 2, z, p);
+  const cyl = (rt, rb, h, m, x, y, z, s = 18, p) => add(G(`c${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
+  const sph = (r, m, x, y, z, p) => add(G(`s${r}`, () => new THREE.IcosahedronGeometry(r, 2)), m, x, y, z, p);
   const tor = (r, t, m, x, y, z, arc = Math.PI * 2, p) => add(G(`t${r},${t},${arc}`, () => new THREE.TorusGeometry(r, t, 10, 24, arc)), m, x, y, z, p);
   const grp = (x, z, r = 0, y = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; scene.add(g); return g; };
   const flat = (w, d, m, x, z, y = 0) => { const o = box(w, .012, d, m, x, y, z); o.castShadow = false; return o; };
@@ -190,34 +190,66 @@ export function start(opts) {
     const f = box(.03, .03, .9, R(c, .35, .4), 0, .48, 0, g); const s = box(.03, .45, .03, R(c, .35, .4), 0, .34, -.18, g); s.rotation.x = .3;
     rbox(.12, .04, .24, .02, M.leatherK, 0, .78, -.22, g); box(.03, .45, .03, R(c, .35, .4), 0, .4, .42, g); box(.5, .025, .025, M.black, 0, .86, .42, g); }
   for (let i = 0; i < 4; i++) bike(9 + i * .55, 12.4, 0, pick(['#1c1c1e', '#2d4b6e', '#6b1f2a', '#e7e2d6']));
-  // our cars: Andy's red Audi Q8-style coupe SUV, Alex's dark blue Lynk & Co-style SUV (no brand badges)
-  function suv(x, z, c, kind, f = 1, plate = '') {
-    const g = grp(x, z, f > 0 ? 0 : Math.PI, groundY + .38); const paint = std('car' + c, { physical: true, color: c, roughness: .22, metalness: .65, clearcoat: 1, clearcoatRoughness: .06 });
-    const glassC = std('carglass', { physical: true, color: '#0d1217', roughness: .04, metalness: .4, clearcoat: 1 });
-    const L = kind === 'q8' ? 5 : 4.55, W = kind === 'q8' ? 2 : 1.9;
-    rbox(L, .72, W, .2, paint, 0, 0, 0, g);                                        // body
-    rbox(L - .2, .16, W + .04, .06, M.black, 0, -.05, 0, g);                        // cladding
-    if (kind === 'q8') { rbox(2.75, .52, W - .1, .2, glassC, -.3, .62, 0, g); rbox(2.3, .07, W - .16, .03, paint, -.42, 1.1, 0, g); for (const s of [-1, 1]) rbox(.12, .5, .06, .03, paint, .9, .64, s * (W / 2 - .07), g); rbox(.9, .06, W - .14, .03, paint, -1.65, .95, 0, g).rotation.z = -.35; }
-    else { rbox(2.55, .56, W - .1, .12, glassC, -.25, .64, 0, g); rbox(2.4, .07, W - .14, .03, paint, -.3, 1.17, 0, g); for (const s of [-1, 1]) { rbox(2.2, .04, .04, .02, M.black, -.3, 1.25, s * (W / 2 - .2), g); rbox(.12, .52, .05, .03, paint, .02, .66, s * (W / 2 - .06), g); } }
-    for (const dx of [-L / 2 + .85, L / 2 - .9]) for (const dz of [-W / 2 + .02, W / 2 - .02]) { const w = cyl(.37, .37, .26, M.black, dx, 0, dz, 28, g); w.rotation.x = Math.PI / 2; w.position.y = -.02;
-      const rim = cyl(.24, .24, .27, kind === 'q8' ? R('#8d9298', .25, .9) : R('#2a2c30', .3, .8), dx, 0, dz, 10, g); rim.rotation.x = Math.PI / 2; rim.position.y = -.02; const hub = cyl(.07, .07, .28, M.black, dx, 0, dz, 12, g); hub.rotation.x = Math.PI / 2; hub.position.y = -.02; }
-    const head = std('headl', { color: '#fff', emissive: '#e8f1ff', emissiveIntensity: .8 }), tail = std('taill', { color: '#300', emissive: '#ff1a1a', emissiveIntensity: 1.2 });
-    if (kind === 'q8') { rbox(.05, .4, 1.1, .03, M.black, L / 2, .1, 0, g); for (const s of [-1, 1]) box(.04, .06, .45, head, L / 2 - .02, .5, s * .7, g); box(.04, .06, W - .3, tail, -L / 2, .55, 0, g); }
-    else { for (const s of [-1, 1]) { box(.04, .03, .5, head, L / 2 - .02, .62, s * .62, g); box(.04, .18, .06, head, L / 2 - .02, .38, s * .86, g); } rbox(.05, .28, .8, .03, M.black, L / 2, .12, 0, g); for (const s of [-1, 1]) box(.04, .14, .3, tail, -L / 2, .5, s * .72, g); box(.04, .03, W - .5, tail, -L / 2, .58, 0, g); }
-    if (plate) { const pm = ctexMat(256, 56, (cx, w, h) => { cx.fillStyle = '#f6c90e'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#1d3a8a'; cx.fillRect(0, 0, 26, h); cx.fillStyle = '#111'; cx.font = '700 36px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(plate, 140, 30); });
-      for (const s of [1, -1]) pic(.52, .115, pm, s * (L / 2 + .015), .25, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, g); }
-    for (const s of [-1, 1]) rbox(.12, .1, .2, .03, paint, .95, .62, s * (W / 2 + .06), g); // mirrors
+  // our cars: extruded side profiles so they read as real cars (no brand badges)
+  function profileShape(pts) { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; }
+  function extr(pts, depth, bevel = .06, curve = 6) { const g = new THREE.ExtrudeGeometry(profileShape(pts), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: curve }); g.translate(0, 0, -depth / 2); return g; }
+  function wheel(g, x, z, r, rimM, kind) { const side = z > 0 ? 1 : -1;
+    const t = add(G('tire' + r, () => new THREE.CylinderGeometry(r, r, .27, 32)), R('#151517', .85), x, r, z, g); t.rotation.x = Math.PI / 2;
+    const rim = add(G('rim' + r, () => new THREE.CylinderGeometry(r * .66, r * .66, .275, 32)), R('#1c1d20', .5, .6), x, r, z, g); rim.rotation.x = Math.PI / 2;
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; for (const o of kind === 'q8' ? [-.07, .07] : [0]) { const sp = box(.035, r * .62, .02, rimM, 0, 0, 0, g); sp.position.set(x + Math.sin(a + o) * r * .32, r + Math.cos(a + o) * r * .32, z + side * .14); sp.rotation.z = -(a + o); } }
+    const hub = cyl(r * .14, r * .14, .02, rimM, x, 0, z + side * .14, 16, g); hub.rotation.x = Math.PI / 2; hub.position.y = r;
+    const disc = cyl(r * .5, r * .5, .03, R('#5b5e63', .4, .8), x, 0, z + side * .1, 24, g); disc.rotation.x = Math.PI / 2; disc.position.y = r; }
+  function car(x, z, c, kind, f = 1, plate = '') {
+    const g = grp(x, z, f > 0 ? 0 : Math.PI, groundY + .02);
+    const paint = std('car' + c, { physical: true, smooth: true, color: c, roughness: .22, metalness: .55, clearcoat: 1, clearcoatRoughness: .05 });
+    const glassC = std('carglass', { physical: true, smooth: true, color: '#0b1014', roughness: .03, metalness: .3, clearcoat: 1 });
+    const blk = std('cartrim', { smooth: true, color: '#121316', roughness: .35, metalness: .2 }), chromeM = std('carchrome', { smooth: true, color: '#d9dde1', roughness: .12, metalness: 1 });
+    const head = std('headl', { color: '#fff', emissive: '#e8f1ff', emissiveIntensity: 1.2 }), tail = std('taill', { color: '#300', emissive: '#ff1a1a', emissiveIntensity: 1.6 });
+    const q8 = kind === 'q8', W = q8 ? 1.98 : 1.88, L = q8 ? 5.0 : 4.55, hl = L / 2;
+    // lower body (to the belt line) and the cabin/glasshouse
+    const body = q8 ? [[hl, .3], [hl + .04, .62], [hl - .12, .82], [1.25, .98], [-1.6, 1.02], [-2.3, .98], [-hl, .86], [-hl - .03, .4], [-hl + .1, .3]]
+      : [[hl, .3], [hl + .05, .66], [hl - .1, .86], [1.15, .98], [-1.5, 1.0], [-hl + .1, .98], [-hl, .5], [-hl + .1, .3]];
+    add(extr(body, W - .12, .06), paint, 0, 0, 0, g);
+    const cab = q8 ? [[1.2, .96], [.15, 1.5], [-1.05, 1.52], [-2.2, 1.0]] : [[1.1, .96], [.2, 1.52], [-1.45, 1.55], [-1.95, 1.48], [-2.05, .98]];
+    add(extr(cab, W - .32, .05), glassC, 0, 0, 0, g);
+    const roof = q8 ? [[.18, 1.5], [-1.05, 1.52], [-1.7, 1.33], [-1.62, 1.3], [-1.02, 1.47], [.2, 1.46]] : [[.22, 1.5], [-1.45, 1.53], [-1.95, 1.46], [-1.9, 1.43], [-1.45, 1.49], [.24, 1.46]];
+    add(extr(roof, W - .3, .05), paint, 0, 0, 0, g);
+    for (const s of [-1, 1]) { const zz = s * (W / 2 - .17); for (const [px, py, rz, hh] of q8 ? [[.7, 1.23, .67, .62], [-.42, 1.24, 0, .52], [-1.6, 1.2, -.55, .5]] : [[.65, 1.24, .62, .62], [-.5, 1.25, 0, .55], [-1.75, 1.24, -.1, .55]]) { const p2 = box(.07, hh, .04, s > 0 ? paint : paint, px, py - hh / 2, zz + s * .005, g); p2.rotation.z = rz; }
+      box(L - .9, .06, .02, blk, -.1, .34, s * (W / 2 + .005), g); // sill trim
+      box(q8 ? 3.1 : 2.9, .02, .015, chromeM, -.4, .99, s * (W / 2 - .08), g); // window line
+      for (const wx of [hl - .95, -hl + .95]) { const arch = add(G('arch', () => new THREE.TorusGeometry(.44, .05, 6, 20, Math.PI)), blk, wx, .33, s * (W / 2 - .02), g); }
+      box(.14, .1, .18, paint, .95, 1.02, s * (W / 2 + .05), g); box(.12, .025, .06, blk, .9, .86, s * (W / 2 + .01), g); // mirror + handle
+      box(.12, .025, .015, blk, -.4, .86, s * (W / 2 + .01), g); }
+    if (q8) { // big octagonal single-frame grille, slim headlights, full-width rear light bar
+      const gr = add(G('q8grille', () => extr([[0, -.28], [.32, -.28], [.42, -.12], [.42, .14], [.32, .25], [-.32, .25], [-.42, .14], [-.42, -.12], [-.32, -.28]], .02, .01)), blk, hl + .1, .56, 0, g); gr.rotation.y = Math.PI / 2;
+      const gf = add(G('q8frame', () => { const s = profileShape([[0, -.31], [.34, -.31], [.45, -.13], [.45, .16], [.34, .28], [-.34, .28], [-.45, .16], [-.45, -.13], [-.34, -.31]]); const h = profileShape([[0, -.28], [.32, -.28], [.42, -.12], [.42, .14], [.32, .25], [-.32, .25], [-.42, .14], [-.42, -.12], [-.32, -.28]]); s.holes.push(h); const g2 = new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }); return g2; }), R('#3a3c40', .3, .8), hl + .085, .56, 0, g); gf.rotation.y = Math.PI / 2;
+      for (let k = 0; k < 6; k++) box(.012, .02, .72, chromeM, hl + .11, .38 + k * .08, 0, g);
+      for (const s of [-1, 1]) { box(.05, .07, .42, head, hl - .02, .78, s * .64, g); box(.05, .02, .38, std('drl', { color: '#fff', emissive: '#ffffff', emissiveIntensity: 2 }), hl - .015, .74, s * .64, g); box(.04, .1, .26, blk, hl + .04, .35, s * .75, g); }
+      box(.04, .045, W - .3, tail, -hl - .02, .84, 0, g); for (const s of [-1, 1]) box(.04, .1, .36, tail, -hl - .015, .8, s * .74, g); box(.05, .05, .9, blk, -hl + .02, .78, 0, g);
+      rbox(.5, .04, W - .4, .02, paint, -1.85, 1.31, 0, g); // roof spoiler
+    } else { // split headlights, hexagon grille with bars, light bar at the back
+      const gr = add(G('lkgrille', () => extr([[0, -.2], [.4, -.2], [.5, 0], [.4, .16], [-.4, .16], [-.5, 0], [-.4, -.2]], .02, .01)), blk, hl + .1, .5, 0, g); gr.rotation.y = Math.PI / 2;
+      for (let k = 0; k < 4; k++) box(.012, .018, .84, R('#3a3c40', .3, .8), hl + .115, .38 + k * .075, 0, g);
+      for (const s of [-1, 1]) { box(.05, .025, .5, std('drl', { color: '#fff', emissive: '#ffffff', emissiveIntensity: 2 }), hl - .02, .84, s * .55, g); box(.05, .12, .22, head, hl + .01, .58, s * .7, g); box(.05, .16, .06, std('drl'), hl, .58, s * .85, g); }
+      box(.04, .06, W - .25, tail, -hl - .015, .9, 0, g); for (let k = 0; k < 9; k++) box(.042, .07, .02, blk, -hl - .02, .9, -W / 2 + .2 + k * (W - .4) / 8, g);
+      for (const s of [-1, 1]) box(.08, .04, 2.3, blk, -.3, 1.58, s * (W / 2 - .3), g); // roof rails
+    }
+    if (plate) { const pm = ctexMat(256, 56, (cx, w, h) => { cx.fillStyle = '#f6c90e'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#1d3a8a'; cx.fillRect(0, 0, 26, h); cx.fillStyle = '#fff'; cx.font = '700 14px sans-serif'; cx.fillText('NL', 4, 48); cx.fillStyle = '#111'; cx.font = '700 36px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(plate, 140, 30); });
+      pic(.52, .115, pm, hl + .12, .3, 0, Math.PI / 2, g); pic(.52, .115, pm, -hl - .05, .6, 0, -Math.PI / 2, g); }
+    const rimM = q8 ? std('rimq8', { smooth: true, color: '#c9cdd2', roughness: .2, metalness: 1 }) : std('rimlk', { smooth: true, color: '#2b2d31', roughness: .3, metalness: .8 });
+    const r = q8 ? .38 : .36; for (const wx of [hl - .95, -hl + .95]) for (const s of [-1, 1]) wheel(g, wx, s * (W / 2 - .08), r, rimM, kind);
   }
+  const suv = car;
   // parking bays in front of the door
   for (const x of [-4.2, -1.4, 4.4, 7.2]) flat(.08, 2.2, R('#ece8dc', .6), x, 15.1, groundY + .012);
-  suv(-2.8, 15.1, '#9b0f14', 'q8', 1, 'W-V-01');
-  suv(5.8, 15.1, '#14213d', 'lynk', 1, 'W-V-02');
+  car(-3, 15.05, '#a3111a', 'q8', 1, 'W-V-01');
+  car(5.9, 15.05, '#16264a', 'lynk', 1, 'W-V-02');
   suv(-22, 15.1, '#55606a', 'lynk', 1); suv(26, 17.6, '#d9d6cf', 'lynk', -1); suv(-12, 17.6, '#202226', 'q8', -1);
   const fairyM = ['#ffd9a0', '#ffe6b8', '#ffcf80'].map((c, i) => std('fairy' + i, { color: '#000', emissive: c, emissiveIntensity: 3 }));
   const ornM = [0, 1, 2, 3].map(k => std('orn' + k, { physical: true, color: ['#c1121f', '#ffd166', '#e0e0e0', '#2a9d8f'][k], roughness: .1, metalness: .7, clearcoat: 1 }));
   const starM = std('starM', { color: '#ffd166', emissive: '#ffd166', emissiveIntensity: 2.5 }); G('star', () => new THREE.OctahedronGeometry(.13));
   // trees: trunk + clustered canopy
-  const pineM = ['#1f4a2c', '#24553a', '#2c6141', '#1b4127'].map((c, i) => std('pine' + i, { color: c, roughness: .9 })), roundM = ['#4f7f38', '#5c8c3e', '#6d9a45'].map((c, i) => std('rnd' + i, { color: c, roughness: .9 }));
+  const pineM = ['#1f4a2c', '#24553a', '#2c6141', '#1b4127'].map((c, i) => std('pine' + i, { color: c, roughness: .9, flat: true })), roundM = ['#4f7f38', '#5c8c3e', '#6d9a45'].map((c, i) => std('rnd' + i, { color: c, roughness: .9, flat: true }));
   function tree(x, z, s, kind = 'pine', lights = false) {
     cyl(.09 * s, .14 * s, 1 * s, R('#5a3d28', .95), x, groundY, z, 6);
     if (kind === 'pine') { const m = pick(pineM); for (let k = 0; k < 3; k++) add(G('cone' + k, () => new THREE.ConeGeometry(1.15 - k * .3, 1.5 - k * .15, 7)), m, x, groundY + (1.5 + k * .8) * s, z).scale.setScalar(s);
@@ -415,7 +447,7 @@ export function start(opts) {
       add(G('scr', () => new THREE.PlaneGeometry(.57, .33)), sm.m, 0, 1.08, .016, mg, false); box(.05, .16, .05, M.black, 0, .74, -.03, mg); box(.24, .015, .16, M.black, 0, .74, -.03, mg); }
     box(.44, .02, .14, R('#2b2d31', .5), 0, .745, .17, g); const kb = pic(.42, .12, kbM, 0, .766, .17, 0, g); kb.rotation.x = -Math.PI / 2;
     box(.06, .025, .1, R('#2b2d31', .4), .36, .745, .18, g); box(.24, .004, .2, R('#1f2328', .9), .36, .742, .18, g);
-    clutter(g, x, z, o.divider === false ? 3 : 4 + Math.floor(rnd() * 3));
+    clutter(g, x, z, o.divider === false ? 3 : 5 + Math.floor(rnd() * 3));
     return scr;
   }
   const kbM = ctexMat(256, 80, (c, w, h) => { c.fillStyle = '#e9e9e6'; c.fillRect(0, 0, w, h); for (let r = 0; r < 5; r++) for (let k = 0; k < 15; k++) { c.fillStyle = '#ffffff'; c.fillRect(4 + k * 16.6, 4 + r * 15, 14, 12.5); c.strokeStyle = '#c9c9c4'; c.strokeRect(4 + k * 16.6, 4 + r * 15, 14, 12.5); } });
@@ -542,6 +574,17 @@ export function start(opts) {
   framed(.55, .73, poster('GROEI', '#e76f51', '#ffffff', 'Elke dag een stap'), 6, 1.75, -8.88, 0);
   framed(.7, .5, ctexMat(320, 230, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ddd'; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(20, 40 + i * 30); c.lineTo(300, 40 + i * 30); c.stroke(); } c.strokeStyle = '#e63946'; c.lineWidth = 5; c.beginPath(); [190, 170, 175, 140, 120, 95, 60].forEach((y, i) => c.lineTo(30 + i * 45, y)); c.stroke(); c.fillStyle = '#111'; c.font = '700 20px sans-serif'; c.fillText('Websites live', 20, 26); }), 1.3, 1.85, -8.88, 0);
   { const pb = B; B = 'upper'; const sign = ctexMat(512, 128, (c, w, h) => { c.fillStyle = '#1d1d1f'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2e6c9'; c.font = '600 64px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('W&V  OFFICE', w / 2, h / 2 + 4); }, true); pic(2.4, .6, sign, -5, 2.35, 8.84, Math.PI); B = pb; }
+
+  // W&V details: Instagram wall, portfolio frame, branded mugs on the kitchen counter
+  const insta = ctexMat(320, 420, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#f58529'); g.addColorStop(.5, '#dd2a7b'); g.addColorStop(1, '#8134af'); c.fillStyle = g; c.fillRect(0, 0, w, 54); c.fillStyle = '#fff'; c.font = '600 24px sans-serif'; c.fillText('@wenvwebsites', 16, 36);
+    for (let i = 0; i < 9; i++) { c.fillStyle = ['#d9d2c7', '#262524', '#b9ad9c', '#efebe5', '#6f6b66', '#a3111a', '#16264a', '#2f6b6b', '#e9c46a'][i]; c.fillRect(12 + (i % 3) * 100, 66 + Math.floor(i / 3) * 100, 94, 94); } c.fillStyle = '#efebe5'; c.font = '300 26px Jost, sans-serif'; c.fillText('W&V', 32, 125); });
+  framed(.62, .82, insta, 9.2, 1.75, -8.88, 0);
+  const folio = ctexMat(420, 300, (c, w, h) => { c.fillStyle = '#f4efe6'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1d1f'; c.fillRect(20, 20, w - 40, 170); c.fillStyle = '#e9c46a'; c.beginPath(); c.arc(110, 105, 46, 0, 7); c.fill(); c.strokeStyle = '#efebe5'; c.lineWidth = 6; for (const cx of [190, 290]) { c.beginPath(); c.arc(cx, 130, 34, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(190, 130); c.lineTo(240, 80); c.lineTo(290, 130); c.stroke();
+    c.fillStyle = '#1d1d1f'; c.font = '600 26px Jost, sans-serif'; c.fillText('De Buurt Fietsenmaker', 24, 232); c.fillStyle = '#6f6b66'; c.font = '400 18px sans-serif'; c.fillText('Dongen · gemaakt door W&V Websites', 24, 262); });
+  framed(.8, .57, folio, 4.12, 1.6, 4.6, Math.PI / 2);
+  const mugT = TX.draw(128, 64, (c, w, h) => { c.fillStyle = '#f7f5ef'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1d1f'; c.font = '600 22px Jost, sans-serif'; c.fillText('W&V', 40, 40); });
+  const mugM = new THREE.MeshStandardMaterial({ map: mugT, roughness: .35 });
+  for (let i = 0; i < 5; i++) { const x = 9.8 + i * .13; const m = add(G('mugc', () => new THREE.CylinderGeometry(.045, .04, .1, 20, 1, true)), mugM, x, .94, -8.25); m.rotation.y = -Math.PI / 2 + .3; cyl(.04, .04, .005, R('#f7f5ef', .4), x, .89, -8.25, 16); }
 
   /* north wing */
   plant(-13.3, -10.1, .9, 'snake'); plant(13.3, -10.1, .9, 'snake');
