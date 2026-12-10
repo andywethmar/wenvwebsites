@@ -13,8 +13,11 @@ const WV_SOCIALS = [
 
 function wv_groei(): array
 {
-    $g = wv_lees('groei', []);
-    return $g + ['ads' => '', 'ads_lead' => '', 'ads_contact' => '', 'ga' => '', 'pixel' => '', 'gsc' => '', 'social' => []];
+    $g = wv_lees('groei', []) + ['ads' => '', 'ads_lead' => '', 'ads_contact' => '', 'ga' => '', 'pixel' => '', 'gsc' => '', 'social' => []];
+    // Google Ads-account 807-827-9048, conversieactie "Aanvraag website" (ingesteld 10-12-2026).
+    if ($g['ads'] === '') $g['ads'] = 'AW-18613673094';
+    if ($g['ads_lead'] === '' && $g['ads'] === 'AW-18613673094') $g['ads_lead'] = 'slUHCISk0skdEIa52KtF';
+    return $g;
 }
 
 // Valideert de invoer. Geeft [nieuwe instellingen, fouten].
