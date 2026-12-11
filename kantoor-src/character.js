@@ -85,7 +85,7 @@ export function buildCharacter(a) {
     const rows = []; for (let i = 0; i < T.length - 1; i++) { const A = sub(tr(T[i])), B = sub(tr(T[i + 1])), n = Math.max(1, Math.round((T[i + 1][0] - T[i][0]) / .045)); for (let k = 0; k < n; k++) rows.push(lerpRing(A, B, k / n)); if (i === T.length - 2) rows.push(B); }
     const c2 = mul(top, .55), c1 = mix(top, c2, .5); mb.loft(rows, false, true, (i, j) => (i % 2 && j % 2) ? c2 : (i % 2 || j % 2) ? c1 : top);
   } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
-  mb.color(skin).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
+  mb.color(mul(skin, .93)).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
   const Z = (y, e = .003) => front(y) + e;
   const collar = c => { for (const s of [-1, 1]) mb.color(c).box(.075, .03, .05, s * .047, 1.487, .058, .25, s * -.35, s * .42); };
   if (wear === 'shirt' || wear === 'plaid' || wear === 'uniform') {
@@ -161,7 +161,18 @@ export function buildCharacter(a) {
   /* head */
   const jw = a.jaw || (f ? .9 : 1.03), e0 = a.cheek || 1;
   const HR = [[0, .042 * jw, .072, -.03], [.03, .075 * jw, .09, -.062], [.075, .09 * e0, .097, -.088], [.125, .097, .095, -.102], [.175, .096, .09, -.104], [.215, .085, .072, -.096], [.243, .055, .04, -.065]];
-  on('hd').color(skin).loft(HR.map(r => hring(...r)));
+  // smoother head: spline extra rows between the profile rows, split every ring segment with a slight outward bulge,
+  // and shade in the vertex colours (darker under the jaw, a touch of warmth on the cheeks, stubble as colour instead of a shell)
+  const cr = (p0, p1, p2, p3, t) => .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+  const HRs = []; for (let i = 0; i < HR.length - 1; i++) { const A = HR[Math.max(0, i - 1)], B = HR[i], C = HR[i + 1], D = HR[Math.min(HR.length - 1, i + 2)]; for (let k = 0; k < 3; k++) { const t = k / 3; HRs.push(B.map((_, q) => q === 0 ? B[0] + (C[0] - B[0]) * t : cr(A[q], B[q], C[q], D[q], t))); } } HRs.push(HR[HR.length - 1]);
+  const round = r => { const cz = r.reduce((s, p) => s + p[2], 0) / r.length, o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2; o.push(p, [mx * 1.028, p[1], cz + (mz - cz) * 1.028]); } return o; };
+  const stub = a.beard === 'stubble' ? mix(skin, hair, (a.stub || .42) + .12) : null, blush = mix(skin, f ? '#e2646a' : '#cf6a52', f ? .13 : .07), under = mul(skin, .9);
+  on('hd').color(skin).loft(HRs.map(r => round(hring(...r))), true, true, (i, j) => {
+    const y = (HRs[i][0] + HRs[i + 1][0]) / 2, back = j >= 6 && j <= 13, side = j === 4 || j === 5 || j === 14 || j === 15, cheek = j === 2 || j === 3 || j === 16 || j === 17;
+    if (stub && !back && (y < .088 || (side && y < .13))) return y < .02 ? mul(stub, .9) : stub;
+    if (y < .02) return under;
+    if (cheek && y > .055 && y < .1 && a.beard !== 'full') return blush;
+    return skin; });
   const hs = a.hs || 'short', bald = hs === 'bald';
   for (const s of [-1, 1]) mb.color(mul(skin, .93)).box(.016, .052, .03, s * .101, .124, -.012, 0, s * .3, 0).color(mul(skin, .78)).box(.006, .028, .014, s * .108, .124, -.006, 0, s * .3, 0);
   const ns = a.nose || 1, NT = [0, .152, .0925], NP = [0, .092, .094 + .034 * ns], NL = [-.021 * ns, .084, .092], NR = [.021 * ns, .084, .092], NO = [0, .11, .07];
@@ -169,7 +180,7 @@ export function buildCharacter(a) {
   for (const s of [-1, 1]) { mb.color(brow).box(.041, a.browH || (f ? .008 : .012), .012, s * .041, .1615, .089, 0, s * -.16, s * (a.browTilt ?? -.1));
     mb.color(a.lid || '#2a1b14').box(.035, f ? .008 : .006, .011, s * EX, EY + .0135, .0885, 0, s * -.14, 0);
     if (f) mb.box(.012, .005, .011, s * (EX + .02), EY + .017, .086, 0, s * -.3, s * .5); }
-  const bd = a.beard, bE = bd === 'full' ? .012 : bd === 'stubble' ? .0024 : 0, mz = .0935 + (bE ? bE + .0035 : 0);
+  const bd = a.beard, bE = bd === 'full' ? .012 : 0, mz = .0935 + (bE ? bE + .0035 : 0);
   if (bE) { const bc = bd === 'stubble' ? mix(skin, hair, a.stub || .42) : hair, lo = bd === 'full' ? -.028 : -.005;
     mb.color(bc).loft([hring(lo, (bd === 'full' ? .05 : .043) * jw + bE, .07 + bE, -.02, .03), hring(.03, .075 * jw + bE, .09 + bE, -.03, .042), hring(.068, .0895 * e0 + bE, .0965 + bE, -.03, .045), hring(.087, .0925 + bE, .055, -.03, .04), hring(.128, .0972 + bE * .6, -.02, -.03, .006)]); }
   if (bd === 'moustache' || bd === 'full' || a.tache) { const mc = a.tache || hair; mb.color(mc).box(.072, .02, .02, 0, .072, .099 + bE).box(.03, .018, .018, -.04, .062, .094 + bE, 0, 0, .55).box(.03, .018, .018, .04, .062, .094 + bE, 0, 0, -.55); }
@@ -180,6 +191,7 @@ export function buildCharacter(a) {
   on('eyes').color('#f6f3ec').box(.031, .0215, .008, -EX, 0, 0, 0, .14, 0).box(.031, .0215, .008, EX, 0, 0, 0, -.14, 0);
   mb.color(iris).box(.0155, .0195, .006, -EX + .0015, 0, .0032, 0, .14, 0).box(.0155, .0195, .006, EX - .0015, 0, .0032, 0, -.14, 0);
   mb.color('#101010').box(.007, .009, .006, -EX + .0015, 0, .0042, 0, .14, 0).box(.007, .009, .006, EX - .0015, 0, .0042, 0, -.14, 0);
+  mb.color('#ffffff').box(.0042, .005, .006, -EX + .0052, .0048, .0049, 0, .14, 0).box(.0042, .005, .006, EX + .0022, .0048, .0049, 0, -.14, 0); // catchlight
   on('hd');
 
   /* hair */
