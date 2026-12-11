@@ -2,6 +2,7 @@
 // You enter through the reception (desk, slat wall with the logo); the work floor is on the left, the directors on the right.
 import * as THREE from 'three';
 import { rnd, pick } from './textures.js';
+import { buildFun } from './fun.js';
 
 export function buildWorld(k, M, P1, P2, ctx) {
   const { R, paint, std, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, ctexAlpha, inBucket, dynamic, bake } = k;
@@ -258,5 +259,6 @@ export function buildWorld(k, M, P1, P2, ctx) {
   // a cue appears in the hands of whoever plays pool
   dynamic(() => { for (const s of SPOTS.pool) { const g = grp(s.x, s.z, s.r), q = grp(0, 0, 0, 0, g); rod([.12, .98, -.1], [-.1, 1.0, 1.3], .013, R('#c9a06a', .5), q, 6, .006); rod([.12, .98, -.1], [.075, .984, .18], .0135, R('#2a1c14', .5), q, 6, .0125); g.visible = false; s.prop = g; } });
   const PATROL = ['door', 'lobS', 'lobW', 'ooD', 'ooSE', 's2', 's0', 's2', 'ooSE', 'ooE', 'ooNE', 'ooL', 'lgS', 'lgC', 'lgN', 'lgD', 'cW', 'cG', 'cH', 'hN', 'hM', 'hS', 'lobN', 'lobM', 'lobE', 'lobS', 'door', 'out'];
+  buildFun(k, M, ctx);
   return { WALLS, DESKS, SEATS, SPOTS, NAV: { N, E }, DOORS, PATROL, CUT, WH };
 }
