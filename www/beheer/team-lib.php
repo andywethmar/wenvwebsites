@@ -115,6 +115,29 @@ function wv_team_laatst(array $k): array
     $h = wv_agent_log(); if ($h) $zet('hunter', (int)$h[0]['t']);
     return $uit;
 }
+// Het rooster uit de werkwijze (werkwijze.php): agent => ['07:40', '13:12']. Staat het er niet in dit formaat, dan blijft de lijst leeg.
+function wv_team_rooster(): array
+{
+    $f = __DIR__ . '/werkwijze.php'; $uit = [];
+    $t = is_file($f) ? (require $f) : '';
+    if (!is_string($t) || !preg_match('/^Rooster op werkdagen: (.+?)\.(\s|$)/m', $t, $m)) return $uit;
+    foreach (explode(',', $m[1]) as $d) if (preg_match('/^\s*(\d\d:\d\d) ([A-Za-z]+)\s*$/', $d, $x) && in_array(strtolower($x[2]), WV_KANTOOR_TEAM, true)) $uit[strtolower($x[2])][] = $x[1];
+    return $uit;
+}
+// De eerstvolgende ronde per agent, als tijdstip. Rondes draaien op werkdagen.
+function wv_team_volgende(): array
+{
+    $uit = []; $nu = time();
+    foreach (wv_team_rooster() as $id => $tijden) {
+        sort($tijden);
+        for ($dag = 0; $dag < 8 && !isset($uit[$id]); $dag++) {
+            $d = new DateTime("today +$dag day");
+            if ((int)$d->format('N') > 5) continue;
+            foreach ($tijden as $hm) { $t = (clone $d)->setTime((int)substr($hm, 0, 2), (int)substr($hm, 3, 2))->getTimestamp(); if ($t > $nu) { $uit[$id] = $t; break; } }
+        }
+    }
+    return $uit;
+}
 // Berichten aan deze directeur die nog niet gelezen zijn.
 function wv_team_ongelezen(array $k, string $ikben): int
 {

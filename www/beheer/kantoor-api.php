@@ -75,7 +75,7 @@ foreach ($log as $l) { if (date('Y-m-d', (int)$l['t']) !== $vandaag) break; if (
 $s = wv_stats_overzicht();
 echo json_encode([
     'ok' => true, 'nu' => $nu, 'ik' => kantoor_naam($wie),
-    'feed' => wv_team_feed($k), 'laatst' => (object)wv_team_laatst($k), 'ongelezen' => wv_team_ongelezen($k, kantoor_wie($wie)), 'gelezen' => (int)($k['gelezen'][kantoor_wie($wie) ?: 'beide'] ?? 0),
+    'feed' => wv_team_feed($k), 'laatst' => (object)wv_team_laatst($k), 'volgende' => (object)wv_team_volgende(), 'ongelezen' => wv_team_ongelezen($k, kantoor_wie($wie)), 'gelezen' => (int)($k['gelezen'][kantoor_wie($wie) ?: 'beide'] ?? 0),
     'concepten' => wv_team_concepten($pros), 'keten' => WV_KETEN,
     'kosten' => ['items' => array_slice($ko['items'], -500), 'verrekend' => array_slice($ko['verrekend'], -100), 'saldo' => $saldo, 'zin' => kosten_zin($saldo), 'maand' => $kMaand, 'soorten' => WV_KOSTEN_SOORT, 'ikben' => kantoor_wie($wie)],
     'taken' => array_merge($k['taken'], $auto), 'briefs' => (object)$k['briefs'],

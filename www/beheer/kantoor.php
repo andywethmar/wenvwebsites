@@ -367,7 +367,7 @@ const byId = Object.fromEntries(ROSTER.map(r => [r.id, r])), team = ROSTER.filte
 const smal = matchMedia('(max-width:980px)'), root = document.documentElement;
 let K = null, P = null, geladen = false, sel = null, gsel = 'hunter', tab = 'team', filter = 'alles', periode = 'maand';
 const wacht = new Set(), mSel = new Set();
-let data = { taken: [], briefs: {}, feed: [], laatst: {}, concepten: [], keten: {}, hunter: {}, cijfers: {}, ongelezen: 0, gelezen: 0, kosten: { items: [], verrekend: [], saldo: 0, zin: '', maand: 0, soorten: {}, ikben: '' } };
+let data = { taken: [], briefs: {}, feed: [], laatst: {}, volgende: {}, concepten: [], keten: {}, hunter: {}, cijfers: {}, ongelezen: 0, gelezen: 0, kosten: { items: [], verrekend: [], saldo: 0, zin: '', maand: 0, soorten: {}, ikben: '' } };
 
 // ---------- klein gereedschap ----------
 const p2 = n => String(n).padStart(2, '0');
@@ -432,7 +432,8 @@ const taakLi = t => { const r = byId[t.wie] || { color: '#888' };
 const feedLi = f => { const r = byId[f.wie], mij = voorMij(f);
   return `<li class="s-${f.soort}${mij ? ' mij' : ''}"><time>${uur(f.t)}</time><div><i class="dot" style="background:${r ? r.color : 'var(--dim)'}"></i><b>${esc(naam(f.wie))}</b>${f.soort === 'bericht' ? ` <span class="aan">aan ${esc(f.aan === ikben() ? 'jou' : naam(f.aan))}</span>` : ''}${mij && f.t > data.gelezen ? '<em class="nw">nieuw</em>' : ''}<p>${esc(f.txt)}</p></div></li>`; };
 const feedHTML = l => { let dag = '', h = ''; for (const f of l) { const d = dagKop(f.t); if (d !== dag) { dag = d; h += `<li class="dag">${d}</li>`; } h += feedLi(f); } return h; };
-const rondeTekst = id => data.laatst[id] ? `${naam(id)} leest nieuwe taken aan het begin van de volgende ronde. Laatst zelf actief: ${geleden(data.laatst[id])}.` : `${naam(id)} heeft nog geen eigen ronde gedraaid. Een taak blijft op het bord staan tot die er is.`;
+const straks = t => { const d = new Date(t * 1000), n = new Date(); return (zelfdeDag(d, n) ? 'vandaag' : zelfdeDag(d, new Date(n.getTime() + 864e5)) ? 'morgen' : ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][d.getDay()]) + ' om ' + uur(t); };
+const rondeTekst = id => (data.volgende?.[id] ? `${naam(id)} leest nieuwe taken bij de volgende ronde: ${straks(data.volgende[id])}.` : data.laatst[id] ? `${naam(id)} leest nieuwe taken aan het begin van de volgende ronde.` : `${naam(id)} heeft nog geen eigen ronde gedraaid. Een taak blijft op het bord staan tot die er is.`) + (data.laatst[id] ? ` Laatst zelf actief: ${geleden(data.laatst[id])}.` : '');
 function renderKaart(nieuw) {
   if (!sel) return; const r = byId[sel], a = P && P.byId(sel);
   $('#knu').hidden = !a; if (a) { $('#knu').style.setProperty('--st', ST(a)); $('#kstat').textContent = P.status(a); }
@@ -455,7 +456,7 @@ async function geef(id, txt) {
     const nieuw = data.taken.find(t => !voor.has(t.id) && t.wie === id);
     if (P && nieuw && !K.paused) { const klaar = () => { if (wacht.delete(nieuw.id)) { zetTaken(); render(); } };
       wacht.add(nieuw.id); zetTaken(); render(); P.deliver(id, txt, klaar); setTimeout(klaar, 30000); }
-    meld(data.laatst[id] ? `Staat bij ${r.name}. ${r.name} leest het aan het begin van de volgende ronde.` : `Staat bij ${r.name} op het bord. ${r.name} heeft nog geen eigen ronde gedraaid.`);
+    meld(data.volgende?.[id] ? `Staat bij ${r.name}. ${r.name} leest het ${straks(data.volgende[id])}.` : data.laatst[id] ? `Staat bij ${r.name}. ${r.name} leest het aan het begin van de volgende ronde.` : `Staat bij ${r.name} op het bord. ${r.name} heeft nog geen eigen ronde gedraaid.`);
     return true;
   } catch (e) { meld('Opslaan lukte niet. Probeer het nog eens.', true); return false; }
 }
