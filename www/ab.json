@@ -1,0 +1,8 @@
+{
+  "uitleg": "A/B-test voor de homepage. actief=true zet de test aan. id: 1-10 kleine letters/cijfers. varianten: hoofdletters A, B (C). Per variant de teksten die vervangen worden, per data-i-sleutel uit index.html (bijv. hh = de kop). A leeg = de huidige tekst (controle). Tellingen in hunter-api.php?a=stats onder act: ab_<id>_<v> (bezoekers) en abc_<id>_<v> (aanvragen).",
+  "actief": false,
+  "id": "",
+  "start": "",
+  "hypothese": "",
+  "varianten": {"A": {}, "B": {}}
+}

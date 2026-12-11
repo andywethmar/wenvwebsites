@@ -6,6 +6,7 @@
 //   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail)
 //   ?k=SLEUTEL&a=ronde&gezocht=..&bekeken=..&gevonden=..&gemaild=..&notitie=..   -> samenvatting van een ronde
 //   ?k=SLEUTEL&a=log&soort=notitie|fout&tekst=..                                  -> losse activiteit
+//   ?k=SLEUTEL&a=stats                                                            -> bezoekersstatistieken + trechter (JSON, alleen lezen)
 //   ?k=SLEUTEL&a=aanvul&bedrijf=..&veld=bericht|notitie|reden&deel=1&tekst=..     -> lange tekst in stukjes
 //       (WebFetch kan alleen korte GET-adressen; deel=1 begint, deel=2,3,.. plakken eraan vast. Bij bericht mag
 //        deel=1 ook onderwerp=.. en mail=.. bevatten. Spaties en nieuwe regels aan het begin en eind blijven staan.)
@@ -76,6 +77,19 @@ if ($a === 'aanvul') {
     unset($p);
     wv_schrijf('prospects', $alle);
     echo "OK aangevuld ($veld, deel $deel)\n"; exit;
+}
+if ($a === 'stats') {
+    // Alleen lezen, voor de analytics- en SEO-agent: bezoekers, bronnen, acties, A/B-tellingen en de prospect-trechter.
+    require __DIR__ . '/stats-lib.php';
+    header('Content-Type: application/json; charset=utf-8');
+    $o = wv_stats_overzicht();
+    foreach (['vandaag', 'week', 'maand'] as $p) { foreach (['pag', 'bron'] as $x) $o[$p][$x] = array_slice($o[$p][$x], 0, 25, true); }
+    $gisteren = wv_stats_dagen(2); $o['gisteren'] = wv_stats_samen([reset($gisteren)]);
+    $tr = [];
+    foreach (wv_prospects() as $p) { $st = (string)($p['status'] ?? ''); $tr[$st] = ($tr[$st] ?? 0) + 1; }
+    $o['prospects'] = $tr;
+    echo json_encode(['ok' => true, 'site' => 'wenvwebsites.nl'] + $o, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit;
 }
 if ($a === 'log') {
     $tekst = wv_crm_schoon($in['tekst'] ?? '', 400);

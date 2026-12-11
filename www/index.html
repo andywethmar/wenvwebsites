@@ -747,7 +747,7 @@ const A=[
 ];
 function render(){
   const D=T[L];document.documentElement.lang=L;document.title=D.title;
-  $$("[data-i]").forEach(e=>e.innerHTML=D[e.dataset.i]);
+  $$("[data-i]").forEach(e=>e.innerHTML=D[e.dataset.i]);abToepassen();
   $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
   const RV=(T.nl.reviews||[]).filter(r=>r&&r[0]&&r[3]),AVG=RV.length?RV.reduce((a,r)=>a+Math.min(5,Math.max(1,+r[2]||5)),0)/RV.length:0,AVS=AVG?AVG.toFixed(1).replace(".",L==="nl"?",":"."):"";
   $("#fam").innerHTML=(AVG?`<span class="on"><b class="ubs">★</b>${AVS} ${D.rv_top}</span>`:"")+D.ub.map(t=>`<span class="on"><b class="ubd"></b>${t}</span>`).join("");
@@ -851,7 +851,7 @@ $("#form").addEventListener("submit",async e=>{e.preventDefault();const D=T[L],b
   try{const r=await fetch("contact.php",{method:"POST",body:fd,credentials:"same-origin"});const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){$("#okmsg").textContent=D.f8;$("#ok").classList.add("sent");$("#ok").style.display="block";
       $("#form").querySelectorAll("input:not([type=file]),textarea").forEach(i=>i.value="");files.forEach(x=>x.url&&URL.revokeObjectURL(x.url));files=[];drawFiles();
-      try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"aanvraag_verstuurd"})}catch(x){}wvTrack("aanvraag");}
+      try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"aanvraag_verstuurd"})}catch(x){}wvTrack("aanvraag");if(AB)wvTrack("abc_"+AB.id+"_"+AB.v);}
     else showBrief(D,j.fout==="groot"||j.fout==="aantal"?D.f_big:D.f_err)}
   catch(err){showBrief(D,D.f_err)}
   finally{b.disabled=false;b.textContent=lbl;$("#ok").scrollIntoView({behavior:"smooth",block:"nearest"})}});
@@ -925,6 +925,14 @@ els.forEach(e=>io.observe(e));
 setTimeout(()=>els.forEach(e=>e.classList.add('in')),6000);
 })();
 
+// A/B-test: de varianten staan in /ab.json (beheerd door de analytics-agent). Alleen Nederlandse teksten.
+var AB=null;
+function abToepassen(){try{if(!AB||typeof L==="undefined"||L!=="nl")return;for(const k in AB.o)document.querySelectorAll('[data-i="'+k+'"]').forEach(e=>e.innerHTML=AB.o[k])}catch(x){}}
+(async()=>{try{const r=await fetch("/ab.json",{cache:"no-store"});if(!r.ok)return;const c=await r.json();
+  if(!c||!c.actief||!/^[a-z0-9]{1,10}$/.test(c.id||"")||!c.varianten)return;const ks=Object.keys(c.varianten).filter(k=>/^[A-Z]$/.test(k));if(ks.length<2)return;
+  let v;try{v=localStorage.getItem("wvab_"+c.id)}catch(x){}
+  if(!ks.includes(v)){v=ks[Math.floor(Math.random()*ks.length)];try{localStorage.setItem("wvab_"+c.id,v)}catch(x){}}
+  AB={id:c.id,v,o:c.varianten[v]||{}};abToepassen();wvTrack("ab_"+c.id+"_"+v)}catch(x){}})();
 // Bezoekersstatistieken: zonder cookies, alleen tellingen (zie stats.php en Beheer > Statistieken).
 function wvTrack(ev){try{if(ev&&window.wvConv)window.wvConv(ev)}catch(x){}try{if(!/^https?:$/.test(location.protocol)||!navigator.sendBeacon)return;
   const q=new URLSearchParams(location.search),pg=(location.hash.slice(1).split(/[?&]/)[0]||"home").slice(0,30);
