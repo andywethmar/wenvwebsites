@@ -149,15 +149,15 @@ const BRIEF = {
   noor: 'Projectleider en eindcontrole. Stap 4 van de concept-keten: keurt elk concept van Sanne goed of stuurt het met feedback terug (feiten, spelling, toon, foto’s, kleuren, links). Leidt elke vrijdag het teamoverleg en stelt Andy verbeteringen voor.',
   hunter: 'Sales en prospectie. Stap 1 en 5 van de concept-keten: zoekt elke werkdag bedrijven rond Vinkeveen (Andy) en Dongen (Alex), kiest de sterkste voor een concept en maakt daarna de mail met het goedgekeurde voorbeeld. Kort, vriendelijk, alleen gecontroleerde feiten.',
   sanne: 'Design. Stap 3 van de concept-keten: bouwt de conceptwebsite op basis van de feiten van Bram, met de eigen foto’s en kleuren van het bedrijf (anders passende rechtenvrije foto’s). Verwerkt de feedback van Noor. Nooit verzonnen reviews of gegevens.',
-  daan: 'Bouwt de sites: responsive pagina’s, formulieren en koppelingen. Nu de Van Doorn Schreuder Infra-site met een zakelijk en particulier deel.',
-  sem: 'Houdt alles online: TransIP-hosting, domeinen, SSL, e-mail (info@wenvwebsites.nl) en de automatische updates via GitHub.',
-  lotte: 'Eerste aanspreekpunt na livegang: vragen, wijzigingen en onboarding. Pakt nieuwe aanvragen en reacties op.',
+  daan: 'Frontend. Controleert elke maandag alle pagina’s en de nieuwste concepten technisch: fouten, mobiel, links, gewicht. Bouwt de site verder af zodra een klant ja zegt op een concept.',
+  sem: 'Hosting. Controleert elke maandag of site, portaal, sitemap en de automatische updates via GitHub werken, en telt afleverproblemen van de mail. Meldt wat Andy bij TransIP moet regelen.',
+  lotte: 'Klantenservice. Zet elke werkdag voor elke reactie van een ondernemer en elke nieuwe aanvraag een conceptantwoord klaar in Gmail; Andy of Alex verstuurt. Deelt in het teamoverleg welke vragen en bezwaren terugkomen.',
   mila: 'SEO en teksten. Bekijkt elke dag wenvwebsites.nl en voert kleine verbeteringen door: titels, beschrijvingen, interne links, landingspagina’s en blog. Stemt af met Iris (cijfers) en geeft Hunter en Sanne tekstadvies via het teamoverleg.',
   fenna: 'Beheert de socials als @wenvwebsites: Instagram is live, Facebook, LinkedIn en TikTok volgen.',
   iris: 'Analytics. Maakt elke ochtend een snapshot met dashboard en KPI’s (bezoekers, bronnen, Google Ads, aanvragen, de mailcampagne en de concept-keten), geeft feedback en stuurt A/B-tests op de homepage. Deelt in het teamoverleg wat werkt.',
   bram: 'Factcheck en test. Stap 2 van de concept-keten: controleert of het bedrijf nog bestaat en of naam, adres, telefoon en openingstijden kloppen, en levert feiten, foto’s en kleuren aan Sanne. Test sites op telefoon, tablet, formulieren en snelheid.',
   bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
-  sophie: 'Executive assistant van Andy en Alex: houdt agenda en afspraken bij, zoekt dingen uit en houdt de kosten bij, zodat duidelijk is wie wat betaald heeft en hoe het verdeeld wordt.'};
+  sophie: 'Executive assistant van Andy en Alex. Stuurt elke ochtend om 09:12 één mail met de updates van gisteren, wat op jullie wacht, dashboard-snapshots, kosten, gemaakte video’s en posts, en de planning van vandaag.'};
 const SNEL = {
   noor: ['Eindcontrole van een concept', 'Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
   sanne: ['De Buurt Fietsenmaker in het portfolio', 'Startpagina Van Doorn Schreuder'], daan: ['Zakelijk/particulier startpagina bouwen', 'wenvwebsites.nl sneller maken'],
