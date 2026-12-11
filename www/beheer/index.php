@@ -548,6 +548,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 .keten li.heeft{color:var(--ink)}.keten li.jij{background:color-mix(in srgb,var(--acc) 16%,var(--s1));box-shadow:inset 0 0 0 1px var(--acc)}
 @media(max-width:1100px){.m12{grid-column:span 12}.doen{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.doen{grid-template-columns:repeat(2,minmax(0,1fr))}.doen a:last-child:nth-child(odd){grid-column:1/-1}.doen a{padding:.8rem .9rem}.keten{grid-template-columns:repeat(3,minmax(0,1fr))}.pkp{flex-wrap:wrap;row-gap:.45rem}}
+@media(max-width:380px){.w3{grid-column:span 6}}@media(max-width:330px){.w3{grid-column:span 12}}
 @media(display-mode:standalone){.alsapp{display:none}}
 </style></head><body>
 <?php if (!$wie): ?>

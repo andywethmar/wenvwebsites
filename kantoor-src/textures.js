@@ -127,7 +127,7 @@ export function asphalt(size = 3) {
 }
 export function grass(size = 4) {
   const N = 512, c = canvas(N, N), h = canvas(N, N);
-  noiseFill(c.getContext('2d'), N, N, 32, 5, (v, x, y) => { const n = hash(x, y, 7777) * .25; return [40 + v * 40 + n * 30, 70 + v * 55 + n * 40, 30 + v * 25]; });
+  noiseFill(c.getContext('2d'), N, N, 32, 5, (v, x, y) => { const n = hash(x, y, 7777) * .25; return [38 + v * 34 + n * 16, 72 + v * 46 + n * 22, 30 + v * 22]; });
   noiseFill(h.getContext('2d'), N, N, 128, 2, v => { const g = v * 255; return [g, g, g]; });
   return set(c, h, null, 2, size);
 }

@@ -58,6 +58,7 @@ export function makeMaterials(k) {
     klinker: std('klinker', { color: '#ffffff', roughness: .85, ns: .8 }, TX.klinkers(1.4)),
     asphalt: std('asphalt', { color: '#ffffff', roughness: .9, ns: .2 }, TX.asphalt(4)),
     grass: std('grass', { color: '#ffffff', roughness: 1 }, TX.grass(5)),
+    lawn: std('lawn', { color: '#ffffff', roughness: 1, vertexColors: true }, TX.grass(5)),
     foliage: std('foliage', { color: '#ffffff', roughness: .95 }, { map: TX.foliageTex(), size: 1.2 }),
     water: std('water', { physical: true, color: '#1d3b48', roughness: .06, metalness: .1, envMapIntensity: 1.3, clearcoat: 1 }),
     // plain finishes (vertex colour tokens)

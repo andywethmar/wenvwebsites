@@ -11,9 +11,9 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/jost.css">
-<link rel="preload" href="kantoor/kantoor.js?v=2026121102" as="script">
+<link rel="preload" href="kantoor/kantoor.js?v=2026121103" as="script">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live office","url":"https://wenvwebsites.nl/live-office.html","inLanguage":"nl","description":"Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.","primaryImageOfPage":"https://wenvwebsites.nl/kantoor/og-live-office.jpg","isPartOf":{"@type":"WebSite","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"about":{"@type":"ProfessionalService","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://wenvwebsites.nl/"},{"@type":"ListItem","position":2,"name":"Live office","item":"https://wenvwebsites.nl/live-office.html"}]}}</script>
-<link rel="stylesheet" href="kantoor/kantoor.css?v=2026121102">
+<link rel="stylesheet" href="kantoor/kantoor.css?v=2026121103">
 <style>
 :root{--bg:#ffffff;--ink:#111111;--mute:#6f6b66;--line:#dcd8d2;--stone:#efebe5;--char:#262524;--plaat:rgba(17,17,17,.9);--font:'Jost','Helvetica Neue',Arial,sans-serif;--kop:72px}
 *{box-sizing:border-box;min-width:0}
@@ -224,7 +224,7 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   <div id="aiklaar" hidden><h2>Bedankt, je bericht is verstuurd</h2><p>Andy of Alex neemt contact met je op.</p><button type="button" class="knop" id="aiterug">Terug naar het kantoor</button></div>
 </div></dialog>
 
-<script src="kantoor/kantoor.js?v=2026121102"></script>
+<script src="kantoor/kantoor.js?v=2026121103"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -269,6 +269,8 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
       hints++; const h = $('#zoomhint'); h.textContent = `Zoomen? Houd ${mac ? 'Cmd' : 'Ctrl'} ingedrukt en scroll, of gebruik plus en min.`; h.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { h.hidden = true; }, 1900); } }); }
   catch (e) { $('#laden').textContent = 'Je browser kan het 3D-kantoor helaas niet tonen.'; stage.dataset.view = 'fout'; return; }
   $('#laden').remove(); if (stage.dataset.view === 'laden') stage.dataset.view = 'overview';
+  // out of sight, the office stands still: no drawing while the visitor reads on further down the page
+  if (K.pause && 'IntersectionObserver' in window) new IntersectionObserver(es => K.pause(!es[0].isIntersecting)).observe(stage);
   const P = K.P, naar = () => stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
   function plek() { $('#plek').textContent = weer && weer !== 'Vinkeveen' ? weer.replace(' · ', ', ') : 'Live vanuit Vinkeveen'; }
   const tijd = (() => { try { const f = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' }); return () => f.format(new Date()); } catch (e) { return () => new Date().toTimeString().slice(0, 5); } })();

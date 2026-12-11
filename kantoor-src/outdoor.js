@@ -6,7 +6,13 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   const { R, paint, std, box, cbox, cyl, cylS, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, inBucket, loft, ring8, extr } = k;
   const { EX, XMAS, plight } = ctx, PI = Math.PI, gY = -.3;
   /* ---------- ground, street, canal ---------- */
-  box(130, .2, 96, M.grass, 0, gY - .2, -6).castShadow = false;
+  box(130, .2, 96, M.grass, 0, gY - .26, -6).castShadow = false;
+  { // the lawn itself: one sheet whose tone drifts slowly from patch to patch, like real grass
+    const hsh = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };
+    const vn = (px, pz) => { const xi = Math.floor(px), zi = Math.floor(pz), fx = px - xi, fz = pz - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz); return (hsh(xi, zi) * (1 - sx) + hsh(xi + 1, zi) * sx) * (1 - sz) + (hsh(xi, zi + 1) * (1 - sx) + hsh(xi + 1, zi + 1) * sx) * sz; };
+    const lg = new THREE.PlaneGeometry(130, 96, 86, 64); lg.rotateX(-PI / 2); const lp = lg.attributes.position, col = new Float32Array(lp.count * 3);
+    for (let i = 0; i < lp.count; i++) { const px = lp.getX(i), pz = lp.getZ(i), a = vn(px / 13 + 7, pz / 13 + 3), b = vn(px / 4.5, pz / 4.5), t = .82 + (a - .5) * .34 + (b - .5) * .12, dry = (vn(px / 21 + 40, pz / 21) - .5) * .12; col[i * 3] = t * (1 + dry); col[i * 3 + 1] = t; col[i * 3 + 2] = t * (1 - dry * .8); }
+    lg.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(lg, M.lawn, 0, gY, -6).castShadow = false; }
   box(28.6, .3, 26.6, M.concrete, 0, gY, -4);
   box(84, .02, 2.8, M.klinker, 0, gY, 12.3).castShadow = false; box(5.0, .025, 2.4, M.concrete, EX, gY, 10.1).castShadow = false;
   { const r = extr('ramp', [[0, 0], [1.2, gY + .025], [0, gY + .025]], 3.0, M.concrete, EX, 0, 9.3); r.rotation.y = -PI / 2; for (const s of [-1, 1]) box(.06, .05, 1.2, M.alu, EX + s * 1.5, gY + .02, 9.9); }
@@ -39,48 +45,79 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     for (let q = 0; q < 5; q++) { const a = q / 5 * PI * 2; for (const o of [-.08, .08]) { const sp = box(.036, r * .62, .02, rimM, 0, 0, 0, g); sp.position.set(x + Math.sin(a + o) * r * .33, r + Math.cos(a + o) * r * .33, z + side * .14); sp.rotation.z = -(a + o); }
       if (accent) { const ac = box(.05, r * .22, .022, accent, 0, 0, 0, g); ac.position.set(x + Math.sin(a) * r * .5, r + Math.cos(a) * r * .5, z + side * .142); ac.rotation.z = -a; } }
     const hub = cyl(r * .15, r * .15, .02, rimM, x, 0, z + side * .14, 10, g); hub.rotation.x = PI / 2; hub.position.y = r; }
-  // body and cabin are lofted through cross-sections, so the nose tapers and the windows lean in like on a real car
-  const ringB = (x, w, yb, yt) => [[x, yb, -w * .86], [x, yb + .13, -w], [x, yt - .11, -w], [x, yt, -w * .9], [x, yt, w * .9], [x, yt - .11, w], [x, yb + .13, w], [x, yb, w * .86]];
+  // Car bodies are smooth skins through cross-sections, sharp only where a real car has a crease (bonnet edge, roof edge).
+  function skinGeo(st, closed = true) {
+    const n = st[0].length, pos = [], idx = [], m = closed ? n : n - 1; for (const r of st) for (const q of r) pos.push(q[0], q[1], q[2]);
+    for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < m; j++) { const a = i * n + j, b = i * n + (j + 1) % n; idx.push(a, b, a + n, b, b + n, a + n); }
+    if (closed) for (const i of [0, st.length - 1]) { const ci = pos.length / 3, c = [0, 0, 0]; for (const q of st[i]) { c[0] += q[0] / n; c[1] += q[1] / n; c[2] += q[2] / n; } pos.push(...c); for (let j = 0; j < n; j++) i ? idx.push(ci, i * n + j, i * n + (j + 1) % n) : idx.push(ci, (j + 1) % n, j); }
+    // faces look away from the middle of the car
+    let out = 0; const P = i => [pos[i * 3], pos[i * 3 + 1] - .9, pos[i * 3 + 2]];
+    for (let i = 0; i < idx.length; i += 3) { const A = P(idx[i]), B = P(idx[i + 1]), C = P(idx[i + 2]), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      out += (u[1] * v[2] - u[2] * v[1]) * (A[0] + B[0] + C[0]) * .12 + (u[2] * v[0] - u[0] * v[2]) * (A[1] + B[1] + C[1]) + (u[0] * v[1] - u[1] * v[0]) * (A[2] + B[2] + C[2]); }
+    if (out < 0) for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+  const mirror = (x, half) => { const r = half.map(([z, y]) => [x, y, z]); for (let i = half.length - 2; i > 0; i--) r.push([x, half[i][1], -half[i][0]]); return r; };
+  // lower body: [x, half width, underside, shoulder height, crown of the bonnet]
+  const bodyRing = ([x, hw, yb, ys, cr]) => { const h = ys - yb; return mirror(x, [[0, yb], [hw * .8, yb], [hw * .94, yb + .045], [hw * .99, yb + .15], [hw, yb + h * .45], [hw * .997, yb + h * .7], [hw * .997, yb + h * .7], [hw * .968, ys - .05], [hw * .95, ys - .008], [hw * .95, ys - .008], [hw * .9, ys + cr * .3], [hw * .55, ys + cr * .85], [0, ys + cr]]); };
+  // cabin: [x, half width at the belt, belt height, half width at the roof, roof height, crown]. The side from belt (t=0) to roof edge (t=1):
+  const cabPts = ([, wb, yb, wt, yt]) => [[wb, yb], [(wb + wt) / 2 + .028, yb + (yt - yb) * .52], [wt + .03, yt - Math.min(.075, (yt - yb) * .5)], [wt, yt - Math.min(.02, (yt - yb) * .2)]];
+  const cabSide = (c, t) => { const Q = cabPts(c), [i, f] = t < .5 ? [0, t / .5] : t < .9 ? [1, (t - .5) / .4] : [2, (t - .9) / .1]; return [Q[i][0] + (Q[i + 1][0] - Q[i][0]) * f, Q[i][1] + (Q[i + 1][1] - Q[i][1]) * f]; };
+  const cabRing = c => { const Q = cabPts(c), [x, wb, yb, wt, yt, cr] = c; return mirror(x, [[0, yb - .05], [wb - .03, yb - .05], Q[0], Q[1], Q[2], Q[3], Q[3], [wt * .62, yt + cr * .8], [0, yt + cr]]); };
+  const cabAt = (C, x) => { let i = 0; while (i < C.length - 2 && C[i + 1][0] < x) i++; const f = Math.min(1, Math.max(0, (x - C[i][0]) / (C[i + 1][0] - C[i][0]))); return C[i].map((v, k) => v + (C[i + 1][k] - v) * f); };
+  const SPEC = {
+    // big coupé-SUV: long bonnet, wide shoulders over large wheels, a roof that runs into a fast tail with a broad rear pillar
+    coupe: { L: 4.99, w: 1.0, r: .41, fa: 1.56, ra: -1.44, top: [2, 6], pillar: [-1.2, -1.84],
+      B: [[-2.495, .72, .5, .96, 0], [-2.47, .85, .38, 1.07, .006], [-2.4, .92, .31, 1.115, .01], [-2.4, .92, .31, 1.115, .01], [-2.15, .972, .27, 1.135, .014], [-1.44, 1.0, .25, 1.15, .018], [-.7, .972, .24, 1.14, .02], [0, .965, .24, 1.13, .02],
+        [.7, .972, .24, 1.122, .028], [1.04, .985, .24, 1.115, .04], [1.56, 1.0, .25, 1.085, .045], [2.05, .975, .27, 1.05, .04], [2.33, .93, .31, 1.02, .028], [2.44, .87, .35, .995, .016], [2.44, .87, .35, .995, .016], [2.475, .82, .4, .97, .006], [2.495, .76, .46, .92, 0]],   // a station given twice is a crease: the bonnet edge
+      C: [[-2.38, .84, 1.118, .78, 1.128, 0], [-2.12, .86, 1.132, .68, 1.33, .006], [-1.84, .875, 1.142, .6, 1.535, .012], [-1.5, .89, 1.15, .62, 1.598, .018], [-.9, .895, 1.142, .64, 1.652, .024], [-.15, .89, 1.13, .64, 1.672, .025], [.3, .885, 1.125, .635, 1.625, .02], [.72, .875, 1.12, .7, 1.4, .01], [1.04, .86, 1.115, .8, 1.128, 0]] },
+    // compact crossover: shorter and more upright, with a steeper tailgate
+    cross: { L: 4.54, w: .93, r: .36, fa: 1.42, ra: -1.31, top: [2, 6], pillar: [-1.5, -1.86],
+      B: [[-2.27, .68, .5, 1.0, 0], [-2.24, .8, .38, 1.09, .008], [-2.14, .88, .31, 1.135, .012], [-1.8, .92, .27, 1.13, .016], [-1.31, .93, .25, 1.11, .02], [-.5, .915, .24, 1.09, .02], [.3, .915, .24, 1.08, .025],
+        [.95, .92, .24, 1.068, .04], [1.42, .93, .25, 1.045, .045], [1.85, .9, .27, 1.01, .04], [2.1, .84, .31, .96, .03], [2.225, .76, .38, .9, .014], [2.27, .62, .5, .81, 0]],
+      C: [[-2.13, .78, 1.13, .73, 1.145, 0], [-1.98, .8, 1.125, .66, 1.36, .008], [-1.78, .81, 1.12, .6, 1.565, .015], [-1.5, .82, 1.115, .6, 1.6, .02], [-.95, .83, 1.1, .61, 1.64, .025], [-.3, .83, 1.085, .61, 1.655, .025], [.25, .825, 1.075, .6, 1.6, .02], [.65, .815, 1.07, .66, 1.36, .01], [.95, .8, 1.065, .74, 1.08, 0]] } };
   const seam = std('carseam', { color: '#0b0c0e', roughness: .6 });
   function car(x, z, ry, o = {}) {
-    const coupe = o.kind === 'coupe', g = grp(x, z, ry, gY + .02), K = o.kind || 'cross';
-    const L = coupe ? 4.98 : 4.54, hl = L / 2, w = coupe ? .99 : .93, r = coupe ? .4 : .36, fa = coupe ? 1.6 : 1.45, ra = coupe ? -1.42 : -1.3;
-    const paintM = std('car' + o.c + (o.matte ? 'm' : ''), o.matte ? { physical: true, color: o.c, roughness: .5, metalness: .3, clearcoat: .15, clearcoatRoughness: .6 } : { physical: true, color: o.c, roughness: .2, metalness: .6, clearcoat: 1, clearcoatRoughness: .05 });
-    // lower body: [x, half width, underside, top]
-    const B = coupe ? [[-hl, .76, .46, .95], [-hl + .1, .92, .31, 1.03], [-hl + .6, .98, .25, 1.07], [-.8, w, .23, 1.06], [.6, w, .23, 1.03], [1.35, .98, .24, 1.0], [hl - .45, .95, .26, .93], [hl - .1, .88, .31, .83], [hl, .72, .42, .72]]
-      : [[-hl, .78, .46, 1.0], [-hl + .08, .9, .31, 1.08], [-hl + .5, w, .25, 1.09], [-.7, w, .24, 1.08], [.55, w, .24, 1.05], [1.2, .92, .25, 1.02], [hl - .4, .9, .27, .96], [hl - .08, .84, .32, .88], [hl, .7, .43, .76]];
-    loft('carB' + K, B.map(q => ringB(...q)), paintM, 0, 0, 0, g);
-    // cabin: [x, half width at the belt, belt height, half width at the roof, roof height]
-    const C = coupe ? [[-2.26, .8, 1.04, .76, 1.07], [-1.42, .9, 1.06, .64, 1.5], [-.4, .92, 1.05, .7, 1.67], [.42, .92, 1.03, .68, 1.66], [1.34, .88, 1.0, .84, 1.03]]
-      : [[-2.1, .84, 1.08, .8, 1.12], [-1.8, .88, 1.08, .7, 1.6], [-.3, .9, 1.07, .72, 1.67], [.46, .9, 1.05, .7, 1.63], [1.22, .86, 1.02, .82, 1.05]];
-    loft('carC' + K, C.map(([px, wb, yb, wt, yt]) => [[px, yb, -wb], [px, yt, -wt], [px, yt, wt], [px, yb, wb]]), glassC, 0, 0, 0, g);
-    loft('carR' + K, [C[1], C[2], C[3]].map(([px, , , wt, yt]) => [[px, yt - .012, -wt - .014], [px, yt + .022, -wt + .04], [px, yt + .022, wt - .04], [px, yt - .012, wt + .014]]), o.roof || paintM, 0, 0, 0, g);
-    for (const s of [-1, 1]) { // pillars, mirrors, handles, sills, arches
-      beam([C[4][0], C[4][2], s * C[4][1]], [C[3][0], C[3][4], s * C[3][3]], .075, .075, paintM, g); beam([C[0][0], C[0][2], s * C[0][1]], [C[1][0], C[1][4], s * C[1][3]], coupe ? .13 : .1, .08, paintM, g);
-      beam([C[2][0] - .25, C[2][2], s * C[2][1]], [C[2][0] - .25, C[2][4], s * C[2][3]], .09, .03, blk, g);
-      if (!coupe) beam([C[1][0] + .1, C[1][4] + .05, s * (C[1][3] - .06)], [C[3][0] - .1, C[3][4] + .055, s * (C[3][3] - .06)], .035, .03, blk, g); // roof rails
-      cbox(.11, .09, .17, .025, o.mirror || paintM, C[4][0] - .12, C[4][2] + .06, s * (w + .06), g);
-      for (const hx of [.28, -.62]) box(.13, .026, .018, o.clad ? blk : paintM, hx, B[3][3] - .13, s * (w + .006), g);
-      for (const sx of [C[4][0] - .28, C[2][0] - .25, C[1][0] + .12]) box(.009, .58, .006, seam, sx, .4, s * (w + .001), g);
-      box(fa - ra - 2 * r - .1, .1, .03, blkM, (fa + ra) / 2, .225, s * (w - .002), g);
-      for (const ax of [fa, ra]) { const d = cylS(r + (o.clad ? .11 : .05), r + (o.clad ? .11 : .05), .016, o.clad ? blkM : seam, 0, 0, 0, 20, g); d.rotation.x = PI / 2; d.position.set(ax, r, s * (w + .001)); wheel(g, ax, s * (w - .1), r, o.rim || std('rimS', { color: '#c9cdd2', roughness: .2, metalness: 1 }), o.accent); }
+    const K = o.kind || 'cross', coupe = K === 'coupe', S = SPEC[K], g = grp(x, z, ry, gY + .02), { L, w, r, fa, ra, B, C } = S, hl = L / 2, e = .011;
+    const paintM = std('car' + o.c + (o.matte ? 'm' : ''), o.matte ? { physical: true, color: o.c, roughness: .42, metalness: .35, clearcoat: .3, clearcoatRoughness: .5 } : { physical: true, color: o.c, roughness: .2, metalness: .6, clearcoat: 1, clearcoatRoughness: .05 });
+    add(G('carB' + K, () => skinGeo(B.map(bodyRing))), paintM, 0, 0, 0, g);
+    add(G('carC' + K, () => skinGeo(C.map(cabRing))), glassC, 0, 0, 0, g);
+    // painted roof with its side rails, from the top of the windscreen to the spoiler
+    add(G('carR' + K, () => skinGeo(C.slice(S.top[0], S.top[1] + 1).map(c => { const Q = cabPts(c), [px, , , wt, yt, cr] = c, h = [[Q[2][0] + e, Q[2][1] + .02], [Q[3][0] + e, Q[3][1] + e], [wt * .62, yt + cr * .8 + e], [0, yt + cr + e]]; return [...h.map(([pz, py]) => [px, py, -pz]).slice(0, 3), [px, h[3][1], 0], ...h.slice(0, 3).reverse().map(([pz, py]) => [px, py, pz])]; }), false)), o.roof || paintM, 0, 0, 0, g);
+    for (const s of [-1, 1]) {
+      // windscreen pillar and the broad rear pillar, both in body colour, following the glass
+      // the strip uses the same stations and the same bends as the glass under it, so the glass never shows through
+      const strip = (xs, t0) => skinGeo(xs.map(px => { const c = cabAt(C, px), a = t0(px); return [a, Math.max(a, .5), Math.max(a, .9), 1].map((t, q) => { const [pz, py] = cabSide(c, t); return [px, py + (q === 3 ? e : 0), s * (pz + e + .004)]; }); }), false);
+      add(G('carA' + K + s, () => strip([C[C.length - 1][0], C[C.length - 2][0], C[C.length - 3][0]], () => .84)), paintM, 0, 0, 0, g);
+      add(G('carD' + K + s, () => strip([S.pillar[0], ...C.filter(c => c[0] < S.pillar[0] - .05).map(c => c[0]).reverse()], px => Math.min(.96, Math.max(0, (px - S.pillar[1]) / (S.pillar[0] - S.pillar[1]))))), paintM, 0, 0, 0, g);
+      const cm = cabAt(C, C[C.length - 2][0] - .5), mz = cabSide(cm, .08); cbox(.12, .085, .17, .03, o.mirror || paintM, cm[0] + .42, mz[1], s * (mz[0] + .1), g); // mirror on the door
+      for (const hx of [.34, -.58]) box(.15, .024, .02, o.clad ? blk : paintM, hx, cabAt(B, hx)[3] - .16, s * (cabAt(B, hx)[1] * .985 + .004), g);
+      for (const sx of [fa - r - .32, -.12, ra + r + .2]) box(.008, .62, .006, seam, sx, .38, s * (cabAt(B, sx)[1] + .001), g);
+      box(fa - ra - 2 * r - .16, .11, .03, blkM, (fa + ra) / 2, .215, s * (w - .012), g);
+      for (const ax of [fa, ra]) { const k = r + (o.clad ? .11 : .085), d = cylS(k, k, .016, o.clad ? blkM : seam, 0, 0, 0, 28, g); d.rotation.x = PI / 2; d.position.set(ax, r, s * (w + .002));
+        const fl = tor(k + .012, .026, o.clad ? blkM : paintM, ax, r - .01, s * (w - .004), PI, g, 6, 18); fl.scale.z = .7; // the flare over the wheel
+        wheel(g, ax, s * (w - .125), r, o.rim || std('rimS', { color: '#c9cdd2', roughness: .2, metalness: 1 }), o.accent); }
     }
-    box(.14, .03, 2 * C[1][3], blk, C[1][0] - .05, C[1][4] + .012, 0, g); // lip above the rear window
-    if (coupe) { // wide black grille, slim lights, a light bar across the back, four tailpipes
-      const oct = [[0, -.2], [.4, -.2], [.52, -.06], [.52, .1], [.4, .2], [-.4, .2], [-.52, .1], [-.52, -.06], [-.4, -.2]];
-      const gr = add(G('cgrille', () => xg(oct, .03, .012)), blk, hl - .012, .56, 0, g); gr.rotation.y = PI / 2; for (let q = 0; q < 5; q++) box(.014, .014, .86, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .022, .4 + q * .075, 0, g);
-      for (const s of [-1, 1]) { const h = box(.05, .06, .34, head, hl - .11, .8, s * .62, g); h.rotation.y = -s * .32; const d = box(.05, .018, .3, drl, hl - .1, .755, s * .62, g); d.rotation.y = -s * .32; box(.05, .14, .26, blk, hl - .04, .36, s * .6, g).rotation.y = -s * .3; }
-      box(.1, .08, 1.5, blkM, hl - .05, .3, 0, g);
-      box(.03, .045, 1.5, tail, -hl + .012, .92, 0, g); for (const s of [-1, 1]) { const t = box(.04, .09, .3, tail, -hl + .05, .9, s * .72, g); t.rotation.y = s * .45; } box(.03, .05, 1.2, blk, -hl + .01, .85, 0, g);
-      box(.16, .17, 1.6, blkM, -hl + .08, .3, 0, g); for (const s of [-1, 1]) for (const d of [-.075, .075]) { const e = cylS(.045, .045, .1, std('pipe', { color: '#15171a', roughness: .2, metalness: .9 }), 0, 0, 0, 12, g); e.rotation.z = PI / 2; e.position.set(-hl + .0, .34, s * .56 + d); }
-    } else { // crossover: slim lights high on the nose, tall tail lights, black bumpers all round
-      const hx = [[0, -.15], [.4, -.15], [.5, 0], [.4, .13], [-.4, .13], [-.5, 0], [-.4, -.15]]; const gr = add(G('hgrille', () => xg(hx, .02, .01)), blk, hl - .01, .56, 0, g); gr.rotation.y = PI / 2; for (let q = 0; q < 3; q++) box(.012, .016, .78, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .015, .47 + q * .07, 0, g);
-      for (const s of [-1, 1]) { const d = box(.2, .028, .07, drl, hl - .36, .955, s * .66, g); d.rotation.y = s * .25; const h = box(.05, .1, .2, head, hl - .1, .66, s * .6, g); h.rotation.y = -s * .35;
-        const t = box(.05, .26, .1, tail, -hl + .05, .98, s * .8, g); t.rotation.y = s * .35; box(.03, .045, .26, tail, -hl + .012, 1.02, s * .58, g); }
-      box(.14, .2, 1.5, blkM, hl - .06, .3, 0, g); box(.16, .24, 1.56, blkM, -hl + .08, .3, 0, g); const e = cylS(.045, .045, .1, std('pipeC', { color: '#c9cdd2', roughness: .2, metalness: 1 }), 0, 0, 0, 12, g); e.rotation.z = PI / 2; e.position.set(-hl + .0, .3, .55);
+    for (const s of [-1, 1]) for (let i = S.top[0] + 1; i < S.top[1] - 1; i++) beam([C[i][0], C[i][4] + .035, s * (C[i][3] - .05)], [C[i + 1][0], C[i + 1][4] + .035, s * (C[i + 1][3] - .05)], .03, .03, blk, g);
+    const rt = C[S.top[0]]; cbox(.2, .03, 2 * rt[3] - .04, .012, blk, rt[0] + .02, rt[4] + rt[5] - .004, 0, g); // spoiler lip above the rear window
+    if (coupe) { // tall eight-sided grille in a dark frame, slim lights at its top corners, a light bar across the tail, four pipes
+      const oct = (a, h) => [[-a + .12, -h], [a - .12, -h], [a, -h + .13], [a, h - .1], [a - .1, h], [-a + .1, h], [-a, h - .1], [-a, -h + .13]];
+      const fr = add(G('cframe', () => xg(oct(.56, .25), .03, .012)), std('grframe', { color: '#2a2c30', roughness: .28, metalness: .85 }), hl - .03, .64, 0, g); fr.rotation.y = PI / 2;
+      const gr = add(G('cgrille', () => xg(oct(.5, .2), .03, .01)), blk, hl - .014, .64, 0, g); gr.rotation.y = PI / 2;
+      for (let q = 0; q < 6; q++) box(.014, .012, .92 - Math.abs(q - 2.5) * .05, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .022, .48 + q * .064, 0, g);
+      for (const s of [-1, 1]) { const h = box(.05, .05, .3, head, hl - .016, .895, s * .6, g); h.rotation.y = -s * .14; const d = box(.05, .013, .3, drl, hl - .03, .934, s * .6, g); d.rotation.y = -s * .14;
+        const it = box(.05, .2, .2, blk, hl - .022, .52, s * .645, g); it.rotation.y = -s * .2; box(.05, .012, .17, std('grbar'), hl - .012, .52, s * .645, g).rotation.y = -s * .2; }
+      box(.12, .06, 1.5, blkM, hl - .075, .33, 0, g);
+      box(.04, .04, 1.52, tail, -hl + .028, 1.03, 0, g); box(.04, .065, 1.4, blk, -hl + .02, .975, 0, g);
+      for (const s of [-1, 1]) { const t = box(.05, .08, .26, tail, -hl + .07, 1.028, s * .75, g); t.rotation.y = s * .5; }
+      box(.16, .17, 1.6, blkM, -hl + .09, .3, 0, g); for (const s of [-1, 1]) for (const d of [-.08, .08]) { const p = cylS(.047, .047, .1, std('pipe', { color: '#15171a', roughness: .2, metalness: .9 }), 0, 0, 0, 14, g); p.rotation.z = PI / 2; p.position.set(-hl + .01, .335, s * .56 + d); }
+    } else { // crossover: slim running lights high on the nose, the main lights below, tall tail lights, black bumpers all round
+      const hx = [[0, -.15], [.4, -.15], [.5, 0], [.4, .13], [-.4, .13], [-.5, 0], [-.4, -.15]]; const gr = add(G('hgrille', () => xg(hx, .02, .01)), blk, hl - .012, .58, 0, g); gr.rotation.y = PI / 2; for (let q = 0; q < 3; q++) box(.012, .016, .78, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .013, .49 + q * .07, 0, g);
+      for (const s of [-1, 1]) { const d = box(.2, .024, .06, drl, hl - .4, .985, s * .66, g); d.rotation.y = s * .25; const h = box(.05, .1, .2, head, hl - .13, .7, s * .6, g); h.rotation.y = -s * .4;
+        const t = box(.05, .25, .09, tail, -hl + .075, 1.0, s * .75, g); t.rotation.y = s * .4; box(.035, .042, .26, tail, -hl + .03, 1.04, s * .5, g); }
+      box(.13, .19, 1.42, blkM, hl - .07, .31, 0, g); box(.15, .22, 1.5, blkM, -hl + .08, .31, 0, g); const p = cylS(.045, .045, .1, std('pipeC', { color: '#c9cdd2', roughness: .2, metalness: 1 }), 0, 0, 0, 12, g); p.rotation.z = PI / 2; p.position.set(-hl + .0, .3, .55);
     }
     if (o.plate) { const pm = ctexMat(256, 56, (cx, cw, ch) => { cx.fillStyle = '#f6c90e'; cx.fillRect(0, 0, cw, ch); cx.fillStyle = '#1d3a8a'; cx.fillRect(0, 0, 26, ch); cx.fillStyle = '#fff'; cx.font = '700 14px sans-serif'; cx.fillText('NL', 4, 48); cx.fillStyle = '#111'; cx.font = '700 36px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(o.plate, 140, 30); });
-      pic(.5, .11, pm, hl + (coupe ? .03 : .012), coupe ? .33 : .33, 0, PI / 2, g); pic(.5, .11, pm, -hl - .012, coupe ? .68 : .72, 0, -PI / 2, g); }
+      pic(.5, .11, pm, hl + (coupe ? .034 : .014), coupe ? .345 : .34, 0, PI / 2, g); pic(.5, .11, pm, -hl - .004, coupe ? .74 : .72, 0, -PI / 2, g); }
     return g;
   }
 

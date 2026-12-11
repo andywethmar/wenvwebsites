@@ -8,6 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import * as TX from './textures.js';
 import { rnd, pick } from './textures.js';
 import { makeKit } from './kit.js';
@@ -63,6 +64,10 @@ export function start(opts) {
     }
     bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .32, .55, .88); composer.addPass(bloom);
     composer.addPass(new OutputPass());
+    // the last touch, on the finished picture: a little more colour and contrast, edges that fall away softly
+    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, vig: { value: .2 }, con: { value: 1.05 }, sat: { value: 1.08 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, con, sat; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.2126, .7152, .0722)); vec3 k = mix(vec3(l), c.rgb, sat); k = (k - .5) * con + .5; vec2 d = (vUv - .5) * vec2(1., .9); k *= 1. - vig * smoothstep(.38, .8, length(d)); gl_FragColor = vec4(clamp(k, 0., 1.), c.a); }' }));
   }
   setupPost();
   let homeD = 50, placed = false;
@@ -146,7 +151,24 @@ export function start(opts) {
   const flakeGeo = new THREE.BufferGeometry(); flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
   const snow = new THREE.Points(flakeGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .14, transparent: true, opacity: .95 })); snow.frustumCulled = false; scene.add(snow);
   // sky: gradient background
-  const skyC = document.createElement('canvas'); skyC.width = 4; skyC.height = 256; const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyT;
+  // clouds and stars keep their place; only their light changes with the hour and the weather
+  const CLOUDS = Array.from({ length: 30 }, () => ({ u: rnd(), v: .3 + rnd() * .17, s: .55 + rnd() * .9, b: Array.from({ length: 4 + Math.floor(rnd() * 5) }, () => [(rnd() - .5) * 170, (rnd() - .5) * 20, 34 + rnd() * 44]) })), STARS = Array.from({ length: 240 }, () => [rnd(), rnd() * .46, .35 + rnd() * .65]);
+  let skyKey = '';
+  function drawSky(top, hor, cover, dusk, az, elv) {
+    const q = (v, st) => Math.round(v / st); const key = [cover, q(dusk, .05), q(az, .05), q(elv, .03), q(dayF, .04)].join(); if (key === skyKey) return; skyKey = key;
+    const W = skyC.width, H = skyC.height, g = skyC.getContext('2d'), hx = c => '#' + c.getHexString(), gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, hx(top)); gr.addColorStop(.34, hx(top.clone().lerp(hor, .28))); gr.addColorStop(.455, hx(top.clone().lerp(hor, .7))); gr.addColorStop(.5, hx(hor)); gr.addColorStop(1, hx(hor.clone().multiplyScalar(.6))); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const blob = (x, y, r, col, a, sy = 1) => { for (const dx of [0, -W, W]) { if (x + dx + r < 0 || x + dx - r > W) continue; g.save(); g.translate(x + dx, y); g.scale(1, sy); const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(.5, `rgba(${col},${a * .8})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
+    const night = 1 - dayF; if (night > .3) { g.fillStyle = '#fff'; for (const [u, v, a] of STARS) { g.globalAlpha = a * (night - .3) * (1 - cover) * 1.3; g.fillRect(u * W, v * H, 1.6, 1.6); } g.globalAlpha = 1; }
+    // the glow around the sun (the texture runs east to west like the scene: u from the direction, v from the height)
+    const su = (Math.atan2(-Math.cos(az), Math.sin(az)) / (2 * Math.PI) + .5) * W, sv = (.5 - elv / Math.PI) * H, warm = dusk > .05 ? '255,190,130' : '255,246,224';
+    if (dayF > .05) { blob(su, sv, 230, warm, .5 * dayF * (1 - cover * .8)); blob(su, sv, 60, '255,252,240', .95 * dayF * (1 - cover)); }
+    const lit = dusk > .05 ? [255, 214 - 40 * dusk, 196 - 70 * dusk] : [255, 255, 255], tone = (k, i) => Math.round(lit[i] * k[i] * (.2 + .8 * dayF) * (1 - cover * .22) + [20, 26, 40][i] * night), col = [0, 1, 2].map(i => tone([1, 1, 1], i)).join(), under = [0, 1, 2].map(i => tone([.7, .75, .84], i)).join(), n = Math.round(13 + cover * 17), ca = Math.min(.95, (.8 + .15 * cover) * (.55 + .45 * dayF));
+    if (cover > .6) for (let i = 0; i < 14; i++) blob((i + .5) / 14 * W, H * (.33 + (i % 3) * .05), 260, col, .5 * cover, .5);
+    CLOUDS.slice(0, n).forEach(c => { for (const [dx, dy, r] of c.b) blob(c.u * W + dx * c.s, c.v * H + (dy + 9) * c.s, r * c.s, under, ca * .8, .4); for (const [dx, dy, r] of c.b) blob(c.u * W + dx * c.s, c.v * H + dy * c.s, r * c.s * .92, col, ca, .4); });
+    // three keeps a converted copy of a panorama; letting go of the texture makes it take the new picture
+    skyT.dispose(); skyT.needsUpdate = true; }
+  const skyC = document.createElement('canvas'); skyC.width = 1536; skyC.height = 768; const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyT;
   scene.fog = new THREE.Fog(0x9aa3a8, 90, 220);
   const lerp = (a, b, t) => a + (b - a) * t; const cA = new THREE.Color(), mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
   let curKind = 'cloudy', dayF = 1, scrK = 1, state = {}, envBase = .45;
@@ -159,11 +181,10 @@ export function start(opts) {
     const dusk = Math.max(0, 1 - Math.abs(el - 2) / 9) * (1 - cl * .7);
     // sky gradient
     const top = mix('#0a1020', cl > .5 ? '#8f9aa3' : '#5a8fc4', dayF), hor = mix('#1b2433', cl > .5 ? '#c9cfd2' : '#cfe2ee', dayF); if (dusk > 0) hor.lerp(new THREE.Color('#f0a070'), dusk * .7);
-    const g = skyC.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#' + top.getHexString()); gr.addColorStop(.5, '#' + hor.getHexString()); gr.addColorStop(1, '#' + hor.clone().multiplyScalar(.6).getHexString()); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); skyT.needsUpdate = true;
     scene.fog.color.copy(hor); const fogF = w.kind === 'fog' ? 1 : w.kind === 'rain' || w.kind === 'storm' ? .45 : w.kind === 'drizzle' ? .25 : 0; scene.fog.near = lerp(Math.max(90, homeD * 1.3), 18, fogF); scene.fog.far = lerp(Math.max(220, homeD * 2.8), 80, fogF);
     stage.style.background = '#' + hor.getHexString();
     // sun direction: real azimuth, but never lower than 8 degrees so the office stays readable
-    const az = todPick === 'live' ? sp.az : 2.4, elv = Math.max(8, el) * Math.PI / 180; sun.position.set(Math.sin(az) * Math.cos(elv) * 60, Math.sin(elv) * 60, -Math.cos(az) * Math.cos(elv) * 60).add(sun.target.position);
+    const az = todPick === 'live' ? sp.az : 2.4, elv = Math.max(8, el) * Math.PI / 180; drawSky(top, hor, cl, dusk, az, Math.max(-.2, el * Math.PI / 180)); sun.position.set(Math.sin(az) * Math.cos(elv) * 60, Math.sin(elv) * 60, -Math.cos(az) * Math.cos(elv) * 60).add(sun.target.position);
     sun.intensity = lerp(.18, 3.4, dayF) * (1 - .62 * cl); sun.color.copy(mix('#7d8fc9', '#fff1d8', dayF)); if (dusk > 0) sun.color.lerp(new THREE.Color('#ffa060'), dusk * .8);
     sun.castShadow = dayF > .05;
     hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF));
@@ -171,7 +192,7 @@ export function start(opts) {
     const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .5 || (cl > .9 && dayF < .7) ? l.userData.i * 6 : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night;
     renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
-    M.grass.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
+    M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;
     const wxNl = k => k === 'clear' && sp.el < -3 ? 'helder' : WXNL[k]; // after sunset a clear sky is not 'sunny'
     state.weather = { kind: w.kind, label: WX.live ? `Vinkeveen ${Math.round(WX.temp)}° · ${wxNl(KINDW(WX.code))}` : 'Vinkeveen', live: WX.live, preview: wxPick !== 'live' ? WXNL[w.kind] : '' };
