@@ -58,4 +58,71 @@ export function buildFun(k, M, ctx) {
     [[.62, .2, .3, .22, '#c1121f', .3], [-.5, .45, .24, .3, '#2a9d8f', 1.1], [.1, -.68, .34, .16, '#264653', 2.0], [-.62, -.3, .2, .2, '#e9c46a', .5], [.5, -.42, .18, .26, '#8d2a4c', 1.6]].forEach(([x, z, w, h, c, ry]) => {
       const q = grp(x, z, ry, 0, g); cbox(w, h, w, .008, R(c, .45), 0, 0, 0, q); box(w + .006, h + .004, .04, lint, 0, 0, 0, q); box(.04, h + .004, w + .006, lint, 0, 0, 0, q); ico(.035, lint, 0, h + .02, 0, q, 0); });
   }
+  { // Robin, de AI-stagiair: staat bij de receptie met een dienblad koffie
+    const g = grp(4.05, 6.4, -.5), sh = std('botshell', { physical: true, color: '#f1f2f4', roughness: .28, metalness: .1, clearcoat: .6 }), jt = R('#2b2e34', .45, .5), glow = std('botglow', { color: '#001018', emissive: '#35c8ff', emissiveIntensity: 2.4 });
+    for (const s of [-1, 1]) { // benen
+      cbox(.15, .05, .26, .02, jt, s * .1, 0, .03, g); cyl(.045, .05, .34, sh, s * .1, .06, 0, 12, g); ico(.055, jt, s * .1, .43, 0, g, 1); cyl(.06, .05, .36, sh, s * .1, .46, 0, 12, g); }
+    cbox(.3, .14, .18, .05, jt, 0, .8, 0, g);                                   // heup
+    const t = cbox(.4, .46, .24, .09, sh, 0, .93, 0, g); t.scale.set(1, 1, 1);  // romp
+    cbox(.18, .1, .012, .02, R('#14161a', .3), 0, 1.2, .122, g);
+    pic(.16, .08, label(256, 128, '#14161a', '#35c8ff', 'W&V', '700 84px Jost, sans-serif', .9), 0, 1.24, .13, 0, g);
+    cyl(.05, .06, .07, jt, 0, 1.39, 0, 12, g);                                  // nek
+    const h = cbox(.3, .25, .26, .1, sh, 0, 1.45, 0, g);                        // hoofd met donker vizier
+    cbox(.24, .13, .02, .05, R('#0b0d10', .15, .4), 0, 1.51, .125, g);
+    for (const s of [-1, 1]) ico(.022, glow, s * .055, 1.585, .136, g, 1).castShadow = false;
+    const sm = tor(.045, .007, glow, 0, 1.56, .136, PI, g); sm.rotation.z = PI; sm.castShadow = false;
+    for (const s of [-1, 1]) cyl(.03, .03, .03, jt, s * .16, 1.56, 0, 10, g).rotation.z = PI / 2;
+    cyl(.006, .006, .12, jt, .08, 1.7, 0, 6, g); ico(.02, std('botant', { color: '#200', emissive: '#ff4d4d', emissiveIntensity: 2.2 }), .08, 1.83, 0, g, 1).castShadow = false;
+    for (const s of [-1, 1]) { // armen: bovenarm omlaag, onderarm naar voren onder het dienblad
+      ico(.065, jt, s * .25, 1.3, 0, g, 1); rod([s * .26, 1.3, 0], [s * .27, 1.04, .02], .042, sh, g); ico(.045, jt, s * .27, 1.03, .02, g, 1); rod([s * .27, 1.03, .02], [s * .2, 1.06, .3], .036, sh, g); ico(.04, jt, s * .2, 1.06, .31, g, 1); }
+    cbox(.5, .02, .3, .01, R('#8a6a46', .5), 0, 1.1, .36, g);                     // dienblad
+    for (const [x, z] of [[-.13, .34], [.02, .4], [.15, .33]]) { cyl(.034, .028, .075, R('#f7f5ef', .4), x, 1.12, z, 12, g); cyl(.028, .028, .004, R('#3b2416', .3), x, 1.193, z, 12, g); }
+    const st = grp(.5, .25, .3, 0, g); cyl(.012, .012, .9, jt, 0, 0, 0, 6, st); cbox(.4, .2, .02, .008, R('#14161a', .5), 0, .88, 0, st);
+    pic(.38, .18, ctexMat(512, 240, (c, W, H) => { c.fillStyle = '#14161a'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#35c8ff'; c.font = '700 64px Jost, sans-serif'; c.fillText('ROBIN', W / 2, 84); c.fillStyle = '#f1f2f4'; c.font = '500 34px Jost, sans-serif'; c.fillText('AI-stagiair · haalt koffie', W / 2, 162); }, .8), 0, .98, .012, 0, st);
+  }
+
+  if (ctx.XMAS) { // Kerst in de tuin: sneeuwpoppen bij de hoek en de kerstman met arreslee op het gazon
+    const gY = -.3, snow = R('#f7f9fb', .85), coal = R('#16171a', .6), wortel = R('#f08a1c', .5), hout = R('#5a3b22', .9);
+    const pop = (x, z, ry, k, sjaal, hoed) => { const g = grp(x, z, ry, gY);
+      cyl(.62 * k, .7 * k, .03, snow, 0, 0, 0, 20, g).castShadow = false;
+      ico(.42 * k, snow, 0, .36 * k, 0, g, 2); ico(.31 * k, snow, 0, .92 * k, 0, g, 2); ico(.22 * k, snow, 0, 1.36 * k, 0, g, 2);
+      cone(.035 * k, .2 * k, wortel, 0, 1.36 * k, .29 * k, 8, g).rotation.x = PI / 2;
+      for (const s of [-1, 1]) ico(.026 * k, coal, s * .08 * k, 1.43 * k, .195 * k, g, 0);
+      for (let i = 0; i < 5; i++) { const a = (i - 2) * .24; ico(.016 * k, coal, Math.sin(a) * .11 * k, (1.3 - Math.cos(a) * .03 + Math.abs(a) * .06) * k, .2 * k, g, 0); }
+      for (const y of [.8, .95, 1.1]) ico(.026 * k, coal, 0, y * k, .3 * k, g, 0);
+      const sj = tor(.2 * k, .05 * k, R(sjaal, .8), 0, 1.17 * k, 0, PI * 2, g); sj.rotation.x = PI / 2; cbox(.09 * k, .3 * k, .04 * k, .01, R(sjaal, .8), .12 * k, .86 * k, .2 * k, g);
+      rod([.28 * k, .98 * k, 0], [.66 * k, 1.22 * k, .06 * k], .018 * k, hout, g); rod([-.28 * k, .98 * k, 0], [-.64 * k, 1.12 * k, .1 * k], .018 * k, hout, g); rod([.56 * k, 1.16 * k, .05 * k], [.62 * k, 1.34 * k, 0], .012 * k, hout, g);
+      if (hoed) { cyl(.24 * k, .24 * k, .025 * k, coal, 0, 1.53 * k, 0, 16, g); cyl(.15 * k, .16 * k, .22 * k, coal, 0, 1.55 * k, 0, 16, g); cyl(.163 * k, .163 * k, .04 * k, R('#c1121f', .6), 0, 1.57 * k, 0, 16, g); }
+      else { cyl(.14 * k, .19 * k, .2 * k, R('#3a78e0', .5, .2), 0, 1.5 * k, 0, 14, g).rotation.z = .18; } };
+    pop(-17.4, 9.6, .5, 1, '#ff6b4a', true); pop(-16.2, 10.0, .2, .72, '#7b61ff', false); pop(21.6, 10.6, -.6, .85, '#1fb5a4', true);
+
+    const g = grp(-17.3, 2.2, .12, gY), rood = R('#b3121d', .4), goud = std('sleegoud', { color: '#d9b24a', roughness: .25, metalness: .9 }), wit = R('#f6f4ef', .9), bruin = R('#7a4f2c', .9);
+    cyl(1.7, 1.9, .03, snow, 0, 0, 1.2, 28, g).castShadow = false;
+    for (const s of [-1, 1]) { // glijders met krul
+      rod([s * .48, .05, -1.05], [s * .48, .05, .95], .028, goud, g); const kr = tor(.22, .028, goud, s * .48, .27, .95, PI, g); kr.rotation.y = PI / 2; kr.rotation.z = -PI / 2;
+      for (const z of [-.7, .1, .7]) rod([s * .48, .05, z], [s * .44, .34, z], .02, goud, g); }
+    cbox(1.02, .14, 1.9, .05, rood, 0, .32, -.1, g);                                  // bak
+    for (const s of [-1, 1]) { cbox(.08, .5, 1.9, .03, rood, s * .5, .4, -.1, g); cbox(.085, .05, 1.92, .02, goud, s * .5, .9, -.1, g); }
+    cbox(1.02, .82, .1, .04, rood, 0, .4, -1.02, g); cbox(1.04, .06, .12, .02, goud, 0, 1.22, -1.02, g); cbox(1.02, .42, .1, .04, rood, 0, .4, .82, g);
+    cbox(.86, .1, .5, .03, R('#3a1d14', .8), 0, .62, -.45, g);                         // bankje
+    const zak = ico(.42, R('#6b4a2c', .95), 0, .86, -.72, g, 1); zak.scale.set(1, 1.15, .8);
+    [[-.2, 1.3, -.7, '#2a9d8f'], [.14, 1.34, -.74, '#e9c46a'], [0, 1.44, -.62, '#7b61ff']].forEach(([x, y, z, c], i) => { const p = cbox(.2, .2, .2, .01, R(c, .5), x, y, z, g); p.rotation.set(.3 * i, .5 * i, .2); });
+    { // de kerstman
+      const k = grp(0, -.32, 0, .72, g), huid = R('#f0c6a2', .8);
+      const lijf = ico(.3, rood, 0, .28, 0, k, 2); lijf.scale.set(1.1, 1.15, 1); cyl(.335, .335, .07, coal, 0, .2, 0, 20, k); cbox(.1, .09, .03, .01, goud, 0, .19, .33, k);
+      for (const s of [-1, 1]) { rod([s * .28, .44, .02], [s * .33, .3, .34], .075, rood, k); ico(.07, coal, s * .33, .3, .38, k, 1); rod([s * .14, .1, .1], [s * .15, .1, .52], .09, rood, k); cbox(.13, .14, .22, .03, coal, s * .15, -.02, .56, k); }
+      ico(.17, huid, 0, .74, .02, k, 2); const baard = ico(.17, wit, 0, .63, .1, k, 2); baard.scale.set(1.05, 1.1, .8);
+      ico(.03, R('#e58a7a', .6), 0, .74, .19, k, 1); for (const s of [-1, 1]) ico(.018, coal, s * .06, .79, .165, k, 0);
+      tor(.165, .045, wit, 0, .86, .01, PI * 2, k).rotation.x = PI / 2; cone(.16, .36, rood, .04, .89, -.03, 12, k).rotation.z = -.5; ico(.055, wit, .22, 1.2, -.03, k, 1);
+    }
+    const dier = (x, z, neus) => { const d = grp(x, z, 0, 0, g);
+      const b = ico(.24, bruin, 0, .72, 0, d, 2); b.scale.set(.8, .85, 1.75);
+      for (const [lx, lz] of [[-.11, .26], [.11, .26], [-.11, -.26], [.11, -.26]]) { cyl(.04, .03, .56, bruin, lx, .02, lz, 8, d); cyl(.035, .04, .05, coal, lx, 0, lz, 8, d); }
+      rod([0, .82, .32], [0, 1.08, .5], .075, bruin, d); const kop = ico(.11, bruin, 0, 1.14, .56, d, 2); kop.scale.set(.9, .9, 1.35);
+      ico(.04, neus ? std('rudolf', { color: '#400', emissive: '#ff2b2b', emissiveIntensity: 2.6 }) : coal, 0, 1.12, .72, d, 1).castShadow = false;
+      for (const s of [-1, 1]) { ico(.016, coal, s * .06, 1.18, .63, d, 0); cone(.03, .08, bruin, s * .09, 1.22, .5, 5, d); rod([s * .05, 1.22, .52], [s * .16, 1.48, .46], .014, hout, d); rod([s * .11, 1.36, .49], [s * .22, 1.4, .56], .011, hout, d); rod([s * .13, 1.42, .47], [s * .09, 1.56, .5], .011, hout, d); }
+      ico(.06, wit, 0, .78, -.42, d, 1); { const hb = tor(.1, .028, rood, 0, .93, .36, PI * 2, d); hb.rotation.x = .9; } ico(.026, goud, 0, .78, .5, d, 0); };
+    dier(-.34, 1.75, false); dier(.34, 1.75, false); dier(0, 2.95, true);
+    for (const s of [-1, 1]) { rod([s * .48, .34, .95], [s * .34, .82, 1.5], .01, R('#3a2a1e', .8), g); rod([s * .34, .82, 1.9], [0, .82, 2.7], .01, R('#3a2a1e', .8), g); }
+  }
 }

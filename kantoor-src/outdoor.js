@@ -89,6 +89,13 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       const strip = (xs, t0) => skinGeo(xs.map(px => { const c = cabAt(C, px), a = t0(px); return [a, Math.max(a, .5), Math.max(a, .9), 1].map((t, q) => { const [pz, py] = cabSide(c, t); return [px, py + (q === 3 ? e : 0), s * (pz + e + .004)]; }); }), false);
       add(G('carA' + K + s, () => strip([C[C.length - 1][0], C[C.length - 2][0], C[C.length - 3][0]], () => .84)), paintM, 0, 0, 0, g);
       add(G('carD' + K + s, () => strip([S.pillar[0], ...C.filter(c => c[0] < S.pillar[0] - .05).map(c => c[0]).reverse()], px => Math.min(.96, Math.max(0, (px - S.pillar[1]) / (S.pillar[0] - S.pillar[1]))))), paintM, 0, 0, 0, g);
+      // the glasshouse reads as separate windows: a satin strip along the belt, a centre pillar and a quarter-light bar
+      const band = (xs, ts, off = .007) => skinGeo(xs.map(px => { const c = cabAt(C, px); return ts.map(t => { const [pz, py] = cabSide(c, t); return [px, py, s * (pz + e + off)]; }); }), false);
+      const trimM = std('cartrimS', { color: '#30343a', roughness: .32, metalness: .85 }), pilM = std('carpil', { color: '#16181b', roughness: .55, metalness: .2 });
+      const bx = []; for (let px = S.pillar[0]; px < C[C.length - 2][0] + .001; px += .2) bx.push(px); bx.push(C[C.length - 2][0] + .16);
+      add(G('carBelt' + K + s, () => band(bx, [.0, .035, .07])), o.clad || o.matte ? pilM : trimM, 0, 0, 0, g);
+      add(G('carPB' + K + s, () => band([-.17, -.12, -.07], [.05, .5, .9, .985])), pilM, 0, 0, 0, g);
+      { const qx = ra + r + .16; add(G('carPQ' + K + s, () => band([qx - .028, qx, qx + .028], [.05, .5, .9, .985])), pilM, 0, 0, 0, g); }
       const cm = cabAt(C, C[C.length - 2][0] - .5), mz = cabSide(cm, .08); cbox(.12, .085, .17, .03, o.mirror || paintM, cm[0] + .42, mz[1], s * (mz[0] + .1), g); // mirror on the door
       for (const hx of [.34, -.58]) box(.15, .024, .02, o.clad ? blk : paintM, hx, cabAt(B, hx)[3] - .16, s * (cabAt(B, hx)[1] * .985 + .004), g);
       for (const sx of [fa - r - .32, -.12, ra + r + .2]) box(.008, .62, .006, seam, sx, .38, s * (cabAt(B, sx)[1] + .001), g);
@@ -108,7 +115,7 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
         const it = box(.05, .2, .2, blk, hl - .022, .52, s * .645, g); it.rotation.y = -s * .2; box(.05, .012, .17, std('grbar'), hl - .012, .52, s * .645, g).rotation.y = -s * .2; }
       box(.12, .06, 1.5, blkM, hl - .075, .33, 0, g);
       box(.04, .04, 1.52, tail, -hl + .028, 1.03, 0, g); box(.04, .065, 1.4, blk, -hl + .02, .975, 0, g);
-      for (const s of [-1, 1]) { const t = box(.05, .08, .26, tail, -hl + .07, 1.028, s * .75, g); t.rotation.y = s * .5; }
+      for (const s of [-1, 1]) { const t = box(.045, .05, .2, tail, -hl + .05, 1.03, s * .8, g); t.rotation.y = s * .32; }
       box(.16, .17, 1.6, blkM, -hl + .09, .3, 0, g); for (const s of [-1, 1]) for (const d of [-.08, .08]) { const p = cylS(.047, .047, .1, std('pipe', { color: '#15171a', roughness: .2, metalness: .9 }), 0, 0, 0, 14, g); p.rotation.z = PI / 2; p.position.set(-hl + .01, .335, s * .56 + d); }
     } else { // crossover: slim running lights high on the nose, the main lights below, tall tail lights, black bumpers all round
       const hx = [[0, -.15], [.4, -.15], [.5, 0], [.4, .13], [-.4, .13], [-.5, 0], [-.4, -.15]]; const gr = add(G('hgrille', () => xg(hx, .02, .01)), blk, hl - .012, .58, 0, g); gr.rotation.y = PI / 2; for (let q = 0; q < 3; q++) box(.012, .016, .78, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .013, .49 + q * .07, 0, g);
