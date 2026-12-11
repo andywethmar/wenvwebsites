@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Concept voor Hazekamp Schilderwerken · W&amp;V Websites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111214;--paper:#f3f1ec;--red:#c8141c;--red2:#96090f;--steel:#8d9299;--line:rgba(17,18,20,.14)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.d{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:.005em}
+.wrap{width:min(1280px,92vw);margin-inline:auto}
+.concept{background:var(--ink);color:#d8d8d8;font-size:13px;text-align:center;padding:9px 16px}
+.concept a{color:#ff6a70}
+header{position:absolute;left:0;right:0;z-index:10;color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.mark{display:flex;align-items:center;gap:14px;text-decoration:none}
+.mark i{width:42px;height:42px;background:var(--red);display:grid;place-items:center;transform:skewX(-8deg)}
+.mark i::after{content:"";width:16px;height:22px;border:3px solid #fff;border-top-width:8px}
+.mark b{font-family:"Big Shoulders Display";font-weight:800;font-size:25px;letter-spacing:.34em;line-height:1;text-transform:uppercase}
+.mark small{display:block;font:600 10.5px "Inter Tight";letter-spacing:.42em;margin-top:5px;opacity:.85}
+.nav nav{display:flex;gap:30px;font-size:14px;font-weight:500}
+.nav nav a{text-decoration:none;opacity:.9}.nav nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--red);color:#fff;text-decoration:none;padding:16px 26px;font-weight:600;font-size:15px;transition:.25s;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);padding-right:36px}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn.dark:hover{background:var(--ink);color:#fff}
+
+.hero{position:relative;min-height:min(92vh,880px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#222}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 16s ease-out forwards}
+@keyframes zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,18,20,.72) 0,rgba(17,18,20,.1) 34%,rgba(17,18,20,.88) 100%)}
+.hero .in{position:relative;z-index:2;padding:0 0 clamp(40px,6vw,80px);width:100%}
+.since{display:inline-flex;gap:12px;align-items:center;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px}
+.since::before{content:"";width:46px;height:3px;background:var(--red)}
+h1{font-size:clamp(76px,15.5vw,250px)}
+h1 span{display:block;overflow:hidden}
+h1 span b{display:block;font-weight:900;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards}
+h1 span:nth-child(2) b{animation-delay:.14s;color:transparent;-webkit-text-stroke:2px #fff}
+@keyframes up{to{transform:none}}
+.hero-foot{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-top:30px}
+.hero-foot p{max-width:32em;font-size:19px;color:#e4e4e4}
+
+.swatch{display:grid;grid-template-columns:repeat(6,1fr);height:76px}
+.swatch i{display:flex;align-items:flex-end;padding:8px 12px;font:600 11px "Inter Tight";font-style:normal;letter-spacing:.1em;color:rgba(255,255,255,.85);transition:flex .4s,height .4s;transform-origin:top}
+.swatch i:hover{transform:scaleY(1.35)}
+
+section{padding:clamp(72px,9vw,140px) 0}
+.kick{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:18px}
+h2{font-size:clamp(52px,7.6vw,118px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:end}
+.two p{font-size:20px;color:#3a3c40}
+.two p+p{margin-top:1em;font-size:17px;color:#5a5d63}
+
+.svc{margin-top:64px;border-top:2px solid var(--ink)}
+.svc a{display:grid;grid-template-columns:90px 1.1fr 1.4fr 60px;gap:26px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative;transition:color .3s,padding .3s}
+.svc a::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:-1}
+.svc a:hover{color:#fff;padding-inline:22px}.svc a:hover::before{transform:scaleY(1)}
+.svc .n{font-family:"Big Shoulders Display";font-weight:600;font-size:22px;color:var(--red)}
+.svc h3{font-family:"Big Shoulders Display";font-weight:800;text-transform:uppercase;font-size:clamp(30px,3.6vw,50px);line-height:1}
+.svc p{font-size:16px;opacity:.78}
+.svc .arr{font-size:30px;text-align:right;transition:transform .3s}.svc a:hover .arr{transform:translateX(8px);color:var(--red)}
+
+.work{background:var(--ink);color:#fff}
+.work-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
+.work-head p{max-width:26em;color:#b9bcc2}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4vw 26px;scrollbar-width:thin;scrollbar-color:var(--red) #2a2b2e}
+.rail figure{flex:0 0 auto;scroll-snap-align:center;position:relative;overflow:hidden;height:min(62vh,560px)}
+.rail img{height:100%;width:auto;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.rail figure:hover img{transform:scale(1.05)}
+.rail figcaption{position:absolute;left:0;bottom:0;background:var(--red);padding:8px 16px;font:600 12px "Inter Tight";letter-spacing:.14em;text-transform:uppercase}
+
+.van{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,6vw,90px);align-items:center}
+.van figure{position:relative}
+.van img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.van figure::before{content:"";position:absolute;left:-18px;top:-18px;width:120px;height:120px;background:var(--red);z-index:-1}
+.van figure::after{content:"";position:absolute;right:-18px;bottom:-18px;width:60%;height:50%;border:2px solid var(--ink);z-index:-1}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.who span{border:1.5px solid var(--ink);padding:9px 16px;font-size:14px;font-weight:600}
+
+.cta{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.cta::before{content:"OFFERTE";position:absolute;right:-2vw;bottom:-.2em;font:900 30vw/1 "Big Shoulders Display";color:rgba(0,0,0,.12);pointer-events:none}
+.cta .wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
+.cta h2{font-size:clamp(56px,8.4vw,132px)}
+.cta .btn{background:var(--ink)}.cta .btn:hover{background:#fff;color:var(--ink)}
+.cta dl{font-size:18px;display:grid;gap:10px}
+.cta dt{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+.cta dd{margin:0 0 12px;font-weight:600;font-size:22px}
+.cta dd a{text-decoration:none}
+footer{padding:30px 0 60px;font-size:13.5px;color:#6b6e74;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+@media (max-width:860px){.two,.van,.cta .wrap{grid-template-columns:1fr}.nav nav{display:none}.svc a{grid-template-columns:44px 1fr 30px}.svc p{grid-column:2/3}.svc .arr{grid-row:1;grid-column:3}.rail figure{height:46vh}h1 span:nth-child(2) b{-webkit-text-stroke-width:1.2px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}h1 span b{transform:none}}
+</style>
+</head>
+<body>
+<div class="concept">Dit is een vrijblijvend conceptontwerp van <a href="https://wenvwebsites.nl">W&amp;V Websites</a> voor Hazekamp Schilderwerken. Niet de officiële website: die staat op <a href="https://www.hazekampschilderwerken.nl">hazekampschilderwerken.nl</a>.</div>
+<header><div class="wrap nav">
+  <a class="mark" href="#"><i></i><span><b>Hazekamp</b><small>SCHILDERWERKEN</small></span></a>
+  <nav><a href="#diensten">Diensten</a><a href="#werk">Fotoboek</a><a href="#over">Over ons</a><a href="#offerte">Offerte</a></nav>
+</div></header>
+
+<div class="hero">
+  <img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/9334626_orig.jpg" alt="Woning met vers buitenschilderwerk door Hazekamp" referrerpolicy="no-referrer">
+  <div class="wrap in">
+    <div class="since">Schilderwerk en wandafwerking sinds 2000</div>
+    <h1 class="d"><span><b>Strak in</b></span><span><b>de lak.</b></span></h1>
+    <div class="hero-foot">
+      <p>Binnen en buiten, groot of klein. Voor particulieren, bedrijven, aannemers en VvE's in Dongen, Oosterhout en omgeving.</p>
+      <a class="btn" href="#offerte">Vraag een offerte aan →</a>
+    </div>
+  </div>
+</div>
+<div class="swatch" aria-hidden="true">
+  <i style="background:#111214">ZWART</i><i style="background:#2f3d36">MONUMENTENGROEN</i><i style="background:#c8141c">HAZEKAMP ROOD</i><i style="background:#8d9299">STAALGRIJS</i><i style="background:#d9d4c7;color:#333">ZAND</i><i style="background:#fff;color:#333">HOOGGLANS WIT</i>
+</div>
+
+<section class="wrap" id="diensten">
+  <div class="two">
+    <div class="rv"><div class="kick">Wat wij doen</div><h2 class="d">Allround<br>vakwerk.</h2></div>
+    <div class="rv"><p>Verven is meer dan onderhoud. De juiste kleur en het juiste materiaal bepalen de sfeer van uw woning, binnen en buiten.</p><p>Wij blijven op de hoogte van nieuwe materialen en technieken, zodat u het beste resultaat krijgt.</p></div>
+  </div>
+  <div class="svc rv">
+    <a href="#offerte"><span class="n">01</span><h3>Binnen schilderen</h3><p>Deuren, kozijnen, trappen, wanden en plafonds. Strak afgewerkt.</p><span class="arr">→</span></a>
+    <a href="#offerte"><span class="n">02</span><h3>Buiten schilderwerk</h3><p>Onderhoud dat uw woning jaren beschermt, inclusief steigerwerk.</p><span class="arr">→</span></a>
+    <a href="#offerte"><span class="n">03</span><h3>Glasvezel wandbekleding</h3><p>Sterke, strakke wanden die tegen een stootje kunnen.</p><span class="arr">→</span></a>
+    <a href="#offerte"><span class="n">04</span><h3>Houtrot behandeling</h3><p>Aangetast hout herstellen voordat het erger wordt.</p><span class="arr">→</span></a>
+    <a href="#offerte"><span class="n">05</span><h3>Spuitwerk</h3><p>Airless spuiten voor een egaal resultaat op grote vlakken.</p><span class="arr">→</span></a>
+  </div>
+</section>
+
+<section class="work" id="werk">
+  <div class="wrap work-head">
+    <div class="rv"><div class="kick">Fotoboek</div><h2 class="d">Eigen werk.<br>Echte foto's.</h2></div>
+    <p class="rv">Een greep uit opgeleverd binnen- en buitenschilderwerk. Schuif naar rechts voor meer.</p>
+  </div>
+  <div class="rail">
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/foto-13-met-logo_orig.jpg" alt="Voordeur en kozijnen in monumentengroen" referrerpolicy="no-referrer" loading="lazy"><figcaption>Buiten</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/5274722_orig.jpg" alt="Witte trap, strak gelakt" referrerpolicy="no-referrer" loading="lazy"><figcaption>Binnen</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/foto-1-met-logo_orig.jpg" alt="Voordeur met bovenlicht" referrerpolicy="no-referrer" loading="lazy"><figcaption>Buiten</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/3228191_orig.jpg" alt="Deur en lambrisering in de hal" referrerpolicy="no-referrer" loading="lazy"><figcaption>Binnen</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/foto-11-met-logo_orig.jpg" alt="Dakkapel in de steiger" referrerpolicy="no-referrer" loading="lazy"><figcaption>Steigerwerk</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/741670_orig.jpg" alt="Zwarte voordeur met wit kozijn" referrerpolicy="no-referrer" loading="lazy"><figcaption>Buiten</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/foto-12-met-logo_orig.jpg" alt="Openslaande deuren, wit gelakt" referrerpolicy="no-referrer" loading="lazy"><figcaption>Binnen</figcaption></figure>
+    <figure><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/9754411_orig.jpg" alt="Glazen tussendeur" referrerpolicy="no-referrer" loading="lazy"><figcaption>Binnen</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap van" id="over">
+  <figure class="rv"><img src="https://www.hazekampschilderwerken.nl/uploads/2/6/3/6/2636956/huidige-auto-johan-met-logo_orig.jpg" alt="De bus van Hazekamp Schilderwerken" referrerpolicy="no-referrer" loading="lazy"></figure>
+  <div class="rv">
+    <div class="kick">Over Hazekamp</div>
+    <h2 class="d" style="font-size:clamp(46px,5.6vw,84px)">U herkent ons<br>aan de bus.</h2>
+    <p style="margin-top:22px;font-size:19px">Hazekamp Schilderwerken &amp; Wandafwerking is een flexibel en innovatief bedrijf, opgericht in 2000. Thuis in alle facetten van schilderen en het afwerken van wanden.</p>
+    <p style="margin-top:14px;color:#5a5d63">U treft ons in de regio Dongen en Oosterhout en regelmatig in de Drechtsteden.</p>
+    <div class="who"><span>Particulieren</span><span>Bedrijven</span><span>Aannemers</span><span>Instellingen</span><span>VvE's</span></div>
+  </div>
+</section>
+
+<section class="cta" id="offerte">
+  <div class="wrap">
+    <div class="rv"><h2 class="d">Klus in<br>gedachten?</h2><p style="font-size:20px;margin:22px 0 30px;max-width:26em">Neem vrijblijvend contact op. We komen langs, kijken mee en u krijgt een heldere offerte.</p><a class="btn" href="mailto:info@hazekampschilderwerken.nl">Offerte aanvragen →</a></div>
+    <dl class="rv"><dt>Bel direct</dt><dd><a href="tel:0614633930">06 146 339 30</a></dd><dt>Mail</dt><dd><a href="mailto:info@hazekampschilderwerken.nl">info@hazekampschilderwerken.nl</a></dd><dt>Werkgebied</dt><dd>Dongen, Oosterhout, Drechtsteden</dd></dl>
+  </div>
+</section>
+<div class="wrap"><footer><span>Hazekamp Schilderwerken &amp; Wandafwerking · Dongen</span><span>Concept door W&amp;V Websites. Teksten en foto's komen van hazekampschilderwerken.nl.</span></footer></div>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+</script>
+</body>
+</html>
