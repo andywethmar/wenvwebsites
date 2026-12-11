@@ -37,7 +37,16 @@ class MB { // mesh builder: triangles with a colour and a bone each
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); return this.box(w, len, d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, 0, -Math.atan2(dx, dy)); }
   geo() { const g = new THREE.BufferGeometry(), n = this.b.length; g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = this.b[i]; sw[i * 4] = 1; }
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.computeVertexNormals(); return g; }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    // soft shading: faces that meet at less than about 50 degrees share a normal, sharper edges (collars, buttons, glasses) stay crisp
+    const P = this.p, fn = new Float32Array(n * 3), map = new Map(), nor = new Float32Array(n * 3), COS = .64;
+    for (let i = 0; i < n; i += 3) { const ax = P[i * 3], ay = P[i * 3 + 1], az = P[i * 3 + 2], ux = P[i * 3 + 3] - ax, uy = P[i * 3 + 4] - ay, uz = P[i * 3 + 5] - az, vx = P[i * 3 + 6] - ax, vy = P[i * 3 + 7] - ay, vz = P[i * 3 + 8] - az;
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (let k = 0; k < 3; k++) { const o = (i + k) * 3; fn[o] = nx; fn[o + 1] = ny; fn[o + 2] = nz; } }
+    for (let i = 0; i < n; i++) { const key = this.b[i] + '|' + Math.round(P[i * 3] * 4000) + '|' + Math.round(P[i * 3 + 1] * 4000) + '|' + Math.round(P[i * 3 + 2] * 4000); let a = map.get(key); if (!a) map.set(key, a = []); a.push(i); }
+    for (const a of map.values()) for (const i of a) { const ix = fn[i * 3], iy = fn[i * 3 + 1], iz = fn[i * 3 + 2], il = Math.hypot(ix, iy, iz) || 1; let sx = 0, sy = 0, sz = 0;
+      for (const j of a) { const jx = fn[j * 3], jy = fn[j * 3 + 1], jz = fn[j * 3 + 2], jl = Math.hypot(jx, jy, jz) || 1; if ((ix * jx + iy * jy + iz * jz) / (il * jl) > COS) { sx += jx; sy += jy; sz += jz; } }
+      const l = Math.hypot(sx, sy, sz) || 1; nor[i * 3] = sx / l; nor[i * 3 + 1] = sy / l; nor[i * 3 + 2] = sz / l; }
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return g; }
 }
 
 // rings
@@ -230,7 +239,7 @@ export function buildCharacter(a) {
   /* skeleton */
   const bones = {}; for (const k of ORDER) { const b = new THREE.Bone(); b.name = k; bones[k] = b; }
   for (const k of ORDER) { const p = PARENT[k], o = OFF[k], po = p ? OFF[p] : [0, 0, 0]; bones[k].position.set(o[0] - po[0], o[1] - po[1], o[2] - po[2]); if (p) bones[p].add(bones[k]); }
-  if (!MAT) MAT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .8, metalness: 0 });
+  if (!MAT) MAT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: .78, metalness: 0 });
   const mesh = new THREE.SkinnedMesh(mb.geo(), MAT); mesh.add(bones.body); mesh.bind(new THREE.Skeleton(ORDER.map(k => bones[k])));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   bones.cup.scale.setScalar(0); bones.phone.scale.setScalar(0); bones.hd.scale.setScalar(a.head || 1.07);
