@@ -173,7 +173,8 @@ export function start(opts) {
     renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;
-    state.weather = { kind: w.kind, label: WX.live ? `Vinkeveen ${Math.round(WX.temp)}° · ${WXNL[KINDW(WX.code)]}` : 'Vinkeveen', live: WX.live, preview: wxPick !== 'live' ? WXNL[w.kind] : '' };
+    const wxNl = k => k === 'clear' && sp.el < -3 ? 'helder' : WXNL[k]; // after sunset a clear sky is not 'sunny'
+    state.weather = { kind: w.kind, label: WX.live ? `Vinkeveen ${Math.round(WX.temp)}° · ${wxNl(KINDW(WX.code))}` : 'Vinkeveen', live: WX.live, preview: wxPick !== 'live' ? WXNL[w.kind] : '' };
     opts.onWeather && opts.onWeather(state.weather);
   }
   function weatherStep(dt, T) {
