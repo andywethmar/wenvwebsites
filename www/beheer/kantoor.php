@@ -146,16 +146,16 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tijd = t => { const d = new Date(t * 1000), n = new Date(); const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); return d.toDateString() === n.toDateString() ? hm : d.getDate() + '-' + (d.getMonth()+1); };
 const BRIEF = {
-  noor: 'Leidt klantprojecten van intake tot livegang en doet de eindcontrole: niets gaat naar een klant of prospect voordat Noor het heeft nagelopen op feiten, spelling, toon, foto’s, kleuren en werkende links.',
-  hunter: 'Zoekt elke werkdag lokale bedrijven rond Vinkeveen (Andy) en Dongen (Alex). Schrijft korte, vriendelijke en persoonlijke mails: de klant bepaalt zelf de prijs. Nooit kritisch, nooit met ongecontroleerde info.',
-  sanne: 'Ontwerpt de sites en de eigen uitstraling van W&V. Concepten voor prospects: eerst eigen foto’s, logo en kleuren van het bedrijf zoeken (website, Instagram, Facebook, Google) en daarop het kleurenpalet baseren; pas als die er niet zijn passende, rechtenvrije foto’s. Alleen gecontroleerde gegevens, nooit verzonnen reviews.',
+  noor: 'Projectleider en eindcontrole. Stap 4 van de concept-keten: keurt elk concept van Sanne goed of stuurt het met feedback terug (feiten, spelling, toon, foto’s, kleuren, links). Leidt elke vrijdag het teamoverleg en stelt Andy verbeteringen voor.',
+  hunter: 'Sales en prospectie. Stap 1 en 5 van de concept-keten: zoekt elke werkdag bedrijven rond Vinkeveen (Andy) en Dongen (Alex), kiest de sterkste voor een concept en maakt daarna de mail met het goedgekeurde voorbeeld. Kort, vriendelijk, alleen gecontroleerde feiten.',
+  sanne: 'Design. Stap 3 van de concept-keten: bouwt de conceptwebsite op basis van de feiten van Bram, met de eigen foto’s en kleuren van het bedrijf (anders passende rechtenvrije foto’s). Verwerkt de feedback van Noor. Nooit verzonnen reviews of gegevens.',
   daan: 'Bouwt de sites: responsive pagina’s, formulieren en koppelingen. Nu de Van Doorn Schreuder Infra-site met een zakelijk en particulier deel.',
   sem: 'Houdt alles online: TransIP-hosting, domeinen, SSL, e-mail (info@wenvwebsites.nl) en de automatische updates via GitHub.',
   lotte: 'Eerste aanspreekpunt na livegang: vragen, wijzigingen en onboarding. Pakt nieuwe aanvragen en reacties op.',
-  mila: 'Schrijft Nederlandse teksten en zorgt dat sites gevonden worden: paginateksten, metatitels, lokale SEO en het Google-bedrijfsprofiel.',
+  mila: 'SEO en teksten. Bekijkt elke dag wenvwebsites.nl en voert kleine verbeteringen door: titels, beschrijvingen, interne links, landingspagina’s en blog. Stemt af met Iris (cijfers) en geeft Hunter en Sanne tekstadvies via het teamoverleg.',
   fenna: 'Beheert de socials als @wenvwebsites: Instagram is live, Facebook, LinkedIn en TikTok volgen.',
-  iris: 'Meet wat werkt: de Google Ads-campagne (€10 per dag over Vinkeveen en Dongen), SEO en rapportages via Windsor.ai.',
-  bram: 'Factcheck en test. Controleert vóór elk concept of mail of het bedrijf nog bestaat (KvK, Google, eigen site, socials), of naam, adres, telefoon en openingstijden kloppen en of er al een site is. Test daarna elke site op telefoons, tablets, browsers, formulieren, snelheid en toegankelijkheid.',
+  iris: 'Analytics. Maakt elke ochtend een snapshot met dashboard en KPI’s (bezoekers, bronnen, Google Ads, aanvragen, de mailcampagne en de concept-keten), geeft feedback en stuurt A/B-tests op de homepage. Deelt in het teamoverleg wat werkt.',
+  bram: 'Factcheck en test. Stap 2 van de concept-keten: controleert of het bedrijf nog bestaat en of naam, adres, telefoon en openingstijden kloppen, en levert feiten, foto’s en kleuren aan Sanne. Test sites op telefoon, tablet, formulieren en snelheid.',
   bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
   sophie: 'Executive assistant van Andy en Alex: houdt agenda en afspraken bij, zoekt dingen uit en houdt de kosten bij, zodat duidelijk is wie wat betaald heeft en hoe het verdeeld wordt.'};
 const SNEL = {

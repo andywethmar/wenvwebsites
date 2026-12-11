@@ -6,6 +6,8 @@
 //   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail)
 //   ?k=SLEUTEL&a=ronde&gezocht=..&bekeken=..&gevonden=..&gemaild=..&notitie=..   -> samenvatting van een ronde
 //   ?k=SLEUTEL&a=log&soort=notitie|fout&tekst=..                                  -> losse activiteit
+//   ?k=SLEUTEL&a=concept[&bedrijf=..&fase=..&wie=..&link=..]  -> concept-keten lezen of een fase zetten
+//   ?k=SLEUTEL&a=overleg[&wie=..&aan=..&tekst=..]            -> teamnotities lezen of schrijven
 //   ?k=SLEUTEL&a=stats                                                            -> bezoekersstatistieken + trechter (JSON, alleen lezen)
 //   ?k=SLEUTEL&a=aanvul&bedrijf=..&veld=bericht|notitie|reden&deel=1&tekst=..     -> lange tekst in stukjes
 //       (WebFetch kan alleen korte GET-adressen; deel=1 begint, deel=2,3,.. plakken eraan vast. Bij bericht mag
@@ -72,11 +74,84 @@ if ($a === 'aanvul') {
         $max = $veld === 'notitie' ? 2000 : 300;
         $oud = (string)($p[$veld] ?? '');
         $p[$veld] = mb_substr($deel === 1 ? ($oud !== '' && $veld === 'notitie' ? $oud . "\n" : '') . $stuk : $oud . $stuk, 0, $max);
-    } else { echo "FOUT: veld moet bericht, notitie of reden zijn\n"; exit; }
+    } elseif ($veld === 'feiten' || $veld === 'feedback') {
+        // Concept-keten: feiten (Bram) en feedback (Noor). deel=1 begint opnieuw, volgende delen plakken eraan vast.
+        $max = $veld === 'feiten' ? 4000 : 2000;
+        $p['c_' . $veld] = mb_substr($deel === 1 ? $stuk : (string)($p['c_' . $veld] ?? '') . $stuk, 0, $max);
+    } else { echo "FOUT: veld moet bericht, notitie, reden, feiten of feedback zijn\n"; exit; }
     $p['bijgewerkt'] = time();
     unset($p);
     wv_schrijf('prospects', $alle);
     echo "OK aangevuld ($veld, deel $deel)\n"; exit;
+}
+const WV_TEAM_AGENTS = ['noor', 'hunter', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram', 'bob', 'sophie'];
+const WV_CONCEPT_FASE = ['factcheck' => 'Bram: factcheck', 'ontwerp' => 'Sanne: ontwerp', 'controle' => 'Noor: eindcontrole', 'goedgekeurd' => 'Hunter: mail maken',
+    'mailklaar' => 'Andy: mail beoordelen', 'verstuurd' => 'Verstuurd', 'afgekeurd' => 'Afgekeurd'];
+function wv_team_log(string $wie, string $txt): void
+{
+    $k = wv_lees('kantoor', null);
+    if (!is_array($k) || !isset($k['log']) || !in_array($wie, WV_TEAM_AGENTS, true)) return;
+    array_unshift($k['log'], ['t' => time(), 'wie' => $wie, 'txt' => wv_crm_schoon($txt, 300)]);
+    $k['log'] = array_slice($k['log'], 0, 80);
+    wv_schrijf('kantoor', $k);
+}
+if ($a === 'concept') {
+    // Concept-keten: Hunter kiest -> Bram factcheckt -> Sanne ontwerpt -> Noor controleert -> Hunter maakt de mail -> Andy beoordeelt.
+    $alle = wv_prospects();
+    $bedrijf = wv_crm_schoon($in['bedrijf'] ?? '', 120);
+    if ($bedrijf === '') {
+        echo "CONCEPT-KETEN (fase: wie is aan zet)\n";
+        foreach (WV_CONCEPT_FASE as $f => $wat) echo "  $f = $wat\n";
+        $n = 0;
+        foreach ($alle as $p) {
+            if (empty($p['c_fase'])) continue; $n++;
+            if (in_array($p['c_fase'], ['verstuurd', 'afgekeurd'], true) && ($p['c_tijd'] ?? 0) < time() - 14 * 86400) continue;
+            echo "\n== " . $p['bedrijf'] . " ==\nfase: " . $p['c_fase'] . ' (sinds ' . date('d-m H:i', (int)($p['c_tijd'] ?? 0)) . ', rondes terug: ' . (int)($p['c_terug'] ?? 0) . ")\n"
+               . 'plaats: ' . ($p['plaats'] ?? '') . ' | branche: ' . ($p['branche'] ?? '') . ' | status: ' . ($p['status'] ?? '') . "\n"
+               . 'site: ' . (($p['url'] ?? '') ?: '-') . ' | mail: ' . (($p['mail'] ?? '') ?: '-') . ' | telefoon: ' . (($p['telefoon'] ?? '') ?: '-') . ' | contact: ' . (($p['contact'] ?? '') ?: '-') . "\n"
+               . 'concept: ' . (($p['c_link'] ?? '') ?: '-') . "\n"
+               . 'reden: ' . ($p['reden'] ?? '') . "\n"
+               . "feiten (Bram):\n" . (($p['c_feiten'] ?? '') ?: '-') . "\n"
+               . "feedback (Noor):\n" . (($p['c_feedback'] ?? '') ?: '-') . "\n";
+        }
+        if (!$n) echo "\n(nog geen bedrijven in de keten)\n";
+        exit;
+    }
+    $i = wv_prospect_zoek($alle, $bedrijf);
+    if ($i === null) { echo "FOUT: bedrijf onbekend, eerst a=nieuw\n"; exit; }
+    $fase = (string)($in['fase'] ?? '');
+    if (!isset(WV_CONCEPT_FASE[$fase])) { echo "FOUT: fase moet een van: " . implode(', ', array_keys(WV_CONCEPT_FASE)) . "\n"; exit; }
+    if (($alle[$i]['status'] ?? '') === 'geen') { echo "FOUT: geen interesse, niet benaderen\n"; exit; }
+    $wie = in_array($in['wie'] ?? '', WV_TEAM_AGENTS, true) ? $in['wie'] : 'hunter';
+    $oud = (string)($alle[$i]['c_fase'] ?? '');
+    if ($oud === 'controle' && $fase === 'ontwerp') $alle[$i]['c_terug'] = (int)($alle[$i]['c_terug'] ?? 0) + 1;
+    $alle[$i]['c_fase'] = $fase; $alle[$i]['c_tijd'] = time();
+    $link = (string)($in['link'] ?? '');
+    if ($link !== '' && preg_match('#^https://wenvwebsites\.nl/concept/[a-z0-9\-]+/?$#', $link)) $alle[$i]['c_link'] = $link;
+    $alle[$i]['bijgewerkt'] = time();
+    wv_schrijf('prospects', $alle);
+    $regel = 'Concept ' . $alle[$i]['bedrijf'] . ': ' . WV_CONCEPT_FASE[$fase];
+    wv_agent_noteer('status', ucfirst($wie) . ' · ' . $regel, $alle[$i]['bedrijf'], $alle[$i]['id']);
+    wv_team_log($wie, $regel);
+    echo "OK fase $fase\n"; exit;
+}
+if ($a === 'overleg') {
+    // Gedeelde teamnotities: wat werkt, wat niet, vragen aan elkaar. Iedereen leest ze aan het begin en schrijft aan het eind.
+    $o = wv_lees('overleg', []); if (!is_array($o)) $o = [];
+    $tekst = wv_crm_schoon($in['tekst'] ?? '', 400);
+    if ($tekst === '') {
+        echo "TEAMOVERLEG (nieuwste eerst). Schrijven: &a=overleg&wie=<naam>&aan=<naam of team>&tekst=..\n";
+        foreach (array_slice($o, 0, 60) as $r) echo '- ' . date('d-m H:i', (int)$r['t']) . ' ' . $r['wie'] . ' > ' . $r['aan'] . ': ' . $r['tekst'] . "\n";
+        if (!$o) echo "(nog leeg)\n";
+        exit;
+    }
+    $wie = in_array($in['wie'] ?? '', WV_TEAM_AGENTS, true) ? $in['wie'] : '';
+    if ($wie === '') { echo "FOUT: wie ontbreekt of onbekend\n"; exit; }
+    $aan = in_array($in['aan'] ?? '', WV_TEAM_AGENTS, true) || in_array($in['aan'] ?? '', ['andy', 'alex'], true) ? $in['aan'] : 'team';
+    array_unshift($o, ['t' => time(), 'wie' => $wie, 'aan' => $aan, 'tekst' => $tekst]);
+    wv_schrijf('overleg', array_slice($o, 0, 400));
+    wv_team_log($wie, 'overleg > ' . $aan . ': ' . $tekst);
+    echo "OK genoteerd\n"; exit;
 }
 if ($a === 'stats') {
     // Alleen lezen, voor de analytics- en SEO-agent: bezoekers, bronnen, acties, A/B-tellingen en de prospect-trechter.
@@ -88,6 +163,8 @@ if ($a === 'stats') {
     $tr = [];
     foreach (wv_prospects() as $p) { $st = (string)($p['status'] ?? ''); $tr[$st] = ($tr[$st] ?? 0) + 1; }
     $o['prospects'] = $tr;
+    $cf = []; foreach (wv_prospects() as $p) if (!empty($p['c_fase'])) $cf[$p['c_fase']] = ($cf[$p['c_fase']] ?? 0) + 1;
+    $o['concepten'] = $cf;
     echo json_encode(['ok' => true, 'site' => 'wenvwebsites.nl'] + $o, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
