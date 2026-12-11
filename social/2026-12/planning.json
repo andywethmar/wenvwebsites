@@ -1,0 +1,276 @@
+{
+ "wat": "Instagram-planning van Fenna, via Buffer (officiële koppeling, geen browser). Volgorde = plaatsvolgorde: Instagram toont de nieuwste post linksboven.",
+ "akkoord": "Andy, 11-12-2026 07:12: zodra het nieuwe Instagram-account in Buffer gekoppeld is eerst dec-6 t/m dec-1 met tien minuten ertussen, daarna elke dag om 09:00 één post: dec-7, dan N16 t/m N01, dan de Reel.",
+ "buffer": {
+  "organizationId": "6b1b5bf5bd9b4da8abf888fb",
+  "channelId": null,
+  "limiet": "gratis plan: 10 ingeplande posts tegelijk, daarna bijvullen"
+ },
+ "bron": "https://raw.githubusercontent.com/andywethmar/wenvwebsites/main/social/2026-12/",
+ "posts": [
+  {
+   "volgorde": 1,
+   "code": "dec-6",
+   "bestand": "dongen-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 6",
+   "caption": "Ondernemer in Dongen, Oosterhout, Rijen of Tilburg? We zitten ook in Dongen en komen graag bij je langs.\n\nEen website op maat, binnen dagen live, en jij bepaalt de prijs. Lees meer in onze blog over websites in Dongen en omgeving (link in bio).\n\n#dongen #oosterhout #tilburg #brabant #ondernemen #website #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 2,
+   "code": "dec-5",
+   "bestand": "vinkeveen-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 5",
+   "caption": "Ondernemer in Vinkeveen, Mijdrecht, Wilnis, Uithoorn of Abcoude? We zitten zelf in Vinkeveen en komen graag bij je langs.\n\nEen website op maat, binnen dagen live, en jij bepaalt de prijs. Lees meer in onze blog over websites in De Ronde Venen (link in bio).\n\n#vinkeveen #mijdrecht #derondevenen #uithoorn #ondernemen #website #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 3,
+   "code": "dec-4",
+   "bestand": "vinden-ze-je-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 4",
+   "caption": "Klanten zoeken je eerst online. Vinden ze jou?\n\nMet een snelle, duidelijke website ben je vindbaar in je eigen regio en kunnen klanten je met één tik bellen of mailen.\n\nWe helpen je graag op weg. Link in bio.\n\n#website #lokaalondernemen #vindbaar #zzp #mkb #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 4,
+   "code": "dec-3",
+   "bestand": "geen-prijslijst-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 3",
+   "caption": "Geen prijslijst. Geen verrassingen. Wel een website die werkt.\n\nOntwerp op maat, prettig op je telefoon en met de basis voor Google erin. Jij ziet eerst het resultaat.\n\nBenieuwd? Stuur een bericht of kijk via de link in onze bio.\n\n#website #webdesign #ondernemen #zzp #mkb #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 5,
+   "code": "dec-2",
+   "bestand": "eerst-website-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 2",
+   "caption": "Wat kost een website laten maken? Dat is de eerste vraag die bijna iedere ondernemer stelt.\n\nBij ons draaien we het om: eerst je website, dan jouw prijs. In onze nieuwe blog lees je waar de prijs van een website van afhangt en hoe dat bij ons werkt.\n\nLink in bio.\n\n#website #websitelatenmaken #ondernemer #zzp #webdesign #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 6,
+   "code": "dec-1",
+   "bestand": "binnen-dagen-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 1",
+   "caption": "Website nodig? Wij zetten je bedrijf binnen dagen online. En pas als je het resultaat hebt gezien, bepaal jij wat het je waard is.\n\nGeen prijslijst, geen kleine lettertjes. Gewoon eerst laten zien wat we kunnen.\n\nStuur ons je wensen via de link in onze bio.\n\n#website #websitelatenmaken #ondernemen #zzp #mkb #webdesign #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 7,
+   "code": "dec-7",
+   "bestand": "eerst-zien-post.jpg",
+   "soort": "post",
+   "titel": "Contentpakket december, post 7",
+   "caption": "Eerst zien. Dan pas betalen.\n\nZo simpel kan een website laten maken zijn. We spreken af wat erop komt, jij bekijkt het resultaat en daarna bepaal jij het bedrag.\n\nVragen? Stuur ons gerust een bericht.\n\n#website #websitelatenmaken #ondernemer #zzp #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 8,
+   "code": "N16",
+   "bestand": "N16-Websites-is-stap-1.jpg",
+   "soort": "post",
+   "titel": "Websites is stap 1",
+   "caption": "W&V Innovations begint met websites. Binnenkort ook AI-assistenten, automatisering en training voor je team.\n\n#wenvwebsites #ai #ondernemen",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 9,
+   "code": "N15",
+   "bestand": "N15-Blijft-van-jou.jpg",
+   "soort": "post",
+   "titel": "Jouw tekst, foto's en domein blijven van jou",
+   "caption": "Goed om te weten: alles wat je aanlevert en je domeinnaam blijven van jou.\n\n#wenvwebsites #webdesign",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 10,
+   "code": "N14",
+   "bestand": "N14-Waarom-zelf-de-prijs.jpg",
+   "soort": "post",
+   "titel": "Waarom mag ik zelf de prijs bepalen?",
+   "caption": "W&V Websites is nieuw en we willen laten zien wat we kunnen. Daarom bouwen we eerst en bepaal jij daarna wat het je waard is. Wat we graag terugkrijgen: je eerlijke ervaring, als review of referentie.\n\n#jijbepaaltdeprijs #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 11,
+   "code": "N13",
+   "bestand": "N13-Waar-we-voor-staan.jpg",
+   "soort": "post",
+   "titel": "Waar we voor staan",
+   "caption": "Persoonlijk: direct contact, geen tussenpersonen. Eerlijk: jij bepaalt de prijs, nadat je het resultaat hebt gezien. Snel: dagen, geen maanden.\n\n#wenvwebsites #webdesign",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 12,
+   "code": "N12",
+   "bestand": "N12-Ierland.jpg",
+   "soort": "post",
+   "titel": "Van Ierland naar jouw bedrijf",
+   "caption": "Alex en Andy leerden elkaar kennen in Ierland, waar ze samenwerkten bij een groot internationaal techbedrijf. Met W&V brengen ze die ervaring naar ondernemers hier: persoonlijk, betaalbaar en zonder gedoe.\n\n#onsverhaal #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 13,
+   "code": "N11",
+   "bestand": "N11-Andy.jpg",
+   "soort": "post",
+   "titel": "Maak kennis met Andy",
+   "caption": "Andy Wethmar heeft 16 jaar ervaring in software. Hij luistert eerst naar wat je nodig hebt en maakt daar een website van die werkt, voor jou en je klanten.\n\n#wenvwebsites #ondernemers",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 14,
+   "code": "N10",
+   "bestand": "N10-Alex.jpg",
+   "soort": "post",
+   "titel": "Maak kennis met Alex",
+   "caption": "Alex Vermolen brengt structuur en coacht teams. Hij zorgt dat iedereen zijn rol kent en dat het werk blijft lopen, ook na de oplevering.\n\n#wenvwebsites #ondernemers",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 15,
+   "code": "N09",
+   "bestand": "N09-Voor-wie.jpg",
+   "soort": "post",
+   "titel": "Voor wie bouwen we?",
+   "caption": "Winkels, horeca, praktijken, bouw en techniek, coaches, zzp en bureaus. Herken je jezelf? Stuur ons een bericht.\n\n#ondernemen #zzp #mkb #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 16,
+   "code": "N08",
+   "bestand": "N08-Vier-stappen.jpg",
+   "soort": "post",
+   "titel": "Vier stappen naar live",
+   "caption": "01 Aanleveren 02 Ontwerp 03 Bouw 04 Live. Binnen enkele dagen zie je de eerste versie, en pas als je site live staat bepaal jij wat het je waard is.\n\n#websitelatenmaken #webdesign #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 17,
+   "code": "N07",
+   "bestand": "N07-Domein-en-hosting.jpg",
+   "soort": "post",
+   "titel": "Domein en hosting",
+   "caption": "We denken mee over naam, domein en waar je site komt te staan.\n\n#domeinnaam #hosting #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 18,
+   "code": "N06",
+   "bestand": "N06-Vindbaar-in-Google.jpg",
+   "soort": "post",
+   "titel": "Vindbaar in Google",
+   "caption": "De basis van SEO zit erin, zodat mensen je kunnen vinden.\n\n#seo #vindbaarheid #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 19,
+   "code": "N05",
+   "bestand": "N05-Mobiel-en-snel.jpg",
+   "soort": "post",
+   "titel": "Mobiel en snel",
+   "caption": "Prettig op telefoon, tablet en laptop. Snel geladen.\n\n#mobielvriendelijk #webdesign #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 20,
+   "code": "N04",
+   "bestand": "N04-Ontwerp-op-maat.jpg",
+   "soort": "post",
+   "titel": "Ontwerp op maat",
+   "caption": "Een eigen, rustige look die bij je bedrijf past. Geen standaardsjabloon.\n\n#webdesign #websiteopmaat #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 21,
+   "code": "N03",
+   "bestand": "N03-Herken-je-dit.jpg",
+   "soort": "post",
+   "titel": "Herken je dit? Niemand vindt me",
+   "caption": "Een website, maar er komt weinig binnen? Wij werken aan je vindbaarheid in Google.\n\n#vindbaarheid #seo #webdesign #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 22,
+   "code": "N02",
+   "bestand": "N02-Herken-je-dit.jpg",
+   "soort": "post",
+   "titel": "Herken je dit? Mijn website is verouderd",
+   "caption": "Ziet je site er oud uit of werkt hij slecht op de telefoon? Wij maken hem fris, snel en goed op elk scherm.\n\n#nieuwewebsite #webdesign #ondernemer #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 23,
+   "code": "N01",
+   "bestand": "N01-Herken-je-dit.jpg",
+   "soort": "post",
+   "titel": "Herken je dit? Ik heb nog geen website",
+   "caption": "Klanten zoeken je online en vinden niets. Wij zetten je bedrijf binnen dagen online, en jij bepaalt daarna zelf de prijs.\n\n#websitelatenmaken #ondernemen #mkb #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  },
+  {
+   "volgorde": 24,
+   "code": "REEL",
+   "bestand": "Reel-Wat-je-krijgt.mp4",
+   "soort": "reel",
+   "titel": "Reel: Wat je krijgt",
+   "caption": "Ontwerp op maat, mobiel en snel, vindbaar in Google, domein en hosting. Eerst je website, dan jouw prijs.\n\n#webdesign #websitelatenmaken #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null
+  }
+ ]
+}
