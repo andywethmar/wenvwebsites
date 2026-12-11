@@ -32,11 +32,42 @@ wv_agent_contact();
 
 if ($a === 'lijst') {
     echo "BEKENDE BEDRIJVEN (niet opnieuw benaderen)\n";
-    foreach (wv_prospects() as $p) echo '- ' . $p['bedrijf'] . ($p['plaats'] ? ' (' . $p['plaats'] . ')' : '') . ' | ' . ($p['url'] ?: '-') . ' | status: ' . $p['status'] . "\n";
+    foreach (wv_prospects() as $p) echo '- ' . $p['bedrijf'] . ($p['plaats'] ? ' (' . $p['plaats'] . ')' : '') . ' | ' . ($p['url'] ?: (($p['site_check'] ?? '') === 'geen' ? 'geen site (gecontroleerd)' : 'SITE NOG CHECKEN')) . ' | status: ' . $p['status'] . (!empty($p['gesloten']) ? ' (permanent gesloten)' : '') . ' | gecontroleerd: ' . (!empty($p['gecheckt']) ? date('d-m', (int)$p['gecheckt']) : 'nooit') . "\n";
     exit;
+}
+if ($a === 'check') {
+    // Controle van een bestaand bedrijf: website (url=.. of site=geen) en of het nog bestaat (gesloten=1).
+    // Meerdere tegelijk: lijst=bedrijf|url-of-geen|gesloten;;bedrijf|url-of-geen|gesloten
+    $alle = wv_prospects(); $rijen = [];
+    if (!empty($in['lijst'])) foreach (explode(';;', (string)$in['lijst']) as $r) { $d = array_map('trim', explode('|', $r)); if (($d[0] ?? '') !== '') $rijen[] = $d; }
+    else $rijen[] = [(string)($in['bedrijf'] ?? ''), (string)($in['url'] ?? (($in['site'] ?? '') === 'geen' ? 'geen' : '')), (string)($in['gesloten'] ?? '')];
+    $ok = 0; $mis = [];
+    foreach ($rijen as $d) {
+        $i = wv_prospect_zoek($alle, wv_crm_schoon($d[0], 120));
+        if ($i === null) { $mis[] = $d[0]; continue; }
+        $u = wv_crm_schoon($d[1] ?? '', 200);
+        if ($u === 'geen') { $alle[$i]['url'] = ''; $alle[$i]['site_check'] = 'geen'; }
+        elseif ($u !== '') { $alle[$i]['url'] = preg_match('#^https?://#i', $u) ? $u : 'https://' . $u; $alle[$i]['site_check'] = 'ja'; }
+        if (!empty($d[2]) && $d[2] !== '0') {
+            $alle[$i]['gesloten'] = time(); $alle[$i]['status'] = 'geen';
+            $alle[$i]['notitie'] = trim(($alle[$i]['notitie'] ?? '') . "\nPermanent gesloten volgens Google (" . date('d-m-Y') . '). Niet benaderen.');
+            if (!empty($alle[$i]['c_fase'])) $alle[$i]['c_fase'] = 'afgekeurd';
+            wv_agent_noteer('status', 'Permanent gesloten, uit de lijst: ' . $alle[$i]['bedrijf'], $alle[$i]['bedrijf'], $alle[$i]['id']);
+        }
+        $alle[$i]['gecheckt'] = time(); $alle[$i]['bijgewerkt'] = time(); $ok++;
+    }
+    wv_schrijf('prospects', $alle);
+    echo "OK $ok gecontroleerd" . ($mis ? ' | onbekend: ' . implode(', ', $mis) : '') . "\n"; exit;
 }
 if ($a === 'nieuw' || $a === 'status') {
     $r = wv_prospect_opslaan($in, 'hunter');
+    if ($a === 'nieuw' && !empty($r['nieuw'])) {
+        $alle = wv_prospects(); $i = wv_prospect_zoek($alle, wv_crm_schoon($in['bedrijf'] ?? '', 120));
+        if ($i !== null) { if (($in['site'] ?? '') === 'geen' && empty($alle[$i]['url'])) $alle[$i]['site_check'] = 'geen'; elseif (!empty($alle[$i]['url'])) $alle[$i]['site_check'] = 'ja';
+            if (!empty($in['bestaat'])) $alle[$i]['gecheckt'] = time(); wv_schrijf('prospects', $alle);
+            if (empty($alle[$i]['url']) && ($alle[$i]['site_check'] ?? '') !== 'geen') echo "LET OP: url ontbreekt. Geef de website mee (&url=..) of, als je echt geen site vond, &site=geen. Meld dit alsnog met &a=check.\n";
+            if (empty($in['bestaat'])) echo "LET OP: bevestig met &bestaat=1 dat je vandaag hebt gezien dat het bedrijf open is (niet 'permanent gesloten').\n"; }
+    }
     $bedrijf = wv_crm_schoon($in['bedrijf'] ?? '', 120); $st = (string)($in['status'] ?? '');
     if ($r['ok']) {
         if ($a === 'nieuw' && !empty($r['nieuw'])) wv_agent_noteer('gevonden', implode(' in ', array_filter([trim((string)($in['branche'] ?? '')), trim((string)($in['plaats'] ?? ''))], 'strlen')) .(!empty($in['reden']) ? ' · ' . $in['reden'] : ''), $bedrijf, $r['id']);

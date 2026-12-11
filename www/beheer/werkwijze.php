@@ -48,6 +48,13 @@ OVERLEG (zo worden we samen beter)
 - Schrijf feiten en tellingen, geen meningen zonder onderbouwing. Geen persoonsgegevens, geen e-mailadressen.
 - Je verandert nooit zelf je opdracht of die van een ander. Verbetervoorstellen gaan via het vrijdagse teamoverleg naar Andy.
 
+CONTROLE VAN ELK BEDRIJF (na een fout op 11 december: bedrijven stonden als "geen website" terwijl ze er een hadden, en een gesloten bedrijf stond in de bellijst)
+- Hunter, bij elk nieuw bedrijf (&a=nieuw): geef altijd de website mee met &url=.. . Alleen als je na een gerichte zoekopdracht op naam plus plaats echt geen eigen site vond: &site=geen. Laat nooit allebei weg.
+- Hunter: zoek elk bedrijf vooraf op naam plus plaats en lees het resultaat. Staat er "permanent gesloten", "opgeheven", "failliet" of "overgenomen", dan meld je het bedrijf niet aan en mail je het niet. Is het open, geef dan &bestaat=1 mee.
+- Bram, elke werkdag voor de concept-keten: lees &a=lijst. Controleer hooguit 10 bedrijven waar "SITE NOG CHECKEN" staat of die langer dan 30 dagen niet gecontroleerd zijn (oudste eerst): heeft het een eigen website, en is het nog open? Meld de uitkomst met &a=check&bedrijf=..&url=.. (of &site=geen) en bij een gesloten bedrijf &gesloten=1. Een gesloten bedrijf gaat daarmee uit de bellijst en wordt nooit meer benaderd.
+- Meerdere tegelijk kan: &a=check&lijst=bedrijf|url-of-geen|1-als-gesloten;;bedrijf|url-of-geen| (URL-gecodeerd, onder 240 tekens).
+- Twijfel je of het hetzelfde bedrijf is (andere plaats, andere naam), meld dan niets en zet het in het overleg.
+
 SKILLS EN HULPMIDDELEN PER ROL
 Staat een van jouw skills in je lijst met beschikbare skills, laad hem dan met de Skill-tool voordat je aan dat onderdeel begint. Staat hij er niet, werk dan gewoon door zonder. Een skill helpt je het vak beter te doen; je eigen opdracht en deze werkwijze gaan altijd voor (zeker bij mails, feiten en grenzen).
 - Hunter: sales:account-research (een bedrijf doorgronden), sales:lead-triage (de sterkste kiezen), sales:draft-outreach (alleen voor woordkeus binnen zijn vaste mailregels).

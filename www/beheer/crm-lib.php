@@ -207,12 +207,13 @@ function wv_gebeld_vandaag(): array
 }
 
 // Kleurcode voor de bellijst: hoe groot is de kans dat ze een (nieuwe) website willen?
-const WV_KANS = [['Reageerde', 'warm'], ['Geen site gevonden', 'hoog'], ['Simpele site', 'mid'], ['Eigen site', 'laag']];
+// Korte labels (passen in de kolom). 'Geen site' alleen als dat is gecontroleerd (site_check = geen); anders 'Nog checken'.
+const WV_KANS = [['Reageerde', 'warm'], ['Geen site', 'hoog'], ['Simpele site', 'mid'], ['Eigen site', 'laag'], ['Nog checken', 'laag']];
 function wv_kans(array $p): array
 {
     if (in_array($p['status'] ?? '', ['geantwoord', 'gesprek'], true)) return WV_KANS[0];
     $u = strtolower((string)($p['url'] ?? ''));
-    if ($u === '') return WV_KANS[1];
+    if ($u === '') return ($p['site_check'] ?? '') === 'geen' ? WV_KANS[1] : WV_KANS[4];
     foreach (['wix', 'jouwweb', 'webnode', 'wordpress.com', 'site123', 'godaddysites', 'business.site', 'weebly', 'strikingly', 'mijnwebsite', 'yolasite', 'jimdo', 'one.com', 'blogspot', 'facebook.com', 'instagram.com'] as $b) if (str_contains($u, $b)) return WV_KANS[2];
     return WV_KANS[3];
 }

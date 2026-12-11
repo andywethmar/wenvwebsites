@@ -493,14 +493,14 @@ a.tl-i:hover{background:var(--s2)}
 .bel-kop{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
 .bel-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.6rem;margin-bottom:1.2rem;color:var(--mute);font-size:.9rem}.bel-meta b{color:var(--ink);font-weight:500;font-size:1.15rem;margin-right:.2rem}
 .bel-leg{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
-.kans{display:inline-flex;align-items:center;gap:.35rem;font-style:normal;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .6rem;border-radius:99px;white-space:nowrap;justify-self:start}
+.kans{display:inline-flex;align-items:center;gap:.35rem;font-style:normal;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .6rem;border-radius:99px;white-space:nowrap;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .kans::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .kans.hoog{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .kans.mid{background:color-mix(in srgb,#e0a030 20%,transparent);color:color-mix(in srgb,#c98410 85%,var(--ink))}
 .kans.laag{background:var(--s3);color:var(--mute)}
 .kans.warm{background:color-mix(in srgb,var(--blauw) 15%,transparent);color:var(--blauw)}
 .bl{background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.bl-kop,.bl-r{display:grid;grid-template-columns:8.5rem minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) 12rem 6.5rem;gap:1rem;align-items:center;padding:.85rem 1.2rem}
+.bl-kop,.bl-r{display:grid;grid-template-columns:9.5rem minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) 12rem 6.5rem;gap:1rem;align-items:center;padding:.85rem 1.2rem}
 .bl-kop{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:500;padding-top:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
 .bl-r{border-top:1px solid var(--line);scroll-margin-top:5rem}.bl-kop+.bl-r{border-top:0}.bl-r:target{background:color-mix(in srgb,var(--acc) 10%,var(--s1))}
 .bl-b{display:grid;min-width:0}.bl-b b{font-weight:500;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
