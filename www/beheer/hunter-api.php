@@ -95,6 +95,7 @@ function wv_team_log(string $wie, string $txt): void
     $k['log'] = array_slice($k['log'], 0, 80);
     wv_schrijf('kantoor', $k);
 }
+if ($a === 'werkwijze') { echo require __DIR__ . '/werkwijze.php'; echo "\n"; exit; }
 if ($a === 'concept') {
     // Concept-keten: Hunter kiest -> Bram factcheckt -> Sanne ontwerpt -> Noor controleert -> Hunter maakt de mail -> Andy beoordeelt.
     $alle = wv_prospects();
