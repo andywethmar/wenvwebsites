@@ -6,96 +6,296 @@
 <meta name="description" content="Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.">
 <link rel="canonical" href="https://wenvwebsites.nl/live-office.html">
 <meta property="og:type" content="website"><meta property="og:locale" content="nl_NL"><meta property="og:site_name" content="W&amp;V Websites">
-<meta property="og:title" content="Live office | W&amp;V Websites"><meta property="og:description" content="Stap binnen bij ons kantoor. Andy, Alex en het AI-team, nu op dit moment."><meta property="og:image" content="https://wenvwebsites.nl/og.jpg">
+<meta property="og:title" content="Live office | W&amp;V Websites"><meta property="og:description" content="Stap binnen bij ons kantoor. Andy, Alex en het AI-team, nu op dit moment."><meta property="og:url" content="https://wenvwebsites.nl/live-office.html"><meta property="og:image" content="https://wenvwebsites.nl/kantoor/og-live-office.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Het kantoor van W&amp;V Websites van bovenaf, met het team aan het werk"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#111111">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
-<link rel="stylesheet" href="kantoor/kantoor.css?v=2026121002">
+<link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/jost.css">
+<link rel="preload" href="kantoor/kantoor.js?v=2026121101" as="script">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live office","url":"https://wenvwebsites.nl/live-office.html","inLanguage":"nl","description":"Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.","primaryImageOfPage":"https://wenvwebsites.nl/kantoor/og-live-office.jpg","isPartOf":{"@type":"WebSite","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"about":{"@type":"ProfessionalService","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://wenvwebsites.nl/"},{"@type":"ListItem","position":2,"name":"Live office","item":"https://wenvwebsites.nl/live-office.html"}]}}</script>
+<link rel="stylesheet" href="kantoor/kantoor.css?v=2026121101">
 <style>
-:root{--bg:#ffffff;--ink:#111111;--mute:#6f6b66;--line:#dcd8d2;--stone:#efebe5;--char:#262524;--font:'Jost','Helvetica Neue',Arial,sans-serif}
+:root{--bg:#ffffff;--ink:#111111;--mute:#6f6b66;--line:#dcd8d2;--stone:#efebe5;--char:#262524;--plaat:rgba(17,17,17,.9);--font:'Jost','Helvetica Neue',Arial,sans-serif;--kop:72px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font)}
 a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* header: the same as the rest of the site */
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hd{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:72px;padding:0 max(16px,env(safe-area-inset-left))}
+.hd{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:var(--kop);padding:0 max(16px,env(safe-area-inset-left))}
 .terug{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;text-decoration:none}
 .logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
 .logo b{font-weight:500;font-size:1.7rem;letter-spacing:.08em}.logo small{font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;margin-top:.25rem;padding-left:.42em}
-.cta{justify-self:end;border:1px solid var(--ink);padding:.6rem 1.1rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;font-weight:500}
-.cta:hover{background:var(--ink);color:#fff}
-.intro{max-width:1360px;margin:0 auto;padding:clamp(28px,5vw,56px) 16px clamp(18px,3vw,28px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px}
-.oog{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 .6rem;display:flex;align-items:center;gap:.6rem}
-.oog i{width:8px;height:8px;border-radius:50%;background:#2bd46a;box-shadow:0 0 0 0 rgba(43,212,106,.6);animation:ko-pulse 1.6s infinite}
-h1{font-weight:300;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;margin:0;letter-spacing:-.01em}
-.intro p.l{max-width:38rem;color:var(--mute);margin:0;font-weight:300;font-size:1.08rem}
-.knoppen{display:flex;gap:8px;flex-wrap:wrap}
-.knoppen button,.knoppen select{min-height:44px;border:1px solid var(--ink);background:#fff;padding:0 1.1rem;font:500 .72rem var(--font);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
-.knoppen button.pri{background:var(--ink);color:#fff}
-.knoppen select{letter-spacing:.08em}
-.podium{max-width:1360px;margin:0 auto;padding:0 16px}
-#stage{height:min(78vh,820px);min-height:420px;border:1px solid var(--line)}
-.ko-skip{position:absolute;right:14px;bottom:14px;z-index:3;border:1px solid rgba(255,255,255,.6);background:rgba(14,15,18,.6);color:#fff;font:500 .72rem var(--font);letter-spacing:.16em;text-transform:uppercase;padding:.7rem 1.1rem;cursor:pointer;backdrop-filter:blur(6px)}
-.tijdregel{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:.86rem;padding:10px 2px 0}
-.team{max-width:1360px;margin:0 auto;padding:clamp(40px,6vw,80px) 16px}
-.team h2{font-weight:300;font-size:clamp(1.8rem,3.4vw,2.6rem);margin:0 0 .4rem}
-.team > p{color:var(--mute);max-width:40rem;margin:0 0 28px;font-weight:300}
-.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.kaart{background:#fff;padding:18px 18px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
-.kaart:hover{background:var(--stone)}
-.kaart .av{grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:500;overflow:hidden}
+.cta{justify-self:end;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:.6rem 1.1rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;font-weight:500}
+.cta:hover{background:#fff;color:var(--ink)}
+.cta .kort{display:none}
+
+/* the window into the office: the 3D view fills the screen, everything else lies on top of it as plates */
+.venster{background:#111}
+#stage{height:calc(100vh - var(--kop) - 58px);height:calc(100svh - var(--kop) - 58px);min-height:520px;max-height:1100px}
+.hud{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hud > *{pointer-events:auto;transition:opacity .45s ease,transform .45s ease,visibility 0s}
+#laden{background:#111 url(kantoor/poster.jpg) center/cover no-repeat;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.plaat{position:absolute;background:var(--plaat);color:#fff;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+
+.titel{left:16px;top:16px;padding:14px 18px 13px}
+.titel h1{font:300 clamp(1.55rem,2.3vw,2.1rem)/1 var(--font);margin:0 0 .55rem}
+.titel p{margin:0;display:flex;align-items:center;gap:.5rem;font-size:.86rem;color:#d7d2c9}
+.titel i{width:8px;height:8px;border-radius:50%;background:#2bd46a;box-shadow:0 0 0 0 rgba(43,212,106,.6);animation:ko-pulse 1.6s infinite;flex:none}
+.titel time{margin-left:.5rem;color:#fff;font-variant-numeric:tabular-nums}
+
+.teambalk{right:16px;top:16px;padding:10px 12px 12px;max-width:min(46vw,560px)}
+.teambalk > span{display:block;font-size:.76rem;color:#bdb7ad;margin:0 0 8px 2px}
+#wie{display:flex;gap:7px;flex-wrap:wrap}
+#wie button{width:30px;height:30px;border-radius:50%;border:0;padding:0;background:var(--c);color:#fff;font:500 12.5px/1 var(--font);cursor:pointer;position:relative;box-shadow:0 0 0 2px var(--st,rgba(255,255,255,.3))}
+#wie button img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block}
+#wie button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+#wie button:hover::after,#wie button:focus-visible::after{content:attr(data-tip);position:absolute;right:-4px;top:calc(100% + 9px);background:#fff;color:var(--ink);font:400 12.5px/1.3 var(--font);padding:5px 9px;border-radius:3px;white-space:nowrap;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
+
+.dok{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:16px;display:flex;align-items:center;gap:2px;background:var(--plaat);padding:4px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.28);max-width:calc(100% - 20px)}
+.dok button,.dok select{min-height:40px;border:0;background:transparent;color:#fff;font:500 .88rem/1 var(--font);padding:0 14px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.dok button:hover,.dok select:hover{background:rgba(255,255,255,.13)}
+.dok .pri{background:var(--stone);color:var(--ink)}.dok .pri:hover{background:#fff}
+.dok .zoom{width:40px;padding:0;font-size:1.25rem;font-weight:400}
+.dok .streep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px;flex:none}
+.dok select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.dok select option{color:#111}
+
+.vraag{left:16px;bottom:16px;width:min(336px,calc(100% - 32px));background:var(--stone);color:var(--ink);padding:18px 20px 12px}
+.vraag h2{font:400 1.5rem/1.1 var(--font);margin:0 0 .5rem;padding-right:1.6rem}
+.vraag p{margin:0 0 .95rem;font-size:.93rem;line-height:1.5;color:#3d3a36}
+.knop{display:block;text-align:center;background:var(--ink);color:#fff;padding:.82rem 1rem;font:500 .93rem/1.2 var(--font);text-decoration:none;border-radius:3px;border:1px solid var(--ink);cursor:pointer}
+.knop:hover{background:#fff;color:var(--ink)}
+.tweede{display:block;width:100%;margin-top:.3rem;background:none;border:0;padding:.55rem 0;font:400 .9rem/1.3 var(--font);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:center}
+.tweede:hover{text-decoration-thickness:2px}
+.vraag .dicht{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:none;font-size:1.25rem;line-height:1;color:var(--mute);cursor:pointer;border-radius:3px}
+.vraag .dicht:hover{color:var(--ink);background:rgba(0,0,0,.06)}
+.vraagknop{left:16px;bottom:16px;background:var(--stone);color:var(--ink);border:0;padding:0 16px;min-height:48px;font:500 .93rem/1 var(--font);cursor:pointer}
+.vraagknop:hover{background:#fff}
+
+.ko-skip{position:absolute;right:16px;bottom:16px;border:0;background:var(--plaat);color:#fff;font:500 .88rem/1 var(--font);padding:0 16px;min-height:44px;border-radius:4px;cursor:pointer}
+.ko-skip:hover{background:#000}
+.ko-stage .ko-hint{bottom:76px}
+.zoomhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--plaat);color:#fff;padding:12px 18px;border-radius:4px;font-size:.95rem;text-align:center;max-width:calc(100% - 40px);pointer-events:none!important}
+
+/* what is on screen in each state: during the intro only the film, on foot only what you need to walk */
+#stage[data-view=laden] .hud,#stage[data-view=fout] .teambalk,#stage[data-view=fout] .dok{display:none}
+#stage[data-view=intro] .hud > :not(.ko-skip),#stage[data-view=walk] .titel,#stage[data-view=walk] .teambalk{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+#stage[data-view=walk] #binnen,#stage[data-view=walk] .zoom,#stage[data-view=walk] .streep.z{display:none}
+#stage[data-view=overview] .teambalk{transition-delay:.08s}#stage[data-view=overview] .dok{transition-delay:.16s}#stage[data-view=overview] .vraag,#stage[data-view=overview] .vraagknop{transition-delay:.55s}
+
+/* under the window: one line that says what you are looking at, and how to move */
+.bijschrift{max-width:1360px;margin:0 auto;padding:15px 16px 0;display:flex;justify-content:space-between;gap:6px 40px;flex-wrap:wrap;color:var(--mute);font-size:.9rem;line-height:1.5}
+.bijschrift p{margin:0;max-width:44rem}
+.vraagband{display:none}
+
+.team{max-width:1360px;margin:0 auto;padding:clamp(48px,7vw,96px) 16px clamp(40px,6vw,80px)}
+.team h2{font-weight:300;font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1.1;margin:0 0 .6rem}
+.team > p{color:var(--mute);max-width:40rem;margin:0 0 30px;font-weight:300;font-size:1.08rem}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;padding:1px}
+.kaart{background:#fff;box-shadow:0 0 0 1px var(--line);padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:1px 13px;align-items:center;text-align:left;border:0;cursor:pointer}
+.kaart:hover{background:var(--stone);position:relative}
+.kaart .av{grid-row:span 3;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:500;overflow:hidden}
 .kaart .av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
-.kaart b{font-weight:500}.kaart span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.kaart small{grid-column:2;color:var(--mute);font-size:.86rem;display:flex;align-items:center;gap:6px}
-.kaart small i{width:7px;height:7px;border-radius:50%;background:#ffbe0b}.kaart small i.w{background:#2bd46a}.kaart small em{font-style:normal}
-.slot{background:var(--char);color:#fff;text-align:center;padding:clamp(48px,7vw,90px) 16px}
-.slot h2{font-weight:300;font-size:clamp(1.8rem,3.6vw,2.8rem);margin:0 0 .6rem}.slot p{color:#cfc9bf;margin:0 auto 1.6rem;max-width:34rem;font-weight:300}
-.slot a{display:inline-block;border:1px solid #fff;padding:.9rem 1.6rem;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
-.slot a:hover{background:#fff;color:var(--ink)}
-footer{text-align:center;color:var(--mute);font-size:.8rem;padding:24px 16px 32px}
-@media(max-width:700px){.cta{display:none}.hd{grid-template-columns:1fr auto 1fr}#stage{height:66vh}}
+.kaart b{font-weight:500;font-size:1.02rem;line-height:1.3}
+.kaart .rol{font-size:.86rem;color:var(--mute);line-height:1.35}
+.kaart small{color:var(--ink);font-size:.86rem;display:flex;align-items:center;gap:7px;line-height:1.5}
+.kaart small em{font-style:normal}
+.kaart small i{width:7px;height:7px;border-radius:50%;background:#ffbe0b;flex:none}.kaart small i.w{background:#2bd46a}.kaart small i.i{background:#b9b4ab}
+
+/* the question again at the end, both answers side by side */
+.slot{background:var(--char);color:#fff;padding:clamp(52px,7vw,96px) 16px}
+.slot-in{max-width:1040px;margin:0 auto}
+.slot h2{font-weight:300;font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.05;margin:0 0 clamp(26px,4vw,44px)}
+.keuze{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16)}
+.keuze > div{background:var(--char);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;align-items:flex-start;gap:.7rem}
+.keuze h3{font:400 1.35rem/1.2 var(--font);margin:0}
+.keuze p{margin:0 0 .6rem;color:#cfc9bf;font-weight:300;max-width:26rem}
+.keuze .knop{margin-top:auto;background:#fff;color:var(--ink);border-color:#fff;padding:.85rem 1.4rem}
+.keuze .knop:hover{background:transparent;color:#fff}
+.keuze .knop.rand{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.keuze .knop.rand:hover{background:#fff;color:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:.84rem;padding:24px 16px 32px}
+
+/* the note to Andy and Alex about an AI team */
+dialog{border:0;padding:0;border-radius:6px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(17,17,17,.6)}
+.dl{padding:26px 26px 24px;position:relative}
+.dl h2{font:400 1.6rem/1.15 var(--font);margin:0 2rem .5rem 0}
+.dl > p{margin:0 0 1.1rem;color:#4d4a46;font-size:.96rem;line-height:1.55}
+.dl label{display:block;font-size:.86rem;margin:0 0 .25rem;color:#3d3a36}
+.dl input,.dl textarea{width:100%;border:1px solid #b9b4ab;border-radius:3px;padding:.62rem .7rem;background:#fff;margin:0 0 .85rem;font-size:1rem}
+.dl textarea{min-height:104px;resize:vertical;line-height:1.5}
+.dl .twee{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dl .knop{width:100%}
+.dl .klein{font-size:.82rem;color:var(--mute);margin:.7rem 0 0;line-height:1.45}
+.dl .dicht{position:absolute;right:10px;top:10px;width:38px;height:38px;border:0;background:none;font-size:1.4rem;line-height:1;color:var(--mute);cursor:pointer;border-radius:3px}
+.dl .dicht:hover{color:var(--ink);background:var(--stone)}
+.dl .fout{color:#a3111a;font-size:.92rem;margin:.7rem 0 0}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+@media (max-width:1180px){.dok{left:auto;right:16px;margin:0}}
+@media (max-width:900px){
+  :root{--kop:60px}
+  .logo b{font-size:1.4rem}.terug{font-size:.7rem;letter-spacing:.12em}
+  .cta{padding:.5rem .7rem;font-size:.66rem;letter-spacing:.1em}.cta .lang{display:none}.cta .kort{display:inline}
+  #stage{height:70vh;height:70svh;min-height:420px;max-height:680px}
+  .titel{left:10px;top:10px;padding:10px 13px}.titel h1{font-size:1.3rem;margin-bottom:.4rem}.titel p{font-size:.8rem}
+  .teambalk,.hud .vraag,.hud .vraagknop,.dok .zoom,.dok .streep{display:none}
+  .dok{left:0;right:0;margin:0 auto;bottom:10px;overflow-x:auto}
+  .dok button,.dok select{padding:0 11px;font-size:.84rem}.dok select{padding-right:24px}
+  .ko-skip{right:10px;bottom:10px}.ko-stage .ko-hint{bottom:64px;font-size:12px;white-space:normal;text-align:center}
+  .vraagband{display:block;background:var(--stone);padding:22px 16px 14px}
+  .vraagband h2{font:400 1.5rem/1.1 var(--font);margin:0 0 .45rem}.vraagband p{margin:0 0 .9rem;font-size:.95rem;line-height:1.5;color:#3d3a36}
+  .bijschrift{padding-top:16px}
+  .keuze{grid-template-columns:1fr}
+  .dl .twee{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.hud > *{transition:none!important}.titel i{animation:none}}
 </style>
 </head>
 <body>
-<header><div class="hd"><a class="terug" href="/">← Home</a><a class="logo" href="/" aria-label="W&amp;V Websites"><b>W&amp;V</b><small>Websites</small></a><a class="cta" href="/#start">Contact</a></div></header>
-<section class="intro">
-  <div><p class="oog"><i></i>Live vanuit Vinkeveen</p><h1>Live office</h1></div>
-  <p class="l">Stap binnen bij ons kantoor. Andy en Alex met hun AI-team, nu op dit moment, met het echte weer en daglicht buiten. Waar ze precies aan werken blijft binnen; hoe hard er gewerkt wordt, zie je hier.</p>
-  <div class="knoppen"><button class="pri" id="binnen" type="button">Binnenstappen</button><button id="overzicht" type="button">Overzicht</button><button id="intro" type="button">Intro</button>
-    <select id="tijd" aria-label="Tijd van de dag"><option value="live">Licht: live</option><option value="day">Dag</option><option value="dusk">Schemer</option><option value="night">Nacht</option></select></div>
+<header><div class="hd"><a class="terug" href="/">← Home</a><a class="logo" href="/" aria-label="W&amp;V Websites"><b>W&amp;V</b><small>Websites</small></a><a class="cta" href="/?bron=live-office#start" data-site><span class="lang">Vraag je website aan</span><span class="kort">Aanvragen</span></a></div></header>
+<main>
+<section class="venster" aria-label="Het kantoor van W&amp;V Websites in 3D">
+  <div id="stage" class="ko-stage" data-view="laden">
+    <div class="ko-loading" id="laden">Het kantoor gaat open…</div>
+    <div class="ko-tags" id="tags"></div>
+    <div class="ko-hint">Sleep om rond te kijken, tik op de vloer om te lopen. De pijltjestoetsen werken ook.</div>
+    <div class="hud">
+      <div class="plaat titel"><h1>Live office</h1><p><i></i><span id="plek">Live vanuit Vinkeveen</span><time id="klok"></time></p></div>
+      <div class="plaat teambalk"><span>Klik op iemand om mee te kijken</span><div id="wie"></div></div>
+      <div class="dok" role="toolbar" aria-label="Beeld">
+        <button class="pri" id="binnen" type="button">Binnenstappen</button><button id="overzicht" type="button">Overzicht</button><button id="intro" type="button">Intro</button>
+        <span class="streep z"></span><button class="zoom" id="zoomuit" type="button" aria-label="Uitzoomen">−</button><button class="zoom" id="zoomin" type="button" aria-label="Inzoomen">+</button>
+        <span class="streep"></span><select id="tijd" aria-label="Licht"><option value="live">Licht: live</option><option value="day">Licht: dag</option><option value="dusk">Licht: schemer</option><option value="night">Licht: nacht</option></select>
+      </div>
+      <aside class="plaat vraag" id="vraag" aria-labelledby="vraagkop">
+        <button type="button" class="dicht" id="vraagdicht" aria-label="Kleiner maken">×</button>
+        <h2 id="vraagkop">Wil jij dit ook?</h2>
+        <p>Dit team bouwt jouw website. Je ziet eerst het resultaat en bepaalt daarna zelf de prijs.</p>
+        <a class="knop" href="/?bron=live-office#start" data-site>Vraag je website aan</a>
+        <button type="button" class="tweede" data-ai>Of zo’n AI-team voor je eigen bedrijf</button>
+      </aside>
+      <button type="button" class="plaat vraagknop" id="vraagknop" hidden>Wil jij dit ook?</button>
+      <button type="button" class="ko-skip" id="skip" hidden>Intro overslaan</button>
+      <div class="zoomhint" id="zoomhint" hidden></div>
+    </div>
+  </div>
 </section>
-<div class="podium">
-  <div id="stage" class="ko-stage"><div class="ko-loading" id="laden">Het kantoor gaat open…</div><div class="ko-tags" id="tags"></div><div class="ko-chip" id="chip"></div><div class="ko-hint">Sleep om rond te kijken · tik op de vloer om te lopen · pijltjes werken ook</div><button type="button" class="ko-skip" id="skip" hidden>Overslaan</button></div>
-  <div class="tijdregel"><span>Sleep om te draaien, knijp of scroll om te zoomen, tik op een naam om iemand te volgen.</span><span id="klok"></span></div>
-</div>
+<section class="vraagband" aria-labelledby="bandkop">
+  <h2 id="bandkop">Wil jij dit ook?</h2>
+  <p>Dit team bouwt jouw website. Je ziet eerst het resultaat en bepaalt daarna zelf de prijs.</p>
+  <a class="knop" href="/?bron=live-office#start" data-site>Vraag je website aan</a>
+  <button type="button" class="tweede" data-ai>Of zo’n AI-team voor je eigen bedrijf</button>
+</section>
+<div class="bijschrift"><p>Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen. Waar ze precies aan werken blijft binnen.</p><p id="bediening">Sleep om te draaien. Zoom met plus en min, of met Ctrl en scrollen.</p></div>
 <section class="team">
   <h2>Ons team</h2>
-  <p>Twee mensen die je persoonlijk spreekt, en een team van AI-collega’s dat het werk achter de schermen snel en netjes doet.</p>
+  <p>Twee mensen die je persoonlijk spreekt, en een team van AI-collega’s dat het werk achter de schermen snel en netjes doet. Klik op iemand om te zien waar die nu is.</p>
   <div class="raster" id="raster"></div>
 </section>
-<section class="slot"><h2>Ook zo’n website?</h2><p>Je ziet eerst het resultaat en bepaalt daarna zelf de prijs.</p><a href="/#start">Neem contact op</a></section>
-<footer>W&amp;V Websites · Dongen &amp; Vinkeveen · <a href="/">wenvwebsites.nl</a></footer>
-<script src="kantoor/kantoor.js?v=2026121002"></script>
+<section class="slot" aria-labelledby="slotkop"><div class="slot-in">
+  <h2 id="slotkop">Wil jij dit ook?</h2>
+  <div class="keuze">
+    <div><h3>Een website van dit team</h3><p>Je ziet eerst het resultaat en bepaalt daarna zelf de prijs.</p><a class="knop" href="/?bron=live-office#start" data-site>Vraag je website aan</a></div>
+    <div><h3>Zo’n AI-team voor je eigen bedrijf</h3><p>Benieuwd wat een team als dit voor jouw bedrijf kan doen? Andy en Alex denken met je mee.</p><button type="button" class="knop rand" data-ai>Stuur ons een bericht</button></div>
+  </div>
+</div></section>
+</main>
+<footer>W&amp;V Websites, Dongen en Vinkeveen. <a href="/">wenvwebsites.nl</a></footer>
+
+<dialog id="aidialoog" aria-labelledby="aikop"><div class="dl">
+  <button type="button" class="dicht" id="aidicht" aria-label="Sluiten">×</button>
+  <form id="aiform">
+    <h2 id="aikop">Een AI-team voor jouw bedrijf</h2>
+    <p>Vertel kort wat je doet en waar je hulp bij zoekt. Andy of Alex neemt contact met je op om mee te denken.</p>
+    <div class="twee"><div><label for="an">Naam</label><input id="an" type="text" required autocomplete="name" maxlength="120"></div><div><label for="ae">E-mail</label><input id="ae" type="email" required autocomplete="email" maxlength="160"></div></div>
+    <label for="ab">Bedrijf</label><input id="ab" type="text" autocomplete="organization" maxlength="160">
+    <label for="at">Waar zou een team als dit je mee kunnen helpen?</label><textarea id="at" maxlength="4000"></textarea>
+    <div class="hp" aria-hidden="true"><label for="aweb">Website</label><input type="text" id="aweb" name="website" tabindex="-1" autocomplete="off"></div>
+    <button class="knop" type="submit" id="aistuur">Verstuur mijn bericht</button>
+    <p class="fout" id="aifout" role="alert" hidden></p>
+    <p class="klein">We gebruiken je gegevens alleen om op je bericht te reageren.</p>
+  </form>
+  <div id="aiklaar" hidden><h2>Bedankt, je bericht is verstuurd</h2><p>Andy of Alex neemt contact met je op.</p><button type="button" class="knop" id="aiterug">Terug naar het kantoor</button></div>
+</div></dialog>
+
+<script src="kantoor/kantoor.js?v=2026121101"></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let K;
-  try { K = WVKantoor.start({ mode: 'show', stage: $('#stage'), tags: $('#tags'), onSelect: a => K.focus(a),
-    onWeather: w => { $('#chip').textContent = w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; $('#skip').hidden = v !== 'intro'; } }); }
-  catch (e) { $('#laden').textContent = 'Je browser kan het 3D-kantoor helaas niet tonen.'; return; }
-  $('#laden').remove();
-  $('#binnen').onclick = () => { K.enterWalk(); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  $('#overzicht').onclick = () => K.resetView();
-  $('#intro').onclick = () => { K.startIntro(); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const stage = $('#stage'), T0 = Date.now();
+  // the site's own visitor counter: no cookies, only counts per day
+  const signaal = ev => { try { if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return; const d = { p: 'live-office', l: 'nl', w: innerWidth }; if (ev) d.e = ev; else if (document.referrer) d.r = document.referrer; navigator.sendBeacon('stats.php', new Blob([JSON.stringify(d)], { type: 'text/plain' })); } catch (e) {} };
+  const onthoud = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  signaal();
+
+  /* ---------- the question: a website, or a team like this ---------- */
+  const vraag = $('#vraag'), vraagknop = $('#vraagknop'); let zelfKlein = onthoud('wv-lo-vraag') === '1';
+  const vraagKlein = k => { vraag.hidden = k; vraagknop.hidden = !k; };
+  vraagKlein(zelfKlein);
+  $('#vraagdicht').onclick = () => { zelfKlein = true; onthoud('wv-lo-vraag', '1'); vraagKlein(true); vraagknop.focus(); };
+  vraagknop.onclick = () => { zelfKlein = false; onthoud('wv-lo-vraag', '0'); vraagKlein(false); };
+  $$('[data-site]').forEach(a => a.addEventListener('click', () => signaal('lo-website')));
+  const dlg = $('#aidialoog');
+  $$('[data-ai]').forEach(b => b.addEventListener('click', () => { signaal('lo-ai');
+    if (!dlg.showModal) { location.href = 'mailto:info@wenvwebsites.nl?subject=' + encodeURIComponent('Een AI-team voor mijn bedrijf'); return; }
+    $('#aiform').hidden = false; $('#aiklaar').hidden = true; $('#aifout').hidden = true; dlg.showModal(); }));
+  $('#aidicht').onclick = $('#aiterug').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('#aiform').addEventListener('submit', async e => { e.preventDefault(); const b = $('#aistuur'), lbl = b.textContent; $('#aifout').hidden = true;
+    const fd = new FormData(); fd.append('naam', $('#an').value); fd.append('email', $('#ae').value); fd.append('bedrijf', $('#ab').value); fd.append('wil', 'Een AI-team voor mijn bedrijf (via Live office)'); fd.append('bericht', $('#at').value); fd.append('taal', 'nl'); fd.append('website', $('#aweb').value); fd.append('t', String(T0));
+    b.disabled = true; b.textContent = 'Bezig met versturen…';
+    try { const r = await fetch('contact.php', { method: 'POST', body: fd, credentials: 'same-origin' }), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { $('#aiform').hidden = true; $('#aiklaar').hidden = false; $('#aiform').reset(); $('#aiterug').focus(); signaal('lo-ai-verstuurd'); }
+      else throw new Error(j.fout || r.status); }
+    catch (err) { const f = $('#aifout'); f.textContent = String(err.message) === 'teveel' ? 'Je hebt net al een paar berichten verstuurd. Mail ons gerust op info@wenvwebsites.nl.' : 'Versturen lukte nu niet. Probeer het zo nog eens, of mail ons op info@wenvwebsites.nl.'; f.hidden = false; }
+    finally { b.disabled = false; b.textContent = lbl; } });
+
+  /* ---------- the office ---------- */
+  let K, weer = '', hints = 0, hintT;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  if (matchMedia('(pointer:coarse)').matches) $('#bediening').textContent = 'Sleep om te draaien en knijp met twee vingers om te zoomen. Tik op een naam om iemand te volgen.';
+  else $('#bediening').textContent = `Sleep om te draaien. Zoom met plus en min, of houd ${mac ? 'Cmd' : 'Ctrl'} ingedrukt en scroll. Klik op een naam om iemand te volgen.`;
+  try { K = WVKantoor.start({ mode: 'show', stage, tags: $('#tags'), wheel: 'ctrl', onSelect: a => volg(a),
+    onWeather: w => { weer = w.label || ''; plek(); },
+    onView: v => { stage.dataset.view = v; $('#skip').hidden = v !== 'intro'; vraagKlein(zelfKlein || v === 'walk'); },
+    onWheelBlocked: () => { if (hints >= 2 || stage.dataset.view === 'intro') return; const r = stage.getBoundingClientRect(); if (r.top < -40 || r.bottom > innerHeight + 140) return; // only while the office fills the screen
+      hints++; const h = $('#zoomhint'); h.textContent = `Zoomen? Houd ${mac ? 'Cmd' : 'Ctrl'} ingedrukt en scroll, of gebruik plus en min.`; h.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { h.hidden = true; }, 1900); } }); }
+  catch (e) { $('#laden').textContent = 'Je browser kan het 3D-kantoor helaas niet tonen.'; stage.dataset.view = 'fout'; return; }
+  $('#laden').remove(); if (stage.dataset.view === 'laden') stage.dataset.view = 'overview';
+  const P = K.P, naar = () => stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function plek() { $('#plek').textContent = weer && weer !== 'Vinkeveen' ? weer.replace(' · ', ', ') : 'Live vanuit Vinkeveen'; }
+  const tijd = (() => { try { const f = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' }); return () => f.format(new Date()); } catch (e) { return () => new Date().toTimeString().slice(0, 5); } })();
+  let gevolgd = null;
+  function volg(a) { gevolgd = a; K.focus(a); teken(); }
+  $('#binnen').onclick = () => { gevolgd = null; K.enterWalk(); naar(); };
+  $('#overzicht').onclick = () => { gevolgd = null; K.resetView(); teken(); };
+  $('#intro').onclick = () => { gevolgd = null; K.startIntro(); naar(); };
   $('#skip').onclick = () => K.endIntro();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) K.startIntro();
+  $('#zoomin').onclick = () => K.zoom(.72); $('#zoomuit').onclick = () => K.zoom(1.38);
   $('#tijd').onchange = e => K.setTime(e.target.value);
-  const P = K.P;
-  const status = a => a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.role === 'Directeur' ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
-  function render() { const box = $('#raster');
-    if (box.children.length !== P.people.length) box.innerHTML = P.people.map(a => `<button class="kaart" data-id="${a.id}" style="--c:${a.color}"><span class="av">${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy">` : esc(a.name[0])}</span><b>${esc(a.name)}</b><span>${esc(a.role)}${a.role === 'Directeur' ? '' : ' · AI'}</span><small><i></i><em></em></small></button>`).join('');
-    P.people.forEach((a, i) => { const el = box.children[i], t = status(a), em = el.querySelector('em'); el.querySelector('i').className = a.state === 'work' ? 'w' : ''; if (em.textContent !== t) em.textContent = t; }); }
-  $('#raster').addEventListener('click', e => { const b = e.target.closest('.kaart'); if (!b) return; K.focus(P.byId(b.dataset.id)); $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-  render(); setInterval(() => { render(); const d = new Date(); $('#klok').textContent = 'Vinkeveen · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, 2000);
+  // the film plays once per visit, and not at all for people who asked for less motion
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && onthoud('wv-lo-intro') !== '1') { onthoud('wv-lo-intro', '1'); K.startIntro(); }
+
+  /* ---------- who is where ---------- */
+  const status = a => a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.dir ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
+  const kleur = a => a.state === 'work' ? '#2bd46a' : a.state === 'idle' ? 'rgba(255,255,255,.34)' : '#ffbe0b';
+  const beeld = a => a.photo ? `<img src="${esc(a.photo)}" alt="">` : esc(a.name[0]);
+  $('#wie').innerHTML = P.people.map(a => `<button type="button" data-id="${a.id}" style="--c:${a.color}" aria-label="${esc(a.name)}, ${esc(a.role)}">${beeld(a)}</button>`).join('');
+  $('#raster').innerHTML = P.people.map(a => `<button class="kaart" type="button" data-id="${a.id}" style="--c:${a.color}"><span class="av">${beeld(a)}</span><b>${esc(a.name)}</b><span class="rol">${esc(a.role)}${a.dir ? '' : ', AI-collega'}</span><small><i></i><em></em></small></button>`).join('');
+  for (const im of $$('#wie img, #raster img')) im.addEventListener('error', () => { const p = im.parentElement, a = P.byId(p.closest('[data-id]').dataset.id); im.remove(); p.textContent = a.name[0]; });
+  function teken() { const wie = $('#wie').children, kaarten = $('#raster').children;
+    P.people.forEach((a, i) => { const t = status(a), b = wie[i], em = kaarten[i].querySelector('em'); b.style.setProperty('--st', kleur(a)); b.dataset.tip = `${a.name}, ${a.role}. ${t}.`; b.classList.toggle('on', gevolgd === a);
+      kaarten[i].querySelector('i').className = a.state === 'work' ? 'w' : a.state === 'idle' ? 'i' : ''; if (em.textContent !== t) em.textContent = t; });
+    $('#klok').textContent = tijd(); }
+  $('#wie').addEventListener('click', e => { const b = e.target.closest('button'); if (b) volg(P.byId(b.dataset.id)); });
+  $('#raster').addEventListener('click', e => { const b = e.target.closest('.kaart'); if (!b) return; volg(P.byId(b.dataset.id)); naar(); });
+  plek(); teken(); setInterval(teken, 2000);
 })();
 </script>
 </body>

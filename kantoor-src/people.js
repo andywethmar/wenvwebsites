@@ -20,7 +20,8 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
     const c = buildCharacter(a), g = new THREE.Group(); g.add(c.mesh); g.scale.setScalar(a.sc); scene.add(g); a.g = g; a.L = c.bones; a.tris = c.tris;
     const bl = new THREE.Mesh(blobG, blobM); bl.rotation.x = -Math.PI / 2; bl.scale.set(.7, .7, 1); bl.renderOrder = 2; scene.add(bl); a.blob = bl;
     const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--c', a.color);
-    t.innerHTML = `<div class="r">${a.photo ? `<img src="${esc(a.photo)}" alt="" onerror="this.remove()">` : ''}<i></i><b>${esc(a.name)}</b><span class="ro">${esc(a.role)}</span><span class="st"></span></div><div class="t"></div>`; a.st = t.querySelector('.st'); a.tt = t.querySelector('.t');
+    t.innerHTML = `<div class="r">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : ''}<i></i><b>${esc(a.name)}</b><span class="ro">${esc(a.role)}</span><span class="st"></span></div><div class="t"></div>`; a.st = t.querySelector('.st'); a.tt = t.querySelector('.t');
+    { const im = t.querySelector('img'); if (im) im.addEventListener('error', () => im.remove()); }
     t.onclick = () => onSelect(a); tagsEl.appendChild(t); a.tag = t;
     a.screenOn = () => a.state === 'work' || ((isDir(a) || a.recep) && a.seated && a.state === 'idle');
     sit(a);

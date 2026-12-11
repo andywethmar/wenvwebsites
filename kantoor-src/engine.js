@@ -45,6 +45,8 @@ export function start(opts) {
   const controls = new OrbitControls(cam, renderer.domElement);
   controls.target.copy(HOME); controls.enableDamping = true; controls.dampingFactor = .07; controls.maxPolarAngle = 1.32; controls.minPolarAngle = .15;
   controls.minDistance = 2.2; controls.maxDistance = 120; controls.screenSpacePanning = true;
+  // on a page that scrolls, the wheel belongs to the page: zooming takes Ctrl/Cmd or a pinch, like an embedded map
+  if (opts.wheel === 'ctrl') stage.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) return; e.stopPropagation(); opts.onWheelBlocked && opts.onWheelBlocked(); }, { capture: true, passive: true });
 
   let composer = null, gtao = null, bloom = null;
   function setupPost() {
@@ -104,7 +106,8 @@ export function start(opts) {
   const TRIS = k.mergeStatics(); k.S.STATIC = false; const GROUPS = k.GROUPS;
   for (const D of DOORS) k.bake(D.g);
   let viewMode = 'overview', introInside = false;
-  function applyBuckets() { const w = viewMode === 'walk' || (viewMode === 'intro' && introInside); GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; }
+  let walkHigh = false;
+  function applyBuckets() { const w = (viewMode === 'walk' && !walkHigh) || (viewMode === 'intro' && introInside); GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; }
   applyBuckets();
 
   /* ---------- people ---------- */
@@ -186,6 +189,7 @@ export function start(opts) {
   let follow = null, distTo = null; const tmp = new THREE.Vector3(), v = new THREE.Vector3();
   function focus(a) { if (intro) endIntro(); if (viewMode === 'walk') exitWalk(); follow = a; distTo = homeD * .24; }
   controls.addEventListener('start', () => { follow = null; distTo = null; });
+  function zoom(f) { if (intro) endIntro(); if (viewMode !== 'overview') return; const L = cam.position.distanceTo(controls.target); distTo = Math.max(7, Math.min(controls.maxDistance, L * f)); }
   function resetView() { if (intro) endIntro(); if (viewMode === 'walk') exitWalk(); follow = { g: { position: HOME } }; distTo = homeD; }
   function camStep() { if (viewMode !== 'overview') return; const off = cam.position.clone().sub(controls.target);
     if (follow) { const p = follow.g.position; tmp.set(p.x, .6, p.z); controls.target.lerp(tmp, .08); }
@@ -196,7 +200,7 @@ export function start(opts) {
   const EYE = 1.62, floorAt = (x, z) => z > 9.3 && x > -14 ? Math.max(OUT.gY + .025, (z - 9.3) / 1.2 * (OUT.gY + .025)) : 0;
   function enterWalk() {
     if (intro) { intro = null; introInside = false; }
-    viewMode = 'walk'; follow = null; distTo = null; controls.enabled = false; applyBuckets(); applyLight(); stage.classList.add('walking');
+    viewMode = 'walk'; follow = null; distTo = null; controls.enabled = false; walkHigh = cam.position.y > 3.4; applyBuckets(); applyLight(); stage.classList.add('walking');
     const from = cam.position.clone(), fq = cam.quaternion.clone();
     walk.x = EX; walk.z = 7.6; walk.yaw = 0; walk.pitch = -.08; walk.target = null;
     const mid = new THREE.Vector3(EX, EYE - .15, 14.5);
@@ -204,14 +208,15 @@ export function start(opts) {
     cam.fov = 62; cam.updateProjectionMatrix();
     opts.onView && opts.onView('walk');
   }
-  function exitWalk() { viewMode = 'overview'; controls.enabled = true; walk.tween = null; applyBuckets(); applyLight(); stage.classList.remove('walking'); cam.fov = 32; cam.updateProjectionMatrix();
+  function exitWalk() { viewMode = 'overview'; controls.enabled = true; walk.tween = null; walkHigh = false; applyBuckets(); applyLight(); stage.classList.remove('walking'); cam.fov = 32; cam.updateProjectionMatrix();
     controls.target.copy(HOME); cam.position.copy(HOME).addScaledVector(VIEW, homeD); cam.lookAt(HOME); opts.onView && opts.onView('overview'); }
   const qTo = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
   function collide(x, z) { const r = .32; for (const [x1, z1, x2, z2] of WALLS) { const dx = x2 - x1, dz = z2 - z1, L2 = dx * dx + dz * dz; let t = ((x - x1) * dx + (z - z1) * dz) / L2; t = Math.max(0, Math.min(1, t)); const px = x1 + dx * t, pz = z1 + dz * t; const ddx = x - px, ddz = z - pz, d = Math.hypot(ddx, ddz); const need = r + .12; if (d < need && d > 1e-5) { x = px + ddx / d * need; z = pz + ddz / d * need; } } return [x, z]; }
   function walkStep(dt) {
     if (walk.tween) { const tw = walk.tween; tw.t += dt; const k = Math.min(1, tw.t / tw.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       const end = new THREE.Vector3(walk.x, EYE, walk.z); const a = tw.from.clone().lerp(tw.mid, e), b = tw.mid.clone().lerp(end, e); cam.position.copy(a.lerp(b, e));
-      eul.set(walk.pitch, walk.yaw, 0); qTo.setFromEuler(eul); cam.quaternion.copy(tw.fq).slerp(qTo, Math.min(1, e * 1.4)); if (k >= 1) walk.tween = null; return; }
+      eul.set(walk.pitch, walk.yaw, 0); qTo.setFromEuler(eul); cam.quaternion.copy(tw.fq).slerp(qTo, Math.min(1, e * 1.4)); if (k >= 1) walk.tween = null;
+      const high = !!walk.tween && cam.position.y > 3.4; if (high !== walkHigh) { walkHigh = high; applyBuckets(); } return; }
     let mx = 0, mz = 0; const K = walk.keys; if (K.w || K.arrowup) mz -= 1; if (K.s || K.arrowdown) mz += 1; if (K.a || K.arrowleft) mx -= 1; if (K.d || K.arrowright) mx += 1;
     if (mx || mz) { walk.target = null; const sp = 2.4 * dt * (K.shift ? 1.8 : 1), s = Math.sin(walk.yaw), c = Math.cos(walk.yaw); [walk.x, walk.z] = collide(walk.x + (mx * c + mz * s) * sp, walk.z + (-mx * s + mz * c) * sp); }
     else if (walk.target) { const dx = walk.target.x - walk.x, dz = walk.target.z - walk.z, d = Math.hypot(dx, dz); if (d < .1) walk.target = null; else { const sp = Math.min(d, 2.2 * dt); [walk.x, walk.z] = collide(walk.x + dx / d * sp, walk.z + dz / d * sp); const ty = Math.atan2(-dx, -dz); let dy = ty - walk.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); walk.yaw += dy * Math.min(1, dt * 2.5); } }
@@ -251,9 +256,9 @@ export function start(opts) {
   function endIntro() { if (!intro) return; const d = intro.onDone; intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
     controls.target.copy(HOME); cam.position.copy(HOME).addScaledVector(VIEW, homeD); controls.enabled = true; controls.update(); opts.onView && opts.onView('overview'); d && d(); }
   function introStep(dt) {
-    intro.t += dt; const kk = Math.min(1, intro.t / intro.dur);
+    intro.t += dt; const kk = Math.max(0, Math.min(1, intro.t / intro.dur)) || 0;
     const wp = intro.warp, N = wp.length - 1; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (wp[m] <= kk) lo = m; else hi = m; }
-    const u = Math.min(1, (lo + (wp[hi] > wp[lo] ? (kk - wp[lo]) / (wp[hi] - wp[lo]) : 0)) / N);
+    const u = Math.max(0, Math.min(1, (lo + (wp[hi] > wp[lo] ? (kk - wp[lo]) / (wp[hi] - wp[lo]) : 0)) / N)) || 0;
     cam.position.copy(intro.pos.getPointAt(u)); cam.lookAt(intro.look.getPointAt(u));
     const fov = u < .72 ? 50 : lerp(50, 32, Math.min(1, (u - .72) / .28)); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const inside = u < .78 && cam.position.y < 2.6 && cam.position.z < 11.4; if (inside !== introInside) { introInside = inside; applyBuckets(); }
@@ -263,13 +268,22 @@ export function start(opts) {
   addEventListener('keydown', e => { if (intro && (e.key === 'Escape' || e.key === ' ')) endIntro(); });
 
   /* ---------- tags ---------- */
+  let tagN = 0; const shown = [];
   function tags() { const w = stage.clientWidth, h = stage.clientHeight, far = viewMode === 'overview' && cam.position.distanceTo(controls.target) > homeD * .6; stage.classList.toggle('far', far);
     if (viewMode === 'intro') { for (const a of P.all) a.tag.style.display = 'none'; return; }
+    const measure = tagN++ % 24 === 0; shown.length = 0;
     for (const a of P.all) { const p = a.g.position; v.set(p.x, p.y + (a.seated ? 1.95 : 2.05), p.z); const dist = cam.position.distanceTo(v); v.project(cam);
       const vis = a.g.visible && v.z < 1 && !(viewMode === 'walk' && dist > 16);
       a.tag.style.display = vis ? '' : 'none'; if (!vis) continue;
-      a.tag.style.transform = `translate(${(v.x * .5 + .5) * w}px,${(-v.y * .5 + .5) * h}px) translate(-50%,-100%)` + (viewMode === 'walk' ? ` scale(${Math.max(.6, Math.min(1, 5 / dist))})` : '');
-      P.tagUpdate(a, follow === a); } }
+      a.sx = (v.x * .5 + .5) * w; a.sy = (-v.y * .5 + .5) * h; a.sd = dist; shown.push(a); P.tagUpdate(a, follow === a);
+      if (measure || !a.tw) { a.tw = a.tag.offsetWidth || 70; a.th = a.tag.offsetHeight || 22; } }
+    // seen from above, a name that would cover another one moves up a little; whoever is followed or nearest keeps its place
+    if (viewMode === 'overview') { shown.sort((p, q) => (follow === q) - (follow === p) || q.sy - p.sy);
+      for (let i = 0; i < shown.length; i++) { const a = shown[i]; let y = a.sy;
+        for (let n = 0; n < 4; n++) { let hit = false; for (let j = 0; j < i; j++) { const o = shown[j]; if (Math.abs(a.sx - o.sx) < (a.tw + o.tw) / 2 + 3 && y > o.py - o.th - 2 && y - a.th < o.py + 2) { y = o.py - o.th - 3; hit = true; } } if (!hit) break; }
+        a.py = y; const want = Math.max(-64, y - a.sy); a.off = (a.off || 0) + (want - (a.off || 0)) * .25; a.py = a.sy + a.off; } }
+    for (const a of shown) { if (viewMode !== 'overview') a.off = 0;
+      a.tag.style.transform = `translate(${a.sx.toFixed(1)}px,${(a.sy + (a.off || 0)).toFixed(1)}px) translate(-50%,-100%)` + (viewMode === 'walk' ? ` scale(${Math.max(.6, Math.min(1, 5 / a.sd)).toFixed(3)})` : ''); } }
 
   /* ---------- loop ---------- */
   let T = 0, last = performance.now(), scrI = 0, fpsN = 0, fpsT = 0, running = true;
@@ -280,21 +294,28 @@ export function start(opts) {
     kpiT -= dt; if (kpiT <= 0) { kpiT = 2; kpiNow(); }
     if (P.meeting) { meetT += dt; if (meetT > 7) { meetT = 0; SC.drawMeet(undefined, ++meetSlide); } }
   }
+  let frameErr = 0;
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+    // the first timestamp after a long start-up can lie before 'last'; never let time run backwards
+    const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
     if (document.hidden) { requestAnimationFrame(frame); return; }
-    weatherStep(dt, T); P.sim(dt, T); camStep(); doorStep(dt); if (intro) introStep(dt); else if (viewMode === 'walk') walkStep(dt); else controls.update();
-    screensStep(dt);
-    if (composer) composer.render(dt); else renderer.render(scene, cam);
-    tags();
-    // adaptive quality: drop post effects when the device can't keep up
-    fpsN++; fpsT += dt; if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (fps < 26 && quality === 'high') { quality = 'mid'; setupPost(); size(); } else if (fps < 22 && quality === 'mid') { quality = 'low'; setupPost(); renderer.setPixelRatio(1); size(); } }
+    try {
+      weatherStep(dt, T); P.sim(dt, T); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
+      screensStep(dt);
+      if (composer) composer.render(dt); else renderer.render(scene, cam);
+      tags();
+    } catch (e) { // one bad frame must not freeze the office: note it once, drop out of the film if that is where it happened, carry on
+      if (frameErr++ < 3 && typeof console !== 'undefined') console.error('[kantoor]', e);
+      if (intro) { try { endIntro(); } catch (e2) { intro = null; viewMode = 'overview'; controls.enabled = true; } }
+    }
+    // adaptive quality: drop post effects when the device can't keep up (measured in real time)
+    fpsN++; fpsT += Math.min(raw, 1); if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (fps < 26 && quality === 'high') { quality = 'mid'; setupPost(); size(); } else if (fps < 22 && quality === 'mid') { quality = 'low'; setupPost(); renderer.setPixelRatio(1); size(); } }
     if (running) requestAnimationFrame(frame);
   }
   if (opts.capture) running = false; else requestAnimationFrame(frame);
 
   return {
-    people, team, dirs, P, focus, resetView, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
+    people, team, dirs, P, focus, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     // for tests and stills: run the office forward without drawing, then draw one frame
