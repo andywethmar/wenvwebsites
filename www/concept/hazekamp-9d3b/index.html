@@ -36,7 +36,7 @@ header{position:absolute;left:0;right:0;z-index:10;color:#fff}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 16s ease-out forwards}
 @keyframes zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,18,20,.72) 0,rgba(17,18,20,.1) 34%,rgba(17,18,20,.88) 100%)}
-.hero .in{position:relative;z-index:2;padding:0 0 clamp(40px,6vw,80px);width:100%}
+.hero .in{position:relative;z-index:2;padding:0 0 clamp(40px,6vw,80px);width:min(1280px,92vw)}
 .since{display:inline-flex;gap:12px;align-items:center;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px}
 .since::before{content:"";width:46px;height:3px;background:var(--red)}
 h1{font-size:clamp(76px,15.5vw,250px)}
@@ -70,7 +70,7 @@ h2{font-size:clamp(52px,7.6vw,118px)}
 .work{background:var(--ink);color:#fff}
 .work-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
 .work-head p{max-width:26em;color:#b9bcc2}
-.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4vw 26px;scrollbar-width:thin;scrollbar-color:var(--red) #2a2b2e}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(4vw,calc((100vw - 1280px)/2)) 26px;scrollbar-width:thin;scrollbar-color:var(--red) #2a2b2e}
 .rail figure{flex:0 0 auto;scroll-snap-align:center;position:relative;overflow:hidden;height:min(62vh,560px)}
 .rail img{height:100%;width:auto;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .rail figure:hover img{transform:scale(1.05)}
