@@ -6,6 +6,7 @@ require __DIR__ . '/lib.php';
 require __DIR__ . '/velden.php';
 require __DIR__ . '/stats-lib.php';
 require __DIR__ . '/crm-lib.php';
+require __DIR__ . '/team-lib.php';
 require __DIR__ . '/grafiek-lib.php';
 require __DIR__ . '/groei-lib.php';
 require __DIR__ . '/seo-lib.php';
@@ -19,7 +20,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
-header("Content-Security-Policy: default-src 'self'; script-src 'nonce-$nonce'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
 wv_start_sessie();
 
@@ -236,6 +237,7 @@ function ico(string $n): string
         'route' => '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
         'tel' => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
         'groei' => '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+        'team' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.5.3 4 2 4.6 5.4"/>',
         'agent' => '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18.5 15.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>',
     ][$n] ?? '';
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
@@ -246,7 +248,7 @@ function ico(string $n): string
 <meta name="robots" content="noindex,nofollow"><title>Beheer · W&amp;V Websites</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="W&amp;V"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap"><link rel="apple-touch-icon" href="icoon.png"><link rel="manifest" href="manifest.json">
+<link rel="preload" href="../fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../fonts/jost.css"><link rel="apple-touch-icon" href="icoon.png"><link rel="manifest" href="manifest.json">
 <script nonce="<?= $nonce ?>">try{var t=localStorage.getItem('wv-thema');if(t)document.documentElement.dataset.thema=t}catch(e){}</script>
 <style>
 :root{--bg:#f6f5f2;--s1:#fff;--s2:#f3f1ed;--s3:#ebe8e2;--line:#e7e3dc;--ink:#17161a;--mute:#6f6b64;--dim:#9b968d;--acc:#a8814a;--blauw:#4d72e0;--mint:#24977a;--paars:#8660dc;--roze:#d0567a;--ok:#1f8f55;--fout:#cf4f37;--btn:#17161a;--btn-ink:#fff;--schaduw:0 1px 2px rgba(20,18,14,.04),0 8px 24px rgba(20,18,14,.05);--glas:rgba(255,255,255,.82)}
@@ -531,6 +533,22 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 .tijdlijn h3{letter-spacing:.2em;font-weight:500}
 .avatar{border-radius:16px}.avatar span{font-weight:300;font-size:1.7rem}
 .seg a{font-weight:500}
+/* overzicht: wat er vandaag van jou nodig is, en het team */
+.doen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:1rem;box-shadow:var(--schaduw)}
+.doen a{background:var(--s1);padding:.95rem 1.1rem;text-decoration:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .8rem;align-items:center}
+.doen a:hover{background:var(--s2)}
+.doen svg{width:21px;height:21px;grid-row:span 2;color:var(--acc)}
+.doen b{font-size:1.65rem;font-weight:300;line-height:1.15}
+.doen span{font-size:.82rem;color:var(--mute);grid-column:2;line-height:1.25}
+.doen a.nul b,.doen a.nul svg{color:var(--dim)}
+.kpi .lb{white-space:nowrap}.kpi .lb em{margin-left:auto;font-style:normal;color:var(--dim);letter-spacing:.1em}
+.keten{list-style:none;margin:0 0 .9rem;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35rem}
+.keten li{background:var(--s2);border-radius:10px;padding:.55rem .3rem;text-align:center;color:var(--dim)}
+.keten b{display:block;font-size:1.4rem;font-weight:300;line-height:1.15}.keten span{font-size:.7rem;line-height:1.2;display:block}
+.keten li.heeft{color:var(--ink)}.keten li.jij{background:color-mix(in srgb,var(--acc) 16%,var(--s1));box-shadow:inset 0 0 0 1px var(--acc)}
+@media(max-width:1100px){.m12{grid-column:span 12}.doen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.doen{grid-template-columns:repeat(2,minmax(0,1fr))}.doen a:last-child:nth-child(odd){grid-column:1/-1}.doen a{padding:.8rem .9rem}.keten{grid-template-columns:repeat(3,minmax(0,1fr))}.pkp{flex-wrap:wrap;row-gap:.45rem}}
+@media(display-mode:standalone){.alsapp{display:none}}
 </style></head><body>
 <?php if (!$wie): ?>
 <div class="midden"><div class="kaart">
@@ -566,15 +584,17 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
   $aantalOp = count(wv_opvolgen());
   $nieuwLeads = count(array_filter(wv_leads(), fn($l) => ($l['status'] ?? '') === 'nieuw'));
   $belNu = count(wv_bellijst()['nu']);
-  $hoofd = ['dashboard' => ['Overzicht', 'home', $aantalOp], 'bellen' => ['Bellen', 'tel', $belNu], 'aanvragen' => ['Aanvragen', 'inbox', $nieuwLeads], 'prospects' => ['Prospects', 'target', 0], 'agent' => ['Agent', 'agent', 0], 'statistieken' => ['Cijfers', 'chart', 0]];
-  $extra = ['team' => ['Live kantoor', 'agent'], 'groei' => ['Groei', 'groei'], 'teksten' => ['Teksten', 'pen'], 'versies' => ['Versies', 'clock'], 'account' => ['Account', 'user']];
+  $tm = wv_team_samenvatting($wie);   // het AI-team: open taken, berichten voor jou, concepten die op jou wachten
+  // Team (kantoor.php) staat in de hoofdbalk, ook onderin op de telefoon; de pagina van Hunter staat bij de rest.
+  $hoofd = ['dashboard' => ['Overzicht', 'home', $aantalOp], 'bellen' => ['Bellen', 'tel', $belNu], 'aanvragen' => ['Aanvragen', 'inbox', $nieuwLeads], 'prospects' => ['Prospects', 'target', 0], 'team' => ['Team', 'team', $tm['ongelezen'] + $tm['wacht']], 'statistieken' => ['Cijfers', 'chart', 0]];
+  $extra = ['agent' => ['Hunter', 'agent'], 'groei' => ['Groei', 'groei'], 'teksten' => ['Teksten', 'pen'], 'versies' => ['Versies', 'clock'], 'account' => ['Account', 'user']];
   $themaKnop = '<button type="button" class="nv" data-thema-knop>' . ico('maan') . '<span>Licht / donker</span></button>';
   $uitKnop = '<form method="post">' . wv_csrf_veld() . '<input type="hidden" name="actie" value="uitloggen"><button class="nv" type="submit">' . ico('uit') . '<span>Uitloggen</span></button></form>';
 ?>
 <div class="app">
 <aside class="zij">
   <a class="logo" href="./"><i>W&amp;V</i><span><b>W&amp;V Websites</b><small>Beheer</small></span></a>
-  <?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="./?p=<?= $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?>
+  <?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?>
   <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
   <div class="zij-voet">
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
@@ -588,6 +608,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
   <details class="meer"><summary aria-label="Meer"><?= ico('meer') ?></summary><div>
     <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
+    <a class="nv alsapp" href="./?p=account#app"><?= ico('home') ?><span>Op je beginscherm</span></a>
     <?= $themaKnop ?><?= $uitKnop ?>
   </div></details>
 </header>
@@ -614,14 +635,39 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
   $pc = array_fill_keys(array_keys(WV_PROS_STATUS), 0); foreach ($pros as $p) if (isset($pc[$p['status'] ?? ''])) $pc[$p['status']]++;
   $u = (int)date('G');
 ?>
-  <div class="pkop"><div><p class="oog"><?= wv_e(ucfirst(strftime_nl())) ?></p><h1><?= $u < 6 ? 'Goedenacht' : ($u < 12 ? 'Goedemorgen' : ($u < 18 ? 'Goedemiddag' : 'Goedenavond')) ?>, <?= wv_e(ucfirst(explode('@', $wie)[0])) ?></h1></div>
-    <a class="btn ghost" href="./?p=prospects&amp;f=opvolgen"><?= $aantalOp ?> op te volgen</a></div>
+  <div class="pkop"><div><p class="oog"><?= wv_e(ucfirst(strftime_nl())) ?></p><h1><?= $u < 6 ? 'Goedenacht' : ($u < 12 ? 'Goedemorgen' : ($u < 18 ? 'Goedemiddag' : 'Goedenavond')) ?>, <?= wv_e(kantoor_naam($wie)) ?></h1></div></div>
+
+  <?php // Wat er vandaag van jou nodig is: elk vak brengt je naar de plek waar je het afhandelt.
+  $doen = [['Bellen of langsgaan', $belNu, './?p=bellen', 'tel'], ['Op te volgen', $aantalOp, './?p=prospects&amp;f=opvolgen', 'target'], ['Nieuwe aanvragen', $nieuwLeads, './?p=aanvragen', 'inbox'],
+           ['Concepten wachten op jou', $tm['wacht'], 'kantoor.php#concepten', 'pen'], ['Berichten van het team', $tm['ongelezen'], 'kantoor.php#activiteit', 'team']]; ?>
+  <nav class="doen" aria-label="Vandaag voor jou"><?php foreach ($doen as [$dn, $dc, $dh, $di]): ?><a class="<?= $dc ? '' : 'nul' ?>" href="<?= $dh ?>"><?= ico($di) ?><b class="num"><?= $dc ?></b><span><?= $dn ?></span></a><?php endforeach; ?></nav>
 
   <div class="raster">
-    <a class="paneel kpi w3" href="./?p=statistieken&amp;d=7"><span class="lb"><i style="background:var(--acc)"></i>Bezoekers · 7 dagen</span><span class="wd"><b class="num"><?= $s7['b'] ?></b><?= wv_g_delta($s7['b'], $s7v['b'], 'vs vorige week') ?></span><?= wv_g_spark(array_column($d30, 'b'), 'var(--acc)') ?></a>
-    <a class="paneel kpi w3" href="./?p=aanvragen"><span class="lb"><i style="background:var(--ok)"></i>Aanvragen · 30 dagen</span><span class="wd"><b class="num"><?= $leads30 ?></b><?= wv_g_delta($leads30, $leads30v, 'vs vorige 30 d') ?></span><?= wv_g_spark(wv_g_perdag($leadT, 30), 'var(--ok)') ?></a>
-    <a class="paneel kpi w3" href="./?p=prospects&amp;f=gemaild"><span class="lb"><i style="background:var(--blauw)"></i>Mails verstuurd · 7 dagen</span><span class="wd"><b class="num"><?= $mail7 ?></b><?= wv_g_delta($mail7, $mail7v, 'vs vorige week') ?></span><?= wv_g_spark(wv_g_perdag($mailT, 30), 'var(--blauw)') ?></a>
-    <a class="paneel kpi w3" href="./?p=prospects&amp;f=geantwoord"><span class="lb"><i style="background:var(--mint)"></i>Reacties</span><span class="wd"><b class="num"><?= $reactie ?></b><span class="delta"><?= $mailT ? round($reactie / count($mailT) * 100) : 0 ?>% van gemaild</span></span><span class="vt"><?= $klanten ?> klant<?= $klanten === 1 ? '' : 'en' ?> · <?= count($pros) ?> prospects in totaal</span></a>
+    <a class="paneel kpi w3" href="./?p=statistieken&amp;d=7"><span class="lb"><i style="background:var(--acc)"></i>Bezoekers<em>7 d</em></span><span class="wd"><b class="num"><?= $s7['b'] ?></b><?= wv_g_delta($s7['b'], $s7v['b'], 'vs vorige week') ?></span><?= wv_g_spark(array_column($d30, 'b'), 'var(--acc)') ?></a>
+    <a class="paneel kpi w3" href="./?p=aanvragen"><span class="lb"><i style="background:var(--ok)"></i>Aanvragen<em>30 d</em></span><span class="wd"><b class="num"><?= $leads30 ?></b><?= wv_g_delta($leads30, $leads30v, 'vs vorige 30 d') ?></span><?= wv_g_spark(wv_g_perdag($leadT, 30), 'var(--ok)') ?></a>
+    <a class="paneel kpi w3" href="./?p=prospects&amp;f=gemaild"><span class="lb"><i style="background:var(--blauw)"></i>Gemaild<em>7 d</em></span><span class="wd"><b class="num"><?= $mail7 ?></b><?= wv_g_delta($mail7, $mail7v, 'vs vorige week') ?></span><?= wv_g_spark(wv_g_perdag($mailT, 30), 'var(--blauw)') ?></a>
+    <a class="paneel kpi w3" href="./?p=prospects&amp;f=geantwoord"><span class="lb"><i style="background:var(--mint)"></i>Reacties<em>totaal</em></span><span class="wd"><b class="num"><?= $reactie ?></b><span class="delta"><?= $mailT ? round($reactie / count($mailT) * 100) : 0 ?>% van gemaild</span></span><span class="vt"><?= $klanten ?> klant<?= $klanten === 1 ? '' : 'en' ?> · <?= count($pros) ?> prospects in totaal</span></a>
+
+    <section class="paneel w5">
+      <div class="pkp"><h2>Op te volgen</h2><a href="./?p=prospects&amp;f=opvolgen">Alles <?= ico('pijl') ?></a></div>
+      <div class="lijst">
+        <?php if (!$op): ?><div><span class="klein">Niets op te volgen. Mooi zo.</span></div><?php endif; ?>
+        <?php foreach (array_slice($op, 0, 6) as $t): ?>
+          <a href="./?p=<?= $t['soort'] === 'aanvraag' ? 'aanvragen' : 'prospects' ?>#<?= wv_e($t['id']) ?>"><span class="taak"><span class="st" style="background:<?= [0 => 'var(--fout)', 1 => 'var(--acc)', 2 => 'var(--blauw)'][$t['prio']] ?? 'var(--dim)' ?>"></span><span><b style="font-weight:600"><?= wv_e($t['naam']) ?></b><br><span class="klein"><?= wv_e($t['reden']) ?></span></span></span><span class="tag <?= $t['soort'] ?>"><?= $t['soort'] === 'aanvraag' ? 'Aanvraag' : 'Prospect' ?></span></a>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <section class="paneel w7">
+      <div class="pkp"><h2>Team</h2><a href="kantoor.php">Naar het team <?= ico('pijl') ?></a></div>
+      <?php if ($tm['concepten']): ?><ol class="keten" aria-label="Concepten per stap"><?php foreach (WV_KETEN as $kf => [$kn]): if ($kf === 'afgekeurd') continue; $kc = $tm['keten'][$kf]; ?><li class="<?= $kc ? 'heeft' : '' ?><?= $kf === 'mailklaar' && $kc ? ' jij' : '' ?>"><b class="num"><?= $kc ?></b><span><?= $kf === 'mailklaar' ? 'Wacht op jou' : wv_e($kn) ?></span></li><?php endforeach; ?></ol><?php endif; ?>
+      <p class="klein" style="margin:0 0 .7rem"><?= $tm['open'] ?> open <?= $tm['open'] === 1 ? 'taak' : 'taken' ?> · <?= $tm['dag'] ?> <?= $tm['dag'] === 1 ? 'melding' : 'meldingen' ?> van het team in de laatste 24 uur</p>
+      <div class="lijst">
+        <?php if (!$tm['per']): ?><div><span class="klein">Het team heeft nog niets gemeld. Geef iemand een taak, dan zie je hier wat ermee gebeurt.</span></div><?php endif; ?>
+        <?php foreach ($tm['per'] as $tid => $tf): ?>
+          <a href="kantoor.php#activiteit"><span class="taak"><span class="st" style="background:<?= WV_TEAM_INFO[$tid][2] ?>"></span><span><b style="font-weight:600"><?= wv_e(WV_TEAM_INFO[$tid][0]) ?></b> <span class="klein">· <?= wv_e(wv_team_geleden($tf['t'])) ?></span><br><span class="klein"><?= wv_e(mb_strimwidth(($tf['soort'] === 'bericht' ? 'Aan ' . (WV_TEAM_INFO[$tf['aan'] ?? ''][0] ?? 'het team') . ': ' : '') . $tf['txt'], 0, 120, '…')) ?></span></span></span></a>
+        <?php endforeach; ?>
+      </div>
+    </section>
 
     <section class="paneel w8">
       <div class="pkp"><h2>Bezoekers, laatste 30 dagen</h2><div class="legenda"><span><i style="background:var(--acc)"></i>Bezoekers</span><span><i style="background:var(--blauw)"></i>Weergaven</span></div></div>
@@ -632,27 +678,23 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       <?php $top = max(1, $s30['b']); $stappen = [['Bezoekers', $s30['b'], 'var(--acc)'], ['Klikten op contact', $contact30, 'var(--blauw)'], ['Deden een aanvraag', $leads30, 'var(--ok)']]; ?>
       <div class="trechter"><?php foreach ($stappen as $i => [$n, $w, $k]): ?>
         <div class="tr-r"><div class="tk"><span><?= $n ?></span><b class="num"><?= $w ?></b></div><div class="tr-b"><span style="width:<?= max($w ? 2 : 0, round($w / $top * 100, 1)) ?>%;background:<?= $k ?>"></span></div>
-        <?php if ($i): ?><span class="tr-p"><?= $stappen[$i - 1][1] ? round($w / $stappen[$i - 1][1] * 100, 1) : 0 ?>% van de stap hierboven</span><?php endif; ?></div>
+        <?php if ($i && $stappen[$i - 1][1]): ?><span class="tr-p"><?= round($w / $stappen[$i - 1][1] * 100, 1) ?>% van de stap hierboven</span><?php endif; ?></div>
       <?php endforeach; ?></div>
       <p class="klein" style="margin:1rem 0 0">Vorige 30 dagen: <?= $s30v['b'] ?> bezoekers, <?= $leads30v ?> aanvragen.</p>
     </section>
 
-    <section class="paneel w7">
-      <div class="pkp"><h2>Op te volgen</h2><a href="./?p=prospects&amp;f=opvolgen">Alles <?= ico('pijl') ?></a></div>
-      <div class="lijst">
-        <?php if (!$op): ?><div><span class="klein">Niets op te volgen. Mooi zo.</span></div><?php endif; ?>
-        <?php foreach (array_slice($op, 0, 8) as $t): ?>
-          <a href="./?p=<?= $t['soort'] === 'aanvraag' ? 'aanvragen' : 'prospects' ?>#<?= wv_e($t['id']) ?>"><span class="taak"><span class="st" style="background:<?= [0 => 'var(--fout)', 1 => 'var(--acc)', 2 => 'var(--blauw)'][$t['prio']] ?? 'var(--dim)' ?>"></span><span><b style="font-weight:600"><?= wv_e($t['naam']) ?></b><br><span class="klein"><?= wv_e($t['reden']) ?></span></span></span><span class="tag <?= $t['soort'] ?>"><?= $t['soort'] === 'aanvraag' ? 'Aanvraag' : 'Prospect' ?></span></a>
-        <?php endforeach; ?>
-      </div>
-    </section>
     <section class="paneel w5">
-      <div class="pkp"><h2>Hunter</h2><a href="./?p=agent">Agent <?= ico('pijl') ?></a></div>
+      <div class="pkp"><h2>Hunter</h2><a href="./?p=agent">Details <?= ico('pijl') ?></a></div>
       <div style="display:flex;align-items:baseline;gap:.6rem"><span class="groot num"><?= count($pros) ?></span><span class="klein">bedrijven benaderd of gevonden</span></div>
       <div class="stapel"><?php $tp = max(1, count($pros)); foreach ($pc as $k => $c) if ($c) echo '<span style="width:' . round($c / $tp * 100, 2) . '%;background:' . $pk[$k] . '" title="' . wv_e(WV_PROS_STATUS[$k]) . ': ' . $c . '"></span>'; ?></div>
       <ul class="leg" style="grid-template-columns:1fr 1fr;column-gap:1.2rem"><?php foreach ($pc as $k => $c): ?><li><i style="background:<?= $pk[$k] ?>"></i><?= wv_e(WV_PROS_STATUS[$k]) ?><b class="num"><?= $c ?></b></li><?php endforeach; ?></ul>
       <p class="klein" style="margin:1rem 0 0">Draait elke werkdag om 07:40.</p>
     </section>
+    <section class="paneel w4">
+      <div class="pkp"><h2>Herkomst</h2><span class="klein">7 dagen</span></div>
+      <?= wv_g_balken($s7['bron'], 5, null, 'Nog geen bezoek via andere sites of campagnelinks. Direct bezoek telt niet als herkomst.') ?>
+    </section>
+    <a class="paneel kpi w3 m12" href="kantoor.php#kosten"><span class="lb"><i style="background:var(--roze)"></i>Kosten<em>deze maand</em></span><span class="wd"><b class="num">€ <?= number_format($tm['kosten']['maand'] / 100, 0, ',', '.') ?></b></span><span class="vt"><?= $tm['kosten']['aantal'] ? wv_e($tm['kosten']['zin']) . '.' : 'Nog niets genoteerd. Hier houd je bij wie wat betaalde.' ?></span></a>
 
     <section class="paneel w6">
       <div class="pkp"><h2>Laatste aanvragen</h2><a href="./?p=aanvragen">Alles <?= ico('pijl') ?></a></div>
@@ -1230,6 +1272,17 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       </form>
     </div>
   </div>
+  <section class="paneel" id="app" style="margin-top:1.4rem;max-width:52rem">
+    <div class="pkp"><h2>Beheer als app</h2><span class="pil" id="appstatus" hidden><i></i>Zo gebruik je het nu</span></div>
+    <p class="klein" style="margin-top:0">Zet Beheer op het beginscherm van je telefoon of tablet. Het opent dan schermvullend, zonder adresbalk, met het W&amp;V-icoon.</p>
+    <ul class="klein" style="margin:0 0 .9rem;padding-left:1.1rem;display:grid;gap:.35rem">
+      <li><b>iPhone en iPad:</b> open Beheer in Safari, tik op Deel en kies "Zet op beginscherm".</li>
+      <li><b>Android:</b> open Beheer in Chrome, tik op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm".</li>
+      <li><b>Computer:</b> klik in Chrome of Edge op het installeer-icoon rechts in de adresbalk.</li>
+    </ul>
+    <button type="button" id="installeer" hidden>Installeer Beheer</button>
+    <p class="klein" style="margin:.8rem 0 0">Op Android geeft lang drukken op het icoon snelkoppelingen naar Team, Bellen en Aanvragen. Na twee uur zonder gebruik log je opnieuw in.</p>
+  </section>
   <?php $us = wv_update_instelling(); ?>
   <section class="paneel" id="updates" style="margin-top:1.4rem;max-width:52rem">
     <div class="pkp"><h2>Automatische updates</h2><span class="pil <?= $us['versie'] ? 'ok' : '' ?>"><i></i><?= $us['versie'] ? 'Versie ' . wv_e($us['versie']) : 'Nog niet ingesteld' ?></span></div>
@@ -1244,7 +1297,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <?php endif; ?>
 </main>
 </div></div>
-<nav class="mtab" aria-label="Menu"><?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="<?= $pagina === $k ? 'on' : '' ?>" href="./?p=<?= $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
+<nav class="mtab" aria-label="Menu"><?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="<?= $pagina === $k ? 'on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
 <?php endif; ?>
 <script nonce="<?= $nonce ?>">
 (function(){
@@ -1292,6 +1345,11 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
     naam.addEventListener('input',()=>{fb.querySelectorAll('a').forEach(x=>x.classList.remove('on'));zet(naam.value)});
     document.getElementById('kopieer').addEventListener('click',e=>{const t=bl.textContent;if(t.endsWith('…'))return;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='Gekopieerd';setTimeout(()=>e.target.textContent='Kopiëren',1500)}).catch(()=>{const r=document.createRange();r.selectNodeContents(bl);const s=getSelection();s.removeAllRanges();s.addRange(r)})});}
   document.addEventListener('click',e=>{document.querySelectorAll('details.meer[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+  // Beheer als app: de installeerknop verschijnt alleen als de browser het zelf aanbiedt.
+  let dip=null;const ib=document.getElementById('installeer'),as=document.getElementById('appstatus');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(ib)ib.hidden=false});
+  if(ib)ib.addEventListener('click',()=>{if(dip){dip.prompt();dip=null;ib.hidden=true}});
+  if(as&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){as.hidden=false;as.classList.add('ok')}
 })();
 </script>
 <script nonce="<?= $nonce ?>">

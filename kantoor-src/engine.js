@@ -295,11 +295,11 @@ export function start(opts) {
     kpiT -= dt; if (kpiT <= 0) { kpiT = 2; kpiNow(); }
     if (P.meeting) { meetT += dt; if (meetT > 7) { meetT = 0; SC.drawMeet(undefined, ++meetSlide); } }
   }
-  let frameErr = 0;
+  let frameErr = 0, paused = false;
   function frame(now) {
     // the first timestamp after a long start-up can lie before 'last'; never let time run backwards
     const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
-    if (document.hidden) { requestAnimationFrame(frame); return; }
+    if (document.hidden || paused) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background or the page says the office is out of sight
     try {
       weatherStep(dt, T); P.sim(dt, T); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
       screensStep(dt);
@@ -319,6 +319,7 @@ export function start(opts) {
     people, team, dirs, P, focus, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
+    pause(v) { paused = !!v; }, get paused() { return paused; },
     // for tests and stills: run the office forward without drawing, then draw one frame
     advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); doorStep(step); } },
     renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },

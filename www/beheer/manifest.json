@@ -1,20 +1,23 @@
 {
+ "id": "/beheer/",
  "name": "W&V Beheer",
  "short_name": "W&V",
+ "description": "Het beheer van W&V Websites: aanvragen, prospects, het team en de cijfers.",
+ "lang": "nl",
  "start_url": "./?p=dashboard",
+ "scope": "./",
  "display": "standalone",
- "background_color": "#faf8f5",
+ "orientation": "any",
+ "background_color": "#111111",
  "theme_color": "#111111",
  "icons": [
-  {
-   "src": "icoon.png",
-   "sizes": "180x180",
-   "type": "image/png"
-  },
-  {
-   "src": "icoon-512.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  }
+  { "src": "icoon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icoon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ],
+ "shortcuts": [
+  { "name": "Team", "url": "./kantoor.php", "icons": [{ "src": "icoon-192.png", "sizes": "192x192" }] },
+  { "name": "Bellen", "url": "./?p=bellen", "icons": [{ "src": "icoon-192.png", "sizes": "192x192" }] },
+  { "name": "Aanvragen", "url": "./?p=aanvragen", "icons": [{ "src": "icoon-192.png", "sizes": "192x192" }] }
  ]
 }
