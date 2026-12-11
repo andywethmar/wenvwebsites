@@ -3,7 +3,7 @@
 // Wijzigen: alleen na akkoord van Andy of Alex (het vrijdagse teamoverleg doet voorstellen).
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 return <<<'TXT'
-WERKWIJZE VAN HET W&V-TEAM (versie 11 december 2026)
+WERKWIJZE VAN HET W&V-TEAM (versie 12 december 2026)
 
 DOEL
 Samen W&V Websites laten groeien: meer goede gesprekken met lokale ondernemers rond Vinkeveen (Andy) en Dongen (Alex).
@@ -79,4 +79,10 @@ FOTO'S EN KLEUREN IN EEN CONCEPT
 - Het kleurenpalet volgt hun eigen huisstijl (kleuren van hun logo of site, door Bram genoteerd).
 - Zijn er geen bruikbare eigen foto's: passende rechtenvrije foto's (Unsplash, direct adres images.unsplash.com) die bij de branche horen. Geen herkenbare mensen. Anders: kleur, typografie en zelf getekende vormen.
 - Elk concept werkt ook als een foto niet laadt (gekleurd vlak erachter, alt-tekst), heeft bovenaan de balk "Concept van W&V Websites voor [bedrijf], een voorbeeld, niet de officiele website" en is niet vindbaar in Google (noindex).
+VOORRANG BIJ HET ZOEKEN VAN BEDRIJVEN (toegevoegd 12 december 2026, op verzoek van Andy)
+1. Eerst bedrijven ZONDER website: een Google Bedrijfsprofiel zonder websiteknop, of alleen een Facebook- of Instagram-pagina. Toevoegen met site=geen en bestaat=1, pas nadat je dat vandaag zelf hebt gezien.
+2. Daarna bedrijven met een verouderde site. Signalen: certificaatfout of geen slotje, niet leesbaar op een telefoon, bouwpakket-site (Weebly, JouwWeb/Webador, Wix), kapotte pagina's, copyrightjaar ouder dan drie jaar.
+3. Bedrijven met een moderne, verzorgde site: niet toevoegen. Een concept voegt daar niets toe.
+- Bram zet bij zijn dagelijkse controle een korte interne notitie (aanvul, veld notitie): "sitecheck: " plus alleen de signalen die hij zelf zag. Hunter en Sanne kiezen conceptkandidaten uit de bedrijven met de meeste signalen.
+- Die notitie is alleen intern, voor de bellijst en de keuze. De regel hierboven blijft gelden: in een mail staat nooit iets over wat er aan hun huidige site mankeert.
 TXT;
