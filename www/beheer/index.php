@@ -649,6 +649,20 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
     <a class="paneel kpi w3" href="./?p=prospects&amp;f=gemaild"><span class="lb"><i style="background:var(--blauw)"></i>Gemaild<em>7 d</em></span><span class="wd"><b class="num"><?= $mail7 ?></b><?= wv_g_delta($mail7, $mail7v, 'vs vorige week') ?></span><?= wv_g_spark(wv_g_perdag($mailT, 30), 'var(--blauw)') ?></a>
     <a class="paneel kpi w3" href="./?p=prospects&amp;f=geantwoord"><span class="lb"><i style="background:var(--mint)"></i>Reacties<em>totaal</em></span><span class="wd"><b class="num"><?= $reactie ?></b><span class="delta"><?= $mailT ? round($reactie / count($mailT) * 100) : 0 ?>% van gemaild</span></span><span class="vt"><?= $klanten ?> klant<?= $klanten === 1 ? '' : 'en' ?> · <?= count($pros) ?> prospects in totaal</span></a>
 
+    <?php // Stuurcijfers: waar komt bezoek vandaan en wat levert het op.
+    $bronSom = fn(array $b, string $re) => array_sum(array_intersect_key($b, array_flip(preg_grep($re, array_keys($b)))));
+    $ads7 = $bronSom($s7['bron'], '/^campagne: google/i'); $ads7v = $bronSom($s7v['bron'], '/^campagne: google/i');
+    $org7 = $bronSom($s7['bron'], '/^(www\.)?google\./i'); $org7v = $bronSom($s7v['bron'], '/^(www\.)?google\./i');
+    $conv = $s30['b'] ? ($contact30 + (int)($s30['act']['aanvraag'] ?? 0)) / $s30['b'] * 100 : 0;
+    $convV = $s30v['b'] ? ((int)($s30v['act']['whatsapp'] ?? 0) + (int)($s30v['act']['mail'] ?? 0) + (int)($s30v['act']['bellen'] ?? 0) + (int)($s30v['act']['aanvraag'] ?? 0)) / $s30v['b'] * 100 : 0;
+    $keten = count(array_filter($pros, fn($p) => !empty($p['c_fase']) && !in_array($p['c_fase'], ['verstuurd', 'afgekeurd'], true)));
+    $ketenKlaar = count(array_filter($pros, fn($p) => ($p['c_fase'] ?? '') === 'mailklaar'));
+    $mob = array_sum($s30['app']) ? round((int)($s30['app']['mobiel'] ?? 0) / array_sum($s30['app']) * 100) : 0; ?>
+    <a class="paneel kpi w3" href="./?p=statistieken&amp;d=30"><span class="lb"><i style="background:var(--ok)"></i>Conversie<em>30 d</em></span><span class="wd"><b class="num"><?= str_replace('.', ',', (string)round($conv, 1)) ?>%</b><?= wv_g_delta((int)round($conv * 10), (int)round($convV * 10), 'vs vorige 30 d') ?></span><span class="vt">contact of aanvraag per bezoeker · <?= $mob ?>% mobiel</span></a>
+    <a class="paneel kpi w3" href="./?p=statistieken&amp;d=7"><span class="lb"><i style="background:var(--paars)"></i>Via Google Ads<em>7 d</em></span><span class="wd"><b class="num"><?= $ads7 ?></b><?= wv_g_delta($ads7, $ads7v, 'vs vorige week') ?></span><span class="vt">bezoeken via de advertentie · budget € 10 per dag</span></a>
+    <a class="paneel kpi w3" href="./?p=statistieken&amp;d=7"><span class="lb"><i style="background:var(--acc)"></i>Google organisch<em>7 d</em></span><span class="wd"><b class="num"><?= $org7 ?></b><?= wv_g_delta($org7, $org7v, 'vs vorige week') ?></span><span class="vt">bezoeken via zoeken, zonder advertentie</span></a>
+    <a class="paneel kpi w3" href="kantoor.php#concepten"><span class="lb"><i style="background:var(--mint)"></i>Concepten<em>in de keten</em></span><span class="wd"><b class="num"><?= $keten ?></b><span class="delta"><?= $ketenKlaar ?> wacht<?= $ketenKlaar === 1 ? '' : 'en' ?> op jou</span></span><span class="vt">van factcheck tot mail met voorbeeld</span></a>
+
     <section class="paneel w5">
       <div class="pkp"><h2>Op te volgen</h2><a href="./?p=prospects&amp;f=opvolgen">Alles <?= ico('pijl') ?></a></div>
       <div class="lijst">
