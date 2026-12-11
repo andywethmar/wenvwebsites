@@ -130,6 +130,7 @@ aside{border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:cont
 .live.onderweg{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
 .geef{display:flex;gap:8px;margin-top:10px}.geef input{flex:1}
 .snel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.skills b{font-size:.72rem;font-weight:600;opacity:.6;width:100%}.skills span{border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:.78rem;background:var(--s1)}.skills span.t{border-style:dashed}
 .snel button{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:7px 12px;font-size:.84rem;text-align:left;min-height:36px}
 details>summary{cursor:pointer;color:var(--mute);font-size:.9rem;min-height:40px;display:flex;align-items:center}
 /* activiteit */
@@ -302,6 +303,7 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
 
     <section id="kaart" hidden>
       <div class="nu-k" id="knu"><i></i><span id="kstat"></span><button type="button" class="knop klein ghost" id="kzie">Volg</button></div>
+      <div class="skills" id="kskills" aria-label="Skills"></div>
       <h2>Taken</h2>
       <ul class="lijst" id="ktaken"></ul>
       <form id="geef" class="geef"><input type="text" id="taak" autocomplete="off" maxlength="300" aria-label="Nieuwe taak"><button class="knop">Geef</button></form>
@@ -355,6 +357,20 @@ const BRIEF = {
   bram: 'Factcheck en test. Stap 2 van de concept-keten: controleert of het bedrijf nog bestaat en of naam, adres, telefoon en openingstijden kloppen, en levert feiten, foto’s en kleuren aan Sanne. Test sites op telefoon, tablet, formulieren en snelheid.',
   bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
   sophie: 'Executive assistant van Andy en Alex. Stuurt elke ochtend om 09:12 één mail met de updates van gisteren, wat op jullie wacht, dashboard-snapshots, kosten, gemaakte video’s en posts, en de planning van vandaag.'};
+// Skills en gratis hulpmiddelen per teamlid (zelfde lijst als in werkwijze.php). t = gratis hulpmiddel.
+const SKILLS = {
+  noor: ['Website-review', 'Design-kritiek', 'Merkcheck', 'Weekoverzicht', 'Pipeline-review'],
+  hunter: ['Bedrijfsonderzoek', 'Lead-triage', 'Outreach schrijven'],
+  sanne: ['Frontend-design', 'Landingspagina', 'Designsysteem', 'Motion (GSAP)', 'Micro-interacties', 't:Unsplash'],
+  daan: ['Website-review', 'Toegankelijkheid', '60 fps-animatie', 't:Lighthouse', 't:Playwright'],
+  sem: ['Website-review', 't:Playwright'],
+  lotte: ['Inbox-sweep', 'UX-teksten'],
+  mila: ['SEO-audit', 'Content schrijven', 'Merkcheck', 't:Google Search Console'],
+  fenna: ['Content schrijven', 'Campagneplan', 'Video maken', 't:Canva'],
+  iris: ['Dashboard bouwen', 'Datavisualisatie', 'Prestatierapport', 't:Eigen statistieken'],
+  bram: ['Bedrijfsonderzoek', 'Toegankelijkheid', 't:axe-core', 't:KvK en Google Maps'],
+  bob: [],
+  sophie: ['Dagbriefing', 'Grafieken', 'Datavisualisatie']};
 const SNEL = {
   noor: ['Eindcontrole van een concept', 'Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
   sanne: ['De Buurt Fietsenmaker in het portfolio', 'Startpagina Van Doorn Schreuder'], daan: ['Zakelijk/particulier startpagina bouwen', 'wenvwebsites.nl sneller maken'],
@@ -439,6 +455,7 @@ function renderKaart(nieuw) {
   $('#knu').hidden = !a; if (a) { $('#knu').style.setProperty('--st', ST(a)); $('#kstat').textContent = P.status(a); }
   const mijn = data.taken.filter(t => t.wie === sel && t.status === 'open');
   $('#ktaken').innerHTML = mijn.length ? mijn.map(taakLi).join('') : '<li class="leeg">Geen open taken.</li>';
+  if (nieuw) { const sk = SKILLS[sel] || []; $('#kskills').innerHTML = sk.length ? '<b>Skills en hulpmiddelen</b>' + sk.map(x => x.startsWith('t:') ? `<span class="t">${esc(x.slice(2))}</span>` : `<span>${esc(x)}</span>`).join('') : ''; }
   if (nieuw) { $('#taak').value = ''; $('#taak').placeholder = `Nieuwe taak voor ${r.name}…`; $('#snel').innerHTML = (SNEL[sel] || []).map(q => `<button type="button">${esc(q)}</button>`).join(''); $('#kmeer').hidden = sel !== 'hunter'; }
   if (nieuw || document.activeElement !== $('#brief')) $('#brief').value = data.briefs?.[sel] ?? BRIEF[sel] ?? '';
   $('#kronde').textContent = geladen ? rondeTekst(sel) : '';
