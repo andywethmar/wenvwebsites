@@ -13,7 +13,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   const DESKS = {}, SEATS = {}, WALLS = [];
 
   /* ---------- floors ---------- */
-  flat(12.7, 9, M.carpet, -7.65, 4.5); flat(6.5, 9, M.marbleLobby, 1.95, 4.5); flat(8.8, 9, M.floorLotus, 9.6, 4.5); // marble with small dark stones set in brass in the lobby; walnut marquetry for the directors (parquet: wood.js)
+  flat(12.7, 9, M.floorHerring, -7.65, 4.5); flat(6.5, 9, M.marbleLobby, 1.95, 4.5); flat(8.8, 9, M.floorLotus, 9.6, 4.5); // marble with small dark stones set in brass in the lobby; walnut marquetry for the directors (parquet: wood.js)
   flat(12.7, 9, M.floorChevron, -7.65, -4.5); flat(4.9, 9, M.floorVersailles, 1.15, -4.5); flat(1.6, 9, M.marbleFloor, 4.4, -4.5); flat(8.8, 3.05, M.marbleFloor, 9.6, -7.475); flat(8.8, 5.95, M.floorHerring, 9.6, -2.975);
   flat(28, 2.1, M.marbleFloor, 0, -10.05); flat(7, 5.9, wcFloorMat(k), -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.floorHerringW, 11, -14.05);
 
