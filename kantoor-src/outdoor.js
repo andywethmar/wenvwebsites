@@ -113,7 +113,8 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       for (let q = 0; q < 6; q++) box(.014, .012, .92 - Math.abs(q - 2.5) * .05, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .022, .48 + q * .064, 0, g);
       for (const s of [-1, 1]) { const h = box(.05, .05, .3, head, hl - .016, .895, s * .6, g); h.rotation.y = -s * .14; const d = box(.05, .013, .3, drl, hl - .03, .934, s * .6, g); d.rotation.y = -s * .14;
         const it = box(.05, .2, .2, blk, hl - .022, .52, s * .645, g); it.rotation.y = -s * .2; box(.05, .012, .17, std('grbar'), hl - .012, .52, s * .645, g).rotation.y = -s * .2; }
-      box(.12, .06, 1.5, blkM, hl - .075, .33, 0, g);
+      box(.12, .06, 1.5, blkM, hl - .075, .33, 0, g); box(.16, .028, 1.74, blkM, hl - .05, .262, 0, g); box(.03, .05, .78, std('skid', { color: '#9aa0a8', roughness: .3, metalness: .9 }), hl + .012, .3, 0, g);
+      for (const s of [-1, 1]) { const w = box(.05, .03, .16, drl, hl - .05, .9, s * .8, g); w.rotation.y = -s * .5; }
       box(.04, .04, 1.52, tail, -hl + .028, 1.03, 0, g); box(.04, .065, 1.4, blk, -hl + .02, .975, 0, g);
       for (const s of [-1, 1]) { const t = box(.045, .05, .2, tail, -hl + .05, 1.03, s * .8, g); t.rotation.y = s * .32; }
       box(.16, .17, 1.6, blkM, -hl + .09, .3, 0, g); for (const s of [-1, 1]) for (const d of [-.08, .08]) { const p = cylS(.047, .047, .1, std('pipe', { color: '#15171a', roughness: .2, metalness: .9 }), 0, 0, 0, 14, g); p.rotation.z = PI / 2; p.position.set(-hl + .01, .335, s * .56 + d); }
@@ -136,7 +137,7 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     cbox(.74, .48, .04, .01, R(c, .5), 0, 1.3, 0, g); pic(.7, .44, m, 0, 1.54, .022, 0, g); pic(.7, .44, m, 0, 1.54, -.022, PI, g); box(1.9, .12, .2, M.concrete, .0, 0, .55, g); }
   parkSign(BAYS[0], 'DIRECTIE', 'ANDY', '#1d1d1f'); parkSign(BAYS[1], 'DIRECTIE', 'ALEX', '#1d1d1f'); for (const i of [2, 3, 4]) parkSign(BAYS[i], 'W&V', 'BEZOEKERS', '#2f6b6b');
   // Andy: big coupé-SUV, matt wine red with black details. Alex: compact crossover, dark blue with black cladding and blue wheel accents.
-  car(18.0, BAYS[0], PI, { kind: 'coupe', c: '#6a2d35', matte: 1, plate: 'W-V-01', rim: std('rimK', { color: '#0c0d0f', roughness: .25, metalness: .9 }), mirror: blk });
+  car(18.0, BAYS[0], PI, { kind: 'coupe', c: '#8f1622', roof: std('roofK', { physical: true, color: '#0b0c0e', roughness: .18, metalness: .6, clearcoat: 1 }), plate: 'W-V-01', rim: std('rimK', { color: '#0c0d0f', roughness: .25, metalness: .9 }), mirror: blk });
   car(17.8, BAYS[1], PI, { kind: 'cross', c: '#1c3f66', clad: 1, plate: 'W-V-02', rim: std('rimD', { color: '#8d939a', roughness: .25, metalness: 1 }), accent: std('rimBlue', { color: '#1f6fd6', roughness: .3, metalness: .6 }), mirror: blk });
   car(17.8, BAYS[3], PI, { kind: 'cross', c: '#d9d6cf' });
   for (const z of [7.15, 1.35]) { const g = grp(15.5, z, 0, gY); cbox(.24, 1.25, .16, .03, M.whiteLac, 0, 0, 0, g); box(.1, .14, .01, M.ledG, .0, .95, .082, g).castShadow = false; rod([.0, .7, .08], [.3, .25, .3], .014, M.black, g, 4); }

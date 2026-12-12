@@ -179,8 +179,8 @@ export function props2(k, M, P1, ctx) {
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]]) { cyl(.065, .065, .012, M.black, dx * (L / 2 - .14), .839, dz * (W / 2 - (dx ? .14 : .1)), 10, g); cyl(.08, .06, .1, M.leatherK, dx * (L / 2 - .1), .7, dz * (W / 2 - (dx ? .1 : .04)), 8, g); }
     for (const s of [-1, 1]) for (const t of [-1, 1]) { cbox(.2, .5, .2, .03, M.woodD, s * (L / 2 - .24), .12, t * (W / 2 - .2), g); cbox(.16, .12, .16, .02, M.woodK, s * (L / 2 - .24), 0, t * (W / 2 - .2), g); }
     const ballM = c => R(c, .15), cols = ['#f4d35e', '#1d3557', '#e63946', '#6a4c93', '#ff6b4a', '#2a9d8f', '#7a1f2b', '#111111', '#f4d35e', '#1d3557', '#e63946', '#6a4c93', '#ff6b4a', '#2a9d8f', '#7a1f2b']; let i = 0;
-    for (let row = 0; row < 5; row++) for (let q = 0; q <= row; q++) ico(.028, ballM(cols[i++]), .55 + row * .05, .863, (q - row / 2) * .058, g, 1); ico(.028, ballM('#f7f5ef'), -.75, .863, .05, g, 1);
-    rod([-.2, .875, .42], [1.15, .9, .5], .006, M.woodL, g, 5, .012); rod([-1.0, .87, -.4], [.3, .89, -.52], .006, M.woodL, g, 5, .012); cbox(.03, .03, .03, .004, R('#2a6fb0', .8), -1.0, .855, .55, g); return g;
+    for (let row = 0; row < 5; row++) for (let q = 0; q <= row; q++) ico(.028, ballM(cols[i++]), .55 + row * .05, .863, (q - row / 2) * .058, g, 1); 
+    cbox(.03, .03, .03, .004, R('#2a6fb0', .8), -1.0, .855, .55, g); return g;
   }
   function cueRack(x, y, z, ry) { const g = grp(x, z, ry, y); cbox(.7, .06, .06, .01, M.woodD, 0, .75, .03, g); cbox(.7, .06, .1, .01, M.woodD, 0, -.55, .05, g); for (let i = 0; i < 4; i++) rod([-.24 + i * .16, -.5, .07], [-.24 + i * .16, .92, .06], .007, M.woodL, g, 5, .013); return g; }
   function pingPong(x, z, r = 0) { const g = grp(x, z, r); cbox(2.74, .04, 1.525, .006, R('#1f5fa8', .55), 0, .72, 0, g); for (const s of [-1, 1]) { box(2.74, .002, .02, M.whiteLac, 0, .7605, s * .752, g); box(.02, .002, 1.525, M.whiteLac, s * 1.36, .7605, 0, g); } box(2.74, .002, .012, M.whiteLac, 0, .7605, 0, g);

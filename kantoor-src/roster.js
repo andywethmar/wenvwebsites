@@ -17,7 +17,7 @@ export const team = [
   { id: 'sophie', name: 'Sophie', role: 'Executive assistant', color: '#6d8fb3', f: 1, h: .96, skin: '#e8b995', hair: '#2a1d18', hs: 'bob', wear: 'blazer', jacket: '#27364a', inner: '#f7f2e4', pants: '#2b2d35', shoe: '#2a2b30', glasses: 1, frame: '#b08d57', eye: '#3b2a1c', badge: false }];
 export const dirs = [
   // Andy: short dark hair, stubble, white shirt under a sand-coloured jacket. Alex: blond hair combed back, clean shaven, white shirt.
-  { id: 'andy', name: 'Andy', role: 'Directeur', dir: 1, color: '#ff6b4a', h: 1.02, bw: 1.04, skin: '#e2b08c', hair: '#33261f', hs: 'crop', beard: 'stubble', stub: .5, wear: 'blazer', jacket: '#bda98d', inner: '#ffffff', pants: '#262b36', shoe: '#5d4030', sole: '#2a2420', eye: '#5d7f9a', jaw: 1.06, browH: .013 },
+  { id: 'andy', name: 'Andy', role: 'Directeur', dir: 1, color: '#ff6b4a', h: 1.02, bw: 1.04, skin: '#e2b08c', hair: '#33261f', hs: 'crop', beard: 'stubble', stub: .5, wear: 'blazer', jacket: '#26344d', inner: '#ffffff', pants: '#cbb893', square: '#ff6b4a', shoe: '#5d4030', sole: '#2a2420', eye: '#5d7f9a', jaw: 1.06, browH: .013 },
   { id: 'alex', name: 'Alex', role: 'Directeur', dir: 1, color: '#7b61ff', h: 1.03, skin: '#eec3a3', hair: '#c8ae7c', brow: '#8a7350', hs: 'quiff', wear: 'shirt', top: '#f3f2ec', pants: '#2c3340', shoe: '#6b4a32', sole: '#2a2420', eye: '#6a8aa0', jaw: 1.02, belt: '#4a3324' }];
 export const staff = [
   { id: 'kees', name: 'Kees', role: 'Beveiliging', guard: 1, color: '#c9a24a', h: 1.03, bw: 1.06, skin: '#e6b48a', hair: '#3a2a1e', hs: 'short', wear: 'uniform', top: '#c8a56c', pants: '#4a3326', shoe: '#1f1b18', sole: '#1f1b18', beard: 'moustache', tie: '#23201c', cap: '#4a3d28', star: '#e9d28a', sideburn: 1, eye: '#3a2a1e' },

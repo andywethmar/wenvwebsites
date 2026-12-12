@@ -116,6 +116,10 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
     for (const a of team) if (a.state === 'idle' || a.state === 'work') { const o = openOf(a); if (o.length) { a.state = 'work'; a.task = o[0].txt + (o.length > 1 ? ` (+${o.length - 1})` : ''); } else { a.state = 'idle'; a.task = ''; } }
     if (SHOW) showcaseTick(dt);
     for (const s of SP.pool) if (s.prop && s.prop.visible) s.prop.children[0].position.z = Math.sin(T * 1.3 + s.x) * .07;
+    if (SP.poolBalls) { // a shot every few seconds while someone is at the table: the white rolls, the red drops into the corner pocket
+      const { cb, ob } = SP.poolBalls, on = SP.pool.some(s => s.prop && s.prop.visible), u = on ? (T % 7) / 7 : 0, e = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) * (1 - t), k = e((u - .12) / .1), m = e((u - .215) / .22), back = e((u - .86) / .12);
+      cb.position.x = -10.65 + (k - back) * .84 + (m - back) * .12; cb.position.z = -6.55 - (k - back) * .16 + (m - back) * .1;
+      ob.position.x = -9.75 + m * 1.0; ob.position.z = -6.72 - m * .46; ob.visible = !(u > .44 && u < .86); ob.position.y = .863 - (m > .98 ? .05 : 0); }
     for (const a of all) pose(a, T, dt);
   }
   function pose(a, T, dt = .016) {
