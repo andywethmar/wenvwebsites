@@ -239,6 +239,23 @@ export function buildRooms(k, M, P1, P2, ctx) {
     slatRaft(-8.22, 2.3, 11.2, 1.9, 2.64, .18); slatRaft(-8.22, 5.25, 11.2, 1.9, 2.64, .18);
   }
 
+  { /* ---------- game room: a slat wall with coloured light behind the screen, a navy sofa to play from, a ring of light over the table ---------- */
+    const navy = R('#2b3a55', .9), pink = std('gamePink', { color: '#1a0410', emissive: '#ff4d9d', emissiveIntensity: 1.6 }), cyan = std('gameCyan', { color: '#03121a', emissive: '#35c8ff', emissiveIntensity: 1.6 });
+    // behind the screen: walnut slats on a dark board, a pink and a cyan strip up the sides
+    noSh(box(2.6, 2.45, .024, R('#241812', .8), 1.3, 0, -16.957)); for (let i = 0; i < 24; i++) box(.055, 2.43, .014, wal, .05 + i * 2.5 / 23, .01, -16.937);
+    noSh(box(.02, 2.3, .02, pink, -.02, .08, -16.93)); noSh(box(.02, 2.3, .02, cyan, 2.62, .08, -16.93)); box(1.96, .012, .012, brass, 1.3, .472, -16.52);
+    // the sofa people play from (seat at their height), a rug, two real beanbags
+    noSh(box(3.2, .014, 2.4, rugMat(31, '#33415c', ['rgba(226,214,194,.9)', 'rgba(212,160,60,.8)', 'rgba(168,85,58,.75)', 'rgba(120,150,180,.5)', 'rgba(22,30,48,.5)']), 1.3, .012, -15.2));
+    sofaS(1.3, -14.55, PI, 2.3, navy, { sh: .48, pillows: [['#d4a03c', -.98, .16], ['#a8553a', .98, -.16]] });
+    const bag = (x, z, c, sc, ry) => { const o = latheS('beanbag', [[.001, 0], [.3, 0], [.41, .06], [.46, .2], [.43, .36], [.33, .52], [.2, .62], [.09, .67], [.001, .68]], R(c, .95), x, 0, z, 24); o.scale.set(sc, sc * .9, sc * 1.08); o.rotation.y = ry; };
+    bag(-5.9, -12.6, '#a8553a', 1, .4); bag(-4.9, -12.1, '#d4a03c', .9, 1.3);
+    stemTable(2.75, -14.45, .17, .5); { const g = grp(2.75, -14.45, 0, .5); cbox(.15, .03, .1, .012, R('#1c1d20', .4), -.02, 0, .03, g).rotation.y = .5; cyl(.033, .033, .11, R('#c1121f', .3), .06, 0, -.05, 10, g); } // a controller and a can within reach
+    // a brass ring of light over the table
+    { const x = -2.4, z = -13.7, y = 2.08; tor(.62, .022, brass, x, y, z, PI * 2, null, 6, 40).rotation.x = PI / 2; noSh(tor(.62, .012, led, x, y - .022, z, PI * 2, null, 4, 40)).rotation.x = PI / 2; for (const a of [.5, 2.6, 4.7]) noSh(rod([x + Math.sin(a) * .62, y, z + Math.cos(a) * .62], [x, 2.8, z], .003, M.black, null, 3)); }
+    // light in the games case
+    for (let i = 1; i <= 4; i++) noSh(box(1.56, .008, .012, led, -3.5, .08 + i * .359 - .036, -16.88));
+  }
+
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
     const XS = [-12.9, -11.5, -10.1], ZB = -16.8, ZF = -15.29, FX = -11.6025, FW = 4.455; // back lining, stall fronts, and the middle and width of the whole row
     // brass strips let into the floor around the dark panel

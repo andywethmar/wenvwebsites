@@ -5,6 +5,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 ## Rules
 - No `rnd()` or `pick()` in new code, and never remove or reorder existing calls that use them: the office is seeded and would shift.
 - The overview cuts walls at 1.05 m. Tall detail has to be furniture, not wall decoration (wall pieces go in the `upper` bucket).
+- When you put a comment behind a statement in `world.js` or `props*.js`, check that no code follows on the same line: a call that disappears behind `//` shifts the seeded stream. Compare a room you did not touch with the previous build (pixel for pixel) before you commit.
 - Read the whole block of a room in `world.js` / `outdoor.js` before adding to it. The terrace once got a second heater on top of the first.
 - Room detail goes in `rooms.js` (`buildRooms`), one block per room. The gym is `gym.js`, small jokes are `fun.js`.
 - Shared furniture lives at the top of `buildRooms`: `tubChair`, `sofaS` (`sh: .48` where people sit), `drumTable`, `stemTable`, `arcLamp`, `floorLampS`, `pendantS`, `barStool`, `dineTub`, `barCart`, `pouf`, `rugMat`, `slatRaft`, `ceilDisc`, `book`, `stems`, `soft` (smooth rounded box), `latheS`. Marble is `M.marbleW`, `M.marbleWT`, `M.marbleWS`.
@@ -25,7 +26,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [x] Directors' office: marble wall behind the dashboard, desks with fluted fronts on brass feet (`props2.js`), cognac sofa group, bar cart, marble round table, lit bookcases
 - [x] Boardroom: dark marble (`M.marbleDT`) let into the table, legs fluted on brass feet (`props2.js`), fourteen cognac tub chairs at the meeting seats, brass rail with globes, screen on a slat wall over a floating console, deep rug
 - [x] Work floor: cubicles in walnut, dark oak and deep green felt with brass caps (`props2.js`, `M.teal` is now deep green), deeper red carpet, planters on the spines, slat rafts overhead
-- [ ] Game room
+- [x] Game room: slat wall with pink and cyan light behind the screen, navy sofa at the play seats, smooth beanbags, brass ring of light over the ping-pong table (`props2.js`: deep blue top, brass legs), lit games case
 - [ ] Studio
 - [ ] Server room
 - [x] Toilets: warm marble, walnut and brass (in `rooms.js`): book-matched slabs, painted mirror reflections, plaster tray ceiling with cove, frosted windows
