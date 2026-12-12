@@ -22,7 +22,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; pos.push(cx, cy, 0, a[0], a[1], 0, b[0], b[1], 0, cx, cy, 0, b[0], b[1], 0, a[0], a[1], 0); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; }), m, x, y, z, p); o.rotation.y = phi - PI / 2; return o; };
   // soft upholstery: a box with really round corners and smooth shading (the kit's cbox is chamfered and faceted)
-  const soft = (w, h, d, r, m, x, y, z, p, seg = 3) => k.add(k.G(`sb${w},${h},${d},${r},${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01))), m, x, y + h / 2, z, p);
+  const soft = (w, h, d, r, m, x, y, z, p, seg = 2) => k.add(k.G(`sb${w},${h},${d},${r},${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01))), m, x, y + h / 2, z, p);
   // a blade that starts at (x, y, z), points along yaw and rises by pitch: thin, tapered, as wide as w
   const blade = (x, y, z, yaw, pitch, len, w, m, p) => { const g = grp(x, z, yaw, y, p), o = rod([0, 0, 0], [len * Math.cos(pitch), len * Math.sin(pitch), 0], w, m, g, 5, w * .15); o.scale.x = .22; return g; };
 
@@ -59,7 +59,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     return g; }
   // a round marble top on a fluted drum with brass rings
   function drumTable(x, z, rad, h) { const g = grp(x, z), rb = rad * .58, n = Math.round(rb * 2 * PI / .05);
-    cyl(rb + .012, rb + .012, .02, brass, 0, 0, 0, 28, g); cyl(rb, rb, h - .06, oakK, 0, .02, 0, 24, g); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; cyl(.021, .021, h - .075, flute, Math.sin(a) * rb, .022, Math.cos(a) * rb, 6, g); }
+    cyl(rb + .012, rb + .012, .02, brass, 0, 0, 0, 28, g); cyl(rb, rb, h - .06, oakK, 0, .02, 0, 24, g); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; k.flute(.021, h - .075, flute, Math.sin(a) * rb, .022, Math.cos(a) * rb, g, a); }
     cyl(rb + .02, rb + .02, .012, brass, 0, h - .052, 0, 28, g); k.cylS(rad, rad, .04, mwS, 0, h - .04, 0, 40, g); return g; }
   // a small table on one brass stem
   function stemTable(x, z, rad, h, top = mwS) { const g = grp(x, z); cyl(rad * .7, rad * .74, .016, brass, 0, 0, 0, 20, g); cyl(.013, .013, h - .04, brass, 0, .016, 0, 8, g); k.cylS(rad, rad, .026, top, 0, h - .026, 0, 32, g); return g; }
@@ -96,6 +96,22 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (let i = 0; i <= n; i++) { const t = -.5 + i / n; noSh(lx ? box(.05, .05, d, wal, xc + t * (w - .05), y, zc) : box(w, .05, .05, wal, xc, y, zc + t * (d - .05))); }
     for (const sd of [-1, 1]) { noSh(box(w, .014, .014, led, xc, y + .06, zc + sd * (d / 2 + .012))); noSh(box(.014, .014, d, led, xc + sd * (w / 2 + .012), y + .06, zc)); } });
   const ceilDisc = (x, z, rad) => inBucket('ceil', () => { noSh(cyl(rad, rad, .07, ceilP, x, 2.66, z, 48)); pic(rad * 2.85, rad * 2.85, haloM, x, 2.792, z, 0).rotation.x = PI / 2; });
+
+  // a small tub chair for a table or a desk: four brass legs, a round seat, a low curved back; it faces local +z
+  function dineTub(x, z, r, fab) { const g = grp(x, z, r), B = [[.235, .33], [.268, .37], [.285, .5], [.283, .7], [.268, .78], [.245, .8], [.226, .78], [.22, .7], [.222, .47]];
+    for (const a of [.6, 2.54, 3.74, 5.68]) rod([Math.sin(a) * .2, 0, Math.cos(a) * .2], [Math.sin(a) * .17, .32, Math.cos(a) * .17], .013, brass, g, 6, .017);
+    latheS('dtseat', [[.001, .3], [.22, .3], [.245, .32], [.25, .41], [.235, .455], [.19, .47], [.001, .475]], fab, 0, 0, .015, 24, g);
+    latheS('dtback', B, fab, 0, 0, 0, 24, g, PI - 1.75, 3.5); capS('dtback', B, fab, PI - 1.75, 0, 0, 0, g); capS('dtback', B, fab, PI + 1.75, 0, 0, 0, g); return g; }
+  // a bar cart: brass frame on castors, two marble shelves, a decanter, bottles and glasses
+  function barCart(x, z, r) { const g = grp(x, z, r), am = R('#8a5320', .15);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { rod([sx * .34, .07, sz * .19], [sx * .34, .84, sz * .19], .011, brass, g, 6); tor(.035, .012, R('#2a2420', .5), sx * .34, .035, sz * .19, PI * 2, g, 5, 12); }
+    for (const y of [.26, .74]) { box(.7, .02, .4, mw, 0, y, 0, g); for (const sz of [-1, 1]) rod([-.34, y + .05, sz * .19], [.34, y + .05, sz * .19], .007, brass, g, 5); for (const sx of [-1, 1]) rod([sx * .34, y + .05, -.19], [sx * .34, y + .05, .19], .007, brass, g, 5); }
+    rod([.34, .84, -.19], [.42, .9, -.19], .009, brass, g, 5); rod([.34, .84, .19], [.42, .9, .19], .009, brass, g, 5); rod([.42, .9, -.19], [.42, .9, .19], .011, brass, g, 6);
+    latheS('decanter', [[.001, .012], [.05, .012], [.062, .03], [.064, .09], [.05, .12], [.026, .15], [.018, .19], [.024, .205], [.016, .2], [.012, .16]], am, -.2, .748, .02, 20, g); ico(.02, R('#d9d2c0', .15), -.2, .973, .02, g, 1);
+    for (const [bx, bz] of [[-.02, .08], [.08, .06], [.03, -.06]]) { noSh(cyl(.03, .026, .07, M.glassT, bx, .76, bz, 12, g)); }
+    latheS('icebucket', [[.001, 0], [.055, 0], [.07, .02], [.08, .13], [.074, .13], [.064, .03], [.001, .025]], brassD, .22, .76, -.03, 20, g);
+    for (const [bx, c, h] of [[-.2, '#23402e', .26], [-.07, '#2a2420', .24], [.06, '#6e2a22', .27], [.2, '#b8842c', .23]]) { cyl(.034, .036, h, R(c, .2), bx, .28, 0, 10, g); cyl(.013, .015, .07, R(c, .2), bx, .28 + h, 0, 6, g); cyl(.015, .015, .014, brass, bx, .35 + h, 0, 6, g); box(.05, h * .4, .003, R('#efe6d2', .8), bx, .28 + h * .25, .036, g); }
+    return g; }
 
   { /* ---------- reception and lobby: a lounge to wait in, light over the desk, the ampersand in brass ---------- */
     // the desk is restyled in props2.js (dark fluted oak, marble top); here its light strip and the wash on the floor
@@ -140,13 +156,13 @@ export function buildRooms(k, M, P1, P2, ctx) {
     const cog = R('#a9683c', .6), mocha = R('#7c5c49', .9), olive = R('#6f7150', .9);
     // the counter (bodies and bottles are in world.js): fluted front, brass bands and kick plate, light under the lip and on the floor
     const C = grp(-12.55, -7.35, PI / 2);
-    for (let i = 0; i < 64; i++) cyl(.02, .02, .86, flute, -1.47 + i * 2.94 / 63, .12, .252, 6, C);
+    for (let i = 0; i < 64; i++) k.flute(.02, .86, flute, -1.47 + i * 2.94 / 63, .12, .252, C);
     for (const y of [.1, .985]) box(3.0, .018, .03, brass, 0, y, .256, C); box(3.0, .1, .012, brassD, 0, 0, .257, C);
     noSh(box(2.9, .01, .014, led, 0, 1.006, .31, C)); pic(3.0, .55, glowM, 0, .017, .53, 0, C).rotation.set(-PI / 2, 0, PI);
     // the back bar: a light strip under every shelf and along the mirror, a fluted front beside the coolers
     const Bk = grp(-13.62, -7.35, PI / 2);
     for (let q = 0; q < 3; q++) noSh(box(2.76, .008, .012, led, 0, 1.228 + q * .32, -.12, Bk)); noSh(box(2.76, .008, .012, led, 0, .945, -.135, Bk));
-    for (let i = 0; i < 35; i++) cyl(.019, .019, .78, flute, -1.38 + i * .046, .06, .182, 6, Bk); box(1.62, .016, .02, brass, -.6, .845, .185, Bk);
+    for (let i = 0; i < 35; i++) k.flute(.019, .78, flute, -1.38 + i * .046, .06, .182, Bk); box(1.62, .016, .02, brass, -.6, .845, .185, Bk);
     // four stools, three brass lamps over the counter, three green ones over the pool table
     for (const z of [-8.35, -7.65, -6.95, -6.25]) barStool(-11.98, z, -PI / 2, cog);
     for (const dz of [-.8, 0, .8]) pendantS(-12.5, -7.35 + dz, 1.92, brass, .62);
@@ -166,6 +182,31 @@ export function buildRooms(k, M, P1, P2, ctx) {
     tubChair(-12.6, -1.5, PI / 2 + .6, cog, { pillow: '#e9dfcb' }); floorLampS(-13.3, -.6);
     pouf(-10.9, -1.0, R('#a8553a', .9)); pouf(-9.8, -1.25, olive, .92); pouf(-10.7, -2.2, boucle, .85);
     slatRaft(-12.75, -7.35, 2.35, 3.3); ceilDisc(-4.0, -7.2, 1.9);
+  }
+
+  { /* ---------- directors: a marble wall behind the dashboard, leather and bouclé to sit on, a round table to meet at ---------- */
+    const cog = R('#a9683c', .6), forest = R('#3f5a49', .9);
+    // two book-matched slabs behind the screen, brass along the edges, light washing down from the top
+    for (const sd of [-1, 1]) { const sl = box(1.25, 2.45, .012, mwT, 10 + sd * .625, 0, .097); if (sd > 0) sl.scale.x = -1; box(.014, 2.45, .02, brass, 10 + sd * 1.257, 0, .1); } box(2.53, .014, .02, brass, 10, 2.45, .1); box(.006, 2.45, .004, brass, 10, 0, .105);
+    noSh(box(2.4, .012, .012, led, 10, 2.425, .112)); pic(2.46, .7, glowM, 10, 2.09, .1045, 0).rotation.z = PI;
+    cbox(2.24, .014, .47, .004, mw, 10.0, .78, .34);                                                                  // a marble top on the sideboard
+    // light in the bookcases: a strip at the top of every shelf
+    for (const bx of [7.0, 13.0]) for (let i = 1; i <= 5; i++) noSh(box(1.56, .008, .012, led, bx, .08 + i * .397 - .036, .29 - .13));
+    // chairs for visitors at the two desks
+    for (const [x, r] of [[7.2, PI - .12], [8.2, PI + .1], [11.2, PI - .08], [12.2, PI + .14]]) dineTub(x, 4.78, r, cog);
+    // the sofa group by the window
+    noSh(box(3.4, .014, 2.8, rugMat(13, '#8c7a62', ['rgba(222,208,184,.9)', 'rgba(52,84,68,.78)', 'rgba(150,92,56,.75)', 'rgba(60,44,34,.5)', 'rgba(232,222,204,.85)']), 11.7, .012, 7.0));
+    sofaS(13.2, 7.0, -PI / 2, 2.4, cog, { pillows: [['#e9dfcb', -.62, .12], ['#3f5a49', .62, -.14]] });
+    tubChair(10.35, 6.35, PI / 2 + .25, boucle, { pillow: '#3f5a49' }); tubChair(10.35, 7.7, PI / 2 - .25, boucle, { pillow: '#a8553a' });
+    drumTable(11.75, 7.0, .5, .36);
+    { const g = grp(11.75, 7.0, 1.2, .36); book(-.14, 0, .12, .25, .3, .22, .03, '#3f5a49', g); book(-.13, .03, .12, -.2, .26, .2, .024, '#efe9dd', g);
+      latheS('lobvase', [[.001, 0], [.055, 0], [.08, .012], [.1, .04], [.112, .08], [.116, .12], [.112, .16], [.098, .2], [.078, .235], [.055, .265], [.04, .29], [.035, .31], [.039, .328], [.034, .332], [.028, .31], [.02, .28]], R('#efe7d8', .5), .18, 0, -.16, 28, g); stems(.18, .3, -.16, 5, .46, g, ['#b9a37c', '#d5c4a1', '#c9b58c']);
+      cyl(.1, .1, .012, brassD, .08, 0, .22, 22, g); candle(.08, .012, .22, .04, .07, R('#efe7d8', .5), g); }
+    arcLamp(13.42, 8.56, 2.39, 1.5, 2.0);
+    barCart(11.95, 8.62, 0);
+    // the round table: marble on a fluted drum, three small tub chairs
+    drumTable(8.65, 7.15, .58, .74); for (const a of [.4, 2.5, 4.6]) dineTub(8.65 + Math.sin(a) * .93, 7.15 + Math.cos(a) * .93, a + PI, forest);
+    ceilDisc(11.7, 7.0, 1.7);
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
@@ -196,7 +237,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     box(.2525, 2.08, 1.47, wal, -13.70375, 0, -16.045); for (const x of [-12.2, -10.8, -9.4]) box(.045, 2.08, 1.47, wal, x, 0, -16.045);
     cbox(.02, 1.72, .6, .006, brass, -9.366, .2, -16.05); noSh(box(.006, 1.66, .54, M.mirror, -9.354, .23, -16.05)); pic(.54, 1.66, mirT, -9.3505, 1.06, -16.05, PI / 2); // a tall mirror on the end panel
     for (const x of [-13.6, -12.2, -10.8, -9.4]) { box(.075, 2.08, .07, oakK, x, 0, ZF); box(.012, 2.08, .004, brass, x, 0, ZF + .037); }
-    const fluted = (x0, w, n) => { box(w, 2.08, .03, oakK, x0 + w / 2, 0, ZF); for (let j = 0; j < n; j++) cyl(.02, .02, 2.07, flute, x0 + (j + .5) * w / n, .005, ZF + .014, 6); };
+    const fluted = (x0, w, n) => { box(w, 2.08, .03, oakK, x0 + w / 2, 0, ZF); for (let j = 0; j < n; j++) k.flute(.02, 2.07, flute, x0 + (j + .5) * w / n, .005, ZF + .014); };
     fluted(-13.83, .1925, 4);
     XS.forEach((xc, i) => {
       fluted(xc - .6625, .2525, 6); fluted(xc + .41, .2525, 6);
@@ -216,7 +257,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     const VZ = -13.2, VX = -13.8, halo = std('wcHalo', { color: '#2a1a08', emissive: '#ffd49a', emissiveIntensity: 1.2 });
     const spill = ctexAlpha(128, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H / 2, W * .27, W / 2, H / 2, W * .5); g.addColorStop(0, 'rgba(255,214,150,.62)'); g.addColorStop(.45, 'rgba(255,205,135,.2)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#ffd9a0', ei: .8, rough: 1 });
     for (const dz of [-1, 0, 1]) { const s = box(.06, 2.45, 1.0, mwT, VX, 0, VZ + dz); if (!dz) s.scale.z = -1; } for (const dz of [-.5, .5]) box(.004, 2.45, .008, brass, VX + .031, 0, VZ + dz); box(.075, .014, 3.0, brass, VX, 2.45, VZ);
-    cbox(.56, .13, 2.76, .008, mw, -13.5, .75, VZ); box(.44, .29, 2.6, oakK, -13.56, .46, VZ); for (let j = 0; j < 52; j++) cyl(.02, .02, .28, flute, -13.34, .465, VZ - 1.275 + j * .05, 6); box(.45, .012, 2.6, brass, -13.555, .448, VZ);
+    cbox(.56, .13, 2.76, .008, mw, -13.5, .75, VZ); box(.44, .29, 2.6, oakK, -13.56, .46, VZ); for (let j = 0; j < 52; j++) k.flute(.02, .28, flute, -13.34, .465, VZ - 1.275 + j * .05, null, PI / 2); box(.45, .012, 2.6, brass, -13.555, .448, VZ);
     noSh(box(.014, .01, 2.5, led, -13.4, .436, VZ)); { const o = pic(2.7, .9, glowM, -13.02, .02, VZ, 0); o.rotation.order = 'YXZ'; o.rotation.set(-PI / 2, -PI / 2, 0); }
     for (const bz of [VZ - .68, VZ + .68]) {
       latheS('wcbasin2', [[.06, 0], [.1, .004], [.14, .018], [.178, .048], [.2, .09], [.211, .13], [.208, .137], [.2, .136], [.19, .1], [.168, .062], [.13, .036], [.08, .026], [.001, .024]], trav, -13.49, .88, bz, 36); cyl(.02, .02, .006, brass, -13.49, .904, bz, 10);

@@ -95,9 +95,10 @@ export function props2(k, M, P1, ctx) {
   }
   function nameplate(g, x, y, z, ry, txt, sub) { const q = grp(x, z, ry, y, g); extr('npl', [[-.035, 0], [.035, 0], [0, .06]], .26, M.woodK, 0, 0, 0, q).rotation.y = PI / 2; const m = ctexMat(256, 64, (c, w, h) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1d1f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 26px Jost, sans-serif'; c.fillText(txt, w / 2, sub ? 24 : 34); if (sub) { c.font = '500 14px Jost, sans-serif'; c.fillText(sub, w / 2, 48); } }); const p = pic(.24, .058, m, 0, .029, .019, 0, q); p.rotation.x = -.52; return q; }
   function execDesk(x, z, r, o = {}) { // director's desk; the user sits at local +z
-    const g = grp(x, z, r), w = o.w || 2.1, d = .95; cbox(w, .06, d, .015, M.walnutTop, 0, .7, 0, g); cbox(w - .06, .02, d - .06, .008, M.woodK, 0, .68, 0, g);
-    for (const s of [-1, 1]) { cbox(.5, .68, d - .14, .012, M.woodD, s * (w / 2 - .3), 0, 0, g); for (let q = 0; q < 3; q++) { box(.44, .19, .01, M.walnutTop, s * (w / 2 - .3), .05 + q * .21, d / 2 - .065, g); box(.14, .016, .02, M.brass, s * (w / 2 - .3), .19 + q * .21, d / 2 - .052, g); } }
-    box(w - 1.04, .5, .03, M.woodD, 0, .18, -d / 2 + .1, g); for (let i = 0; i < 5; i++) box(.02, .5, .012, M.walnutTop, -.4 + i * .2, .18, -d / 2 + .08, g);
+    const g = grp(x, z, r), w = o.w || 2.1, d = .95, oakK = R('#3a2619', .5), flute = R('#5a3b27', .5); cbox(w, .06, d, .015, M.walnutTop, 0, .7, 0, g); cbox(w - .06, .02, d - .06, .008, M.woodK, 0, .68, 0, g); box(w - .03, .012, d - .03, M.brass, 0, .672, 0, g); // walnut top over a brass line
+    for (const s of [-1, 1]) { cbox(.5, .66, d - .14, .012, oakK, s * (w / 2 - .3), .02, 0, g); box(.52, .02, d - .12, M.brass, s * (w / 2 - .3), 0, 0, g); // dark oak pedestals on brass feet
+      for (let q = 0; q < 3; q++) { box(.44, .19, .01, flute, s * (w / 2 - .3), .06 + q * .21, d / 2 - .065, g); box(.2, .012, .02, M.brass, s * (w / 2 - .3), .2 + q * .21, d / 2 - .052, g); } }
+    box(w - 1.04, .56, .03, oakK, 0, .12, -d / 2 + .1, g); { const n = Math.round((w - 1.04) / .046); for (let i = 0; i < n; i++) k.flute(.019, .54, flute, -(w - 1.04) / 2 + .023 + i * (w - 1.086) / (n - 1), .13, -d / 2 + .085, g, PI); } // a fluted front towards the visitor
     box(.72, .006, .44, M.leatherK, 0, .76, .22, g);
     const scr = [monitor(g, -.05, .76, -.2, .06, o.kind || 'charts', { w: .66 })]; keyboard(g, -.02, .766, .33); mouse(g, .36, .766, .34);
     if (o.laptop !== false) scr.push(laptop(g, -.72, .76, .0, .55, o.kind2 || 'mail'));
@@ -113,7 +114,7 @@ export function props2(k, M, P1, ctx) {
     const g = grp(x, z, r), parts = [[0, 0, 0, 1.9, 0], [-1.3, -.19, -.5, .8, -1], [1.3, -.19, .5, .8, 1]], oakK = R('#3a2619', .5), flute = R('#5a3b27', .5);
     for (const [px, pz, ry, L, end] of parts) { const q = grp(px, pz, ry, 0, g); if (end) cbox(.06, 1.04, .78, .012, M.marbleWT, end * (L / 2 - .03), 0, -.33, q); // marble end
       cbox(L, .98, .12, .012, oakK, 0, .08, 0, q); box(L - .04, .08, .1, M.brass, 0, 0, -.01, q);                 // dark oak front on a brass plinth
-      const n = Math.round(L / .046); for (let i = 0; i < n; i++) cyl(.02, .02, .85, flute, -L / 2 + .035 + i * (L - .07) / (n - 1), .135, .06, 6, q); // fluted
+      const n = Math.round(L / .046); for (let i = 0; i < n; i++) k.flute(.02, .85, flute, -L / 2 + .035 + i * (L - .07) / (n - 1), .135, .06, q); // fluted
       for (const y of [.105, .995]) box(L, .018, .03, M.brass, 0, y, .064, q);                                     // brass bands under and over the flutes
       cbox(L + .06, .07, .36, .012, M.marbleW, 0, 1.04, -.08, q); box(L - .1, .012, .02, M.bulb, 0, 1.022, .082, q).castShadow = false;  // marble counter + light line
       cbox(L, .04, .62, .012, R('#e6dfd0', .5), 0, .7, -.38, q); }

@@ -50,6 +50,8 @@ export function makeKit(scene) {
   const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s))), m, x, y + h / 2, z, p);
   const cylS = (rt, rb, h, m, x, y, z, s = 24, p) => add(G(`cs${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
   const tube = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`tu${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s, 1, true))), m, x, y + h / 2, z, p);
+  // one flute of a fluted panel: half an open tube, round side towards local +z (ry turns it), smooth, 8 triangles; y is the underside
+  const flute = (r, h, m, x, y, z, p, ry = 0) => { const o = add(G(`fl${r},${h}`, () => new THREE.CylinderGeometry(r, r, h, 4, 1, true, -Math.PI / 2, Math.PI)), m, x, y + h / 2, z, p); o.rotation.y = ry; return o; };
   const cone = (r, h, m, x, y, z, s = 8, p) => add(G(`co${r},${h},${s}`, () => facet(new THREE.ConeGeometry(r, h, s))), m, x, y + h / 2, z, p);
   const ico = (r, m, x, y, z, p, d = 1) => add(G(`i${r},${d}`, () => facet(new THREE.IcosahedronGeometry(r, d))), m, x, y, z, p);
   const tor = (r, t, m, x, y, z, arc = Math.PI * 2, p, rs = 6, ts = 18) => add(G(`t${r},${t},${arc},${rs},${ts}`, () => facet(new THREE.TorusGeometry(r, t, rs, ts, arc))), m, x, y, z, p);
@@ -119,5 +121,5 @@ export function makeKit(scene) {
     for (const m of ms) m.parent.remove(m); for (const o of out) g.add(o); return g; }
 
   return { THREE, TX, scene, std, MATS, VCM, paint, R, shade, mixc, BUCKETS, GROUPS, S, G, facet, flip, orient, colorize, add, inBucket, dynamic,
-    box, cbox, rbox: cbox, cyl, cylS, tube, cone, ico, sph: ico, tor, latheGeo, lathe, pic, grp, flat, rod, beam, loftGeo, ring8, loft, extrGeo, extr, ctex, ctexMat, ctexAlpha, mergeMeshes, mergeStatics, bake };
+    box, cbox, rbox: cbox, cyl, cylS, tube, flute, cone, ico, sph: ico, tor, latheGeo, lathe, pic, grp, flat, rod, beam, loftGeo, ring8, loft, extrGeo, extr, ctex, ctexMat, ctexAlpha, mergeMeshes, mergeStatics, bake };
 }

@@ -184,7 +184,7 @@ export function buildFun(k, M, ctx) {
     for (const y of [1.41, 1.83]) lay(.009, .46, staal, -2.92, y, .385, 'x', K, 8);
     rod([-2.54, .92, .385], [-2.54, 1.56, .385], .009, brons, K, 8); for (const x of [2.55, 2.65]) rod([x, .92, .385], [x, 1.66, .385], .009, brons, K, 8); box(1.2, .006, .004, oakD, 2.6, .78, .361, K);
     box(4.0, .14, .68, oak, 0, 2.16, .02, K); for (const x of [-1.3, 0, 1.3]) noSh(cyl(.045, .045, .006, warm, x, 2.153, .12, 12, K));                                  // bovenbak met spots
-    box(4.0, 1.24, .03, mar, 0, .92, -.29, K); for (let i = 0; i < 67; i++) cyl(.026, .026, .44, marF, -1.98 + i * .06, .965, -.262, 6, K);                              // marmeren achterwand, onderste helft geribbeld
+    box(4.0, 1.24, .03, mar, 0, .92, -.29, K); for (let i = 0; i < 67; i++) k.flute(.026, .44, marF, -1.98 + i * .06, .965, -.262, K);                              // marmeren achterwand, onderste helft geribbeld
     for (const y of [1.44, 1.82]) { cbox(4.0, .035, .19, .012, mar, 0, y, -.185, K); noSh(box(3.9, .006, .01, warm, 0, y - .007, -.1, K)); }                             // twee planken met licht eronder
     lathe('kvaasA', [[.03, 0], [.06, .05], [.07, .12], [.05, .19], [.02, .23], [.03, .27], [.001, .27]], bord, 1.25, 1.855, -.18, 12, K); lathe('kvaasB', [[.02, 0], [.045, .03], [.05, .07], [.03, .1], [.015, .12], [.02, .14], [.001, .14]], bord, 1.05, 1.855, -.17, 12, K);
     for (let q = 0; q < 3; q++) box(.03 + q * .008, .24 - q * .02, .17, R(['#e9e4d8', '#3a4a5a', '#b9683a'][q], .8), -1.6 + q * .045, 1.855, -.18, K);

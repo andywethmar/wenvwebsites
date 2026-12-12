@@ -110,9 +110,9 @@ export function buildWorld(k, M, P1, P2, ctx) {
     P1.frame(.4, .5, qa(0, true, 3), 5.72, 1.95, .11, 0); }
   const dA = P2.execDesk(7.7, 3.3, PI, { name: 'ANDY WETHMAR', car: '#6a2d35', kind: 'charts', kind2: 'mail', photo: ctx.photoM.andy }); DESKS.andy = dA.scr; SEATS.andy = dA.seat; P1.chairExec(dA.seat.x, dA.seat.z, 0);
   const dB = P2.execDesk(11.7, 3.3, PI, { name: 'ALEX VERMOLEN', car: '#1c3f66', kind: 'crm', kind2: 'doc', photo: ctx.photoM.alex }); DESKS.alex = dB.scr; SEATS.alex = dB.seat; P1.chairExec(dB.seat.x, dB.seat.z, 0);
-  for (const x of [7.2, 8.2, 11.2, 12.2]) P1.chairGuest(x, 4.75, PI + (rnd() - .5) * .3, '#6a442b');
-  P1.rug(3.4, 2.8, M.rug, 11.7, 7.0); P1.sofa(13.2, 7.0, -PI / 2, 2.4, M.leatherC, { pillows: ['#264653', '#e9c46a'] }); P1.coffeeTable(11.75, 7.0, PI / 2, 1.2, .6); P1.armchair(10.35, 6.35, PI / 2 + .25, M.leatherC); P1.armchair(10.35, 7.7, PI / 2 - .25, M.leatherC); P1.floorLamp(13.35, 8.5, { arc: 1, brass: 1, r: PI });
-  { P1.tableRound(8.65, 7.15, .55, { top: M.walnutTop }); for (const a of [.4, 2.5, 4.6]) P1.chairGuest(8.65 + Math.sin(a) * .95, 7.15 + Math.cos(a) * .95, a + PI, '#2e3a4d'); const g = grp(8.65, 7.15, .5, .74); P2.laptop(g, 0, 0, 0, 0, null); }
+  for (const x of [7.2, 8.2, 11.2, 12.2]) { const o = P1.chairGuest(x, 4.75, PI + (rnd() - .5) * .3, '#6a442b'); o.scale.setScalar(.0001); o.position.y = -3; } // kept for the seeded stream; the new chairs, the sofa group and the meeting table are in rooms.js
+  for (const o of [P1.sofa(13.2, 7.0, -PI / 2, 2.4, M.leatherC, { pillows: ['#264653', '#e9c46a'] }), P1.coffeeTable(11.75, 7.0, PI / 2, 1.2, .6)]) { o.scale.setScalar(.0001); o.position.y = -3; }
+  { const g = grp(8.65, 7.15, .5, .74); P2.laptop(g, 0, 0, 0, 0, null); }
   { // Sophie, executive assistant: by the door, between the directors and everyone else; she keeps track of the costs
     const g = P1.tableRect(6.75, 8.0, -PI / 2, 1.5, .7, { top: M.oakTop, leg: M.woodK, base: 'panel' }); DESKS.sophie = [P2.monitor(g, -.1, .74, -.17, .1, 'sheet', { w: .6 }), P2.laptop(g, .52, .74, -.02, -.45, 'mail')]; P2.keyboard(g, -.1, .74, .2); P2.mouse(g, .24, .74, .21);
     P2.nameplate(g, -.5, .74, -.26, PI, 'SOPHIE', 'Executive assistant'); P2.phone(g, .56, .74, .24, -.3); P1.deskLamp(g, -.62, .74, -.1, .5, '#c9a24a');
