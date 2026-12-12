@@ -121,6 +121,13 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (const sx of [-1, 1]) { for (const sz of [-1, 1]) rod([sx * (w / 2 - .04), 0, sz * .11], [sx * (w / 2 - .04), .788, sz * .11], .011, brass, g, 6); rod([sx * (w / 2 - .04), .12, -.11], [sx * (w / 2 - .04), .12, .11], .007, brass, g, 5); } rod([-(w / 2 - .04), .12, 0], [w / 2 - .04, .12, 0], .007, brass, g, 5);
     cyl(.05, .06, .012, brass, -w / 2 + .2, .83, 0, 14, g); cyl(.008, .008, .2, brass, -w / 2 + .2, .842, 0, 6, g); noSh(ico(.075, opal, -w / 2 + .2, 1.11, 0, g, 1)); orchid(w / 2 - .26, .83, 0, .95, g); book(.02, .83, .0, .15, .26, .2, .026, '#2b2a28', g); book(.03, .856, .0, -.2, .22, .17, .02, '#efe9dd', g); return g; }
 
+  // an olive tree in a stone pot; n leaves on each of its six branches
+  function olive(x, z, ry, y = 0, n = 30) { const g = grp(x, z, ry, y), bark = R('#6b5a48', .9), ol = ['#7f8f66', '#93a07a', '#6c7c58']; latheS('wcpot', [[.001, 0], [.17, 0], [.215, .03], [.25, .1], [.268, .22], [.27, .32], [.258, .42], [.25, .46], [.225, .46], [.215, .42], [.2, .4], [.001, .4]], trav, 0, 0, 0, 28, g); cyl(.2, .2, .01, M.soil, 0, .4, 0, 12, g);
+    rod([0, .4, 0], [.03, .95, .02], .03, bark, g, 6, .022); rod([.03, .95, .02], [-.05, 1.35, 0], .022, bark, g, 6, .015);
+    const B = [[[-.05, 1.35, 0], [-.32, 1.78, .12]], [[-.05, 1.35, 0], [.24, 1.84, -.14]], [[.03, .95, .02], [.34, 1.5, .22]], [[-.05, 1.35, 0], [-.02, 2.0, -.06]], [[.03, 1.1, .02], [-.3, 1.46, -.22]], [[-.05, 1.35, 0], [.1, 1.72, .3]]];
+    B.forEach(([a, b], q) => { rod(a, b, .013, bark, g, 5, .005); for (let j = 0; j < n; j++) { const t = .3 + (j % 10) / 10 * .75, ang = j * 2.39996 + q, el = -.35 + (j % 5) * .28, px = a[0] + (b[0] - a[0]) * t, py = a[1] + (b[1] - a[1]) * t, pz = a[2] + (b[2] - a[2]) * t, L = .12 + (j % 3) * .03;
+      rod([px, py, pz], [px + Math.sin(ang) * Math.cos(el) * L, py + Math.sin(el) * L, pz + Math.cos(ang) * Math.cos(el) * L], .017, R(ol[(j + q) % 3], .8), g, 4, .002); } }); return g; }
+
   { /* ---------- reception and lobby: a lounge to wait in, light over the desk, the ampersand in brass ---------- */
     // the desk is restyled in props2.js (dark fluted oak, marble top); here its light strip and the wash on the floor
     const D = grp(1.15, 3.2, 0);
@@ -282,6 +289,12 @@ export function buildRooms(k, M, P1, P2, ctx) {
     consoleS(-3.0, -9.27, PI, 1.3); consoleS(8.0, -9.27, PI, 1.3);
   }
 
+  { /* ---------- outside: a soft lounge on the terrace, two olive trees at the door ---------- */
+    const taupe = R('#9a8d7c', .95);
+    sofaS(-18.1, -6.4, PI / 2, 2.2, taupe, { sh: .48, pillows: [['#a8553a', -.62, .14], ['#6f7150', .62, -.12]] }); tubChair(-16.4, -7.6, 0, taupe, { pillow: '#e3d8c4' }); drumTable(-16.6, -6.3, .42, .43);
+    for (const sd of [-1, 1]) olive(2.0 + sd * 1.82, 9.52, sd * .7, -.04, 16);
+  }
+
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
     const XS = [-12.9, -11.5, -10.1], ZB = -16.8, ZF = -15.29, FX = -11.6025, FW = 4.455; // back lining, stall fronts, and the middle and width of the whole row
     // brass strips let into the floor around the dark panel
@@ -353,11 +366,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     { const g = grp(-7.44, -13.3, 0); cbox(.44, .15, 1.5, .05, boucle, 0, .29, 0, g); box(.4, .03, 1.44, brass, 0, .26, 0, g); for (const sx of [-1, 1]) { for (const sz of [-1, 1]) rod([sx * .17, 0, sz * .66], [sx * .17, .26, sz * .66], .012, brass, g, 8); rod([sx * .17, .08, -.66], [sx * .17, .08, .66], .007, brass, g, 6); }
       lay(.075, .4, R('#a8703f', .55), 0, .515, -.52, 'x', g, 12); cbox(.3, .05, .34, .02, R('#c9b79b', .95), 0, .44, .46, g); cbox(.22, .012, .3, .003, R('#262524', .7), .02, .49, .46, g).rotation.y = .25; }
     { const x = -7.42, z = -14.4; cyl(.13, .14, .02, brass, x, 0, z, 16); cyl(.016, .016, .5, brass, x, .02, z, 8); cyl(.21, .21, .03, mw, x, .52, z, 20); orchid(x - .02, .55, z + .02, 1.15); candle(x + .09, .55, z - .1, .028, .055, R('#e9e0d0', .5)); }
-    { const g = grp(-7.72, -16.28, .4), bark = R('#6b5a48', .9), ol = ['#7f8f66', '#93a07a', '#6c7c58']; latheS('wcpot', [[.001, 0], [.17, 0], [.215, .03], [.25, .1], [.268, .22], [.27, .32], [.258, .42], [.25, .46], [.225, .46], [.215, .42], [.2, .4], [.001, .4]], trav, 0, 0, 0, 28, g); cyl(.2, .2, .01, M.soil, 0, .4, 0, 12, g); // an olive tree in a stone pot
-      rod([0, .4, 0], [.03, .95, .02], .03, bark, g, 6, .022); rod([.03, .95, .02], [-.05, 1.35, 0], .022, bark, g, 6, .015);
-      const B = [[[-.05, 1.35, 0], [-.32, 1.78, .12]], [[-.05, 1.35, 0], [.24, 1.84, -.14]], [[.03, .95, .02], [.34, 1.5, .22]], [[-.05, 1.35, 0], [-.02, 2.0, -.06]], [[.03, 1.1, .02], [-.3, 1.46, -.22]], [[-.05, 1.35, 0], [.1, 1.72, .3]]];
-      B.forEach(([a, b], n) => { rod(a, b, .013, bark, g, 5, .005); for (let j = 0; j < 30; j++) { const t = .3 + (j % 10) / 10 * .75, ang = j * 2.39996 + n, el = -.35 + (j % 5) * .28, px = a[0] + (b[0] - a[0]) * t, py = a[1] + (b[1] - a[1]) * t, pz = a[2] + (b[2] - a[2]) * t, L = .12 + (j % 3) * .03;
-        rod([px, py, pz], [px + Math.sin(ang) * Math.cos(el) * L, py + Math.sin(el) * L, pz + Math.cos(ang) * Math.cos(el) * L], .017, R(ol[(j + n) % 3], .8), g, 4, .002); } }); }
+    olive(-7.72, -16.28, .4);
     { const x = -8.55, z = -16.0; cyl(.21, .21, .02, brass, x, 0, z, 18); latheS('wcpouf', [[.001, 0], [.2, 0], [.235, .02], [.255, .07], [.262, .16], [.258, .25], [.24, .32], [.2, .36], [.12, .374], [.001, .376]], boucle, x, .02, z, 28); tor(.242, .008, R('#d9cfbb', .9), x, .35, z, PI * 2, null, 4, 18).rotation.x = PI / 2; } // pouf
     // south wall: the same marble dado and brass rail on both sides of the door; low slabs finish the window wall beside the vanity
     for (let q = 0; q < 4; q++) { const sl = box(1.14625, 1.05, .012, mw, -13.256875 + q * 1.14625, 0, -11.209); if (q % 2) sl.scale.x = -1; } box(.655, 1.05, .012, mw, -7.4275, 0, -11.209);

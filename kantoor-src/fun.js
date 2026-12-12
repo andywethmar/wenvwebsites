@@ -136,7 +136,7 @@ export function buildFun(k, M, ctx) {
     for (let x = -18.7; x < -15.2; x += 1.7) { const p = box(1.6, .95, .02, glas, x + .85, .05, -8.33, g); p.castShadow = false; box(.05, 1.05, .05, alu, x, 0, -8.33, g); }
     box(.05, 1.05, .05, alu, -15.3, 0, -8.33, g); box(3.45, .03, .06, alu, -17.02, 1.02, -8.33, g);
     // buitenkleed onder de zithoek
-    pic(3.0, 2.3, ctexMat(256, 196, (c, W, H) => { c.fillStyle = '#d9d2c7'; c.fillRect(0, 0, W, H); c.strokeStyle = '#2f6b6b'; c.lineWidth = 5; for (let k = 14; k < W; k += 22) { c.beginPath(); c.moveTo(k, 10); c.lineTo(k, H - 10); c.stroke(); } c.strokeStyle = '#8a7f6e'; c.lineWidth = 8; c.strokeRect(6, 6, W - 12, H - 12); }, 0, .95), -17.0, .004, -6.5, 0, g).rotation.x = -PI / 2;
+    pic(3.0, 2.3, ctexMat(256, 196, (c, W, H) => { c.fillStyle = '#d6cab4'; c.fillRect(0, 0, W, H); c.strokeStyle = '#a8553a'; c.lineWidth = 3; for (let k = 14; k < W; k += 22) { c.beginPath(); c.moveTo(k, 10); c.lineTo(k, H - 10); c.stroke(); } c.strokeStyle = '#7a6a56'; c.lineWidth = 8; c.strokeRect(6, 6, W - 12, H - 12); }, 0, .95), -17.0, .004, -6.5, 0, g).rotation.x = -PI / 2;
     // vuurschaal
     { const f = grp(-17.05, -4.75, 0, 0, g); cyl(.34, .2, .22, R('#3a3330', .6, .6), 0, .12, 0, 20, f); cyl(.1, .16, .12, R('#2a2523', .7, .5), 0, 0, 0, 12, f); cyl(.31, .31, .02, R('#1a1614', .9), 0, .33, 0, 20, f);
       for (const [x, z, r] of [[0, 0, .5], [.12, .06, -.4], [-.1, .08, .3], [.03, -.12, .1]]) { const l = cyl(.035, .04, .3, R('#4a3323', .9), x, .36, z, 6, f); l.rotation.z = PI / 2 + r; l.rotation.y = r * 3; }
@@ -151,7 +151,7 @@ export function buildFun(k, M, ctx) {
     for (const [x, z, k] of [[-18.4, -7.9, 1], [-15.6, -7.95, .8], [-14.55, -3.85, .9], [-17.15, -1.55, .8]]) { const l = grp(x, z, .4, 0, g); cbox(.16 * k, .26 * k, .16 * k, .01, alu, 0, 0, 0, l); box(.12 * k, .18 * k, .12 * k, warm, 0, .04 * k, 0, l).castShadow = false; tor(.06 * k, .008, alu, 0, .28 * k, 0, PI, l); }
     for (const z of [-7.2, -2.4]) { cbox(.06, .2, .12, .02, alu, -14.24, .72, z, g); box(.02, .14, .08, warm, -14.28, .75, z, g).castShadow = false; }
     // plaid over de bank en een dienblad
-    { const pl = cbox(.5, .03, .7, .012, R('#b3121d', .95), -18.05, .47, -5.75, g); pl.rotation.z = .08; }
+    { const pl = cbox(.5, .03, .7, .012, R('#b98a5e', .95), -18.05, .485, -5.75, g); pl.rotation.z = .04; }
   }
   { // Lounge: karaokehoek waar de boekenkast stond, dartbaan in plaats van het lage kastje, keurek op de vloer
     const zw = R('#141518', .5), g = grp(-10.2, -8.45, 0);
