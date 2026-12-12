@@ -1,4 +1,6 @@
 /* Assistent op wenvwebsites.nl: een balk onderaan met de uitgesneden foto van Andy of Alex.
+   Voor de bezoeker heet hij 'Digitale Andy' of 'Digitale Alex': met hun foto erbij is het een digitale variant van henzelf,
+   geen 'assistent van'. Hij zegt er altijd bij dat hij digitaal is.
    - beantwoordt vragen met de teksten van de site zelf (zie kennis.js), dus nooit iets wat niet op de pagina staat
    - helpt uit zichzelf op het juiste moment (prijs, portfolio, formulier), hooguit drie keer per bezoek
    - vult het aanvraagformulier vooraf in; de bezoeker verstuurt zelf
@@ -25,11 +27,11 @@
 
   const TX = {
     nl: {
-      van: n => `Assistent van ${n}`, sub: 'Digitaal, antwoordt direct', ph: 'Stel je vraag…', phk: 'Typ je antwoord…', stuur: 'Verstuur',
-      sluit: 'Sluit de assistent', weg: 'Sluit dit bericht', op: n => `Open de assistent van ${n}`,
-      hoi: n => `Hoi, ik ben de digitale assistent van ${n}. Waar kan ik je mee helpen?`,
-      hoi_b: (n, b) => `Hoi, ik ben de digitale assistent van ${n}. Zoek je een website voor ${b}? Ik laat zien wat we daarvoor op je website zetten.`,
-      hoi_r: (n, p) => `Hoi, ik ben de digitale assistent van ${n}. ${n} woont zelf in ${p}. Even langskomen voor een kop koffie en een voorbeeld kan altijd, helemaal vrijblijvend.`,
+      van: n => `Digitale ${n}`, sub: 'Antwoordt direct', ph: 'Stel je vraag…', phk: 'Typ je antwoord…', stuur: 'Verstuur',
+      sluit: 'Sluit het gesprek', weg: 'Sluit dit bericht', op: n => `Praat met de digitale ${n}`,
+      hoi: n => `Hoi, ik ben de digitale variant van ${n}. Waar kan ik je mee helpen?`,
+      hoi_b: (n, b) => `Hoi, ik ben de digitale variant van ${n}. Zoek je een website voor ${b}? Ik laat zien wat we daarvoor op je website zetten.`,
+      hoi_r: (n, p) => `Hoi, ik ben de digitale variant van ${n}. ${n} zelf woont in ${p}. Even langskomen voor een kop koffie en een voorbeeld kan altijd, helemaal vrijblijvend.`,
       priv: 'Dit gesprek blijft in je eigen browser. Alleen wat je zelf verstuurt komt bij Alex en Andy.',
       c: { prijs: 'Wat kost het?', snel: 'Hoe snel is het klaar?', vb: 'Toon een voorbeeld', bel: 'Bel me terug', start: 'Start mijn aanvraag', wa: 'WhatsApp', mail: 'Mail',
         stappen: 'Hoe werkt het?', waarom: 'Waarom mag ik de prijs bepalen?', ander: 'Andere vraag', over: 'Meer over Alex en Andy', zie: 'Laat zien', uitleg: 'Leg uit',
@@ -40,7 +42,7 @@
       n_form: 'Kom je er niet uit? Naam en e-mail zijn genoeg, de rest kan later.',
       n_bel: 'Liever even bellen? Laat je nummer achter, dan nemen we contact met je op.',
       groet: 'Hoi! Waar kan ik je mee helpen?', dank: 'Graag gedaan. Kan ik nog iets voor je doen?',
-      mens: 'Ik ben een digitale assistent en gebruik alleen wat op deze website staat. Wil je Alex of Andy zelf spreken? Dat kan via WhatsApp, of laat je nummer achter.',
+      mens: n => `Ik ben de digitale variant van ${n}, geen mens. Ik gebruik alleen wat op deze website staat. Wil je Alex of Andy zelf spreken? Dat kan via WhatsApp, of laat je nummer achter.`,
       onbekend: n => `Dat weet ik niet zeker en ik wil je niets verkeerds vertellen. Zal ik je vraag doorzetten naar ${n}? We reageren binnen één werkdag.`,
       stappen: 'Het gaat in vier stappen:', inhoud_x: "In het formulier kun je meteen foto's en bestanden meesturen.",
       vb_vraag: 'Voor wat voor bedrijf zoek je een voorbeeld?', vb_toon: b => `Dit voorbeeld past bij ${b}. In het portfolio wissel je tussen laptop en telefoon.`,
@@ -68,11 +70,11 @@
       b_bel: 'Terugbelverzoek', b_vraag: 'Vraag via de assistent', b_tel: 'Telefoon', b_mom: 'Moment', b_via: 'Via de assistent op de website', b_br: 'Branche', b_reg: 'Regio', b_q: 'Vraag'
     },
     en: {
-      van: n => `${n}'s assistant`, sub: 'Digital, replies instantly', ph: 'Ask your question…', phk: 'Type your answer…', stuur: 'Send',
-      sluit: 'Close the assistant', weg: 'Close this message', op: n => `Open ${n}'s assistant`,
-      hoi: n => `Hi, I am ${n}'s digital assistant. How can I help?`,
-      hoi_b: (n, b) => `Hi, I am ${n}'s digital assistant. Looking for a website for ${b}? I can show what we put on a site like that.`,
-      hoi_r: (n, p) => `Hi, I am ${n}'s digital assistant. ${n} lives in ${p} and is happy to drop by for a coffee and an example, no strings attached.`,
+      van: n => `Digital ${n}`, sub: 'Replies instantly', ph: 'Ask your question…', phk: 'Type your answer…', stuur: 'Send',
+      sluit: 'Close the chat', weg: 'Close this message', op: n => `Talk to digital ${n}`,
+      hoi: n => `Hi, I am the digital version of ${n}. How can I help?`,
+      hoi_b: (n, b) => `Hi, I am the digital version of ${n}. Looking for a website for ${b}? I can show what we put on a site like that.`,
+      hoi_r: (n, p) => `Hi, I am the digital version of ${n}. ${n} himself lives in ${p} and is happy to drop by for a coffee and an example, no strings attached.`,
       priv: 'This conversation stays in your own browser. Only what you send yourself reaches Alex and Andy.',
       c: { prijs: 'What does it cost?', snel: 'How fast is it ready?', vb: 'Show an example', bel: 'Call me back', start: 'Start my request', wa: 'WhatsApp', mail: 'Email',
         stappen: 'How does it work?', waarom: 'Why can I set the price?', ander: 'Another question', over: 'More about Alex and Andy', zie: 'Show me', uitleg: 'Explain',
@@ -83,7 +85,7 @@
       n_form: 'Stuck? Name and email are enough, the rest can come later.',
       n_bel: 'Rather talk on the phone? Leave your number and we will get in touch.',
       groet: 'Hi! How can I help?', dank: 'You are welcome. Anything else I can do?',
-      mens: 'I am a digital assistant and I only use what is on this website. Want to talk to Alex or Andy? Use WhatsApp, or leave your number.',
+      mens: n => `I am the digital version of ${n}, not a human. I only use what is on this website. Want to talk to Alex or Andy? Use WhatsApp, or leave your number.`,
       onbekend: n => `I am not sure about that and I do not want to tell you something wrong. Shall I pass your question on to ${n}? We reply within one working day.`,
       stappen: 'It takes four steps:', inhoud_x: 'You can add photos and files straight in the form.',
       vb_vraag: 'What kind of business are you looking for an example for?', vb_toon: b => `This example fits ${b}. In the portfolio you can switch between laptop and phone.`,
@@ -246,7 +248,7 @@
     switch (id) {
       case 'groet': return [t.groet, standaard()];
       case 'dank': return [t.dank, vervolg()];
-      case 'mens': return [t.mens, [chip(c.wa, 'wa'), chip(c.bel, 'f:bel')]];
+      case 'mens': return [t.mens(naam()), [chip(c.wa, 'wa'), chip(c.bel, 'f:bel')]];
       case 'prijs': return [faq('prijs') || d.p_p, [chip(c.waarom, 'o:waarom'), chip(c.prijsp, 'ga:price'), chip(c.start, 'f:aanvraag')]];
       case 'waarom': return [faq('waarom') || d.p_p, [chip(c.stappen, 'o:stappen'), chip(c.start, 'f:aanvraag')]];
       case 'snel': return [faq('snel') || d.steps[1][1], [chip(c.stappen, 'o:stappen'), chip(c.start, 'f:aanvraag')]];
