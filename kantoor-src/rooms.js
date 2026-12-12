@@ -1,7 +1,8 @@
 // The detail pass, room by room (see ROOMS.md): real materials, fixtures with seams and handles, light where a lamp would be.
 // No rnd() or pick() in here, so the seeded office keeps its exact look.
 
-import { stone, WARM, drawWcFloor, drawMirror } from './stone.js';
+import { drawWcFloor, drawMirror, hsh } from './stone.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // Toilet floor: slabs in half bond around a dark inlaid panel, drawn as a map of the room (see stone.js).
 export function wcFloorMat(k) { return k.ctexMat(1400, 1180, drawWcFloor, 0, .4); }
@@ -10,18 +11,26 @@ export function buildRooms(k, M, P1, P2, ctx) {
   const { R, std, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, ctexMat, ctexAlpha, inBucket, dynamic } = k, PI = Math.PI;
   const lay = (r, len, m, x, yc, z, ax, p, seg = 10) => { const o = cyl(r, r, len, m, x, yc - len / 2, z, seg, p); if (ax === 'x') o.rotation.z = PI / 2; else o.rotation.x = PI / 2; return o; }; // a cylinder on its side, centred on (x, yc, z)
   const noSh = o => { o.castShadow = false; return o; };
-  // a turned shape with smooth sides (the kit's own lathe is faceted): LatheGeometry keeps its own normals, we only make sure it faces outwards
-  const latheS = (key, pts, m, x, y, z, seg = 28, p) => k.add(k.G('ls' + key + seg, () => { const T = k.THREE, g = new T.LatheGeometry(pts.map(([r, yy]) => new T.Vector2(Math.max(r, .0001), yy)), seg), P = g.attributes.position, ix = g.index.array, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), n = new T.Vector3(), c = new T.Vector3(); let sum = 0;
+  // a turned shape with smooth sides (the kit's own lathe is faceted): LatheGeometry keeps its own normals, we only make sure it faces outwards.
+  // phi0 and phiL turn it only part of the way round (0 points to +z)
+  const latheS = (key, pts, m, x, y, z, seg = 28, p, phi0 = 0, phiL = PI * 2) => k.add(k.G(`ls${key},${seg},${phi0},${phiL}`, () => { const T = k.THREE, g = new T.LatheGeometry(pts.map(([r, yy]) => new T.Vector2(Math.max(r, .0001), yy)), seg, phi0, phiL), P = g.attributes.position, ix = g.index.array, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), n = new T.Vector3(), c = new T.Vector3(); let sum = 0;
     for (let i = 0; i < ix.length; i += 3) { A.fromBufferAttribute(P, ix[i]); B.fromBufferAttribute(P, ix[i + 1]); C.fromBufferAttribute(P, ix[i + 2]); n.subVectors(B, A).cross(c.subVectors(C, A)); c.addVectors(A, B).add(C); sum += n.x * c.x + n.z * c.z; }
     if (sum < 0) { for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } const nn = g.attributes.normal.array; for (let i = 0; i < nn.length; i++) nn[i] = -nn[i]; }
     return g; }), m, x, y, z, p);
+  // the flat end of a partly turned shape: the profile itself, filled on both sides
+  const capS = (key, pts, m, phi, x, y, z, p) => { const o = k.add(k.G('cp' + key, () => { const T = k.THREE, n = pts.length, cx = pts.reduce((a, q) => a + q[0], 0) / n, cy = pts.reduce((a, q) => a + q[1], 0) / n, pos = [];
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; pos.push(cx, cy, 0, a[0], a[1], 0, b[0], b[1], 0, cx, cy, 0, b[0], b[1], 0, a[0], a[1], 0); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; }), m, x, y, z, p); o.rotation.y = phi - PI / 2; return o; };
+  // soft upholstery: a box with really round corners and smooth shading (the kit's cbox is chamfered and faceted)
+  const soft = (w, h, d, r, m, x, y, z, p, seg = 3) => k.add(k.G(`sb${w},${h},${d},${r},${seg}`, () => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01))), m, x, y + h / 2, z, p);
   // a blade that starts at (x, y, z), points along yaw and rises by pitch: thin, tapered, as wide as w
   const blade = (x, y, z, yaw, pitch, len, w, m, p) => { const g = grp(x, z, yaw, y, p), o = rod([0, 0, 0], [len * Math.cos(pitch), len * Math.sin(pitch), 0], w, m, g, 5, w * .15); o.scale.x = .22; return g; };
 
   // shared finishes
   const brass = M.brass, brassD = R('#a8843a', .3, 1), oakK = R('#3a2619', .5), flute = R('#5a3b27', .5), wal = M.walnutTop, trav = R('#d8cab4', .7), linen = R('#f1ece2', .95), boucle = R('#efe8da', .95), amber = R('#8a5320', .2);
   const led = std('ledWarm', { color: '#1a0c00', emissive: '#ffcf8a', emissiveIntensity: 1.7 }), opal = std('opal', { color: '#fff3dd', emissive: '#ffd6a0', emissiveIntensity: .62, roughness: .5 }), flame = std('vlam', { color: '#3a1a00', emissive: '#ffb84a', emissiveIntensity: 2.2 });
-  const mw = ctexMat(1024, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), mwT = ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...WARM), 0, .3); // warm marble, as a lying and as a standing slab
+  const ceilP = std('wcCeil', { color: '#f3ede2', roughness: .95, emissive: '#ffcf9a', emissiveIntensity: .09 }); // warm plaster for ceilings, glowing a little as if lit from the cove
+  const mw = M.marbleW, mwT = M.marbleWT, mwS = M.marbleWS; // warm marble: a lying slab, a standing slab, a square one
   const mirR = ctexAlpha(256, 256, (c, W, H) => drawMirror(c, W, H, 1), { test: .5, rough: .1, emissive: '#ffffff', ei: .2 }), mirT = ctexAlpha(128, 384, (c, W, H) => drawMirror(c, W, H, 0), { test: .5, rough: .1, emissive: '#ffffff', ei: .2 }); // mirror glass with a painted reflection
   // the wash of a hidden light strip: brightest along the lower edge of the plane, fading up and out to the sides
   const glowM = ctexAlpha(64, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(255,214,150,.8)'); g.addColorStop(.35, 'rgba(255,205,135,.3)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -32,6 +41,81 @@ export function buildRooms(k, M, P1, P2, ctx) {
   const orchid = (x, y, z, s = 1, p) => { const gr = R('#3f7d3a', .7), wh = R('#fbf7f2', .6); cyl(.05 * s, .04 * s, .075 * s, R('#efe7d8', .5), x, y, z, 10, p); for (let q = 0; q < 4; q++) blade(x, y + .075 * s, z, q * 1.7 + .4, .25 + (q % 2) * .2, (.15 + (q % 2) * .04) * s, .034 * s, gr, p);
     const pts = [[0, .075, 0], [.01, .24, .005], [.04, .37, .01], [.1, .44, .02], [.16, .45, .03]].map(([a, b, d]) => [x + a * s, y + b * s, z + d * s]); for (let q = 0; q < 4; q++) rod(pts[q], pts[q + 1], .0035 * s, R('#5f8a3c', .7), p, 4);
     for (const [a, b, d] of [[.045, .385, .012], [.085, .425, .03], [.125, .455, .012], [.165, .452, .04], [.19, .43, .02]]) { ico(.024 * s, wh, x + a * s, y + b * s, z + d * s, p, 0); ico(.008 * s, R('#c2417a', .5), x + a * s, y + b * s - .004, z + d * s + .02 * s, p, 0); } };
+
+  /* ---------- furniture that several rooms share ---------- */
+  // a tub chair: an upholstered shell turned most of the way round, a round seat, a low dark plinth; it faces local +z
+  const TUB = [[.33, .05], [.39, .09], [.428, .26], [.43, .52], [.41, .64], [.372, .695], [.33, .69], [.306, .63], [.298, .44], [.3, .2]];
+  function tubChair(x, z, r, fab, o = {}) { const g = grp(x, z, r), a0 = PI - 2.0, aL = 4.0;
+    cyl(.27, .27, .05, oakK, 0, 0, 0, 20, g); latheS('tub', TUB, fab, 0, 0, 0, 30, g, a0, aL); capS('tub', TUB, fab, a0, 0, 0, 0, g); capS('tub', TUB, fab, a0 + aL, 0, 0, 0, g);
+    latheS('tubseat', [[.001, .05], [.3, .05], [.31, .1], [.312, .34], [.3, .4], [.26, .425], [.001, .43]], fab, 0, 0, .02, 28, g);
+    if (o.pillow) soft(.32, .2, .1, .045, R(o.pillow, .95), 0, .43, -.16, g, 2).rotation.x = -.32;
+    return g; }
+  // a low sofa with soft corners; it faces local +z. pillows: [colour, place along the sofa, tilt]
+  function sofaS(x, z, r, W, fab, o = {}) { const g = grp(x, z, r), D = .92, n = o.seats || 2, cw = (W - .4) / n;
+    box(W - .14, .07, D - .16, oakK, 0, 0, 0, g); soft(W, .21, D, .07, fab, 0, .07, 0, g);
+    for (let i = 0; i < n; i++) soft(cw - .015, .15, D - .26, .06, fab, -W / 2 + .2 + cw * (i + .5), .27, .1, g);
+    soft(W - .38, .4, .2, .09, fab, 0, .34, -D / 2 + .15, g).rotation.x = -.13; for (const sd of [-1, 1]) soft(.2, .36, D, .09, fab, sd * (W / 2 - .1), .2, 0, g);
+    (o.pillows || []).forEach(([c, px, rz]) => soft(.4, .4, .13, .06, R(c, .95), px, .44, -D / 2 + .34, g, 2).rotation.set(-.32, 0, rz || 0));
+    return g; }
+  // a round marble top on a fluted drum with brass rings
+  function drumTable(x, z, rad, h) { const g = grp(x, z), rb = rad * .58, n = Math.round(rb * 2 * PI / .05);
+    cyl(rb + .012, rb + .012, .02, brass, 0, 0, 0, 28, g); cyl(rb, rb, h - .06, oakK, 0, .02, 0, 24, g); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; cyl(.021, .021, h - .075, flute, Math.sin(a) * rb, .022, Math.cos(a) * rb, 6, g); }
+    cyl(rb + .02, rb + .02, .012, brass, 0, h - .052, 0, 28, g); k.cylS(rad, rad, .04, mwS, 0, h - .04, 0, 40, g); return g; }
+  // a small table on one brass stem
+  function stemTable(x, z, rad, h, top = mwS) { const g = grp(x, z); cyl(rad * .7, rad * .74, .016, brass, 0, 0, 0, 20, g); cyl(.013, .013, h - .04, brass, 0, .016, 0, 8, g); k.cylS(rad, rad, .026, top, 0, h - .026, 0, 32, g); return g; }
+  // an arc lamp: a marble block, a brass bow, a brass dome with an opal globe; the bow reaches along local +x
+  function arcLamp(x, z, r, reach = 1.5, top = 2.0) { const g = grp(x, z, r), A = 1.95; cbox(.32, .11, .22, .015, mw, 0, 0, 0, g); cyl(.02, .02, .03, brass, 0, .11, 0, 10, g); let p0 = [0, .12, 0];
+    for (let i = 1; i <= 16; i++) { const a = i / 16 * A, q = [reach * (1 - Math.cos(a)) / (1 - Math.cos(A)), .12 + (top - .12) * Math.sin(a), 0]; rod(p0, q, .011, brass, g, 6); p0 = q; }
+    const [tx, ty] = p0; rod([tx, ty, 0], [tx, ty - .1, 0], .004, brass, g, 4); latheS('arcdome', [[.02, .15], [.09, .14], [.155, .1], [.19, .03], [.196, 0], [.186, 0], [.15, .085], [.085, .125], [.02, .135]], brass, tx, ty - .25, 0, 28, g); noSh(ico(.075, opal, tx, ty - .2, 0, g, 2)); return g; }
+  // a book lying flat: a cover with the pages showing along three sides
+  const book = (x, y, z, ry, w, d, h, c, p) => { const g = grp(x, z, ry, y, p); cbox(w, h, d, .003, R(c, .7), 0, 0, 0, g); box(w - .01, h - .009, d + .002, M.paper, .006, .0045, 0, g); return g; };
+  // stems with leaves in a vase: eucalyptus
+  const stems = (x, y, z, n, hgt, p, col = ['#8a9a7b', '#7b8c6e', '#9aa98c']) => { for (let q = 0; q < n; q++) { const a = q * 2.4 + .5, lean = .08 + (q % 3) * .05, T = [x + Math.sin(a) * lean * 2.2, y + hgt * (.8 + (q % 2) * .2), z + Math.cos(a) * lean * 2.2]; rod([x, y, z], T, .0035, R('#6f6a52', .9), p, 4);
+    for (let j = 2; j < 8; j++) { const t = j / 8, bx = x + (T[0] - x) * t, by = y + (T[1] - y) * t, bz = z + (T[2] - z) * t; for (const sd of [-1, 1]) { const lf = ico(.022, R(col[(q + j) % 3], .8), bx + Math.cos(a) * .028 * sd, by, bz - Math.sin(a) * .028 * sd, p, 0); lf.scale.set(1, .35, 1); lf.rotation.set(.5 * sd, a, .3); } } } };
+
+  { /* ---------- reception and lobby: a lounge to wait in, light over the desk, the ampersand in brass ---------- */
+    // the desk is restyled in props2.js (dark fluted oak, marble top); here its light strip and the wash on the floor
+    const D = grp(1.15, 3.2, 0);
+    for (const [px, pz, ry, L] of [[0, 0, 0, 1.9], [-1.3, -.19, -.5, .8], [1.3, -.19, .5, .8]]) { const q = grp(px, pz, ry, 0, D); pic(L, .55, glowM, 0, .017, .335, 0, q).rotation.set(-PI / 2, 0, PI); noSh(box(L - .06, .008, .012, led, 0, .07, .052, q)); }
+    // five brass tubes over the counter, hung at different heights
+    [2.02, 1.9, 2.1, 1.94, 2.06].forEach((y, i) => { const x = .25 + i * .45, z = 3.05; noSh(box(.006, 2.8 - y - .34, .006, M.black, x, y + .34, z)); cyl(.012, .012, .03, brass, x, y + .31, z, 8); cyl(.036, .036, .28, brass, x, y + .035, z, 16); noSh(cyl(.031, .034, .04, opal, x, y, z, 14)); });
+
+    // the lounge: a tufted rug, a bouclé sofa, two cognac tub chairs, a marble drum table, an arc lamp
+    const rugM = ctexMat(780, 600, (c, W, H) => { c.fillStyle = '#b7a58c'; c.fillRect(0, 0, W, H);
+      const blob = (x, y, rx, ry, rot, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(W * x, H * y, W * rx, H * ry, rot, 0, 7); c.fill(); };
+      blob(.26, .36, .3, .34, .3, 'rgba(226,214,194,.95)'); blob(.8, .74, .3, .36, -.4, 'rgba(158,96,62,.75)'); blob(.7, .2, .16, .2, .5, 'rgba(104,108,78,.7)'); blob(.34, .86, .2, .16, -.2, 'rgba(84,62,46,.6)'); blob(.52, .52, .12, .16, 0, 'rgba(236,226,208,.9)');
+      c.strokeStyle = 'rgba(70,50,34,.7)'; c.lineWidth = 3; c.lineCap = 'round'; for (const [x, y, r, a0, a1] of [[.26, .36, .36, -.6, 1.5], [.8, .74, .4, 2.6, 4.6], [.52, .52, .2, .3, 2.2]]) { c.beginPath(); c.ellipse(W * x, H * y, W * r, H * r * 1.15, .2, a0, a1); c.stroke(); }
+      for (let i = 0; i < 9000; i++) { c.fillStyle = i % 2 ? 'rgba(255,250,240,.09)' : 'rgba(70,52,36,.07)'; c.fillRect(hsh(i * 1.37) * W, hsh(i * 2.11 + 5) * H, 2, 2); } // the pile
+      c.strokeStyle = 'rgba(232,222,204,.9)'; c.lineWidth = 7; c.strokeRect(16, 16, W - 32, H - 32); }, 0, 1);
+    noSh(box(3.7, .014, 2.9, rugM, 1.0, .012, 5.8));
+    const cog = R('#a9683c', .6);
+    sofaS(-.52, 5.75, PI / 2, 2.1, boucle, { pillows: [['#a8553a', -.62, .12], ['#e3d8c4', -.18, -.1], ['#7b7c55', .66, -.14]] });
+    { const g = grp(-.52, 5.75, PI / 2), th = ctexMat(128, 128, (c, W, H) => { c.fillStyle = '#b08a62'; c.fillRect(0, 0, W, H); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? 'rgba(244,236,220,.55)' : 'rgba(90,62,40,.4)'; c.fillRect(i * 16 + 4, 0, 4, H); c.fillRect(0, i * 16 + 4, W, 4); } }, 0, 1);
+      soft(.42, .05, .34, .022, th, -.6, .42, .16, g, 2).rotation.y = .12; soft(.4, .035, .32, .016, th, -.6, .468, .16, g, 2).rotation.y = .2; } // a folded plaid on the seat
+    tubChair(.72, 6.9, PI - .22, cog, { pillow: '#efe8da' }); tubChair(1.72, 6.9, PI + .22, cog, { pillow: '#efe8da' });
+    drumTable(.95, 5.6, .5, .36);
+    { const g = grp(.95, 5.6, .3, .36); book(-.16, 0, .12, .2, .3, .22, .03, '#efe9dd', g); book(-.15, .03, .12, .5, .26, .2, .026, '#2b2a28', g); book(-.15, .056, .12, .1, .22, .17, .022, '#a8553a', g);
+      latheS('lobvase', [[.001, 0], [.055, 0], [.08, .012], [.1, .04], [.112, .08], [.116, .12], [.112, .16], [.098, .2], [.078, .235], [.055, .265], [.04, .29], [.035, .31], [.039, .328], [.034, .332], [.028, .31], [.02, .28]], R('#2e2925', .35), .17, 0, -.17, 28, g); stems(.17, .3, -.17, 5, .5, g);
+      cyl(.115, .115, .012, brassD, .1, 0, .22, 22, g); candle(.07, .012, .21, .04, .07, R('#efe7d8', .5), g); latheS('lobbowl', [[.03, 0], [.05, .008], [.062, .03], [.058, .03], [.045, .014], [.001, .01]], trav, .16, .012, .25, 18, g); }
+    stemTable(1.22, 7.16, .19, .52); { const g = grp(1.22, 7.16, .4, .52); cyl(.06, .06, .008, M.ceramic, .03, 0, .02, 16, g); latheS('lobcup', [[.001, 0], [.026, 0], [.036, .012], [.04, .05], [.036, .05], [.03, .016], [.001, .012]], M.ceramic, .03, .008, .02, 16, g); cyl(.029, .029, .003, R('#3a2416', .3), .03, .05, .02, 12, g); book(-.06, 0, -.03, .7, .2, .15, .012, '#efe9dd', g); }
+    arcLamp(-.62, 7.16, .72, 1.55, 2.0);
+
+    // the ampersand of W&V in brass on a slim marble plinth, against the glass of the directors' room
+    { const g = grp(4.98, 2.6, 0), S = .6, A = [[.96, 0], [.62, .36], [.36, .64], [.27, .78], [.3, .92], [.44, 1], [.58, .94], [.62, .8], [.52, .66], [.3, .5], [.12, .34], [.06, .2], [.12, .07], [.3, 0], [.5, .03], [.7, .18], [.86, .4], [.94, .52]].map(([x, y]) => [(x - .5) * S, .985 + .03 + y * S, 0]);
+      box(.36, .95, .36, mwT, 0, 0, 0, g); box(.39, .02, .39, brass, 0, .95, 0, g); box(.3, .015, .12, brass, 0, .97, 0, g);
+      for (let i = 0; i < A.length - 1; i++) { rod(A[i], A[i + 1], .03, brass, g, 10); ico(.03, brass, A[i + 1][0], A[i + 1][1], 0, g, 1); } ico(.03, brass, A[0][0], A[0][1], 0, g, 1); }
+
+    // overhead (only there in walk mode): a walnut slat raft over the desk, lit along its edges, and a plaster disc with a halo over the lounge
+    inBucket('ceil', () => { const x0 = -.55, x1 = 2.85, xc = (x0 + x1) / 2, zc = 3.05, d = 1.7, y = 2.64;
+      noSh(box(x1 - x0, .02, d, R('#241812', .8), xc, y + .05, zc)); for (let i = 0; i <= 30; i++) noSh(box(.05, .05, d, wal, x0 + .025 + i * (x1 - x0 - .05) / 30, y, zc));
+      for (const z of [zc - d / 2 - .012, zc + d / 2 + .012]) noSh(box(x1 - x0, .014, .014, led, xc, y + .06, z)); for (const x of [x0 - .012, x1 + .012]) noSh(box(.014, .014, d, led, x, y + .06, zc));
+      const halo = ctexAlpha(128, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H / 2, W * .33, W / 2, H / 2, W * .5); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(.4, 'rgba(255,205,135,.26)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#ffd9a0', ei: .85, rough: 1 });
+      noSh(cyl(1.65, 1.65, .07, ceilP, 1.0, 2.66, 5.8, 48)); pic(4.7, 4.7, halo, 1.0, 2.792, 5.8, 0).rotation.x = PI / 2; });
+    // a mat inside the door
+    { const m = ctexMat(380, 170, (c, W, H) => { c.fillStyle = '#2b2927'; c.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.16)'; c.fillRect(hsh(i * 1.9) * W, hsh(i * 3.3 + 2) * H, 2, 3); }
+        c.fillStyle = '#d9cbb0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 92px Jost, Helvetica, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '10px'; c.fillText('W&V', W / 2 + 5, H / 2 + 6); if ('letterSpacing' in c) c.letterSpacing = '0px'; }, 0, 1);
+      noSh(box(1.9, .012, .85, m, 2.0, .012, 8.42)); for (const z of [7.99, 8.85]) noSh(box(1.93, .016, .016, brass, 2.0, .012, z)); for (const x of [1.043, 2.957]) noSh(box(.016, .016, .86, brass, x, .012, 8.42)); }
+  }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
     const XS = [-12.9, -11.5, -10.1], ZB = -16.8, ZF = -15.29, FX = -11.6025, FW = 4.455; // back lining, stall fronts, and the middle and width of the whole row
@@ -124,7 +208,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
       A.forEach((d, i) => P1.frame(.5, .72, ctexMat(200, 288, d, 0, .9), -12.25 + i * .75, 1.78, -11.185, PI, fr));
       P1.frame(1.3, .62, ctexMat(416, 200, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); for (let i = 0; i < 7; i++) { c.strokeStyle = ['#b08d48', '#8c6a4a', '#c9a57a'][i % 3]; c.lineWidth = 2 + (i % 3); c.beginPath(); c.moveTo(-10, H * (.3 + i * .09)); c.bezierCurveTo(W * .3, H * (.05 + i * .1), W * .6, H * (.6 + i * .05), W + 10, H * (.22 + i * .1)); c.stroke(); } c.fillStyle = '#b9824a'; c.beginPath(); c.arc(W * .78, H * .26, H * .11, 0, 7); c.fill(); }, 0, .9), -7.105, 1.8, -13.3, -PI / 2, fr); });
     // ceiling: a smooth plaster tray instead of office tiles, a lowered border with a light cove, brass downlights
-    inBucket('ceil', () => { const pl = std('wcCeil', { color: '#f3ede2', roughness: .95, emissive: '#ffcf9a', emissiveIntensity: .09 }), x0 = -13.83, x1 = -7.08, zN = -16.83, zS = -11.2, cx = (x0 + x1) / 2, Y = 2.56, D = 2.745 - Y, zA = zN + 1.6, zB = zS - .45, xa = x0 + .45, xb = x1 - .45, zc = (zA + zB) / 2;
+    inBucket('ceil', () => { const pl = ceilP, x0 = -13.83, x1 = -7.08, zN = -16.83, zS = -11.2, cx = (x0 + x1) / 2, Y = 2.56, D = 2.745 - Y, zA = zN + 1.6, zB = zS - .45, xa = x0 + .45, xb = x1 - .45, zc = (zA + zB) / 2;
       noSh(box(x1 - x0, .03, zS - zN, pl, cx, 2.745, (zN + zS) / 2)); noSh(box(x1 - x0, D, 1.6, pl, cx, Y, zN + .8)); noSh(box(x1 - x0, D, .45, pl, cx, Y, zS - .225)); for (const x of [x0 + .225, x1 - .225]) noSh(box(.45, D, zB - zA, pl, x, Y, zc));
       const wash = (len, x, z, rz) => { const o = pic(len, .75, glowM, x, 2.742, z, 0); o.rotation.set(PI / 2, 0, rz); };
       for (const z of [zA + .01, zB - .01]) noSh(box(xb - xa, .012, .012, led, cx, 2.722, z)); for (const x of [xa + .01, xb - .01]) noSh(box(.012, .012, zB - zA, led, x, 2.722, zc));

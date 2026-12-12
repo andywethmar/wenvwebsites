@@ -7,6 +7,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - The overview cuts walls at 1.05 m. Tall detail has to be furniture, not wall decoration (wall pieces go in the `upper` bucket).
 - Read the whole block of a room in `world.js` / `outdoor.js` before adding to it. The terrace once got a second heater on top of the first.
 - Room detail goes in `rooms.js` (`buildRooms`), one block per room. The gym is `gym.js`, small jokes are `fun.js`.
+- Shared furniture lives at the top of `buildRooms`: `tubChair`, `sofaS`, `drumTable`, `stemTable`, `arcLamp`, `book`, `stems`, `soft` (smooth rounded box), `latheS`. Marble is `M.marbleW`, `M.marbleWT`, `M.marbleWS`.
 - `stone.js` paints marble and mirror glass on a canvas (`stone`, `vein`, `drawMirror`): reuse it, and `latheS` in `rooms.js` for smooth turned shapes (bowls, vases, pots).
 - Check each room three ways: overview by day, overview by night, and walk mode (`K.enterWalk()`), where the upper walls and the ceiling are back.
 - Keep an eye on `K.stats()`: lights stay at or below 24, triangles were 361k after the canteen.
@@ -19,7 +20,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 ## Status
 - [x] Canteen: kitchen wall, island, wine wall, dining chairs, laid tables
 - [x] Gym: extension behind the game room, the team trains there in breaks
-- [ ] Reception and lobby
+- [x] Reception and lobby: fluted oak desk with marble top and underglow (`props2.js`), lounge with sofa, tub chairs, drum table, arc lamp and rug, brass ampersand, slat raft and plaster disc overhead
 - [ ] Lounge and bar
 - [ ] Directors' office
 - [ ] Boardroom

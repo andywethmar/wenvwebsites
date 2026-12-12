@@ -110,11 +110,12 @@ export function props2(k, M, P1, ctx) {
   }
   function modelCar(g, x, y, z, ry, c) { const q = grp(x, z, ry, y, g), p = R(c, .3, .5); cbox(.24, .045, .1, .012, p, 0, .016, 0, q); cbox(.13, .04, .09, .014, R('#111317', .2), -.01, .058, 0, q); for (const s of [-1, 1]) for (const t of [-1, 1]) { const wq = cyl(.02, .02, .016, M.black, s * .075, 0, t * .05, 8, q); wq.rotation.x = PI / 2; wq.position.y = .02; } cbox(.16, .012, .12, .004, M.woodK, 0, 0, 0, q).position.y = -.004; }
   function receptionDesk(x, z, r, o = {}) { // visitors stand at local +z, the receptionist sits at local -z facing +z
-    const g = grp(x, z, r), parts = [[0, 0, 0, 1.9, 0], [-1.3, -.19, -.5, .8, -1], [1.3, -.19, .5, .8, 1]], topM = R('#efe7d6', .35);
-    for (const [px, pz, ry, L, end] of parts) { const q = grp(px, pz, ry, 0, g); if (end) cbox(.06, 1.04, .78, .012, M.walnutTop, end * (L / 2 - .03), 0, -.33, q);
-      cbox(L, .98, .12, .012, M.walnutTop, 0, .08, 0, q); box(L - .04, .08, .1, M.woodK, 0, 0, -.01, q);                 // front panel + plinth
-      for (let i = 0; i < Math.round(L / .16); i++) box(.07, .9, .02, M.slat, -L / 2 + .09 + i * (L - .18) / Math.max(1, Math.round(L / .16) - 1), .12, .068, q); // vertical slats
-      cbox(L + .06, .05, .36, .012, topM, 0, 1.06, -.08, q); box(L - .1, .014, .02, M.bulb, 0, 1.04, .085, q).castShadow = false;  // counter + light line
+    const g = grp(x, z, r), parts = [[0, 0, 0, 1.9, 0], [-1.3, -.19, -.5, .8, -1], [1.3, -.19, .5, .8, 1]], oakK = R('#3a2619', .5), flute = R('#5a3b27', .5);
+    for (const [px, pz, ry, L, end] of parts) { const q = grp(px, pz, ry, 0, g); if (end) cbox(.06, 1.04, .78, .012, M.marbleWT, end * (L / 2 - .03), 0, -.33, q); // marble end
+      cbox(L, .98, .12, .012, oakK, 0, .08, 0, q); box(L - .04, .08, .1, M.brass, 0, 0, -.01, q);                 // dark oak front on a brass plinth
+      const n = Math.round(L / .046); for (let i = 0; i < n; i++) cyl(.02, .02, .85, flute, -L / 2 + .035 + i * (L - .07) / (n - 1), .135, .06, 6, q); // fluted
+      for (const y of [.105, .995]) box(L, .018, .03, M.brass, 0, y, .064, q);                                     // brass bands under and over the flutes
+      cbox(L + .06, .07, .36, .012, M.marbleW, 0, 1.04, -.08, q); box(L - .1, .012, .02, M.bulb, 0, 1.022, .082, q).castShadow = false;  // marble counter + light line
       cbox(L, .04, .62, .012, R('#e6dfd0', .5), 0, .7, -.38, q); }
     // on the counter
     const cy = 1.11; { const m = ctexMat(256, 64, (c, w, h) => { c.fillStyle = '#5a3824'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9d9b8'; c.lineWidth = 3; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = '#f2e6c9'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 32px Jost, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '5px'; c.fillText('RECEPTIE', w / 2 + 2, 34); }); cbox(.44, .12, .04, .008, M.woodK, -.5, cy, .02, g); pic(.42, .105, m, -.5, cy + .06, .042, 0, g); }
