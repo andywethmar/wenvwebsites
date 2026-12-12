@@ -221,7 +221,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   for (const z of [-16.35, -14.3]) for (const x of [3.95, 4.8, 5.65]) P2.rack(x, z, 0);
   { cbox(.9, 2.0, .6, .02, M.whiteLac, 7.45, 0, -16.5); for (let i = 0; i < 9; i++) box(.76, .02, .01, R('#b8bcc2', .5), 7.45, 1.2 + i * .07, -16.19); box(.2, .1, .01, M.ledB, 7.45, 1.0, -16.19).castShadow = false; cbox(.7, 1.1, .7, .02, R('#3a3d44', .5), 7.5, 0, -15.3); for (let i = 0; i < 3; i++) box(.05, .03, .012, i ? M.ledG : M.ledR, 7.3 + i * .12, .9, -14.94).castShadow = false;
     // Bob's desk: monitoring on two screens, a laptop, tools within reach
-    const g = P1.tableRect(7.35, -12.6, -PI / 2, 1.7, .7, { top: R('#e6dfd0', .5) }); DESKS.bob = [P2.monitor(g, -.31, .74, -.17, .22, 'host'), P2.monitor(g, .31, .74, -.17, -.22, 'charts'), P2.laptop(g, -.66, .74, .1, .5, 'code')]; P2.keyboard(g, 0, .74, .2); P2.mouse(g, .36, .74, .21);
+    const g = P1.tableRect(7.35, -12.6, -PI / 2, 1.7, .7, { top: M.walnutTop }); DESKS.bob = [P2.monitor(g, -.31, .74, -.17, .22, 'host'), P2.monitor(g, .31, .74, -.17, -.22, 'charts'), P2.laptop(g, -.66, .74, .1, .5, 'code')]; P2.keyboard(g, 0, .74, .2); P2.mouse(g, .36, .74, .21);
     cyl(.04, .035, .095, R('#8ac926', .35), .58, .74, .14, 8, g); tor(.026, .007, R('#8ac926', .35), .625, .79, .14, PI * 2, g, 4, 8).rotation.y = PI / 2; cbox(.3, .13, .16, .015, R('#c0392b', .4), .64, .74, -.17, g); box(.16, .02, .03, M.dark, .64, .87, -.17, g);
     for (let i = 0; i < 3; i++) cbox(.1, .026, .147, .004, M.aluL, -.02 + (rnd() - .5) * .02, .74 + i * .028, -.27, g).rotation.y = (rnd() - .5) * .3; tor(.07, .012, R('#2a6fb0', .6), -.72, .752, -.2, PI * 2, g, 4, 10).rotation.x = PI / 2; P2.phone(g, .3, .74, -.3, -.3);
     P1.chairOffice(6.65, -12.6, PI / 2, { c: '#2c2e33', head: 1 }); SEATS.bob = { x: 6.65, z: -12.6, r: PI / 2 };
@@ -231,10 +231,10 @@ export function buildWorld(k, M, P1, P2, ctx) {
   // studio
   for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) cbox(.6, .6, .06, .04, (i + j) % 2 ? M.feltB : M.feltG, 8.85 + i * .85, .5 + j * .72, -16.86);
   { const m = ctexMat(256, 80, (c, w, h) => { c.fillStyle = '#3a0000'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff3b3b'; c.font = '800 48px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ON AIR', 128, 42); }, 1.3); cbox(.86, .3, .08, .012, M.black, 13.2, 2.38, -16.86); pic(.8, .25, m, 13.2, 2.53, -16.815, 0); }
-  P2.backdrop(11.5, -16.3, 0, 2.6, '#d9d2c7'); P1.armchair(10.95, -15.1, .35, M.leatherK); P1.armchair(12.1, -15.1, -.35, M.leatherK); { const g = P1.sideTable(11.52, -14.85, .26, { h: .52 }); P2.micArm(g, -.1, .52, 0, 2.4); P2.micArm(g, .1, .52, 0, .7); }
+  P2.backdrop(11.5, -16.3, 0, 2.6, '#d9d2c7');
   P2.softbox(9.5, -13.6, .95); P2.softbox(13.3, -13.7, -1.0); P2.tripodCam(11.5, -12.75, PI); P2.ringLight(12.35, -12.6, PI);
-  { const g = P1.tableRect(8.75, -15.9, PI / 2, 1.5, .65, { top: M.oakTop }); P2.monitor(g, 0, .74, -.12, 0, 'design', { w: .62 }); P2.keyboard(g, 0, .74, .14); P2.mouse(g, .34, .74, .15); tor(.08, .012, M.black, -.5, .83, .0, PI, g, 4, 8); P1.chairOffice(9.5, -15.9, -PI / 2 + .2, { c: '#2c2e33' }); cbox(.6, .4, .4, .02, R('#22252b', .5), 8.6, 0, -14.6); for (const s of [-1, 1]) box(.03, .03, .42, M.aluL, 8.6 + s * .28, .4, -14.6); }
-  P1.plant(13.45, -11.75, 1.0, 'fig', 'black'); P1.rug(3.0, 2.2, M.rugK, 11.5, -14.9);
+  { const g = P1.tableRect(8.75, -15.9, PI / 2, 1.5, .65, { top: M.walnutTop, leg: R('#3a2619', .5) }); P2.monitor(g, 0, .74, -.12, 0, 'design', { w: .62 }); P2.keyboard(g, 0, .74, .14); P2.mouse(g, .34, .74, .15); tor(.08, .012, M.black, -.5, .83, .0, PI, g, 4, 8); P1.chairOffice(9.5, -15.9, -PI / 2 + .2, { c: '#2c2e33' }); cbox(.6, .4, .4, .02, R('#22252b', .5), 8.6, 0, -14.6); for (const s of [-1, 1]) box(.03, .03, .42, M.aluL, 8.6 + s * .28, .4, -14.6); }
+  P1.plant(13.45, -11.75, 1.0, 'fig', 'black');
 
   /* ---------- December ---------- */
   function xmasTree(x, z, s) { const g = grp(x, z); cyl(.17 * s, .14 * s, .26 * s, R('#8c2f2a', .6), 0, 0, 0, 8, g); [[.72, .9, .22], [.56, .8, .74], [.4, .68, 1.22], [.23, .52, 1.66]].forEach(([r, h, y], q) => { const c = cone(r, h, R(['#1f4a2c', '#24553a', '#2c6141', '#24553a'][q], .9), 0, y * s, 0, 8, g); c.scale.setScalar(s); c.position.y = (y + h / 2) * s; });

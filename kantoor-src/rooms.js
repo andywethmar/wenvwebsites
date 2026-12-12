@@ -256,6 +256,17 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (let i = 1; i <= 4; i++) noSh(box(1.56, .008, .012, led, -3.5, .08 + i * .359 - .036, -16.88));
   }
 
+  { /* ---------- studio and server room: two leather chairs at the microphones, warm felt on the wall (materials.js), cold light at the racks ---------- */
+    const cog = R('#a9683c', .6);
+    noSh(box(3.0, .014, 2.2, rugMat(41, '#cbbda5', ['rgba(238,230,214,.9)', 'rgba(168,85,58,.6)', 'rgba(111,113,80,.6)', 'rgba(84,62,46,.4)', 'rgba(244,238,226,.8)']), 11.5, .012, -14.9));
+    tubChair(10.95, -15.1, .35, cog); tubChair(12.1, -15.1, -.35, cog);
+    stemTable(11.52, -14.85, .22, .52); { const g = grp(11.52, -14.85); P2.micArm(g, -.1, .52, 0, 2.4); P2.micArm(g, .1, .52, 0, .7); }
+    floorLampS(13.4, -16.0); slatRaft(11.5, -14.6, 3.6, 3.0, 2.64, .15);
+    // the server room keeps its tools; a line of cold light runs along the foot of each row of racks
+    const cold = std('ledCold', { color: '#02121a', emissive: '#7fdcff', emissiveIntensity: 1.7 }), glowC = ctexAlpha(64, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(140,225,255,.75)'); g.addColorStop(.35, 'rgba(120,210,255,.26)'); g.addColorStop(1, 'rgba(110,200,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#9fe4ff', ei: .9, rough: 1 });
+    for (const z of [-16.35, -14.3]) { noSh(box(2.5, .01, .014, cold, 4.8, .02, z + .462)); pic(2.6, .6, glowC, 4.8, .017, z + .76, 0).rotation.set(-PI / 2, 0, PI); }
+  }
+
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
     const XS = [-12.9, -11.5, -10.1], ZB = -16.8, ZF = -15.29, FX = -11.6025, FW = 4.455; // back lining, stall fronts, and the middle and width of the whole row
     // brass strips let into the floor around the dark panel
