@@ -85,3 +85,19 @@ export function drawBarMirror(c, W, H) {
   for (let i = 0; i < 9; i++) { const x = W * (.06 + i * .11), y = H * (.18 + hsh(i * 3.3 + 410) * .2); cloud(c, x, y, W * .05, '255,220,160', .5); cloud(c, x, y, W * .018, '255,246,224', .95); }
   g = c.createLinearGradient(0, 0, W, H); g.addColorStop(.25, 'rgba(255,255,255,0)'); g.addColorStop(.36, 'rgba(255,244,224,.14)'); g.addColorStop(.44, 'rgba(255,255,255,0)'); g.addColorStop(.62, 'rgba(255,244,224,.08)'); g.addColorStop(.68, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 }
+
+// A floor of marble slabs that repeats: 2.4 x 2.4 m on a square canvas, slabs of 1.2 x 0.6 m in half bond.
+// Eight different slabs; the ones cut by the edge of the canvas continue on the other side.
+export function drawTiles(c, W, H) {
+  const SW = W / 2, SH = H / 4; c.fillStyle = '#d9c9ab'; c.fillRect(0, 0, W, H);
+  for (let r = 0; r < 4; r++) for (let q = -1; q < 2; q++) { const x0 = q * SW + (r % 2) * SW / 2, y0 = r * SH, sd = ((((q % 2) + 2) % 2) + r * 2) * 53.7 + 300, h = hsh(sd);
+    c.save(); c.beginPath(); c.rect(x0, y0, SW, SH); c.clip();
+    c.fillStyle = h < .45 ? `rgba(150,116,76,${(.02 + hsh(sd + 1) * .08).toFixed(3)})` : `rgba(248,240,220,${(.06 + hsh(sd + 1) * .2).toFixed(3)})`; c.fillRect(x0, y0, SW, SH);
+    cloud(c, x0 + hsh(sd + 2) * SW, y0 + hsh(sd + 3) * SH, SW * (.2 + hsh(sd + 4) * .3), '172,140,100', .16); cloud(c, x0 + hsh(sd + 5) * SW, y0 + hsh(sd + 6) * SH, SW * (.2 + hsh(sd + 7) * .32), '252,246,232', .26);
+    const a = hsh(sd + 8) < .5 ? .45 + hsh(sd + 9) * .5 : 2.2 + hsh(sd + 9) * .5, len = SH * 1.3 / Math.sin(a), u = SW / 240;
+    vein(c, x0 + SW * (.2 + hsh(sd + 10) * .6) - Math.cos(a) * len * .5, y0 - 8, a, len, (2.2 + hsh(sd + 11) * 1.6) * u, '170,128,70', .6, sd * 1.3 + 5);
+    if (h > .35) vein(c, x0 + SW * hsh(sd + 12) - Math.cos(a) * len * .5, y0 - 8, a + (hsh(sd + 13) - .5) * .4, len, 1.2 * u, '124,100,80', .42, sd * 2.1 + 9);
+    if (h > .6) vein(c, x0 + SW * hsh(sd + 14) - Math.cos(a) * len * .5, y0 - 8, a + .25, len, 3 * u, '255,250,238', .5, sd * 3.7 + 2);
+    c.restore(); }
+  c.strokeStyle = 'rgba(104,84,60,.5)'; c.lineWidth = 2; c.beginPath(); for (let r = 0; r <= 4; r++) { c.moveTo(0, r * SH); c.lineTo(W, r * SH); if (r < 4) for (let q = 0; q <= 2; q++) { const x = q * SW + (r % 2) * SW / 2; c.moveTo(x % W, r * SH); c.lineTo(x % W, r * SH + SH); } } c.stroke();
+}

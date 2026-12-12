@@ -1,10 +1,11 @@
 // Named materials of the office. Textured surfaces get their own material; plain colours go through k.R (vertex colours).
 import * as THREE from 'three';
 import * as TX from './textures.js';
-import { stone, WARM, DARK } from './stone.js';
+import { stone, WARM, DARK, drawTiles } from './stone.js';
 
 export function makeMaterials(k) {
   const { std, R } = k;
+  const tiles = k.ctex(1024, 1024, drawTiles); tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; // marble floor slabs, repeating every 2.4 m
   const M = {
     // floors
     oak: std('oak', { color: '#ffffff', roughness: .38, envMapIntensity: 1.2 }, TX.herringboneFlat(['#dcab6c', '#d09d5f', '#e3b67b', '#c99559', '#d6a466'], '#8a5a32', 1.6)),
@@ -67,6 +68,7 @@ export function makeMaterials(k) {
     alu: R('#2b2d31', .35, .7), aluL: R('#b8bcc2', .3, .8), steel: R('#c4c8cc', .35, .9), black: R('#1c1d20', .45, .3), dark: R('#2b2d31', .6), chrome: R('#e6e8ea', .12, 1), brass: R('#c9a24a', .25, 1),
     whiteLac: R('#f3f2ef', .35), greyLac: R('#5a5f66', .4), ceramic: R('#f4f2ee', .15), soil: R('#3b2a1f', 1), paper: R('#f7f5ef', .9),
     wood: R('#a9744a', .6), woodD: R('#6a4229', .55), woodL: R('#d2a878', .6), woodK: R('#3a2619', .5),
+    marbleFloor: std('marbleFloor', { color: '#ffffff', roughness: .4 }, { map: tiles, size: 2.4 }),
     // warm marble, painted once and shared: a lying slab, a standing slab and a square one for round tops
     marbleW: k.ctexMat(1024, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWT: k.ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWS: k.ctexMat(512, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3),
     marbleDT: k.ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...DARK), 0, .28), // dark marble, standing slab

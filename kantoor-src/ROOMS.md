@@ -30,5 +30,5 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [x] Studio: cognac tub chairs at the microphones, warm felt panels (`M.feltB`, `M.feltG` are now sand and mocha), rug, floor lamp, slat raft
 - [x] Server room: walnut desk for Bob, a line of cold light along the foot of the racks
 - [x] Toilets: warm marble, walnut and brass (in `rooms.js`): book-matched slabs, painted mirror reflections, plaster tray ceiling with cove, frosted windows
-- [ ] Hall and corridor
+- [x] Hall and corridor: marble slabs underfoot (`M.marbleFloor`, repeats every 2.4 m), a border on the runners, benches and console tables along the wall
 - [ ] Terrace, entrance and parking

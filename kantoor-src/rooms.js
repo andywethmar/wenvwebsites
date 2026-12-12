@@ -113,6 +113,14 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (const [bx, c, h] of [[-.2, '#23402e', .26], [-.07, '#2a2420', .24], [.06, '#6e2a22', .27], [.2, '#b8842c', .23]]) { cyl(.034, .036, h, R(c, .2), bx, .28, 0, 10, g); cyl(.013, .015, .07, R(c, .2), bx, .28 + h, 0, 6, g); cyl(.015, .015, .014, brass, bx, .35 + h, 0, 6, g); box(.05, h * .4, .003, R('#efe6d2', .8), bx, .28 + h * .25, .036, g); }
     return g; }
 
+  // a bench: a soft seat on a brass frame
+  function benchS(x, z, r, w, fab) { const g = grp(x, z, r); soft(w, .14, .42, .05, fab, 0, .3, 0, g); box(w - .06, .025, .38, brass, 0, .275, 0, g);
+    for (const sx of [-1, 1]) { for (const sz of [-1, 1]) rod([sx * (w / 2 - .08), 0, sz * .16], [sx * (w / 2 - .08), .275, sz * .16], .012, brass, g, 6); rod([sx * (w / 2 - .08), .08, -.16], [sx * (w / 2 - .08), .08, .16], .007, brass, g, 5); } return g; }
+  // a console table against a wall: marble on a brass frame, a small lamp, something green; it faces local +z
+  function consoleS(x, z, r, w) { const g = grp(x, z, r); box(w, .03, .3, mw, 0, .8, 0, g); box(w - .04, .012, .26, brass, 0, .788, 0, g);
+    for (const sx of [-1, 1]) { for (const sz of [-1, 1]) rod([sx * (w / 2 - .04), 0, sz * .11], [sx * (w / 2 - .04), .788, sz * .11], .011, brass, g, 6); rod([sx * (w / 2 - .04), .12, -.11], [sx * (w / 2 - .04), .12, .11], .007, brass, g, 5); } rod([-(w / 2 - .04), .12, 0], [w / 2 - .04, .12, 0], .007, brass, g, 5);
+    cyl(.05, .06, .012, brass, -w / 2 + .2, .83, 0, 14, g); cyl(.008, .008, .2, brass, -w / 2 + .2, .842, 0, 6, g); noSh(ico(.075, opal, -w / 2 + .2, 1.11, 0, g, 1)); orchid(w / 2 - .26, .83, 0, .95, g); book(.02, .83, .0, .15, .26, .2, .026, '#2b2a28', g); book(.03, .856, .0, -.2, .22, .17, .02, '#efe9dd', g); return g; }
+
   { /* ---------- reception and lobby: a lounge to wait in, light over the desk, the ampersand in brass ---------- */
     // the desk is restyled in props2.js (dark fluted oak, marble top); here its light strip and the wash on the floor
     const D = grp(1.15, 3.2, 0);
@@ -265,6 +273,13 @@ export function buildRooms(k, M, P1, P2, ctx) {
     // the server room keeps its tools; a line of cold light runs along the foot of each row of racks
     const cold = std('ledCold', { color: '#02121a', emissive: '#7fdcff', emissiveIntensity: 1.7 }), glowC = ctexAlpha(64, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(140,225,255,.75)'); g.addColorStop(.35, 'rgba(120,210,255,.26)'); g.addColorStop(1, 'rgba(110,200,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#9fe4ff', ei: .9, rough: 1 });
     for (const z of [-16.35, -14.3]) { noSh(box(2.5, .01, .014, cold, 4.8, .02, z + .462)); pic(2.6, .6, glowC, 4.8, .017, z + .76, 0).rotation.set(-PI / 2, 0, PI); }
+  }
+
+  { /* ---------- hall and corridor: marble slabs underfoot (materials.js), a border on the runners, benches and console tables along the wall ---------- */
+    const line = R('#d9c9a8', .9);
+    for (const sd of [-1, 1]) { noSh(box(26.8, .003, .025, line, 0, .026, -10.05 + sd * .37)); noSh(box(.025, .003, .765, line, sd * 13.4, .026, -10.05)); noSh(box(.025, .003, 8.0, line, 4.4 + sd * .395, .026, -4.5)); noSh(box(.815, .003, .025, line, 4.4, .026, -4.5 + sd * 4.0)); }
+    benchS(11.9, -9.42, 0, 1.6, boucle); soft(.34, .12, .34, .05, R('#a8553a', .95), 11.4, .44, -9.42, null, 2); benchS(-11.6, -9.42, 0, 1.6, R('#3f5a49', .9)); soft(.34, .12, .34, .05, R('#e3d8c4', .95), -11.1, .44, -9.42, null, 2);
+    consoleS(-3.0, -9.27, PI, 1.3); consoleS(8.0, -9.27, PI, 1.3);
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

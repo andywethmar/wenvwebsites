@@ -14,8 +14,8 @@ export function buildWorld(k, M, P1, P2, ctx) {
 
   /* ---------- floors ---------- */
   flat(12.7, 9, M.carpet, -7.65, 4.5); flat(6.5, 9, M.oak, 1.95, 4.5); flat(8.8, 9, M.walnut, 9.6, 4.5);
-  flat(12.7, 9, M.oak, -7.65, -4.5); flat(4.9, 9, M.carpetM, 1.15, -4.5); flat(1.6, 9, M.concreteP, 4.4, -4.5); flat(8.8, 9, M.oak, 9.6, -4.5);
-  flat(28, 2.1, M.concreteP, 0, -10.05); flat(7, 5.9, wcFloorMat(k), -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.walnut, 11, -14.05);
+  flat(12.7, 9, M.oak, -7.65, -4.5); flat(4.9, 9, M.carpetM, 1.15, -4.5); flat(1.6, 9, M.marbleFloor, 4.4, -4.5); flat(8.8, 9, M.oak, 9.6, -4.5);
+  flat(28, 2.1, M.marbleFloor, 0, -10.05); flat(7, 5.9, wcFloorMat(k), -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.walnut, 11, -14.05);
 
   /* ---------- walls ---------- */
   function piece(hz, cx, cz, len, y0, y1, m, t, cutH) { const put = (a, b, bucket) => { if (b - a < .001) return; inBucket(bucket, () => { const o = box(hz ? len : t, b - a, hz ? t : len, m, cx, a, cz); if (m === M.glass || m === M.glassP || m === M.frost) o.castShadow = false; }); };
@@ -206,7 +206,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   P2.totem(5.0, -.5, -PI / 2, 'Kantine', { w: .34, h: 1.25 });
 
   /* ---------- corridor and north wing ---------- */
-  P1.rug(27, .9, M.rugR, 0, -10.05); P1.plant(-13.3, -10.1, .95, 'snake', 'grey'); P1.plant(13.3, -10.1, .95, 'snake', 'grey'); P1.bench(11.9, -9.42, 0, 1.6, { cushion: '#2e3a4d' }); P2.fireExt(-.2, .35, -9.12, PI); P1.bench(-11.6, -9.42, 0, 1.6, { cushion: '#356a66' });
+  P1.rug(27, .9, M.rugR, 0, -10.05); P1.plant(-13.3, -10.1, .95, 'snake', 'grey'); P1.plant(13.3, -10.1, .95, 'snake', 'grey'); P2.fireExt(-.2, .35, -9.12, PI);
   P2.totem(-7.45, -10.86, 0, 'Toiletten', { w: .34, h: 1.25 }); P2.totem(-.95, -10.86, 0, 'Gameroom', { w: .34, h: 1.25 }); P2.totem(6.55, -10.86, 0, 'Servers', { w: .34, h: 1.25 }); P2.totem(10.55, -10.86, 0, 'Studio', { w: .34, h: 1.25 });
   inBucket('upper', () => { P1.frame(.62, .78, qa(3, false), -4.6, 1.8, -11, 0); P1.frame(.62, .78, qa(2), 1, 1.8, -11, 0); P1.frame(.55, .7, art('#6d597a', '#e9c46a', '#2a9d8f'), 12, 1.7, -11, 0); P2.exitSign(4.4, 2.5, -9.12, PI); });
   // toilets: the room itself is built in rooms.js; this plant and this bin stay only because they draw from the seeded stream
