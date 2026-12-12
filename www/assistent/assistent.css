@@ -28,7 +28,7 @@ html:not(.as-uit) .wa{display:none}   /* WhatsApp zit in de balk van de assisten
   transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.9,.2,1.14),opacity .35s;-webkit-tap-highlight-color:transparent;
   clip-path:polygon(12% 0,84% 0,100% 58%,100% 100%,0 100%,0 58%)}   /* alleen de foto zelf is aanklikbaar, niet de lege hoeken */
 .as-fig img,.as-por img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .45s}
-.as-fig img{filter:drop-shadow(0 12px 16px rgba(17,17,17,.32))}
+/* bewust geen filter of schaduw op de foto's: een zachte schaduw gaf een grijze waas om het figuur */
 .as[data-wie=AW] img[data-w=AW],.as[data-wie=AV] img[data-w=AV]{opacity:1}
 .as[data-fig=weg] .as-fig{transform:translateY(42%) scale(.88);opacity:0;pointer-events:none}
 .as-fig:focus-visible{outline:2px solid var(--ink);outline-offset:-6px;border-radius:12px}
@@ -56,7 +56,6 @@ html:not(.as-uit) .wa{display:none}   /* WhatsApp zit in de balk van de assisten
 .as[data-open] .as-bub{display:none}
 .as-kop{position:relative;background:var(--char);color:#fff;border-radius:22px 22px 0 0;padding:1rem 3.2rem 1rem 1.25rem;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:.1rem}
 .as-por{position:absolute;right:50px;bottom:0;width:138px;height:138px;pointer-events:none}   /* steekt boven de rand uit */
-.as-por img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 .as-nm{font-weight:500;font-size:1.05rem;letter-spacing:.02em;max-width:calc(100% - 150px)}
 .as-sub{font-weight:300;font-size:.82rem;opacity:.85;display:flex;align-items:center;gap:.45rem;max-width:calc(100% - 150px)}
 .as-sub::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#3fc98a}
