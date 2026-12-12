@@ -7,6 +7,8 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - The overview cuts walls at 1.05 m. Tall detail has to be furniture, not wall decoration (wall pieces go in the `upper` bucket).
 - Read the whole block of a room in `world.js` / `outdoor.js` before adding to it. The terrace once got a second heater on top of the first.
 - Room detail goes in `rooms.js` (`buildRooms`), one block per room. The gym is `gym.js`, small jokes are `fun.js`.
+- `stone.js` paints marble and mirror glass on a canvas (`stone`, `vein`, `drawMirror`): reuse it, and `latheS` in `rooms.js` for smooth turned shapes (bowls, vases, pots).
+- Check each room three ways: overview by day, overview by night, and walk mode (`K.enterWalk()`), where the upper walls and the ceiling are back.
 - Keep an eye on `K.stats()`: lights stay at or below 24, triangles were 361k after the canteen.
 
 ## Test and ship
@@ -25,6 +27,6 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [ ] Game room
 - [ ] Studio
 - [ ] Server room
-- [x] Toilets: warm marble, walnut and brass (in `rooms.js`); mirrors, ceiling and south wall still to polish
+- [x] Toilets: warm marble, walnut and brass (in `rooms.js`): book-matched slabs, painted mirror reflections, plaster tray ceiling with cove, frosted windows
 - [ ] Hall and corridor
 - [ ] Terrace, entrance and parking
