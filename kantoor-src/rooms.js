@@ -292,7 +292,24 @@ export function buildRooms(k, M, P1, P2, ctx) {
   { /* ---------- outside: a soft lounge on the terrace, two olive trees at the door ---------- */
     const taupe = R('#9a8d7c', .95);
     sofaS(-18.1, -6.4, PI / 2, 2.2, taupe, { sh: .48, pillows: [['#a8553a', -.62, .14], ['#6f7150', .62, -.12]] }); tubChair(-16.4, -7.6, 0, taupe, { pillow: '#e3d8c4' }); drumTable(-16.6, -6.3, .42, .43);
-    for (const sd of [-1, 1]) olive(2.0 + sd * 1.82, 9.52, sd * .7, -.04, 16);
+    for (const sd of [-1, 1]) olive(2.0 + sd * 2.05, 9.62, sd * .7, -.07, 16);
+    // the entrance: a marble portal with the name in light, a red runner down the ramp, lanterns, bronze and brass
+    const EX = 2.0, gY = -.3, bronze = R('#4b3b2a', .4, .7);
+    for (const sd of [-1, 1]) { const x = EX + sd * 1.62; box(.3, 2.45, .22, mwT, x, 0, 9.23); cbox(.34, .07, .26, .01, brass, x, 0, 9.23); box(.34, .03, .26, brass, x, 2.42, 9.23);       // pilasters
+      pic(.3, 1.1, glowM, x, .62, 9.3415, 0); noSh(cyl(.04, .04, .012, opal, x, .002, 9.42, 12));                                                                       // a spot in the ground washes them
+      cbox(.07, .2, .02, .006, brass, x, 1.72, 9.35); rod([x, 1.82, 9.36], [x, 1.86, 9.46], .008, brass, null, 5); noSh(ico(.085, opal, x, 1.9, 9.47, null, 2)); }                 // a globe on each
+    cbox(.2, .27, .008, .004, brass, EX + 1.62, 1.18, 9.343); cbox(.16, .2, .004, .003, oakK, EX + 1.62, 1.215, 9.348);                                                   // the name plate
+    box(3.9, .56, .36, oakK, EX, 2.45, 9.18); for (const y of [2.45, 2.995]) box(3.94, .016, .4, brass, EX, y, 9.18);                                                     // the header
+    for (const sd of [-1, 1]) for (let i = 0; i < 22; i++) k.flute(.02, .5, flute, EX + sd * (.92 + i * .046), 2.48, 9.36);
+    if (ctx.logoM) pic(1.5, .586, ctx.logoM, EX, 2.735, 9.366, 0); noSh(box(3.8, .012, .012, led, EX, 2.44, 9.33));
+    for (const sd of [-1, 1]) { noSh(box(.016, .012, 2.2, led, EX + sd * 2.25, 2.47, 10.1)); cyl(.09, .09, .04, brass, EX + sd * 2.25, gY + .02, 11.2, 14); cyl(.085, .085, .03, brass, EX + sd * 2.25, 2.42, 11.2, 14); } noSh(box(4.46, .012, .016, led, EX, 2.47, 11.2)); box(4.72, .02, .012, brass, EX, 2.56, 11.256);
+    { const th = Math.atan(.275 / 1.2), L = Math.hypot(1.2, .275), line = R('#d9c9a8', .9), put = (o, y, z, rx) => { o.position.set(o.position.x, y, z); o.rotation.x = rx; noSh(o); };  // the runner: down the ramp, then out to the pavement
+      put(box(1.7, .012, L, M.rugR, EX, 0, 0), -.1375 + .012, 9.9, th); put(box(1.7, .012, 1.9, M.rugR, EX, 0, 0), gY + .037, 11.44, 0); put(box(1.7, .012, .19, M.rugR, EX, 0, 0), .006, 9.21, 0);
+      for (const sd of [-1, 1]) { put(box(.025, .004, L, line, EX + sd * .77, 0, 0), -.1375 + .02, 9.9, th); put(box(.025, .004, 1.9, line, EX + sd * .77, 0, 0), gY + .045, 11.44, 0); } put(box(1.565, .004, .025, line, EX, 0, 0), gY + .045, 12.31, 0); }
+    const lantern = (x, y, z, sc) => { const g = grp(x, z, .3, y), w = .2 * sc, h = .44 * sc; cbox(w + .05, .03, w + .05, .008, bronze, 0, 0, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.014, h, .014, bronze, sx * w / 2, .03, sz * w / 2, g); cbox(w + .05, .025, w + .05, .008, bronze, 0, .03 + h, 0, g); cone(w * .5, .07 * sc, bronze, 0, .055 + h, 0, 4, g).rotation.y = PI / 4; tor(.045 * sc, .006, brass, 0, .14 * sc + h, 0, PI * 2, g, 4, 12);
+      noSh(cyl(.05 * sc, .05 * sc, h * .5, opal, 0, .03, 0, 12, g)); noSh(ico(.016 * sc, flame, 0, .05 + h * .5, 0, g, 0)); };
+    for (const sd of [-1, 1]) { lantern(EX + sd * 1.12, gY + .025, 10.75, 1.25); lantern(EX + sd * 1.12, gY + .025, 11.2, .85); }
+    box(2.94, .03, .34, brass, 9.4, gY + 1.0, 10.45);                                                                                                                      // a brass cap on the sign by the road
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

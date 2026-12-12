@@ -55,7 +55,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
 
   /* ---------- entrance: sliding doors (they move), mat ---------- */
   const DOORS = []; dynamic(() => { for (const s of [-1, 1]) { const g = grp(EX + s * .65, 9.08); box(1.3, 2.3, .035, M.glass, 0, .06, 0, g).castShadow = false; box(1.34, .06, .06, M.alu, 0, .03, 0, g); box(1.34, .06, .06, M.alu, 0, 2.33, 0, g); box(.06, 2.3, .06, M.alu, s * .66, .06, 0, g); box(.05, 2.3, .05, M.alu, -s * .64, .06, 0, g); box(.03, .5, .03, M.chrome, -s * .52, .95, .04, g); DOORS.push({ g, x: EX + s * .65, dir: s, open: 0 }); } });
-  box(2.4, .02, 1.3, std('mat', { color: '#2a2b2f', roughness: 1 }), EX, 0, 8.25).castShadow = false; { const m = ctexMat(256, 96, (c, w, h) => { c.fillStyle = '#2a2b2f'; c.fillRect(0, 0, w, h); c.fillStyle = '#8d8a84'; c.font = '300 54px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Welkom', w / 2, 52); }, false, 1); const p = pic(1.6, .6, m, EX, .022, 8.25, 0); p.rotation.x = -PI / 2; }
+  // the mat inside the door is in rooms.js
 
   // our own lines as art: light type on ink, or ink on stone
   function quote(lines, o = {}) { const W = o.w || 512, H = o.h || 640, dark = o.dark !== false; return ctexMat(W, H, (c) => { c.fillStyle = dark ? '#262524' : '#efebe5'; c.fillRect(0, 0, W, H); c.fillStyle = dark ? '#efebe5' : '#111111'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; const px = o.px || Math.round(W * .125); c.font = `300 ${px}px Jost, Helvetica, sans-serif`;

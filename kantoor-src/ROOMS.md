@@ -11,7 +11,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - Shared furniture lives at the top of `buildRooms`: `tubChair`, `sofaS` (`sh: .48` where people sit), `drumTable`, `stemTable`, `arcLamp`, `floorLampS`, `pendantS`, `barStool`, `dineTub`, `barCart`, `benchS`, `consoleS`, `olive`, `pouf`, `rugMat`, `slatRaft`, `ceilDisc`, `book`, `stems`, `soft` (smooth rounded box), `latheS`. Marble is `M.marbleW`, `M.marbleWT`, `M.marbleWS`.
 - `stone.js` paints marble and mirror glass on a canvas (`stone`, `vein`, `drawMirror`): reuse it, and `latheS` in `rooms.js` for smooth turned shapes (bowls, vases, pots).
 - Check each room three ways: overview by day, overview by night, and walk mode (`K.enterWalk()`), where the upper walls and the ceiling are back.
-- Keep an eye on `K.stats()`: lights stay at or below 24; triangles were 361k after the canteen and 456k when every room was done. Keep the whole office under 500k: use `k.flute` (8 triangles) for fluting, `soft` with two segments, and no more lathe segments than the size needs.
+- Keep an eye on `K.stats()`: lights stay at or below 24; triangles were 361k after the canteen and 460k when every room was done. Keep the whole office under 500k: use `k.flute` (8 triangles) for fluting, `soft` with two segments, and no more lathe segments than the size needs.
 
 ## Test and ship
 1. `cd kantoor-src && npx esbuild entry.js --bundle --minify --outfile=../www/kantoor/kantoor.js`
@@ -31,4 +31,4 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [x] Server room: walnut desk for Bob, a line of cold light along the foot of the racks
 - [x] Toilets: warm marble, walnut and brass (in `rooms.js`): book-matched slabs, painted mirror reflections, plaster tray ceiling with cove, frosted windows
 - [x] Hall and corridor: marble slabs underfoot (`M.marbleFloor`, repeats every 2.4 m), a border on the runners, benches and console tables along the wall
-- [x] Terrace, entrance and parking: soft lounge and warm rug on the terrace, two olive trees in stone pots at the door (the cars were done earlier)
+- [x] Terrace, entrance and parking: soft lounge and warm rug on the terrace, two olive trees in stone pots at the door (the cars were done earlier). Entrance: marble pilasters with globes, a fluted oak header with the lit logo, bronze canopy with light along its edges, a red runner down the ramp, lanterns

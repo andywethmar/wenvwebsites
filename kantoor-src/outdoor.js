@@ -186,14 +186,15 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   house(-18, 8, 5.6, '#3a3a3e'); house(-8, 9, 6, '#4a3b34'); house(3, 7, 5.4, '#3a3a3e'); house(13, 10, 6.2, '#2e3236'); house(25, 8, 5.6, '#4a3b34');
 
   /* ---------- entrance front ---------- */
-  for (const s of [-1, 1]) { box(.16, 2.7, .36, M.woodD, EX + s * 1.55, 0, 9); cbox(.12, 2.75, .12, .02, M.alu, EX + s * 2.25, gY, 11.2); box(.1, .1, 2.3, M.alu, EX + s * 2.25, 2.48, 10.1); }
-  box(3.3, .2, .4, M.woodD, EX, 2.5, 9); box(4.7, .1, .1, M.alu, EX, 2.48, 11.2); for (let i = -1; i <= 1; i++) box(.06, .08, 2.3, M.alu, EX + i * 1.12, 2.5, 10.1);
+  const bronze = R('#4b3b2a', .4, .7); // the canopy is bronze; the marble portal, the runner and the lanterns are in rooms.js
+  for (const s of [-1, 1]) { cbox(.12, 2.75, .12, .02, bronze, EX + s * 2.25, gY, 11.2); box(.1, .1, 2.3, bronze, EX + s * 2.25, 2.48, 10.1); }
+  box(4.7, .1, .1, bronze, EX, 2.48, 11.2); for (let i = -1; i <= 1; i++) box(.06, .08, 2.3, bronze, EX + i * 1.12, 2.5, 10.1);
   box(4.6, .025, 2.4, M.glass, EX, 2.58, 10.1).castShadow = false; box(4.5, .02, .06, M.bulb, EX, 2.46, 9.24).castShadow = false; plight(EX, 2.3, 10.2, 7, 1.4);
   for (const s of [-1, 1]) box(1.3, .04, 1.7, M.grass, EX + s * 3.25, gY + .02, 10.3).castShadow = false;
   P1.plant(EX - 3.25, 10.45, 1.25, 'broad', 'black', gY + .04); P1.plant(EX + 3.25, 10.45, 1.25, 'broad', 'black', gY + .04);
   const signM = ctexMat(1024, 256, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 112px Jost, Helvetica, sans-serif'; c.fillText('W&V', w / 2, h * .42); c.font = '400 40px Jost, Helvetica, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '10px'; c.fillText('WEBSITES · INNOVATIONS', w / 2 + 5, h * .8); c.letterSpacing = '0px'; }, true);
-  inBucket('upper', () => pic(2.6, .65, signM, EX, 2.95, 9.22, 0)); cbox(2.9, 1, .3, .02, M.alu, 9.4, gY, 10.45); pic(2.6, .65, signM, 9.4, .38 + gY + .1, 10.61, 0);
-  { const g = grp(EX - 2.9, 11.5, 0, gY); cbox(.5, 1.0, .4, .03, R('#c1121f', .4), 0, .15, 0, g); box(.42, .08, .02, M.black, 0, .9, .21, g); for (const s of [-1, 1]) box(.05, .15, .05, M.dark, s * .18, 0, 0, g); } // post box
+  cbox(2.9, 1, .3, .02, bronze, 9.4, gY, 10.45); pic(2.6, .65, signM, 9.4, .38 + gY + .1, 10.61, 0);
+  { const g = grp(EX - 2.9, 11.5, 0, gY); cbox(.5, 1.0, .4, .03, R('#2f4a3f', .4), 0, .15, 0, g); box(.42, .06, .02, M.brass, 0, .9, .21, g); box(.5, .02, .4, M.brass, 0, 1.15, 0, g); for (const s of [-1, 1]) box(.05, .15, .05, M.dark, s * .18, 0, 0, g); } // post box
 
   /* ---------- terrace: sofa corner, barbecue, a spot for a break outside ---------- */
   const TX0 = -16.5, TZ = -4.8; box(4.6, .1, 7.2, M.deck, TX0, gY + .2, TZ); box(.9, .08, 1.8, M.deck, -14.5, gY + .22, TZ);
