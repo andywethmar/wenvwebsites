@@ -308,6 +308,9 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (const [z, off] of [[2.77, 0], [4.78, 1]]) [-12.72, -10.47, -8.22, -5.97, -3.72].forEach((x, i) => { if ((i + off) % 2) return; cbox(1.3, .1, .13, .012, oakK, x, 1.27, z); box(1.26, .01, .1, M.soil, x, 1.365, z);
       for (let q = 0; q < 11; q++) { const bx = x - .56 + q * .112, a = q * 2.4 + i; blade(bx, 1.37, z, a, .5 + (q % 3) * .25, .16 + (q % 4) * .04, .03, leaf[q % 3]); blade(bx + .03, 1.37, z, a + 2.6, -.5 + (q % 2) * .2, .2 + (q % 3) * .05, .026, leaf[(q + 1) % 3]); } });
     slatRaft(-8.22, 2.3, 11.2, 1.9, 2.64, .18); slatRaft(-8.22, 5.25, 11.2, 1.9, 2.64, .18);
+    // a long runner down the aisle between the rows, brass pendants over the desks that have no plants
+    noSh(box(8.6, .014, 1.2, rugMat(47, '#2f463c', ['rgba(233,223,203,.85)', 'rgba(201,162,74,.6)', 'rgba(150,92,56,.55)', 'rgba(24,38,32,.5)', 'rgba(226,214,194,.7)']), -8.75, .012, 3.775)); for (const sz of [-1, 1]) box(8.6, .004, .014, brass, -8.75, .0245, 3.775 + sz * .56);
+    for (const [x, z] of [[-10.47, 2.77], [-5.97, 2.77], [-12.72, 4.78], [-8.22, 4.78], [-3.72, 4.78]]) pendantS(x, z, 1.98, brass, .6);
   }
 
   { /* ---------- game room: a slat wall with coloured light behind the screen, a navy sofa to play from, a ring of light over the table ---------- */
