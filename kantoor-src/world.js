@@ -264,7 +264,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   SEATS.andy.at = 'dA'; SEATS.alex.at = 'dB'; SEATS.sophie.at = 'dI'; SEATS.sophie.talk = { x: 6.75, z: 6.85 }; SEATS.bob.at = 'sI'; SEATS.bob.talk = { x: 6.55, z: -13.5 }; SEATS.eva.at = 'rec'; SEATS.eva.talk = { x: 2.6, z: 4.35 };
   const S = (x, z, r, act, at, o = {}) => ({ x, z, r, act, at, ...o });
   const SPOTS = {
-    coffee: [...[8.0, 8.65, 9.3, 9.95].map(x => S(x, -7.76, PI, 'coffee', 'kC', { pre: [[7.3, -7.8]] })), S(12.15, -2.08, PI, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' }), S(11.5, -2.92, PI / 2, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' })],
+    coffee: [...[8.0, 8.65, 9.3, 9.95].map(x => S(x, -7.76, PI, 'coffee', 'kC', { pre: [[7.3, -7.8]] })), S(12.15, -2.08, PI, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' }), S(11.5, -3.65, PI / 2, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' })],
     toilet: [-12.9, -11.5, -10.1].map(x => S(x, -14.95, PI, 'hide', 'wC', { hz: -16.2 })),
     game: [S(-6.2, -15.82, PI, 'play', 'gW'), S(-5.35, -15.82, PI, 'play', 'gW'), S(-4.12, -13.7, PI / 2, 'pong', 'gW'), S(-.68, -13.7, -PI / 2, 'pong', 'gE'), S(.75, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] }), S(1.85, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] })],
     pool: [S(-8.08, -6.6, -PI / 2, 'pool', 'lgC', { pre: [[-8.0, -5.6]] }), S(-9.9, -5.38, PI, 'pool', 'lgC', { pre: [[-8.6, -5.15]] })],

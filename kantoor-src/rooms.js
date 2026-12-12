@@ -251,6 +251,10 @@ export function buildRooms(k, M, P1, P2, ctx) {
     box(1.91, .014, .512, brass, 0, 1.006, .002, B); cbox(1.96, .04, .66, .006, mw, -.03, 1.02, .02, B); noSh(box(1.84, .008, .012, led, 0, .998, .3, B)); pic(1.9, .55, glowM, 0, .017, .53, 0, B).rotation.set(-PI / 2, 0, PI);
     rod([-.9, .2, .34], [.9, .2, .34], .014, brass, B, 8); for (const x of [-.8, 0, .8]) rod([x, .2, .27], [x, .2, .34], .009, brass, B, 5);
     box(.52, .95, .85, oakK, .69, .07, -.675, B); box(.48, .07, .81, brassD, .69, 0, -.675, B); cbox(.54, .04, .79, .006, mw, .68, 1.02, -.705, B); for (const y of [.42, .74]) rod([.425, y, -.95], [.425, y, -.4], .006, brass, B, 5);
+    // a second arm on the side of the tables closes the bar: Robin stands inside, people order across the counter
+    box(.45, .95, .9, oakK, -.725, .07, -.7, B); box(.41, .07, .86, brassD, -.725, 0, -.7, B); cbox(.54, .04, .86, .006, mw, -.74, 1.02, -.74, B); for (let j = 0; j < 20; j++) k.flute(.02, .93, flute, -.952, .075, -1.15 + (j + .5) * .045, B, -PI / 2);
+    for (let j = 0; j < 10; j++) k.flute(.02, .93, flute, -.95 + (j + .5) * .045, .075, -1.152, B, PI); noSh(box(.012, .008, .84, led, -1.0, .998, -.72, B));
+    cyl(.056, .05, .008, M.ceramic, -.8, 1.06, -.75, 14, B); cyl(.04, .03, .052, M.ceramic, -.8, 1.068, -.75, 14, B); cyl(.034, .034, .003, R('#8a5a34', .4), -.8, 1.118, -.75, 12, B);
     { // the espresso machine: two groups, a cup rail, steam wands; its back faces the window
       const g = grp(.69, -.74, -PI / 2, 1.06, B); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.018, .018, .03, blk, sx * .24, 0, sz * .15 - .02, 8, g);
       cbox(.56, .3, .4, .02, blk, 0, .03, -.02, g); box(.5, .2, .008, st, 0, .1, .182, g); cbox(.57, .02, .42, .006, st, 0, .33, -.02, g); box(.5, .08, .11, st, 0, .23, .2, g);
