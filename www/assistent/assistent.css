@@ -1,0 +1,112 @@
+/* Assistent: balk onderaan met de uitgesneden foto van Andy of Alex. Hoort bij assistent.js. */
+.as{--fig:188px;position:fixed;z-index:95;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + var(--kb,0px));
+  width:440px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:12px;pointer-events:none;font-family:var(--font);font-size:16px;line-height:1.5;color:var(--ink);
+  opacity:0;translate:0 26px;transition:right .8s cubic-bezier(.3,.8,.2,1),transform .8s cubic-bezier(.3,.8,.2,1),opacity .5s,translate .7s cubic-bezier(.2,.8,.2,1)}
+.as.as-in-beeld{opacity:1;translate:0 0}
+.as.as-wacht{opacity:0;visibility:hidden}
+.as[data-pos=midden]{right:50%;transform:translateX(50%)}
+html.as-uit .as,html.as-uit .as-achter{display:none}
+html:not(.as-uit) .wa{display:none}   /* WhatsApp zit in de balk van de assistent */
+
+/* balk */
+.as-dock{position:relative}
+.as .as-bar{pointer-events:auto;position:relative;z-index:3;display:flex;grid-template-columns:none;align-items:center;gap:4px;height:56px;padding:0 7px 0 22px;margin:0;background:var(--ink);color:#fff;border-radius:999px;
+  box-shadow:0 20px 44px -14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);transition:box-shadow .25s}
+.as .as-bar:focus-within{box-shadow:0 20px 44px -14px rgba(0,0,0,.6),0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.as .as-in{flex:1;min-width:0;width:auto;background:none;border:0;border-radius:0;color:#fff;font:inherit;font-weight:300;font-size:1rem;letter-spacing:.01em;padding:.6rem 0;outline:none}
+.as .as-in:focus{border:0}
+.as .as-in::placeholder{color:rgba(255,255,255,.74);opacity:1}
+.as-go,.as-wa{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;cursor:pointer;transition:transform .25s,background .25s,color .25s}
+.as-wa{color:#fff;background:transparent}
+.as-wa svg{width:22px;height:22px}
+.as-wa[hidden]{display:none}
+.as-go{background:#fff;color:var(--ink)}
+.as-go:focus-visible,.as-wa:focus-visible,.as-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* uitgesneden foto, staat achter de balk */
+.as-fig{pointer-events:auto;position:absolute;z-index:2;right:14px;bottom:34px;width:var(--fig);height:var(--fig);padding:0;border:0;background:none;cursor:pointer;
+  transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.9,.2,1.14),opacity .35s;-webkit-tap-highlight-color:transparent;
+  clip-path:polygon(12% 0,84% 0,100% 58%,100% 100%,0 100%,0 58%)}   /* alleen de foto zelf is aanklikbaar, niet de lege hoeken */
+.as-fig img,.as-por img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .45s}
+.as-fig img{filter:drop-shadow(0 12px 16px rgba(17,17,17,.32))}
+.as[data-wie=AW] img[data-w=AW],.as[data-wie=AV] img[data-w=AV]{opacity:1}
+.as[data-fig=weg] .as-fig{transform:translateY(42%) scale(.88);opacity:0;pointer-events:none}
+.as-fig:focus-visible{outline:2px solid var(--ink);outline-offset:-6px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.as[data-fig=op]:not([data-bub=op]) .as-fig img{animation:as-adem 6s ease-in-out 2s infinite}}
+@keyframes as-adem{0%,100%{translate:0 0}50%{translate:0 -3px}}
+
+/* bericht boven de balk */
+.as-bub{pointer-events:auto;position:absolute;z-index:1;left:0;right:calc(var(--fig) - 30px);bottom:68px;background:#fff;border:1px solid var(--line);border-radius:18px 18px 4px 18px;
+  padding:.9rem 2.4rem .9rem 1.05rem;box-shadow:0 22px 50px -20px rgba(17,17,17,.4);transform-origin:100% 100%;transition:transform .5s cubic-bezier(.2,.9,.2,1.12),opacity .3s,visibility 0s}
+.as:not([data-bub=op]) .as-bub{opacity:0;transform:scale(.9) translateY(10px);pointer-events:none;visibility:hidden;transition:transform .3s,opacity .25s,visibility 0s .3s}
+.as[data-fig=weg] .as-bub{right:0;border-radius:18px;transform-origin:50% 100%}
+.as-bt{margin:0;font-size:.95rem;line-height:1.45;font-weight:400}
+.as-bc{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.as-bx{position:absolute;top:5px;right:5px;width:34px;height:34px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:50%}
+
+.as-chip{font:inherit;font-size:.86rem;font-weight:500;letter-spacing:.01em;line-height:1.2;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:.46rem .9rem;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;transition:background .2s,color .2s}
+@media (pointer:coarse){.as-chip{min-height:40px;padding:.5rem 1rem}}
+
+/* venster */
+.as-pan{pointer-events:auto;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(540px,calc(var(--vvh,100vh) - 170px));background:#fff;border-radius:22px;
+  box-shadow:0 36px 90px -26px rgba(17,17,17,.55),0 0 0 1px var(--line);transform-origin:80% 100%;opacity:0;transform:scale(.94) translateY(18px);transition:transform .45s cubic-bezier(.2,.9,.2,1.06),opacity .28s}
+.as-pan[hidden]{display:none}
+.as[data-open] .as-pan{opacity:1;transform:none}
+.as[data-open] .as-bub{display:none}
+.as-kop{position:relative;background:var(--char);color:#fff;border-radius:22px 22px 0 0;padding:1rem 3.2rem 1rem 1.25rem;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:.1rem}
+.as-por{position:absolute;right:50px;bottom:0;width:138px;height:138px;pointer-events:none}   /* steekt boven de rand uit */
+.as-por img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.as-nm{font-weight:500;font-size:1.05rem;letter-spacing:.02em;max-width:calc(100% - 150px)}
+.as-sub{font-weight:300;font-size:.82rem;opacity:.85;display:flex;align-items:center;gap:.45rem;max-width:calc(100% - 150px)}
+.as-sub::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#3fc98a}
+.as-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:50%;padding:0}
+.as-log{overflow-y:auto;overscroll-behavior:contain;padding:1rem 1rem .5rem;display:flex;flex-direction:column;gap:.5rem;scroll-behavior:smooth}
+.as-kl{margin:0 0 .3rem;font-size:.78rem;line-height:1.4;color:var(--mute);text-align:center;font-weight:300}
+.as-m{max-width:88%;padding:.68rem .95rem;border-radius:17px;font-size:.95rem;line-height:1.5;font-weight:400;overflow-wrap:anywhere}
+.as-m.a{align-self:flex-start;background:var(--stone);border-bottom-left-radius:5px}
+.as-m.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.as-m p{margin:0 0 .55rem}.as-m p:last-child{margin:0}
+.as-m ol{margin:.2rem 0 .55rem;padding-left:1.2rem}.as-m ol:last-child{margin-bottom:0}.as-m li{margin:.25rem 0}
+.as-m b{font-weight:500}
+.as-m .as-fijn{font-size:.8rem;line-height:1.4;color:var(--mute)}
+.as-kz{display:flex;flex-wrap:wrap;gap:.4rem;margin:.15rem 0 .5rem}
+.as-kz.as-oud{display:none}
+@media (prefers-reduced-motion:no-preference){.as-nieuw{animation:as-op .4s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes as-op{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.as-typ{display:flex;gap:5px;align-items:center;padding:.9rem 1rem}
+.as-typ i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:as-tik 1s ease-in-out infinite}
+.as-typ i:nth-child(2){animation-delay:.15s}.as-typ i:nth-child(3){animation-delay:.3s}
+@keyframes as-tik{0%,60%,100%{opacity:.3;translate:0 0}30%{opacity:1;translate:0 -3px}}
+.as-hand{display:flex;gap:.4rem;flex-wrap:wrap;padding:.55rem 1rem .8rem;border-top:1px solid var(--line)}
+.as-hand .as-chip{font-size:.8rem;padding:.38rem .8rem;border-color:var(--line);color:var(--mute)}
+
+/* het formulier dat de assistent invulde: de velden lichten even op */
+.as-gevuld{animation:as-vul 2.4s ease-out}
+@keyframes as-vul{0%,40%{background:rgba(185,173,156,.5)}100%{background:transparent}}
+.as-wijs{box-shadow:0 0 0 3px rgba(17,17,17,.2)}
+/* onderaan de pagina blijft de laatste regel boven de balk leesbaar */
+html:not(.as-uit) footer{padding-bottom:calc(2rem + 84px)}
+
+/* aanwijzen met de muis (niet op aanraakschermen, daar blijft zo'n stand hangen na een tik) */
+@media (hover:hover){
+  .as-wa:hover{background:rgba(255,255,255,.14)}.as-go:hover{transform:translateX(2px)}.as-fig:hover{transform:translateY(-3px)}
+  .as-bx:hover{color:var(--ink);background:var(--stone)}.as-x:hover{background:rgba(255,255,255,.14)}
+  .as-chip:hover{background:var(--ink);color:#fff}.as-hand .as-chip:hover{border-color:var(--ink);color:#fff}
+}
+
+.as-achter{position:fixed;inset:0;z-index:94;background:rgba(17,17,17,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+
+@media (max-width:700px){
+  .as{--fig:124px;left:8px;right:8px;width:auto;max-width:none;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + var(--kb,0px))}
+  .as[data-pos=midden]{right:8px;transform:none}
+  .as .as-bar{height:54px;padding-left:20px}
+  .as-fig{right:8px;bottom:36px}
+  .as-bub{right:calc(var(--fig) - 22px);bottom:66px;padding:.8rem 2.2rem .8rem .95rem}
+  .as-bt{font-size:.92rem}
+  .as-pan{height:calc(var(--vvh,100vh) - 152px);border-radius:20px}
+  .as-kop{border-radius:20px 20px 0 0;min-height:84px}
+  .as-por{width:124px;height:124px;right:46px}
+  .as-achter.op{opacity:1;pointer-events:auto}
+}
+@media (max-width:700px) and (max-height:560px){.as-pan{height:calc(var(--vvh,100vh) - 120px)}.as-por{display:none}.as-nm,.as-sub{max-width:none}}
