@@ -40,7 +40,7 @@ export function makeMaterials(k) {
     fabricT: std('fabT', { color: '#ffffff', roughness: 1, ns: .8 }, TX.fabric('#356a66', .3)),
     feltG: std('feltG', { color: '#ffffff', roughness: 1, ns: .6 }, TX.felt('#55705f', .6)),
     feltB: std('feltB', { color: '#ffffff', roughness: 1, ns: .6 }, TX.felt('#4a5d78', .6)),
-    feltPool: std('feltPool', { color: '#ffffff', roughness: 1, ns: .4 }, TX.felt('#1f6b44', .6)),
+    feltPool: std('feltPool', { color: '#ffffff', roughness: 1, ns: .4 }, TX.felt('#1a5540', .6)),
     leather: std('leather', { color: '#ffffff', roughness: .55, ns: .5 }, TX.leather('#6a3a26', .35)),
     leatherK: std('leatherK', { color: '#ffffff', roughness: .5, ns: .5 }, TX.leather('#26221f', .35)),
     leatherC: std('leatherC', { color: '#ffffff', roughness: .55, ns: .5 }, TX.leather('#a8703f', .35)),

@@ -51,11 +51,11 @@ export function buildRooms(k, M, P1, P2, ctx) {
     if (o.pillow) soft(.32, .2, .1, .045, R(o.pillow, .95), 0, .43, -.16, g, 2).rotation.x = -.32;
     return g; }
   // a low sofa with soft corners; it faces local +z. pillows: [colour, place along the sofa, tilt]
-  function sofaS(x, z, r, W, fab, o = {}) { const g = grp(x, z, r), D = .92, n = o.seats || 2, cw = (W - .4) / n;
-    box(W - .14, .07, D - .16, oakK, 0, 0, 0, g); soft(W, .21, D, .07, fab, 0, .07, 0, g);
-    for (let i = 0; i < n; i++) soft(cw - .015, .15, D - .26, .06, fab, -W / 2 + .2 + cw * (i + .5), .27, .1, g);
-    soft(W - .38, .4, .2, .09, fab, 0, .34, -D / 2 + .15, g).rotation.x = -.13; for (const sd of [-1, 1]) soft(.2, .36, D, .09, fab, sd * (W / 2 - .1), .2, 0, g);
-    (o.pillows || []).forEach(([c, px, rz]) => soft(.4, .4, .13, .06, R(c, .95), px, .44, -D / 2 + .34, g, 2).rotation.set(-.32, 0, rz || 0));
+  function sofaS(x, z, r, W, fab, o = {}) { const g = grp(x, z, r), D = .92, n = o.seats || 2, cw = (W - .4) / n, sh = o.sh || .42; // sh: height of the seat (people sit at .48)
+    box(W - .14, .07, D - .16, oakK, 0, 0, 0, g); soft(W, sh - .21, D, .07, fab, 0, .07, 0, g);
+    for (let i = 0; i < n; i++) soft(cw - .015, .15, D - .26, .06, fab, -W / 2 + .2 + cw * (i + .5), sh - .15, .1, g);
+    soft(W - .38, .4, .2, .09, fab, 0, sh - .08, -D / 2 + .15, g).rotation.x = -.13; for (const sd of [-1, 1]) soft(.2, sh - .06, D, .09, fab, sd * (W / 2 - .1), .2, 0, g);
+    (o.pillows || []).forEach(([c, px, rz]) => soft(.4, .4, .13, .06, R(c, .95), px, sh + .02, -D / 2 + .34, g, 2).rotation.set(-.32, 0, rz || 0));
     return g; }
   // a round marble top on a fluted drum with brass rings
   function drumTable(x, z, rad, h) { const g = grp(x, z), rb = rad * .58, n = Math.round(rb * 2 * PI / .05);
@@ -72,6 +72,30 @@ export function buildRooms(k, M, P1, P2, ctx) {
   // stems with leaves in a vase: eucalyptus
   const stems = (x, y, z, n, hgt, p, col = ['#8a9a7b', '#7b8c6e', '#9aa98c']) => { for (let q = 0; q < n; q++) { const a = q * 2.4 + .5, lean = .08 + (q % 3) * .05, T = [x + Math.sin(a) * lean * 2.2, y + hgt * (.8 + (q % 2) * .2), z + Math.cos(a) * lean * 2.2]; rod([x, y, z], T, .0035, R('#6f6a52', .9), p, 4);
     for (let j = 2; j < 8; j++) { const t = j / 8, bx = x + (T[0] - x) * t, by = y + (T[1] - y) * t, bz = z + (T[2] - z) * t; for (const sd of [-1, 1]) { const lf = ico(.022, R(col[(q + j) % 3], .8), bx + Math.cos(a) * .028 * sd, by, bz - Math.sin(a) * .028 * sd, p, 0); lf.scale.set(1, .35, 1); lf.rotation.set(.5 * sd, a, .3); } } } };
+
+  // a bar stool: brass pedestal and foot ring, a round leather seat with a low curved back; it faces local +z
+  function barStool(x, z, r, fab, h = .78) { const g = grp(x, z, r), B = [[.185, h - .03], [.2, h + .02], [.205, h + .14], [.195, h + .2], [.175, h + .2], [.168, h + .14], [.165, h + .01]];
+    cyl(.2, .21, .018, brass, 0, 0, 0, 24, g); cyl(.022, .026, h - .1, brass, 0, .018, 0, 10, g); tor(.165, .011, brass, 0, .3, 0, PI * 2, g, 6, 24).rotation.x = PI / 2; for (const a of [0, 2.094, 4.188]) rod([0, .3, 0], [Math.sin(a) * .165, .3, Math.cos(a) * .165], .008, brass, g, 5);
+    latheS('bstseat' + h, [[.001, h - .08], [.17, h - .08], [.19, h - .06], [.195, h - .02], [.18, h], [.001, h + .004]], fab, 0, 0, 0, 24, g);
+    latheS('bstback' + h, B, fab, 0, 0, 0, 20, g, PI - 1.25, 2.5); capS('bstback' + h, B, fab, PI - 1.25, 0, 0, 0, g); capS('bstback' + h, B, fab, PI + 1.25, 0, 0, 0, g); return g; }
+  // a pendant with a smooth dome and a glowing globe inside; y is the underside of the shade, the cord runs to the ceiling
+  function pendantS(x, z, y, col, sc = 1) { const g = grp(x, z); noSh(box(.006, 2.8 - y - .17 * sc, .006, M.black, 0, y + .17 * sc, 0, g)); cyl(.02 * sc, .03 * sc, .04 * sc, brass, 0, y + .15 * sc, 0, 10, g);
+    const sh = latheS('pdS', [[.02, .16], [.07, .152], [.13, .125], [.185, .07], [.215, .012], [.222, 0], [.212, 0], [.2, .02], [.17, .068], [.12, .112], [.065, .138], [.02, .145]], col, 0, y, 0, 28, g); sh.scale.setScalar(sc); noSh(sh); noSh(ico(.05 * sc, opal, 0, y + .055 * sc, 0, g, 1)); return g; }
+  // a floor lamp: marble foot, brass stem, an opal globe in a brass collar
+  function floorLampS(x, z, h = 1.55) { const g = grp(x, z); k.cylS(.17, .18, .035, mwS, 0, 0, 0, 28, g); cyl(.012, .012, h - .17, brass, 0, .035, 0, 8, g); cyl(.05, .03, .04, brass, 0, h - .15, 0, 12, g); noSh(ico(.15, opal, 0, h, 0, g, 2)); return g; }
+  const pouf = (x, z, fab, sc = 1) => { const o = latheS('pouf', [[.001, 0], [.2, 0], [.235, .02], [.255, .07], [.262, .16], [.258, .25], [.24, .32], [.2, .36], [.12, .374], [.001, .376]], fab, x, 0, z, 28); o.scale.setScalar(sc); return o; };
+  // a tufted rug: soft fields of colour, a few drawn arcs, a pale border; every seed gives another composition
+  const rugMat = (seed, base, cols) => ctexMat(780, 600, (c, W, H) => { c.fillStyle = base; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) { c.fillStyle = cols[i % cols.length]; c.beginPath(); c.ellipse(W * (.15 + hsh(seed + i * 3.1) * .7), H * (.15 + hsh(seed + i * 5.3) * .7), W * (.12 + hsh(seed + i * 7.7) * .2), H * (.14 + hsh(seed + i * 9.1) * .22), hsh(seed + i) * 3, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(70,50,34,.7)'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a0 = hsh(seed + 60 + i) * 6; c.beginPath(); c.ellipse(W * (.2 + hsh(seed + 20 + i * 2.3) * .6), H * (.2 + hsh(seed + 30 + i * 4.1) * .6), W * (.2 + hsh(seed + 40 + i) * .2), H * (.24 + hsh(seed + 50 + i) * .2), .2, a0, a0 + 2.2); c.stroke(); }
+    for (let i = 0; i < 9000; i++) { c.fillStyle = i % 2 ? 'rgba(255,250,240,.09)' : 'rgba(70,52,36,.07)'; c.fillRect(hsh(i * 1.37) * W, hsh(i * 2.11 + 5) * H, 2, 2); }
+    c.strokeStyle = 'rgba(232,222,204,.9)'; c.lineWidth = 7; c.strokeRect(16, 16, W - 32, H - 32); }, 0, 1);
+  // overhead, for walk mode: a walnut slat raft lit along its edges (slats run across the short side), and a plaster disc with a halo
+  const haloM = ctexAlpha(128, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H / 2, W * .33, W / 2, H / 2, W * .5); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(.4, 'rgba(255,205,135,.26)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#ffd9a0', ei: .85, rough: 1 });
+  const slatRaft = (xc, zc, w, d, y = 2.64) => inBucket('ceil', () => { const lx = w >= d, n = Math.round((lx ? w : d) / .113); noSh(box(w, .02, d, R('#241812', .8), xc, y + .05, zc));
+    for (let i = 0; i <= n; i++) { const t = -.5 + i / n; noSh(lx ? box(.05, .05, d, wal, xc + t * (w - .05), y, zc) : box(w, .05, .05, wal, xc, y, zc + t * (d - .05))); }
+    for (const sd of [-1, 1]) { noSh(box(w, .014, .014, led, xc, y + .06, zc + sd * (d / 2 + .012))); noSh(box(.014, .014, d, led, xc + sd * (w / 2 + .012), y + .06, zc)); } });
+  const ceilDisc = (x, z, rad) => inBucket('ceil', () => { noSh(cyl(rad, rad, .07, ceilP, x, 2.66, z, 48)); pic(rad * 2.85, rad * 2.85, haloM, x, 2.792, z, 0).rotation.x = PI / 2; });
 
   { /* ---------- reception and lobby: a lounge to wait in, light over the desk, the ampersand in brass ---------- */
     // the desk is restyled in props2.js (dark fluted oak, marble top); here its light strip and the wash on the floor
@@ -105,16 +129,43 @@ export function buildRooms(k, M, P1, P2, ctx) {
       box(.36, .95, .36, mwT, 0, 0, 0, g); box(.39, .02, .39, brass, 0, .95, 0, g); box(.3, .015, .12, brass, 0, .97, 0, g);
       for (let i = 0; i < A.length - 1; i++) { rod(A[i], A[i + 1], .03, brass, g, 10); ico(.03, brass, A[i + 1][0], A[i + 1][1], 0, g, 1); } ico(.03, brass, A[0][0], A[0][1], 0, g, 1); }
 
-    // overhead (only there in walk mode): a walnut slat raft over the desk, lit along its edges, and a plaster disc with a halo over the lounge
-    inBucket('ceil', () => { const x0 = -.55, x1 = 2.85, xc = (x0 + x1) / 2, zc = 3.05, d = 1.7, y = 2.64;
-      noSh(box(x1 - x0, .02, d, R('#241812', .8), xc, y + .05, zc)); for (let i = 0; i <= 30; i++) noSh(box(.05, .05, d, wal, x0 + .025 + i * (x1 - x0 - .05) / 30, y, zc));
-      for (const z of [zc - d / 2 - .012, zc + d / 2 + .012]) noSh(box(x1 - x0, .014, .014, led, xc, y + .06, z)); for (const x of [x0 - .012, x1 + .012]) noSh(box(.014, .014, d, led, x, y + .06, zc));
-      const halo = ctexAlpha(128, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H / 2, W * .33, W / 2, H / 2, W * .5); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(.4, 'rgba(255,205,135,.26)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#ffd9a0', ei: .85, rough: 1 });
-      noSh(cyl(1.65, 1.65, .07, ceilP, 1.0, 2.66, 5.8, 48)); pic(4.7, 4.7, halo, 1.0, 2.792, 5.8, 0).rotation.x = PI / 2; });
+    slatRaft(1.15, 3.05, 3.4, 1.7); ceilDisc(1.0, 5.8, 1.65); // overhead, in walk mode: slats over the desk, a plaster disc over the lounge
     // a mat inside the door
     { const m = ctexMat(380, 170, (c, W, H) => { c.fillStyle = '#2b2927'; c.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.16)'; c.fillRect(hsh(i * 1.9) * W, hsh(i * 3.3 + 2) * H, 2, 3); }
         c.fillStyle = '#d9cbb0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '500 92px Jost, Helvetica, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '10px'; c.fillText('W&V', W / 2 + 5, H / 2 + 6); if ('letterSpacing' in c) c.letterSpacing = '0px'; }, 0, 1);
       noSh(box(1.9, .012, .85, m, 2.0, .012, 8.42)); for (const z of [7.99, 8.85]) noSh(box(1.93, .016, .016, brass, 2.0, .012, z)); for (const x of [1.043, 2.957]) noSh(box(.016, .016, .86, brass, x, .012, 8.42)); }
+  }
+
+  { /* ---------- lounge and bar: dark oak, marble and brass at the bar, a deep sofa by the wall ---------- */
+    const cog = R('#a9683c', .6), mocha = R('#7c5c49', .9), olive = R('#6f7150', .9);
+    // the counter (bodies and bottles are in world.js): fluted front, brass bands and kick plate, light under the lip and on the floor
+    const C = grp(-12.55, -7.35, PI / 2);
+    for (let i = 0; i < 64; i++) cyl(.02, .02, .86, flute, -1.47 + i * 2.94 / 63, .12, .252, 6, C);
+    for (const y of [.1, .985]) box(3.0, .018, .03, brass, 0, y, .256, C); box(3.0, .1, .012, brassD, 0, 0, .257, C);
+    noSh(box(2.9, .01, .014, led, 0, 1.006, .31, C)); pic(3.0, .55, glowM, 0, .017, .53, 0, C).rotation.set(-PI / 2, 0, PI);
+    // the back bar: a light strip under every shelf and along the mirror, a fluted front beside the coolers
+    const Bk = grp(-13.62, -7.35, PI / 2);
+    for (let q = 0; q < 3; q++) noSh(box(2.76, .008, .012, led, 0, 1.228 + q * .32, -.12, Bk)); noSh(box(2.76, .008, .012, led, 0, .945, -.135, Bk));
+    for (let i = 0; i < 35; i++) cyl(.019, .019, .78, flute, -1.38 + i * .046, .06, .182, 6, Bk); box(1.62, .016, .02, brass, -.6, .845, .185, Bk);
+    // four stools, three brass lamps over the counter, three green ones over the pool table
+    for (const z of [-8.35, -7.65, -6.95, -6.25]) barStool(-11.98, z, -PI / 2, cog);
+    for (const dz of [-.8, 0, .8]) pendantS(-12.5, -7.35 + dz, 1.92, brass, .62);
+    for (const dx of [-.75, 0, .75]) pendantS(-9.9 + dx, -6.6, 1.75, R('#1f3b2c', .25), .8);
+
+    // the sofa group by the north wall: people sit on this sofa, so its seat is at their height
+    noSh(box(4.8, .014, 3.1, rugMat(7, '#a48c6c', ['rgba(214,200,178,.95)', 'rgba(120,74,50,.8)', 'rgba(104,108,78,.7)', 'rgba(84,62,46,.55)', 'rgba(236,226,208,.9)']), -4.0, .012, -7.15));
+    sofaS(-4.0, -8.3, 0, 3.0, mocha, { seats: 3, sh: .48, pillows: [['#e3d8c4', -1.3, .2], ['#a8553a', 0, -.1], ['#8f9069', 1.3, -.2]] });
+    tubChair(-6.1, -6.9, PI / 2 - .2, olive, { pillow: '#e3d8c4' }); tubChair(-1.95, -6.9, -PI / 2 + .2, olive, { pillow: '#e3d8c4' });
+    drumTable(-4.0, -6.95, .55, .38);
+    { const g = grp(-4.0, -6.95, -.4, .38), am = R('#8a5320', .15); book(.2, 0, .16, .3, .3, .22, .03, '#2b2a28', g); book(.21, .03, .16, -.1, .25, .19, .024, '#efe9dd', g);
+      cyl(.16, .16, .012, brassD, -.16, 0, -.1, 24, g); latheS('decanter', [[.001, .012], [.05, .012], [.062, .03], [.064, .09], [.05, .12], [.026, .15], [.018, .19], [.024, .205], [.016, .2], [.012, .16]], am, -.2, 0, -.14, 20, g); ico(.02, R('#d9d2c0', .15), -.2, .225, -.14, g, 1);
+      for (const [x, z] of [[-.1, -.02], [-.22, -.02]]) { noSh(cyl(.03, .026, .07, M.glassT, x, .012, z, 12, g)); cyl(.026, .023, .025, am, x, .014, z, 10, g); }
+      latheS('lobbowl', [[.03, 0], [.05, .008], [.062, .03], [.058, .03], [.045, .014], [.001, .01]], trav, .05, 0, -.26, 18, g); }
+    floorLampS(-2.05, -8.45);
+    // the reading corner by the window, and three poufs by the tree
+    tubChair(-12.6, -1.5, PI / 2 + .6, cog, { pillow: '#e9dfcb' }); floorLampS(-13.3, -.6);
+    pouf(-10.9, -1.0, R('#a8553a', .9)); pouf(-9.8, -1.25, olive, .92); pouf(-10.7, -2.2, boucle, .85);
+    slatRaft(-12.75, -7.35, 2.35, 3.3); ceilDisc(-4.0, -7.2, 1.9);
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

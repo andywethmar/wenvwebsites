@@ -7,10 +7,10 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - The overview cuts walls at 1.05 m. Tall detail has to be furniture, not wall decoration (wall pieces go in the `upper` bucket).
 - Read the whole block of a room in `world.js` / `outdoor.js` before adding to it. The terrace once got a second heater on top of the first.
 - Room detail goes in `rooms.js` (`buildRooms`), one block per room. The gym is `gym.js`, small jokes are `fun.js`.
-- Shared furniture lives at the top of `buildRooms`: `tubChair`, `sofaS`, `drumTable`, `stemTable`, `arcLamp`, `book`, `stems`, `soft` (smooth rounded box), `latheS`. Marble is `M.marbleW`, `M.marbleWT`, `M.marbleWS`.
+- Shared furniture lives at the top of `buildRooms`: `tubChair`, `sofaS` (`sh: .48` where people sit), `drumTable`, `stemTable`, `arcLamp`, `floorLampS`, `pendantS`, `barStool`, `pouf`, `rugMat`, `slatRaft`, `ceilDisc`, `book`, `stems`, `soft` (smooth rounded box), `latheS`. Marble is `M.marbleW`, `M.marbleWT`, `M.marbleWS`.
 - `stone.js` paints marble and mirror glass on a canvas (`stone`, `vein`, `drawMirror`): reuse it, and `latheS` in `rooms.js` for smooth turned shapes (bowls, vases, pots).
 - Check each room three ways: overview by day, overview by night, and walk mode (`K.enterWalk()`), where the upper walls and the ceiling are back.
-- Keep an eye on `K.stats()`: lights stay at or below 24, triangles were 361k after the canteen.
+- Keep an eye on `K.stats()`: lights stay at or below 24; triangles were 361k after the canteen and 425k after the lounge. Keep the whole office under 500k.
 
 ## Test and ship
 1. `cd kantoor-src && npx esbuild entry.js --bundle --minify --outfile=../www/kantoor/kantoor.js`
@@ -21,7 +21,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [x] Canteen: kitchen wall, island, wine wall, dining chairs, laid tables
 - [x] Gym: extension behind the game room, the team trains there in breaks
 - [x] Reception and lobby: fluted oak desk with marble top and underglow (`props2.js`), lounge with sofa, tub chairs, drum table, arc lamp and rug, brass ampersand, slat raft and plaster disc overhead
-- [ ] Lounge and bar
+- [x] Lounge and bar: marble bar with fluted front, lit shelves and bronze mirror, leather stools, dark oak pool table with brass, mocha sofa group, reading corner, poufs (old sofa, table, stools and beanbags are built and hidden: they draw from the seeded stream)
 - [ ] Directors' office
 - [ ] Boardroom
 - [ ] Work floor

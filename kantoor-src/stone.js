@@ -73,3 +73,11 @@ export function drawMirror(c, W, H, round) {
   g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.max(W, H) * .62); g.addColorStop(0, 'rgba(50,34,18,0)'); g.addColorStop(1, 'rgba(50,34,18,.3)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.restore();
 }
+
+// The antique mirror behind the bar: bronze glass, mottled with age, with the lamps of the room as soft points of light.
+export function drawBarMirror(c, W, H) {
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8a7256'); g.addColorStop(.5, '#6b563f'); g.addColorStop(1, '#4a3a2b'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) cloud(c, hsh(i * 2.7 + 400) * W, hsh(i * 4.3 + 401) * H, W * (.04 + hsh(i * 6.1 + 402) * .09), i % 3 ? '40,28,18' : '176,150,112', i % 3 ? .22 : .2);
+  for (let i = 0; i < 9; i++) { const x = W * (.06 + i * .11), y = H * (.18 + hsh(i * 3.3 + 410) * .2); cloud(c, x, y, W * .05, '255,220,160', .5); cloud(c, x, y, W * .018, '255,246,224', .95); }
+  g = c.createLinearGradient(0, 0, W, H); g.addColorStop(.25, 'rgba(255,255,255,0)'); g.addColorStop(.36, 'rgba(255,244,224,.14)'); g.addColorStop(.44, 'rgba(255,255,255,0)'); g.addColorStop(.62, 'rgba(255,244,224,.08)'); g.addColorStop(.68, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+}

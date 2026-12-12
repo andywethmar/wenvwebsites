@@ -174,13 +174,17 @@ export function props2(k, M, P1, ctx) {
   function waterCooler(x, z, r = 0) { const g = grp(x, z, r); cbox(.34, .98, .34, .02, M.whiteLac, 0, 0, 0, g); lathe('wbot', [[.05, 0], [.14, .05], [.14, .32], [.1, .38], [.001, .39]], M.glassT, 0, .98, 0, 10, g).castShadow = false; cyl(.13, .13, .22, k.std('h2o', { physical: true, color: '#9fd6f5', roughness: .05, transparent: true, opacity: .5, depthWrite: false }), 0, 1.03, 0, 10, g).castShadow = false; box(.2, .1, .02, M.dark, 0, .68, .175, g); for (const [s, c] of [[-1, M.ledB], [1, M.ledR]]) box(.03, .04, .03, c, s * .05, .7, .19, g); box(.22, .012, .1, M.aluL, 0, .56, .2, g); lathe('cupgo', [[.028, 0], [.04, .11], [.043, .115], [.043, .128], [.03, .14], [.001, .14]], M.paper, .0, .572, .2, 8, g); cyl(.045, .045, .28, M.paper, .23, .55, 0, 8, g); return g; }
 
   /* ---------- games ---------- */
-  function poolTable(x, z, r = 0) {
-    const g = grp(x, z, r), L = 2.6, W = 1.46; cbox(L, .22, W, .03, M.walnutTop, 0, .62, 0, g); box(L - .32, .02, W - .32, M.feltPool, 0, .825, 0, g);
-    for (const s of [-1, 1]) { cbox(L - .2, .05, .13, .015, M.walnutTop, 0, .83, s * (W / 2 - .065), g); cbox(.13, .05, W - .2, .015, M.walnutTop, s * (L / 2 - .065), .83, 0, g); box(L - .44, .035, .05, M.feltPool, 0, .835, s * (W / 2 - .15), g); box(.05, .035, W - .44, M.feltPool, s * (L / 2 - .15), .835, 0, g); }
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]]) { cyl(.065, .065, .012, M.black, dx * (L / 2 - .14), .839, dz * (W / 2 - (dx ? .14 : .1)), 10, g); cyl(.08, .06, .1, M.leatherK, dx * (L / 2 - .1), .7, dz * (W / 2 - (dx ? .1 : .04)), 8, g); }
-    for (const s of [-1, 1]) for (const t of [-1, 1]) { cbox(.2, .5, .2, .03, M.woodD, s * (L / 2 - .24), .12, t * (W / 2 - .2), g); cbox(.16, .12, .16, .02, M.woodK, s * (L / 2 - .24), 0, t * (W / 2 - .2), g); }
+  function poolTable(x, z, r = 0) { // dark oak on two pedestals, brass corners and sights, deep green cloth
+    const g = grp(x, z, r), L = 2.6, W = 1.46, oak = R('#3a2619', .5), oakD = R('#2a1b12', .55); cbox(L, .22, W, .03, oak, 0, .62, 0, g); box(L - .32, .02, W - .32, M.feltPool, 0, .825, 0, g);
+    box(L + .006, .014, W + .006, M.brass, 0, .664, 0, g);                                                    // a brass line round the apron
+    for (const s of [-1, 1]) { cbox(L - .2, .05, .13, .015, oak, 0, .83, s * (W / 2 - .065), g); cbox(.13, .05, W - .2, .015, oak, s * (L / 2 - .065), .83, 0, g); box(L - .44, .035, .05, M.feltPool, 0, .835, s * (W / 2 - .15), g); box(.05, .035, W - .44, M.feltPool, s * (L / 2 - .15), .835, 0, g);
+      for (const f of [-.78, -.52, -.26, .26, .52, .78]) cyl(.012, .012, .004, M.brass, f * (L / 2 - .16), .879, s * (W / 2 - .06), 8, g); for (const f of [-.5, 0, .5]) cyl(.012, .012, .004, M.brass, s * (L / 2 - .06), .879, f * (W / 2 - .2), 8, g); } // sights
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]]) { cyl(.065, .065, .012, M.black, dx * (L / 2 - .14), .839, dz * (W / 2 - (dx ? .14 : .1)), 12, g); cyl(.08, .06, .1, M.leatherK, dx * (L / 2 - .1), .7, dz * (W / 2 - (dx ? .1 : .04)), 10, g);
+      if (dx) cbox(.21, .056, .21, .03, M.brass, dx * (L / 2 - .075), .828, dz * (W / 2 - .075), g); else cbox(.2, .056, .1, .02, M.brass, 0, .828, dz * (W / 2 - .03), g); }                           // brass at the pockets
+    for (const s of [-1, 1]) { cbox(.42, .5, W - .5, .05, oakD, s * (L / 2 - .5), .12, 0, g); cbox(.5, .12, W - .36, .03, oak, s * (L / 2 - .5), 0, 0, g); box(.51, .014, W - .35, M.brass, s * (L / 2 - .5), .12, 0, g); }
+    cbox(L - 1.3, .1, .14, .02, oakD, 0, .2, 0, g);
     const ballM = c => R(c, .15), cols = ['#f4d35e', '#1d3557', '#e63946', '#6a4c93', '#ff6b4a', '#2a9d8f', '#7a1f2b', '#111111', '#f4d35e', '#1d3557', '#e63946', '#6a4c93', '#ff6b4a', '#2a9d8f', '#7a1f2b']; let i = 0;
-    for (let row = 0; row < 5; row++) for (let q = 0; q <= row; q++) ico(.028, ballM(cols[i++]), .55 + row * .05, .863, (q - row / 2) * .058, g, 1); 
+    for (let row = 0; row < 5; row++) for (let q = 0; q <= row; q++) ico(.028, ballM(cols[i++]), .55 + row * .05, .863, (q - row / 2) * .058, g, 1);
     cbox(.03, .03, .03, .004, R('#2a6fb0', .8), -1.0, .855, .55, g); return g;
   }
   function cueRack(x, y, z, ry) { const g = grp(x, z, ry, y); cbox(.7, .06, .06, .01, M.woodD, 0, .75, .03, g); cbox(.7, .06, .1, .01, M.woodD, 0, -.55, .05, g); for (let i = 0; i < 4; i++) rod([-.24 + i * .16, -.5, .07], [-.24 + i * .16, .92, .06], .007, M.woodL, g, 5, .013); return g; }
