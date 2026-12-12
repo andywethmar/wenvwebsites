@@ -72,17 +72,17 @@ export function props2(k, M, P1, ctx) {
       else if (kd === 'headset') { tor(.08, .012, M.black, x, y + .09, z, PI, g, 4, 8).rotation.y = rnd() * 3; for (const s of [-1, 1]) cbox(.04, .07, .06, .01, M.black, x + s * .08, y, z, g); } }
   }
   function cubicle(x, z, r, o = {}) { // user sits at local +z facing -z; the long panel (spine) is at local -z
-    const g = grp(x, z, r), P = o.pitch || 2.25, w = P - .12, H = o.H || 1.22, top = R('#e6dfd0', .5), py = .06;
+    const g = grp(x, z, r), P = o.pitch || 2.25, w = P - .12, H = o.H || 1.22, top = M.walnutTop, py = .06, oakK = R('#3a2619', .5), fr = R('#6a4229', .55); // walnut desk, dark oak pedestal, deep green felt in walnut frames with brass caps
     // desk
-    cbox(w, .04, .8, .012, top, 0, .7, 0, g); box(w - .02, .034, .012, R('#3b3b3f', .5), 0, .703, .4, g);
-    const px = (o.ped === 'r' ? 1 : -1) * (w / 2 - .25); cbox(.44, .64, .62, .012, R('#40434b', .45), px, .04, -.02, g); for (let q = 0; q < 3; q++) { box(.4, .19, .01, R('#4a4e57', .45), px, .06 + q * .205, .292, g); box(.14, .018, .022, M.aluL, px, .2 + q * .205, .304, g); }
-    box(.04, .7, .66, R('#40434b', .45), -Math.sign(px) * (w / 2 - .03), 0, -.02, g); box(w - .12, .4, .018, R('#40434b', .45), 0, .28, -.37, g);
+    cbox(w, .04, .8, .012, top, 0, .7, 0, g); box(w - .02, .034, .012, R('#2a1b12', .5), 0, .703, .4, g);
+    const px = (o.ped === 'r' ? 1 : -1) * (w / 2 - .25); cbox(.44, .64, .62, .012, oakK, px, .04, -.02, g); for (let q = 0; q < 3; q++) { box(.4, .19, .01, R('#5a3b27', .5), px, .06 + q * .205, .292, g); box(.16, .012, .02, M.brass, px, .205 + q * .205, .304, g); }
+    box(.04, .7, .66, oakK, -Math.sign(px) * (w / 2 - .03), 0, -.02, g); box(w - .12, .4, .018, oakK, 0, .28, -.37, g);
     // spine panel with frame, sticky notes and pinned paper on both faces
-    box(P, H - py, .05, M.teal, 0, py, -.47, g); cbox(P, .05, .085, .01, M.cream, 0, H, -.47, g); box(P, py, .06, M.cream, 0, 0, -.47, g);
+    box(P, H - py, .05, M.teal, 0, py, -.47, g); cbox(P, .05, .085, .01, fr, 0, H, -.47, g); box(P, py, .06, fr, 0, 0, -.47, g);
     for (const f of [1, -1]) { const zz = -.47 + f * .028, n = f > 0 ? 3 + Math.floor(rnd() * 4) : Math.floor(rnd() * 3); for (let i = 0; i < n; i++) { const s = box(.075, .075, .004, R(pick(NOTE), .9), -w / 2 + .15 + rnd() * (w - .3), (f > 0 ? .84 : .5) + rnd() * (f > 0 ? .28 : .6), zz, g); s.rotation.z = (rnd() - .5) * .25; s.castShadow = false; }
       if (f > 0) { if (rnd() > .3) { const p = box(.21, .297, .004, M.paper, -w / 2 + .3 + rnd() * (w - .6), .82, zz, g); p.rotation.z = (rnd() - .5) * .12; p.castShadow = false; } if (rnd() > .5) { const cx = -w / 2 + .3 + rnd() * (w - .6); box(.2, .24, .004, M.paper, cx, .86, zz, g).castShadow = false; box(.2, .05, .005, R('#c0392b', .7), cx, 1.05, zz, g).castShadow = false; } if (rnd() > .5) box(.15, .11, .004, R(pick(['#8ecae6', '#ffb4a2', '#b5e48c']), .7), -w / 2 + .25 + rnd() * (w - .5), .95, zz, g).castShadow = false; } }
     // wings between neighbours (o.wl / o.wr: draw the wing on the world -x / +x side)
-    const flipX = Math.cos(r) < 0; for (const [on, ws] of [[o.wl, -1], [o.wr, 1]]) { if (!on) continue; const s = flipX ? -ws : ws, wx = s * P / 2; box(.05, H - .14 - py, 1.0, M.teal, wx, py, .03, g); cbox(.085, .05, 1.0, .01, M.cream, wx, H - .14, .03, g); box(.06, py, 1.0, M.cream, wx, 0, .03, g); cbox(.085, H - .06, .085, .012, M.cream, wx, 0, .53, g); cbox(.095, H + .08, .095, .012, M.cream, wx, 0, -.47, g); }
+    const flipX = Math.cos(r) < 0; for (const [on, ws] of [[o.wl, -1], [o.wr, 1]]) { if (!on) continue; const s = flipX ? -ws : ws, wx = s * P / 2; box(.05, H - .14 - py, 1.0, M.teal, wx, py, .03, g); cbox(.085, .05, 1.0, .01, fr, wx, H - .14, .03, g); box(.06, py, 1.0, fr, wx, 0, .03, g); cbox(.085, H - .06, .085, .012, fr, wx, 0, .53, g); cbox(.095, H + .08, .095, .012, fr, wx, 0, -.47, g); box(.1, .014, .1, M.brass, wx, H + .08, -.47, g); box(.09, .014, .09, M.brass, wx, H - .06, .53, g); }
     // screens, keyboard, mouse
     const scr = [], kinds = o.kinds || ['doc', 'doc'], mons = o.mons ?? 2;
     for (let i = 0; i < mons; i++) { const s = mons === 1 ? 0 : (i ? 1 : -1); scr.push(monitor(g, s * .3, .74, -.2, -s * .2, kinds[Math.min(i, kinds.length - 1)])); }

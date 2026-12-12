@@ -24,7 +24,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [x] Lounge and bar: marble bar with fluted front, lit shelves and bronze mirror, leather stools, dark oak pool table with brass, mocha sofa group, reading corner, poufs (old sofa, table, stools and beanbags are built and hidden: they draw from the seeded stream)
 - [x] Directors' office: marble wall behind the dashboard, desks with fluted fronts on brass feet (`props2.js`), cognac sofa group, bar cart, marble round table, lit bookcases
 - [x] Boardroom: dark marble (`M.marbleDT`) let into the table, legs fluted on brass feet (`props2.js`), fourteen cognac tub chairs at the meeting seats, brass rail with globes, screen on a slat wall over a floating console, deep rug
-- [ ] Work floor
+- [x] Work floor: cubicles in walnut, dark oak and deep green felt with brass caps (`props2.js`, `M.teal` is now deep green), deeper red carpet, planters on the spines, slat rafts overhead
 - [ ] Game room
 - [ ] Studio
 - [ ] Server room

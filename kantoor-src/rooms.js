@@ -92,7 +92,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     c.strokeStyle = 'rgba(232,222,204,.9)'; c.lineWidth = 7; c.strokeRect(16, 16, W - 32, H - 32); }, 0, 1);
   // overhead, for walk mode: a walnut slat raft lit along its edges (slats run across the short side), and a plaster disc with a halo
   const haloM = ctexAlpha(128, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H / 2, W * .33, W / 2, H / 2, W * .5); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(.4, 'rgba(255,205,135,.26)'); g.addColorStop(1, 'rgba(255,200,130,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#ffd9a0', ei: .85, rough: 1 });
-  const slatRaft = (xc, zc, w, d, y = 2.64) => inBucket('ceil', () => { const lx = w >= d, n = Math.round((lx ? w : d) / .113); noSh(box(w, .02, d, R('#241812', .8), xc, y + .05, zc));
+  const slatRaft = (xc, zc, w, d, y = 2.64, pitch = .113) => inBucket('ceil', () => { const lx = w >= d, n = Math.round((lx ? w : d) / pitch); noSh(box(w, .02, d, R('#241812', .8), xc, y + .05, zc));
     for (let i = 0; i <= n; i++) { const t = -.5 + i / n; noSh(lx ? box(.05, .05, d, wal, xc + t * (w - .05), y, zc) : box(w, .05, .05, wal, xc, y, zc + t * (d - .05))); }
     for (const sd of [-1, 1]) { noSh(box(w, .014, .014, led, xc, y + .06, zc + sd * (d / 2 + .012))); noSh(box(.014, .014, d, led, xc + sd * (w / 2 + .012), y + .06, zc)); } });
   const ceilDisc = (x, z, rad) => inBucket('ceil', () => { noSh(cyl(rad, rad, .07, ceilP, x, 2.66, z, 48)); pic(rad * 2.85, rad * 2.85, haloM, x, 2.792, z, 0).rotation.x = PI / 2; });
@@ -229,6 +229,14 @@ export function buildRooms(k, M, P1, P2, ctx) {
     book(.45, .72, -8.68, .2, .3, .22, .03, '#2b2a28'); book(.46, .75, -8.68, -.15, .26, .2, .024, '#efe9dd'); orchid(1.9, .72, -8.7, 1.0);
     cbox(2.44, .014, .47, .004, mw, 1.15, .72, -.38);                                                                 // a marble top on the coffee sideboard
     slatRaft(1.15, -5.15, 2.2, 6.4);
+  }
+
+  { /* ---------- work floor: the desks are restyled in props2.js (walnut, dark oak, green felt, brass); here green on the panels and slats overhead ---------- */
+    // a trough of plants on the spine of every other desk
+    const leaf = [R('#3f6f4a', .75), R('#55865a', .75), R('#2f5a3c', .75)];
+    for (const [z, off] of [[2.77, 0], [4.78, 1]]) [-12.72, -10.47, -8.22, -5.97, -3.72].forEach((x, i) => { if ((i + off) % 2) return; cbox(1.3, .1, .13, .012, oakK, x, 1.27, z); box(1.26, .01, .1, M.soil, x, 1.365, z);
+      for (let q = 0; q < 11; q++) { const bx = x - .56 + q * .112, a = q * 2.4 + i; blade(bx, 1.37, z, a, .5 + (q % 3) * .25, .16 + (q % 4) * .04, .03, leaf[q % 3]); blade(bx + .03, 1.37, z, a + 2.6, -.5 + (q % 2) * .2, .2 + (q % 3) * .05, .026, leaf[(q + 1) % 3]); } });
+    slatRaft(-8.22, 2.3, 11.2, 1.9, 2.64, .18); slatRaft(-8.22, 5.25, 11.2, 1.9, 2.64, .18);
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

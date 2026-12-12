@@ -9,7 +9,7 @@ export function makeMaterials(k) {
     // floors
     oak: std('oak', { color: '#ffffff', roughness: .38, envMapIntensity: 1.2 }, TX.herringboneFlat(['#dcab6c', '#d09d5f', '#e3b67b', '#c99559', '#d6a466'], '#8a5a32', 1.6)),
     walnut: std('walnut', { color: '#ffffff', roughness: .32, envMapIntensity: 1.2 }, TX.herringboneFlat(['#8f5a36', '#7d4c2d', '#9a6540', '#724328'], '#3e2414', 1.6)),
-    carpet: std('carpet', { color: '#ffffff', roughness: .96 }, TX.patternCarpet('#8e2a1e', '#a9422e', '#741f12', 2.6)),
+    carpet: std('carpet', { color: '#ffffff', roughness: .96 }, TX.patternCarpet('#7a241a', '#93361f', '#641c13', 2.6)),
     carpetG: std('carpetG', { color: '#ffffff', roughness: 1, ns: .5 }, TX.carpet('#2d3550', 2)),
     carpetM: std('carpetM', { color: '#ffffff', roughness: 1, ns: .5 }, TX.carpet('#46584f', 2)),
     terrazzo: std('terrazzo', { color: '#ffffff', roughness: .2, envMapIntensity: 1.3 }, TX.checker('#efe8da', '#c9b79b', 1.1)),
@@ -31,7 +31,7 @@ export function makeMaterials(k) {
     rugB: std('rugB', { color: '#ffffff', roughness: 1, ns: .8 }, TX.felt('#33475e', 1)),
     rugG: std('rugG', { color: '#ffffff', roughness: 1, ns: .8 }, TX.felt('#5d6b52', 1)),
     rugK: std('rugK', { color: '#ffffff', roughness: 1, ns: .8 }, TX.felt('#d8d0c0', 1)),
-    teal: std('teal', { color: '#ffffff', roughness: 1, ns: .5 }, TX.felt('#2f6b6b', .5)),
+    teal: std('teal', { color: '#ffffff', roughness: 1, ns: .5 }, TX.felt('#30483f', .5)),
     fabricG: std('fabG', { color: '#ffffff', roughness: 1, ns: .8 }, TX.fabric('#5b6670', .3)),
     fabricB: std('fabB', { color: '#ffffff', roughness: 1, ns: .8 }, TX.fabric('#2e3a4d', .3)),
     fabricR: std('fabR', { color: '#ffffff', roughness: 1, ns: .8 }, TX.fabric('#8c3b2f', .3)),
