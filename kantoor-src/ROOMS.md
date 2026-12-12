@@ -1,0 +1,29 @@
+# Office detail pass, room by room
+
+Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: real materials (dark oak, marble, brass, leather), fixtures with seams and handles, light where a lamp would be, tables that are laid. One room at a time, commit and deploy after each.
+
+## Rules
+- No `rnd()` or `pick()` in new code, and never remove or reorder existing calls that use them: the office is seeded and would shift.
+- The overview cuts walls at 1.05 m. Tall detail has to be furniture, not wall decoration (wall pieces go in the `upper` bucket).
+- Read the whole block of a room in `world.js` / `outdoor.js` before adding to it. The terrace once got a second heater on top of the first.
+- Room detail goes in `rooms.js` (`buildRooms`), one block per room. The gym is `gym.js`, small jokes are `fun.js`.
+- Keep an eye on `K.stats()`: lights stay at or below 24, triangles were 361k after the canteen.
+
+## Test and ship
+1. `cd kantoor-src && npx esbuild entry.js --bundle --minify --outfile=../www/kantoor/kantoor.js`
+2. Render in headless Chromium against a page that calls `WVKantoor.start({mode:'portal',...})`: `K.setTime('day')`, `K.advance(sec)`, `K.P.send(id, kind, i)`, `K.P.startLunch()`, set `K.cam`, `K.renderOnce()`.
+3. Bump `kantoor.js?v=` in `www/live-office.html` (two places), commit, push, open `https://wenvwebsites.nl/inhoud.php` (it updates at most once per 10 minutes).
+
+## Status
+- [x] Canteen: kitchen wall, island, wine wall, dining chairs, laid tables
+- [x] Gym: extension behind the game room, the team trains there in breaks
+- [ ] Reception and lobby
+- [ ] Lounge and bar
+- [ ] Directors' office
+- [ ] Boardroom
+- [ ] Work floor
+- [ ] Game room
+- [ ] Studio
+- [ ] Server room
+- [ ] Toilets, hall and corridor
+- [ ] Terrace, entrance and parking
