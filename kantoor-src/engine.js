@@ -143,7 +143,7 @@ export function start(opts) {
     WX = { code: c.weather_code, temp: c.temperature_2m, wind: c.wind_speed_10m, live: true, wet: c.precipitation > 0 || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95].includes(c.weather_code) }; applyLight(); } catch (e) { } }
   if (!opts.capture) { fetchWx(); setInterval(fetchWx, 15 * 60 * 1000); }
   const DROPS = 5000, dropPos = new Float32Array(DROPS * 6), dropV = new Float32Array(DROPS);
-  const outside = () => { let x, z; do { x = rnd() * 90 - 45; z = rnd() * 70 - 40; } while (x > -14.6 && x < 14.6 && z > -17.6 && z < 9.6); return [x, z]; };
+  const outside = () => { let x, z; do { x = rnd() * 90 - 45; z = rnd() * 70 - 40; } while ((x > -14.6 && x < 14.6 && z > -17.6 && z < 9.6) || (x > -8.4 && x < 4.4 && z > -23.8 && z <= -17.6)); return [x, z]; };
   for (let k = 0; k < DROPS; k++) { const [x, z] = outside(), y = rnd() * 30; dropPos.set([x, y, z, x, y + .5, z], k * 6); dropV[k] = .8 + rnd() * .4; }
   const dropGeo = new THREE.BufferGeometry(); dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
   const rain = new THREE.LineSegments(dropGeo, new THREE.LineBasicMaterial({ color: 0xb9c6d4, transparent: true, opacity: .35 })); rain.frustumCulled = false; scene.add(rain);

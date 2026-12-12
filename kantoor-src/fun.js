@@ -1,6 +1,8 @@
 // Kleine, grappige details op de werkvloer. Gebruikt geen rnd(), zodat de rest van het kantoor er niet door verschuift.
 export function buildFun(k, M, ctx) {
-  const { R, std, box, cbox, cyl, cone, ico, tor, pic, grp, rod, ctexMat } = k, PI = Math.PI;
+  const { R, std, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, ctexMat } = k, PI = Math.PI;
+  const lay = (r, len, m, x, yc, z, ax, p, seg = 10) => { const o = cyl(r, r, len, m, x, yc - len / 2, z, seg, p); if (ax === 'x') o.rotation.z = PI / 2; else o.rotation.x = PI / 2; return o; }; // a cylinder on its side, centred on (x, yc, z)
+  const noSh = o => { o.castShadow = false; return o; };
   const label = (w, h, bg, fg, txt, font = '700 44px Jost, sans-serif', em = false) => ctexMat(w, h, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 2); }, em);
 
   { // Fenna's TikTok-hoek: ringlamp op statief met telefoon, en een bordje
@@ -94,9 +96,9 @@ export function buildFun(k, M, ctx) {
       rod([.28 * k, .98 * k, 0], [.66 * k, 1.22 * k, .06 * k], .018 * k, hout, g); rod([-.28 * k, .98 * k, 0], [-.64 * k, 1.12 * k, .1 * k], .018 * k, hout, g); rod([.56 * k, 1.16 * k, .05 * k], [.62 * k, 1.34 * k, 0], .012 * k, hout, g);
       if (hoed) { cyl(.24 * k, .24 * k, .025 * k, coal, 0, 1.53 * k, 0, 16, g); cyl(.15 * k, .16 * k, .22 * k, coal, 0, 1.55 * k, 0, 16, g); cyl(.163 * k, .163 * k, .04 * k, R('#c1121f', .6), 0, 1.57 * k, 0, 16, g); }
       else { cyl(.14 * k, .19 * k, .2 * k, R('#3a78e0', .5, .2), 0, 1.5 * k, 0, 14, g).rotation.z = .18; } };
-    pop(-17.6, 10.55, .5, 1, '#ff6b4a', true); pop(-16.4, 10.8, .2, .72, '#7b61ff', false); pop(21.6, 10.6, -.6, .85, '#1fb5a4', true);
+    pop(-17.4, 9.6, .5, 1, '#ff6b4a', true); pop(-16.2, 10.0, .2, .72, '#7b61ff', false); pop(21.6, 10.6, -.6, .85, '#1fb5a4', true);
 
-    const g = grp(-15.5, 8.35, -PI / 2, gY), rood = R('#b3121d', .4), goud = std('sleegoud', { color: '#d9b24a', roughness: .25, metalness: .9 }), wit = R('#f6f4ef', .9), bruin = R('#7a4f2c', .9);
+    const g = grp(-17.3, 2.2, .12, gY), rood = R('#b3121d', .4), goud = std('sleegoud', { color: '#d9b24a', roughness: .25, metalness: .9 }), wit = R('#f6f4ef', .9), bruin = R('#7a4f2c', .9);
     cyl(1.7, 1.9, .03, snow, 0, 0, 1.2, 28, g).castShadow = false;
     for (const s of [-1, 1]) { // glijders met krul
       rod([s * .48, .05, -1.05], [s * .48, .05, .95], .028, goud, g); const kr = tor(.22, .028, goud, s * .48, .27, .95, PI, g); kr.rotation.y = PI / 2; kr.rotation.z = -PI / 2;
@@ -125,7 +127,7 @@ export function buildFun(k, M, ctx) {
     dier(-.34, 1.75, false); dier(.34, 1.75, false); dier(0, 2.95, true);
     for (const s of [-1, 1]) { rod([s * .48, .34, .95], [s * .34, .82, 1.5], .01, R('#3a2a1e', .8), g); rod([s * .34, .82, 1.9], [0, .82, 2.7], .01, R('#3a2a1e', .8), g); }
   }
-  { // Terras: glazen windscherm, vuurschaal, heater, statafel met drankjes, buitenkleed, plantenbakken en lantaarns
+  { // Terras: glazen windscherm, vuurschaal, buitenkleed, plantenbak en lantaarns
     const alu = R('#2a2c30', .4, .7), glas = M.glass || std('terrasglas', { physical: true, color: '#cfe3ea', roughness: .05, metalness: 0, transparent: true, opacity: .28 }), warm = std('terraswarm', { color: '#1a0c00', emissive: '#ffb45a', emissiveIntensity: 2.2 });
     const g = grp(0, 0, 0, 0);
     // windscherm langs de buitenrand (west) en de achterkant (noord)
@@ -140,21 +142,13 @@ export function buildFun(k, M, ctx) {
       for (const [x, z, r] of [[0, 0, .5], [.12, .06, -.4], [-.1, .08, .3], [.03, -.12, .1]]) { const l = cyl(.035, .04, .3, R('#4a3323', .9), x, .36, z, 6, f); l.rotation.z = PI / 2 + r; l.rotation.y = r * 3; }
       for (const [x, z, h] of [[0, 0, .26], [.08, .04, .18], [-.07, .05, .2], [.02, -.08, .15]]) cone(.06, h, warm, x, .4, z, 6, f).castShadow = false;
       if (ctx.plight) ctx.plight(-17.05, .8, -4.75, 5, 1.6, true); }
-    // terrasheater
-    { const h = grp(-15.0, -6.5, 0, 0, g); cyl(.24, .26, .05, alu, 0, 0, 0, 16, h); cyl(.11, .12, .7, R('#b9bdc4', .3, .8), 0, .05, 0, 12, h); cyl(.03, .03, 1.25, R('#b9bdc4', .3, .8), 0, .75, 0, 8, h); cyl(.08, .08, .22, R('#33363b', .4, .6), 0, 2.0, 0, 12, h); cyl(.07, .07, .16, warm, 0, 2.03, 0, 10, h).castShadow = false; cone(.42, .12, R('#c9cdd2', .25, .9), 0, 2.22, 0, 20, h); }
-    // statafel met twee krukken en drankjes
-    { const t = grp(-15.5, -2.6, .3, 0, g), hout = R('#8a6a46', .6); cyl(.3, .3, .04, hout, 0, 1.04, 0, 20, t); cyl(.035, .035, 1.04, alu, 0, 0, 0, 8, t); cyl(.24, .26, .03, alu, 0, 0, 0, 16, t);
-      for (const s of [-1, 1]) { cyl(.16, .16, .04, hout, s * .62, .72, .1, 14, t); cyl(.025, .025, .72, alu, s * .62, 0, .1, 6, t); tor(.13, .012, alu, s * .62, .3, .1, PI * 2, t).rotation.x = PI / 2; }
-      cyl(.032, .034, .22, R('#2f5d3a', .2, .2), -.08, 1.08, -.05, 10, t); cyl(.013, .02, .08, R('#2f5d3a', .2, .2), -.08, 1.3, -.05, 8, t);
-      for (const [x, z, c] of [[.1, .06, '#f2c14e'], [.02, -.14, '#e76f51']]) { cyl(.03, .022, .11, glas, x, 1.08, z, 10, t).castShadow = false; cyl(.026, .02, .07, R(c, .3), x, 1.085, z, 10, t); }
-      cyl(.07, .05, .04, R('#f4f1ea', .6), -.14, 1.08, .12, 12, t); for (const [x, z] of [[-.16, .12], [-.12, .1], [-.14, .15]]) ico(.016, R('#c9a24a', .8), x, 1.12, z, t, 0); }
     // glazen en een kan op de salontafel
     for (const [x, z] of [[-16.75, -6.15], [-16.5, -6.45]]) { cyl(.028, .02, .09, glas, x, .43, z, 10, g).castShadow = false; cyl(.024, .018, .05, R('#f2c14e', .3), x, .432, z, 10, g); }
-    // plantenbakken met siergras langs het glas
-    for (const z of [-3.9]) { const b = grp(-18.45, z, 0, 0, g); cbox(.34, .42, 1.3, .02, R('#3a3d42', .8), 0, 0, 0, b); box(.3, .02, 1.26, R('#3a2a1e', 1), 0, .41, 0, b);
-      for (let q = 0; q < 9; q++) { const c = cone(.05 + (q % 3) * .012, .5 + (q % 4) * .09, R(q % 2 ? '#7f9a55' : '#9aa86a', .9), (q % 2 ? .06 : -.06), .43, -.55 + q * .137, 5, b); c.rotation.z = (q % 3 - 1) * .1; } }
+    // plantenbak met siergras langs het glas, tussen de heater en de palm
+    { const b = grp(-18.45, -2.85, 0, 0, g); cbox(.34, .42, 1.05, .02, R('#3a3d42', .8), 0, 0, 0, b); box(.3, .02, 1.01, R('#3a2a1e', 1), 0, .41, 0, b);
+      for (let q = 0; q < 8; q++) { const c = cone(.05 + (q % 3) * .012, .5 + (q % 4) * .09, R(q % 2 ? '#7f9a55' : '#9aa86a', .9), (q % 2 ? .06 : -.06), .43, -.42 + q * .12, 5, b); c.rotation.z = (q % 3 - 1) * .1; } }
     // lantaarns op het dek en wandlampen aan de gevel
-    for (const [x, z, k] of [[-18.4, -7.9, 1], [-15.6, -7.95, .8], [-14.6, -3.2, .9], [-18.35, -1.75, .8]]) { const l = grp(x, z, .4, 0, g); cbox(.16 * k, .26 * k, .16 * k, .01, alu, 0, 0, 0, l); box(.12 * k, .18 * k, .12 * k, warm, 0, .04 * k, 0, l).castShadow = false; tor(.06 * k, .008, alu, 0, .28 * k, 0, PI, l); }
+    for (const [x, z, k] of [[-18.4, -7.9, 1], [-15.6, -7.95, .8], [-14.55, -3.85, .9], [-17.15, -1.55, .8]]) { const l = grp(x, z, .4, 0, g); cbox(.16 * k, .26 * k, .16 * k, .01, alu, 0, 0, 0, l); box(.12 * k, .18 * k, .12 * k, warm, 0, .04 * k, 0, l).castShadow = false; tor(.06 * k, .008, alu, 0, .28 * k, 0, PI, l); }
     for (const z of [-7.2, -2.4]) { cbox(.06, .2, .12, .02, alu, -14.24, .72, z, g); box(.02, .14, .08, warm, -14.28, .75, z, g).castShadow = false; }
     // plaid over de bank en een dienblad
     { const pl = cbox(.5, .03, .7, .012, R('#b3121d', .95), -18.05, .47, -5.75, g); pl.rotation.z = .08; }
@@ -179,17 +173,46 @@ export function buildFun(k, M, ctx) {
     box(.9, .012, .05, R('#ffd166', .6), 0, 0, 1.9, d);
   }
 
-  { // Kantine: keukeneiland met stenen blad dat aan de zijkanten doorloopt, kookplaat, spoelbak en krukken
-    const g = grp(9.7, -7.45, 0), steen = ctexMat(512, 256, (c, W, H) => { c.fillStyle = '#f1efea'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(120,112,100,.35)'; for (let i = 0; i < 9; i++) { c.lineWidth = 1 + (i % 3); c.beginPath(); let x = (i * 71) % W, y = 0; c.moveTo(x, y); for (let q = 0; q < 6; q++) { x += 30 + ((i * 13 + q * 29) % 50) - 10; y += H / 6; c.lineTo(x, y); } c.stroke(); } }, 0, .25), eik = R('#b08a5e', .6), mat = R('#17181b', .4, .3);
-    cbox(2.7, .86, .78, .01, R('#1d1f22', .6), 0, .04, 0, g); for (let i = 0; i < 44; i++) box(.035, .82, .02, eik, -1.32 + i * .0614, .06, .4, g);
-    const blad = box(2.96, .05, .98, steen, 0, .9, 0, g); for (const s of [-1, 1]) box(.05, .9, .98, steen, s * 1.455, 0, 0, g);
-    box(.62, .006, .42, R('#0b0c0e', .08, .3), -.75, .951, -.02, g); for (const [x, z] of [[-.9, -.1], [-.6, -.1], [-.9, .1], [-.6, .1]]) tor(.07, .004, std('hob', { color: '#200', emissive: '#ff5a36', emissiveIntensity: 1.4 }), x, .957, z, PI * 2, g).rotation.x = PI / 2;
-    box(.5, .012, .36, mat, .7, .945, -.02, g); box(.44, .004, .3, R('#2a2c30', .3, .7), .7, .93, -.02, g); rod([.7, .95, -.28], [.7, 1.26, -.28], .014, mat, g); rod([.7, 1.26, -.28], [.7, 1.24, -.08], .013, mat, g);
-    cbox(.36, .025, .24, .008, R('#8a6a46', .7), .05, .95, .12, g); cbox(.2, .07, .09, .03, R('#d9a05b', .8), .02, .975, .12, g);
-    cyl(.1, .07, .06, R('#f4f1ea', .5), -.2, .95, -.2, 14, g); for (const [x, z] of [[-.23, -.2], [-.17, -.18], [-.2, -.24], [-.2, -.2]]) ico(.036, R('#f2c21b', .5), x, 1.02, z, g, 1);
-    for (const x of [1.1, 1.26]) { cyl(.05, .04, .09, R('#b9683a', .8), x, .95, -.25, 10, g); for (let q = 0; q < 5; q++) cone(.02, .14, R('#4f8a3c', .8), x + Math.sin(q * 1.3) * .03, 1.03, -.25 + Math.cos(q * 1.3) * .03, 4, g); }
-    for (const z of [-.22, .22]) { const st = grp(1.95, z, -PI / 2, 0, g); cyl(.17, .17, .05, R('#3b2a20', .7), 0, .7, 0, 16, st); cbox(.34, .16, .03, .01, R('#3b2a20', .7), 0, .76, .15, st); for (const [a, b] of [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]]) rod([a * .8, .7, b * .8], [a * 1.3, 0, b * 1.3], .012, mat, st); tor(.15, .008, mat, 0, .28, 0, PI * 2, st).rotation.x = PI / 2; }
-    for (const x of [-.8, 0, .8]) { rod([x, 2.6, 0], [x, 1.86, 0], .004, mat, g); cyl(.05, .13, .2, R('#c9a24a', .25, .9), x, 1.66, 0, 14, g); cyl(.04, .04, .02, std('eilandlamp', { color: '#221', emissive: '#ffd9a0', emissiveIntensity: 2 }), x, 1.655, 0, 10, g).castShadow = false; }
+  { // Kantine anno 2026: keukenwand in donker eiken met een marmeren nis, eiland met afgerond marmeren blad, wijnwand achter glas
+    const oak = R('#34271e', .6), oakD = R('#231a14', .65), brons = R('#7a5a3a', .3, .5), zw = R('#0b0c0e', .12, .45), staal = R('#8d9299', .3, .5), mar = ctx.marble, marF = R('#ece7df', .28), wit = R('#f4f1ea', .5), bord = R('#6e2a25', .5), messing = R('#c9a24a', .25, .9),
+      warm = std('kwarm', { color: '#1a0c00', emissive: '#ffcf8a', emissiveIntensity: 1.15 }), glas = M.glassT || M.glass;
+    // keukenwand: zelfde assen als het keukenblok (x langs de muur, fronten naar +z)
+    const K = grp(9.7, -8.62, 0);
+    for (const s of [-1, 1]) { box(1.2, 2.3, .68, oak, s * 2.6, 0, .02, K); box(.006, 2.2, .004, oakD, s * 2.6, .08, .361, K); box(1.2, .08, .004, zw, s * 2.6, 0, .362, K); }
+    box(.54, .13, .012, zw, -2.92, .84, .362, K); box(.54, .46, .012, zw, -2.92, 1.0, .362, K); box(.54, .36, .012, zw, -2.92, 1.52, .362, K);                       // warmhoudlade, oven, combi-oven
+    for (const y of [1.47, 1.89]) { box(.54, .04, .014, staal, -2.92, y, .362, K); noSh(box(.1, .016, .004, std('kdisp', { color: '#000', emissive: '#8fd0ff', emissiveIntensity: 1.2 }), -2.92, y + .012, .371, K)); }
+    for (const y of [1.41, 1.83]) lay(.009, .46, staal, -2.92, y, .385, 'x', K, 8);
+    rod([-2.54, .92, .385], [-2.54, 1.56, .385], .009, brons, K, 8); for (const x of [2.55, 2.65]) rod([x, .92, .385], [x, 1.66, .385], .009, brons, K, 8); box(1.2, .006, .004, oakD, 2.6, .78, .361, K);
+    box(4.0, .14, .68, oak, 0, 2.16, .02, K); for (const x of [-1.3, 0, 1.3]) noSh(cyl(.045, .045, .006, warm, x, 2.153, .12, 12, K));                                  // bovenbak met spots
+    box(4.0, 1.24, .03, mar, 0, .92, -.29, K); for (let i = 0; i < 67; i++) cyl(.026, .026, .44, marF, -1.98 + i * .06, .965, -.262, 6, K);                              // marmeren achterwand, onderste helft geribbeld
+    for (const y of [1.44, 1.82]) { cbox(4.0, .035, .19, .012, mar, 0, y, -.185, K); noSh(box(3.9, .006, .01, warm, 0, y - .007, -.1, K)); }                             // twee planken met licht eronder
+    lathe('kvaasA', [[.03, 0], [.06, .05], [.07, .12], [.05, .19], [.02, .23], [.03, .27], [.001, .27]], bord, 1.25, 1.855, -.18, 12, K); lathe('kvaasB', [[.02, 0], [.045, .03], [.05, .07], [.03, .1], [.015, .12], [.02, .14], [.001, .14]], bord, 1.05, 1.855, -.17, 12, K);
+    for (let q = 0; q < 3; q++) box(.03 + q * .008, .24 - q * .02, .17, R(['#e9e4d8', '#3a4a5a', '#b9683a'][q], .8), -1.6 + q * .045, 1.855, -.18, K);
+    cyl(.06, .045, .09, wit, -1.2, 1.855, -.18, 10, K); for (let q = 0; q < 6; q++) ico(.035, R(q % 2 ? '#3f8a4c' : '#2f6b3a', .8), -1.2 + Math.sin(q * 1.1) * .05, 1.97 + (q % 3) * .02, -.18 + Math.cos(q * 1.1) * .04, K, 0);
+    for (let q = 0; q < 4; q++) { const x = -.25 + q * .13; noSh(cyl(.04, .035, .1, glas, x, 1.475, -.17, 10, K)); cyl(.036, .036, .03, messing, x, 1.475, -.17, 10, K); }
+    for (let q = 0; q < 5; q++) cyl(.1, .1, .012, wit, .75, 1.475 + q * .013, -.18, 14, K); cyl(.035, .035, .2, R('#2f4a2a', .15), 1.5, 1.475, -.18, 8, K); cyl(.012, .016, .07, R('#2f4a2a', .15), 1.5, 1.675, -.18, 6, K); cyl(.03, .03, .16, R('#c9a24a', .2), 1.62, 1.475, -.17, 8, K);
+    // eiland: recht voor de nis met een meter loopruimte, het blad steekt aan de oostkant over voor twee krukken
+    const I = grp(9.7, -6.85, 0), tx = .28, tl = 3.3, td = 1.0, tr = .14, ty = .89, th = .05;
+    box(2.5, .07, .66, zw, 0, 0, 0, I); cbox(2.65, .82, .8, .05, oak, 0, .07, 0, I); for (const x of [-.88, -.44, 0, .44, .88]) for (const s of [-1, 1]) box(.006, .76, .004, oakD, x, .1, s * .401, I);
+    box(tl - 2 * tr, th, td, mar, tx, ty, 0, I); for (const s of [-1, 1]) { box(tr, th, td - 2 * tr, mar, tx + s * (tl / 2 - tr / 2), ty, 0, I); for (const q of [-1, 1]) cyl(tr, tr, th, mar, tx + s * (tl / 2 - tr), ty, q * (td / 2 - tr), 18, I); }
+    box(.62, .006, .42, zw, -.5, .94, 0, I); for (const [x, z, r] of [[-.66, -.08, .085], [-.34, -.08, .07], [-.5, .1, .1]]) tor(r, .003, R('#3a3d42', .4), x, .9475, z, PI * 2, I).rotation.x = PI / 2;   // inductieplaat
+    noSh(box(.16, .002, .012, std('khob', { color: '#000', emissive: '#ff5a36', emissiveIntensity: 1 }), -.5, .9465, .18, I));
+    cbox(.44, .012, .3, .004, bord, .5, .94, .06, I); for (const s of [-1, 1]) { const pg = box(.2, .014, .28, wit, .5 + s * .105, .955, .06, I); pg.rotation.z = -s * .1; }     // opengeslagen kookboek
+    cyl(.05, .06, .012, messing, 1.0, .94, -.2, 14, I); rod([1.0, .95, -.2], [1.0, 1.24, -.2], .004, messing, I, 6); noSh(cyl(.008, .008, .05, warm, 1.0, 1.24, -.2, 6, I)); tor(.016, .003, messing, 1.06, .96, -.2, PI * 2, I);   // messing tafellampje
+    lathe('kkom', [[.04, 0], [.1, .02], [.13, .06], [.12, .06], [.09, .028], [.001, .022]], wit, 1.45, .94, .12, 14, I); for (const [dx, dz, dy] of [[-.04, 0, 0], [.04, .03, 0], [0, -.05, 0], [.01, 0, .05]]) ico(.04, R('#f2c21b', .5), 1.45 + dx, 1.0 + dy, .12 + dz, I, 1);
+    cbox(.34, .022, .22, .008, R('#8a6a46', .7), -1.14, .94, .14, I); cbox(.2, .075, .09, .03, R('#d9a05b', .8), -1.16, .962, .14, I); lay(.012, .16, staal, -1.02, .972, .2, 'z', I, 6);
+    for (const z of [-.25, .25]) { const s2 = grp(2.02, z, 0, 0, I); cbox(.34, .03, .34, .012, R('#d9c7a6', .6), 0, .66, 0, s2); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) rod([a * .13, .66, b * .13], [a * .17, 0, b * .17], .012, wit, s2, 6); for (const b of [-1, 1]) rod([-.155, .25, b * .155], [.155, .25, b * .155], .008, wit, s2, 6); }
+    lay(.035, 2.5, wit, .15, 1.74, 0, 'x', I, 14); noSh(lay(.022, 2.44, std('klijn', { color: '#111', emissive: '#fff0d6', emissiveIntensity: 1.1 }), .15, 1.7, 0, 'x', I, 10));                                                  // lijnlamp boven het eiland
+    for (const s of [-1, 1]) { lay(.037, .05, messing, .15 + s * 1.265, 1.74, 0, 'x', I, 14); noSh(rod([.15 + s * .9, 1.775, 0], [.15 + s * .9, 2.79, 0], .003, zw, I, 4)); }
+    // wijnwand tegen de oostmuur: zwart stalen frame, glazen deuren, flessen liggend op rails, warm licht van achteren
+    const Wn = grp(13.68, -6.8, -PI / 2), fr = R('#141518', .4, .5), flesK = ['#1f2d1a', '#3a1a12', '#22301c', '#5a4a1e'].map(c => R(c, .15)), capK = ['#c9a24a', '#7a1f2b', '#1c1d20'].map(c => R(c, .3, .5));
+    box(2.66, 2.34, .03, oakD, 0, 0, -.215, Wn); noSh(box(2.6, 2.2, .012, std('winebk', { color: '#3a2412', emissive: '#ffb061', emissiveIntensity: .36 }), 0, .08, -.194, Wn));
+    box(2.66, .08, .44, fr, 0, 0, 0, Wn); box(2.66, .06, .44, fr, 0, 2.28, 0, Wn); for (const x of [-1.3, -.433, .433, 1.3]) box(.045, 2.2, .44, fr, x, .08, 0, Wn);
+    for (let b = 0; b < 3; b++) { const cx = -.867 + b * .867; noSh(box(.82, 2.2, .01, glas, cx, .08, .205, Wn));
+      for (let r = 0; r < 11; r++) { const y = .19 + r * .187; for (const z of [-.1, .06]) rod([cx - .41, y, z], [cx + .41, y, z], .006, fr, Wn, 4);
+        for (let q = 0; q < 2; q++) { const bx = cx - .2 + q * .4, n = (b * 7 + r * 3 + q) % 4, dir = (r + q) % 2 ? 1 : -1, yy = y + .045;
+          lay(.038, .2, flesK[n], bx - dir * .03, yy, -.02, 'x', Wn, 10); lay(.016, .09, flesK[n], bx + dir * .115, yy, -.02, 'x', Wn, 8); lay(.018, .035, capK[(b + r + q) % 3], bx + dir * .165, yy, -.02, 'x', Wn, 8); } } }
+    for (const x of [-1.27, 1.27]) noSh(box(.01, 2.1, .012, warm, x, .12, .17, Wn));
   }
 
   { // Toiletten: verlichting onder het meubel, zeep, handdoeken, geurstokjes, bankje, grote plant en een loper
@@ -202,39 +225,5 @@ export function buildFun(k, M, ctx) {
     const pl = grp(-7.75, -16.35, 0, 0, g); cyl(.24, .18, .46, R('#2b2f33', .7), 0, 0, 0, 14, pl); for (let q = 0; q < 9; q++) { const a = q * .7, c = cone(.07, .7 + (q % 3) * .16, R(q % 2 ? '#2f6b3a' : '#3f8a4c', .8), Math.sin(a) * .09, .44, Math.cos(a) * .09, 5, pl); c.rotation.z = Math.sin(a) * .28; c.rotation.x = Math.cos(a) * .28; }
     pic(4.1, .8, ctexMat(256, 64, (c, W, H) => { c.fillStyle = '#2a2d31'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.strokeRect(5, 5, W - 10, H - 10); }, 0, .95), -11.5, .004, -14.55, 0, g).rotation.x = -PI / 2;
     cyl(.13, .11, .3, R('#b9bdc4', .3, .8), -9.0, 0, -11.6, 12, g);
-  }
-
-  { // Gym met smoothiebar: glazen paviljoen op het gazon naast het gebouw
-    const g = grp(-16.75, 3.5, 0, -.3), st = R('#16171a', .5, .6), glas = M.glass, rub = R('#2a2c30', .95), geel = '#ff6b4a', chr = R('#c9cdd2', .25, .9), W2 = 2.05, D2 = 3.1, H = 2.4;
-    box(4.3, .3, 6.4, R('#3a3d42', .9), 0, 0, 0, g); pic(4.1, 6.2, ctexMat(256, 384, (c, W, Hh) => { c.fillStyle = '#26282c'; c.fillRect(0, 0, W, Hh); c.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 900; i++) c.fillRect((i * 97) % W, (i * 57) % Hh, 2, 2); c.strokeStyle = 'rgba(255,107,74,.8)'; c.lineWidth = 3; c.strokeRect(120, 150, 110, 150); }, 0, .95), 0, .304, 0, 0, g).rotation.x = -PI / 2;
-    const y0 = .3;
-    for (const [x, z] of [[-W2, -D2], [W2, -D2], [-W2, D2], [W2, D2], [-W2, 0], [W2, 0], [0, -D2], [0, D2]]) box(.08, H, .08, st, x, y0, z, g);
-    for (const s of [-1, 1]) { box(.08, .08, D2 * 2 + .08, st, s * W2, y0 + H, 0, g); box(W2 * 2 + .08, .08, .08, st, 0, y0 + H, s * D2, g); } for (const z of [-1.55, 0, 1.55]) box(W2 * 2, .05, .05, st, 0, y0 + H + .015, z, g);
-    for (const z of [-D2 / 2, D2 / 2]) box(.02, H - .1, D2 - .1, glas, -W2, y0 + .05, z, g).castShadow = false;
-    box(W2 - .1, H - .1, .02, glas, -W2 / 2, y0 + .05, -D2, g).castShadow = false; box(W2 - .1, H - .1, .02, glas, W2 / 2, y0 + .05, -D2, g).castShadow = false; box(W2 - .1, H - .1, .02, glas, -W2 / 2, y0 + .05, D2, g).castShadow = false;
-    box(.03, 1.5, D2 * 2 - .2, M.mirror, W2 - .02, y0 + .2, 0, g); box(.05, 1.6, D2 * 2 - .1, st, W2 + .01, y0 + .15, 0, g);
-    pic(1.5, .42, ctexMat(512, 144, (c, W, Hh) => { c.fillStyle = '#16171a'; c.fillRect(0, 0, W, Hh); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '700 84px Jost, sans-serif'; c.fillText('W&V GYM', W / 2, Hh / 2 + 4); }, .6), -W2 / 2, y0 + 1.9, -D2 + .03, 0, g);
-    // loopbanden met uitzicht naar buiten
-    for (const z of [-2.3, -1.25]) { const t = grp(-1.2, z, PI / 2, y0, g); cbox(.72, .14, 1.7, .03, st, 0, 0, 0, t); box(.5, .012, 1.3, R('#0c0d0f', .9), 0, .14, -.1, t); for (const s of [-1, 1]) { rod([s * .33, .14, .6], [s * .33, 1.15, .78], .022, chr, t); rod([s * .33, .95, .74], [s * .33, .95, .2], .02, st, t); } cbox(.7, .3, .06, .02, st, 0, 1.1, .78, t).rotation.x = -.35; pic(.42, .18, label(128, 64, '#04121a', '#35c8ff', '8.5 km/u', '600 22px Jost, sans-serif', .9), 0, 1.25, .75, PI, t).rotation.x = .35; }
-    { const b = grp(-1.25, -.1, PI / 2, y0, g); cbox(.5, .06, 1.0, .02, st, 0, 0, 0, b); const fw = cyl(.24, .24, .05, R(geel, .4, .3), 0, .32, .28, 20, b); fw.rotation.z = PI / 2; rod([0, .05, .28], [0, .9, -.1], .03, st, b); rod([0, .5, .05], [0, 1.05, .42], .025, st, b); rod([-.2, 1.05, .42], [.2, 1.05, .42], .016, st, b); cbox(.2, .05, .26, .02, R('#111', .6), 0, .9, -.16, b); }
-    // halterrek langs de spiegel
-    { const r = grp(1.72, -1.9, -PI / 2, y0, g); for (const s of [-1, 1]) box(.04, .8, .4, st, s * .78, 0, 0, r); for (const [y, n] of [[.28, 4], [.62, 5]]) { box(1.56, .03, .36, st, 0, y, 0, r); for (let q = 0; q < n; q++) { const x = -.6 + q * (1.2 / (n - 1)), k = .05 + q * .008, c = ['#ff6b4a', '#7b61ff', '#1fb5a4', '#ffbe0b', '#111'][q % 5]; for (const zz of [-.07, .07]) { const d = cyl(k, k, .05, R(c, .5), x, y + .03 + k, zz, 10, r); d.rotation.x = PI / 2; } rod([x, y + .03 + k, -.1], [x, y + .03 + k, .1], .014, chr, r); } } }
-    for (let q = 0; q < 4; q++) { const k = .09 + q * .014, x = 1.7, z = -.55 + q * .3; ico(k, R('#1c1d20', .5), x, y0 + k, z, g, 1); tor(k * .6, .018, R('#1c1d20', .5), x, y0 + k * 1.9, z, PI, g); }
-    // bankje met stang
-    { const b = grp(.55, -.2, 0, y0, g); cbox(.3, .08, 1.2, .02, R('#111', .7), 0, .42, 0, b); for (const z of [-.45, .45]) box(.26, .42, .05, st, 0, 0, z, b); for (const s of [-1, 1]) { box(.05, 1.15, .05, st, s * .52, 0, -.5, b); cbox(.06, .03, .1, .01, st, s * .52, .95, -.44, b); for (const o of [.62, .67, .72]) { const p = cyl(.2 - (o - .62) * .9, .2 - (o - .62) * .9, .035, R(o < .65 ? geel : '#1c1d20', .5), s * o, .98, -.44, 16, b); p.rotation.z = PI / 2; } } rod([-.85, .98, -.44], [.85, .98, -.44], .014, chr, b); }
-    // bokszak, yogamatten en bal
-    rod([.2, y0 + H, -1.9], [.2, y0 + 1.85, -1.9], .006, chr, g); cyl(.17, .15, .95, R('#8f1622', .6), .2, y0 + .9, -1.9, 14, g);
-    cbox(1.5, .012, .58, .004, R('#7b61ff', .9), .45, y0, -2.7, g); { const rl = cyl(.07, .07, .58, R('#ff6b4a', .9), 1.05, y0 + .07, -2.25, 12, g); rl.rotation.x = PI / 2; } ico(.3, R('#1fb5a4', .5), 1.5, y0 + .3, -2.75, g, 2);
-    // smoothiebar
-    { const b = grp(-.35, 2.15, 0, y0, g), eik = R('#c9a878', .6); cbox(2.7, 1.0, .5, .012, eik, 0, 0, 0, b); for (let i = 0; i < 40; i++) box(.03, .9, .018, R('#a8875a', .6), -1.3 + i * .0667, .05, -.26, b); cbox(2.86, .05, .64, .012, R('#f4f1ea', .3), 0, 1.0, -.03, b);
-      for (const [x, c] of [[-1.0, '#7cb342'], [-.72, '#e0457b']]) { cyl(.07, .08, .12, R('#17181b', .4), x, 1.05, .05, 12, b); cyl(.06, .05, .26, glas, x, 1.17, .05, 12, b).castShadow = false; cyl(.052, .045, .17, R(c, .4), x, 1.175, .05, 12, b); cyl(.062, .062, .025, R('#17181b', .4), x, 1.43, .05, 12, b); }
-      for (const [x, c] of [[-.3, '#7cb342'], [-.12, '#f4a259'], [.06, '#e0457b']]) { cyl(.036, .028, .14, glas, x, 1.05, -.12, 10, b).castShadow = false; cyl(.031, .025, .11, R(c, .4), x, 1.055, -.12, 10, b); rod([x, 1.1, -.12], [x + .03, 1.27, -.1], .004, R('#fff', .5), b); }
-      cyl(.16, .1, .08, R('#8a6a46', .7), .55, 1.05, 0, 14, b); [['#f08a1c', -.06, 0], ['#f08a1c', .05, .04], ['#e63946', 0, -.06], ['#7cb342', .07, -.05], ['#f2c21b', -.03, .07]].forEach(([c, dx, dz]) => ico(.05, R(c, .5), .55 + dx, 1.15, dz, b, 1));
-      for (let q = 0; q < 3; q++) { const bn = cyl(.016, .012, .2, R('#f2d21b', .6), 1.0 + q * .04, 1.07, .02, 6, b); bn.rotation.z = PI / 2 + .2; bn.rotation.y = q * .25; }
-      pic(.5, .7, ctexMat(250, 350, (c, W, Hh) => { c.fillStyle = '#17241d'; c.fillRect(0, 0, W, Hh); c.fillStyle = '#b6e36b'; c.textAlign = 'center'; c.font = '700 34px Jost, sans-serif'; c.fillText('SMOOTHIES', W / 2, 52); c.fillStyle = '#f1f1e8'; c.font = '400 24px Jost, sans-serif'; ['Green boost', 'Berry blast', 'Mango zen', 'Proteïne shake', 'Gemberhot'].forEach((t, k) => c.fillText(t, W / 2, 112 + k * 48)); }, .25), 1.15, 1.42, .135, 0, b); box(.54, .74, .02, st, 1.15, 1.05, .12, b);
-      for (const x of [-.9, -.1, .7]) { const s2 = grp(x, -.62, 0, 0, b); cyl(.16, .16, .05, R('#c9a878', .6), 0, .72, 0, 14, s2); for (const [a, c2] of [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]]) rod([a, .72, c2], [a * 1.4, 0, c2 * 1.4], .012, st, s2); }
-      pic(1.2, .3, ctexMat(480, 120, (c, W, Hh) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, Hh); c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#7CFF6B'; c.shadowBlur = 18; c.fillStyle = '#c9ffb0'; c.font = '600 70px Jost, sans-serif'; c.fillText('fresh & fit', W / 2, Hh / 2); }, 1.4), -.2, 1.95, .2, 0, b); for (const s of [-1, 1]) rod([-.2 + s * .55, 2.4, .2], [-.2 + s * .55, 2.1, .2], .004, st, b); }
-    // handdoeken en water
-    { const t = grp(1.78, 1.2, -PI / 2, y0, g); for (const y of [.3, .65, 1.0]) box(.7, .03, .32, R('#c9a878', .6), 0, y, 0, t); for (const s of [-1, 1]) box(.03, 1.05, .32, R('#c9a878', .6), s * .35, 0, 0, t); for (let q = 0; q < 8; q++) cyl(.06, .06, .28, R(q % 3 ? '#f4f1ea' : '#ff6b4a', .9), -.24 + (q % 4) * .16, (q < 4 ? .33 : .68) + .06, 0, 10, t).rotation.x = PI / 2; for (let q = 0; q < 4; q++) { cyl(.035, .035, .2, R('#35a7e0', .2), -.24 + q * .16, 1.03, 0, 8, t); } }
   }
 }

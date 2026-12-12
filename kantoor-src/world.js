@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { rnd, pick } from './textures.js';
 import { buildFun } from './fun.js';
+import { buildGym } from './gym.js';
 
 export function buildWorld(k, M, P1, P2, ctx) {
   const { R, paint, std, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, ctexAlpha, inBucket, dynamic, bake } = k;
@@ -11,14 +12,14 @@ export function buildWorld(k, M, P1, P2, ctx) {
 
   /* ---------- floors ---------- */
   flat(12.7, 9, M.carpet, -7.65, 4.5); flat(6.5, 9, M.oak, 1.95, 4.5); flat(8.8, 9, M.walnut, 9.6, 4.5);
-  flat(12.7, 9, M.oak, -7.65, -4.5); flat(4.9, 9, M.carpetM, 1.15, -4.5); flat(1.6, 9, M.concreteP, 4.4, -4.5); flat(8.8, 9, M.terrazzo, 9.6, -4.5);
+  flat(12.7, 9, M.oak, -7.65, -4.5); flat(4.9, 9, M.carpetM, 1.15, -4.5); flat(1.6, 9, M.concreteP, 4.4, -4.5); flat(8.8, 9, M.oak, 9.6, -4.5);
   flat(28, 2.1, M.concreteP, 0, -10.05); flat(7, 5.9, M.tileD, -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.walnut, 11, -14.05);
 
   /* ---------- walls ---------- */
   function piece(hz, cx, cz, len, y0, y1, m, t, cutH) { const put = (a, b, bucket) => { if (b - a < .001) return; inBucket(bucket, () => { const o = box(hz ? len : t, b - a, hz ? t : len, m, cx, a, cz); if (m === M.glass || m === M.glassP || m === M.frost) o.castShadow = false; }); };
     if (cutH == null || y1 <= cutH) put(y0, y1, 'base'); else if (y0 >= cutH) put(y0, y1, 'upper'); else { put(y0, cutH, 'base'); put(cutH, y1, 'upper'); } }
   function wall(x1, z1, x2, z2, kind, m, o = {}) {
-    const hz = z1 === z2, len = hz ? Math.abs(x2 - x1) : Math.abs(z2 - z1), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, back = hz && z1 === -17, cutH = back ? null : o.tall ? TALL : CUT; WALLS.push([x1, z1, x2, z2]);
+    const hz = z1 === z2, len = hz ? Math.abs(x2 - x1) : Math.abs(z2 - z1), cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, back = hz && z1 === -17 && !o.cut, cutH = back ? null : o.tall ? TALL : CUT; WALLS.push([x1, z1, x2, z2]);
     const P = (y0, y1, mm, t, l = len, off = 0) => piece(hz, cx + (hz ? off : 0), cz + (hz ? 0 : off), l, y0, y1, mm, t, cutH);
     if (kind === 'ext') { P(0, .5, M.plasterT, .34, len + .34); P(.5, .56, M.cream, .4, len + .34); P(.56, 2.45, M.glass, .03); P(2.45, 2.56, M.woodD, .2); P(2.56, WH + .25, M.plasterT, .34, len + .34);
       const n = Math.max(1, Math.round(len / 1.8)); for (let i = 0; i <= n; i++) P(.56, 2.45, M.alu, .14, .07, -len / 2 + len * i / n); if (len > 3) P(1.35, 1.39, M.alu, .1);
@@ -32,7 +33,11 @@ export function buildWorld(k, M, P1, P2, ctx) {
   function doorway(x1, z1, x2, z2, m = M.woodD) { // jambs and a lintel around an opening
     const hz = z1 === z2; for (const [px, pz] of [[x1, z1], [x2, z2]]) { box(hz ? .08 : .22, CUT, hz ? .22 : .08, m, px, 0, pz); inBucket('upper', () => box(hz ? .08 : .22, 2.15 - CUT, hz ? .22 : .08, m, px, CUT, pz)); inBucket('cap', () => box(hz ? .09 : .23, .03, hz ? .23 : .09, M.cap, px, CUT, pz)); }
     inBucket('upper', () => { box(hz ? Math.abs(x2 - x1) : .2, WH - 2.15, hz ? .2 : Math.abs(z2 - z1), M.plaster, (x1 + x2) / 2, 2.15, (z1 + z2) / 2); box(hz ? Math.abs(x2 - x1) : .22, .08, hz ? .22 : Math.abs(z2 - z1), m, (x1 + x2) / 2, 2.1, (z1 + z2) / 2); }); }
-  wall(-14, 9, EX - 1.3, 9, 'ext'); wall(EX + 1.3, 9, 14, 9, 'ext'); wall(-14, -17, -14, -5.5, 'ext'); wall(-14, -4.1, -14, 9, 'ext'); wall(14, -17, 14, 9, 'ext'); wall(-14, -17, 14, -17, 'ext');
+  wall(-14, 9, EX - 1.3, 9, 'ext'); wall(EX + 1.3, 9, 14, 9, 'ext'); wall(-14, -17, -14, -5.5, 'ext'); wall(-14, -4.1, -14, 9, 'ext'); wall(14, -17, 14, 9, 'ext'); wall(-14, -17, -8, -17, 'ext'); wall(4, -17, 14, -17, 'ext');
+  // the gym extension behind the game room: where the back wall was there is now a glass partition with a door, and the gym has its own outer walls with a door to the jetty
+  wall(-8, -17, -7, -17, 'plain', M.plaster, { cut: 1 }); wall(-7, -17, -1.15, -17, 'glass', null, { cut: 1 }); wall(-.05, -17, 3, -17, 'glass', null, { cut: 1 }); wall(3, -17, 4, -17, 'plain', M.plaster, { cut: 1 }); doorway(-1.15, -17, -.05, -17, M.alu);
+  wall(-8, -23.4, -8, -17.2, 'ext'); wall(4, -23.4, 4, -17.2, 'ext'); wall(-8, -23.4, -3.4, -23.4, 'ext'); wall(-2.3, -23.4, 4, -23.4, 'ext'); doorway(-3.4, -23.4, -2.3, -23.4, M.alu);
+  box(12.34, .3, 6.3, M.concrete, -2, -.3, -20.43); box(1.5, .06, .9, M.concrete, -2.85, -.3, -24.0).castShadow = false;
   wall(-14, 0, -8.3, 0, 'plain', M.plasterK, { tall: 1 }); wall(-6.9, 0, -1.3, 0, 'glass'); doorway(-8.3, 0, -6.9, 0, M.alu);
   wall(-1.3, 0, 3.6, 0, 'plain', M.plasterS, { tall: 1 }); wall(5.2, 0, 14, 0, 'plain', M.plasterG, { tall: 1 }); doorway(3.6, 0, 5.2, 0);
   wall(-1.3, 0, -1.3, 7.0, 'int', M.plasterW); wall(-1.3, 8.4, -1.3, 9, 'int', M.plasterW); doorway(-1.3, 7.0, -1.3, 8.4);
@@ -156,29 +161,33 @@ export function buildWorld(k, M, P1, P2, ctx) {
   P1.planterBox(5.2, -6.1, PI / 2, 1.9, { kind: 'broad' }); P1.planterBox(5.2, -3.3, PI / 2, 1.9, { kind: 'snake' });
 
   /* ---------- canteen: two long tables so the whole team can have lunch together ---------- */
-  const kr = P2.kitchenRun(6.5, 12.9, -8.62); P2.coffeeMachine(kr, -2.4, .92, .02); for (let i = 0; i < 5; i++) cyl(.045, .04, .1, M.ceramic, -1.85 + i * .11, .92, .12, 8, kr); P2.fruitBowl(kr, -.95, .92, .05); P2.sink(kr, .25, .92, .03); P2.dishRack(kr, .95, .92, .02); P2.microwave(kr, 1.75, .92, -.02); P2.kettle(kr, 2.35, .92, .05); P2.toaster(kr, 2.75, .92, .08);
+  const marble = ctx.marble = ctexMat(768, 512, (c, W, H) => { // white marble with violet-grey and ochre veins, drawn without random numbers
+    c.fillStyle = '#e7e2d9'; c.fillRect(0, 0, W, H); for (let i = 0; i < 16; i++) { const x = (i * 211) % W, y = (i * 137) % H, r = 60 + (i * 53) % 90, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(120,104,116,.13)'); g.addColorStop(1, 'rgba(120,104,116,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    const vein = (col, n, lw, k) => { c.strokeStyle = col; c.lineJoin = 'round'; for (let i = 0; i < n; i++) { c.lineWidth = lw * (1 + (i % 3) * .7); c.beginPath(); let x = (i * 131 + k) % W, y = -10; c.moveTo(x, y); for (let q = 0; q < 9; q++) { x += 26 + ((i * 17 + q * 41 + k) % 70) - 22; y += H / 8 + ((i * 7 + q * 13) % 20) - 10; c.lineTo(x, y); if ((i + q) % 4 === 0) { c.lineTo(x + 34, y + 12); c.moveTo(x, y); } } c.stroke(); } };
+    vein('rgba(72,56,78,.8)', 7, 2.2, 0); vein('rgba(112,90,106,.5)', 11, 1.1, 60); vein('rgba(170,120,70,.55)', 5, 1.7, 200); }, 0, .34);
+  const kr = P2.kitchenRun(6.5, 12.9, -8.62, { door: M.woodK, top: marble, noUpper: 1 }); P2.coffeeMachine(kr, -1.55, .92, .02); for (let i = 0; i < 5; i++) cyl(.045, .04, .1, M.ceramic, -1.15 + i * .11, .92, .12, 8, kr); P2.fruitBowl(kr, 1.5, .92, .05); P2.sink(kr, .25, .92, .03); P2.dishRack(kr, 2.6, .3, 0); P2.microwave(kr, -2.6, .3, 0); P2.kettle(kr, -.5, .92, .05); P2.toaster(kr, 2.6, .8, 0); // rack, microwave and toaster now live inside the tall cabinets (see fun.js)
   P2.fridge(13.42, -8.55); P2.waterCooler(5.72, -8.6);
-  const shellC = ['#e9e4d8', '#b9683a', '#356a66', '#2e3a4d', '#e9c46a', '#e9e4d8', '#8c3b2f', '#e9e4d8'], LUNCH = [], LX = [-1.28, -.43, .43, 1.28];
-  [[9.3, -5.45], [9.3, -2.75]].forEach(([tx, tz], t) => { const g = P1.tableRect(tx, tz, 0, 3.6, .92, { top: M.oakTop, base: 'trestle' });
+  const shellC = ['#d8c9ae', '#8a5a3c', '#3b2a20', '#d8c9ae', '#6b4a36', '#8a5a3c', '#d8c9ae', '#3b2a20'], LUNCH = [], LX = [-1.28, -.43, .43, 1.28];
+  [[9.3, -4.75], [9.3, -2.25]].forEach(([tx, tz], t) => { const g = P1.tableRect(tx, tz, 0, 3.6, .92, { top: M.walnutTop, base: 'trestle' });
     LX.forEach((dx, i) => { P1.chairShell(tx + dx, tz - .78, (rnd() - .5) * .12, shellC[(i + t * 3) % 8]); P1.chairShell(tx + dx, tz + .78, PI + (rnd() - .5) * .12, shellC[(i + t * 3 + 4) % 8]); LUNCH.push([tx + dx, tz - .74, 0], [tx + dx, tz + .74, PI]); });
     // on the table: bread, fruit, jugs, plates
     lathe('basket', [[.1, 0], [.16, .08], [.15, .08], [.095, .012], [.001, .012]], R('#c8a36a', .95), -.9, .74, 0, 8, g); for (let i = 0; i < 4; i++) cbox(.12, .06, .07, .025, R('#d9a05b', .8), -.9 + (rnd() - .5) * .12, .78 + i * .012, (rnd() - .5) * .1, g).rotation.y = rnd() * 3;
     lathe('fbowl', [[.05, 0], [.12, .03], [.16, .08], [.15, .08], [.11, .04], [.001, .03]], M.ceramic, .9, .74, .05, 10, g); for (const [c2, dx, dz] of [['#e63946', -.05, 0], ['#ffb703', .06, .03], ['#7cb342', -.02, -.07], ['#f4a259', .04, -.05]]) ico(.042, R(c2, .4), .9 + dx, .82, .05 + dz, g, 1);
     for (const x of [-.25, .3]) { lathe('jug', [[.05, 0], [.065, .03], [.06, .17], [.045, .2], [.05, .22], [.04, .22], [.036, .2], [.052, .165], [.056, .04], [.001, .03]], M.glassT, x, .74, .0, 8, g).castShadow = false; cyl(.05, .054, .13, R(x < 0 ? '#f4a259' : '#bfe3f5', .3), x, .77, 0, 8, g); }
     LX.forEach((dx, i) => { for (const s of [-1, 1]) { if ((i + t + (s > 0 ? 1 : 0)) % 3 === 0) continue; cyl(.1, .1, .012, M.ceramic, dx, .74, s * .28, 12, g); if (i % 2) cbox(.11, .04, .1, .012, R('#d9a05b', .8), dx, .752, s * .28, g); else ico(.045, R('#5d8a3d', .8), dx, .78, s * .28, g, 0).scale.set(1.5, .6, 1.5); cyl(.03, .026, .1, M.glassT, dx + .17, .74, s * .22, 8, g).castShadow = false; } });
-    for (const dx of [-1.1, 0, 1.1]) P1.pendant(tx + dx, tz, 1.78, { kind: 'cone', c: t ? '#b3261e' : '#1c1d20', s: .85 }); });
+    for (const dx of [-1.1, 0, 1.1]) P1.pendant(tx + dx, tz, 1.78, { kind: 'dome', c: '#c9a24a', metal: 1, s: .8 }); });
   { // serving trolley with soup and bread
-    const g = grp(12.6, -4.1, -PI / 2 + .2); for (const y of [.25, .82]) cbox(.9, .03, .5, .01, M.oakTop, 0, y, 0, g); for (const s of [-1, 1]) for (const tt of [-1, 1]) { box(.03, .85, .03, M.black, s * .42, .06, tt * .22, g); cyl(.035, .035, .03, M.black, s * .42, 0, tt * .22, 6, g); }
+    const g = grp(12.3, -4.7, -PI / 2 + .2); for (const y of [.25, .82]) cbox(.9, .03, .5, .01, M.oakTop, 0, y, 0, g); for (const s of [-1, 1]) for (const tt of [-1, 1]) { box(.03, .85, .03, M.black, s * .42, .06, tt * .22, g); cyl(.035, .035, .03, M.black, s * .42, 0, tt * .22, 6, g); }
     lathe('pan', [[.14, 0], [.16, .02], [.16, .2], [.15, .2], [.15, .03], [.001, .03]], M.steel, -.2, .85, 0, 10, g); cyl(.145, .145, .02, R('#c0392b', .5), -.2, 1.01, 0, 10, g); for (const s of [-1, 1]) box(.05, .02, .03, M.black, -.2 + s * .18, .98, 0, g); rod([-.12, 1.02, .05], [.02, 1.2, .12], .008, M.steel, g, 4);
     for (let i = 0; i < 6; i++) lathe('sbowl', [[.03, 0], [.07, .03], [.075, .06], [.068, .06], [.06, .035], [.001, .03]], M.ceramic, .22, .85 + i * .022, .08, 8, g); for (let i = 0; i < 5; i++) cyl(.1, .1, .01, M.ceramic, .22, .28 + i * .012, 0, 12, g); cbox(.3, .1, .2, .02, R('#c8a36a', .95), -.2, .28, 0, g); }
-  { const g = P1.tableRect(13.5, -2.9, PI / 2, 2.1, .5, { h: 1.05, top: M.oakTop }); for (const z of [-3.6, -2.9, -2.2]) P1.stool(12.98, z, .76, '#356a66'); cyl(.035, .03, .1, M.ceramic, -.5, 1.05, 0, 8, g); P2.laptop(g, .3, 1.05, 0, PI / 2, null); }
-  P2.vending(5.6, -4.7, PI / 2); P1.recycling(13.6, -5.55, -PI / 2);
+  { const g = P1.tableRect(13.5, -2.9, PI / 2, 2.1, .5, { h: 1.05, top: marble }); for (const z of [-3.6, -2.9, -2.2]) P1.stool(12.98, z, .76, '#8a5a3c'); cyl(.035, .03, .1, M.ceramic, -.5, 1.05, 0, 8, g); P2.laptop(g, .3, 1.05, 0, PI / 2, null); }
+  P2.vending(5.6, -4.7, PI / 2); P1.recycling(13.6, -4.75, -PI / 2);
   { // the menu of the week on a big easel board, facing the hall
     const g = grp(5.95, -2.35, 1.05); const m = ctexMat(512, 720, (c, w, h) => { c.fillStyle = '#1f2a26'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9d9b8'; c.lineWidth = 3; c.strokeRect(18, 18, w - 36, h - 36); c.fillStyle = '#f1f1e8'; c.textAlign = 'center'; c.font = '300 34px Jost, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('MENU VAN DE WEEK', w / 2 + 4, 84); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.fillStyle = '#c9a24a'; c.fillRect(w / 2 - 60, 104, 120, 3);
       [['maandag', 'Tomatensoep met vers brood'], ['dinsdag', 'Wraps met kip en avocado'], ['woensdag', 'Pizza uit de oven'], ['donderdag', 'Quiche met salade'], ['vrijdag', 'Friet, kroket en borrel']].forEach(([d, t], i) => { c.fillStyle = '#c9a24a'; c.font = '600 26px Jost, sans-serif'; c.fillText(d.toUpperCase(), w / 2, 170 + i * 104); c.fillStyle = '#f1f1e8'; c.font = '300 31px Jost, sans-serif'; c.fillText(t, w / 2, 212 + i * 104); }); c.fillStyle = '#8fa39a'; c.font = '400 22px Jost, sans-serif'; c.fillText('Lunch om 12.30, voor het hele team', w / 2, h - 44); c.textAlign = 'left'; });
     const b = cbox(.86, 1.2, .03, .008, M.woodD, 0, .32, -.06, g); b.rotation.x = -.16; const p = pic(.78, 1.1, m, 0, .93, -.035, 0, g); p.rotation.x = -.16; for (const [sx, sz, tx2] of [[-.36, .12, -.3], [.36, .12, .3], [0, -.5, 0]]) rod([sx, 0, sz], [tx2, 1.5, -.16], .016, M.woodD, g, 5); box(.8, .03, .06, M.woodD, 0, .3, .02, g); }
   P1.plant(13.5, -.65, 1.25, 'fig', 'terra'); P1.plant(5.75, -.55, 1.05, 'monstera', 'grey'); P1.bench(9.6, -.45, PI, 2.4, { cushion: '#b9683a' });
-  inBucket('upper', () => { P1.clock(9.7, 2.2, -8.85, 0, .2); P1.frame(.62, .78, qa(5), 6.0, 1.9, -8.88, 0); P1.frame(.62, .78, qa(1, false), 13.9, 1.85, -3.6, -PI / 2); });
+  inBucket('upper', () => { P1.clock(13.9, 2.25, -1.7, -PI / 2, .2); P1.frame(.62, .78, qa(5), 6.0, 1.9, -8.88, 0); P1.frame(.62, .78, qa(1, false), 13.9, 1.85, -3.6, -PI / 2); });
   P2.totem(5.0, -.5, -PI / 2, 'Kantine', { w: .34, h: 1.25 });
 
   /* ---------- corridor and north wing ---------- */
@@ -193,7 +202,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   P1.plant(-7.6, -16.4, .9, 'snake', 'grey'); P1.bin(-7.5, -12.2, '#8d939a', 1.3); P2.wetSign(-10.2, -13.2, .4);
   // game room
   P2.arcade(-6.2, -16.55, 0); P2.arcade(-5.35, -16.55, 0, '#c1121f', '#ffd166', 'RACER'); P1.bookcase(-3.5, -16.75, 0, { w: 1.7, h: 1.55, m: M.woodL, back: M.wood, n: 4, fill: 'boxes' });
-  { const m = ctexMat(256, 96, (c, w, h) => { c.fillStyle = '#0b0b14'; c.fillRect(0, 0, w, h); c.font = '800 54px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff4d9d'; c.shadowBlur = 18; c.fillStyle = '#ff8fc7'; c.fillText('GAME ON', 128, 50); c.shadowBlur = 0; }, 1.2); pic(1.7, .64, m, -3.5, 2.15, -16.9, 0); P2.dartboard(-1.55, 1.7, -16.92, 0); }
+  { const m = ctexMat(256, 96, (c, w, h) => { c.fillStyle = '#0b0b14'; c.fillRect(0, 0, w, h); c.font = '800 54px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff4d9d'; c.shadowBlur = 18; c.fillStyle = '#ff8fc7'; c.fillText('GAME ON', 128, 50); c.shadowBlur = 0; }, 1.2); inBucket('upper', () => { pic(1.7, .64, m, -3.5, 2.15, -16.9, 0); P2.dartboard(-1.55, 1.7, -16.92, 0); }); }
   { const gs = ctx.screen('game'); P2.tvWall(1.3, 1.02, -16.93, 0, gs.m, 1.7); const g = P1.cabinetLow(1.3, -16.72, 0, { w: 2.0, h: .46, d: .4, m: M.woodK }); cbox(.3, .06, .24, .01, M.whiteLac, -.5, .46, 0, g); for (const x of [.2, .5]) cbox(.14, .04, .1, .015, M.dark, x, .46, .05, g).rotation.y = .4; }
   P1.rug(3.2, 2.4, M.rugB, 1.3, -15.2); P1.sofa(1.3, -14.55, PI, 2.2, M.fabricB, { pillows: ['#e9c46a', '#e76f51'] }); P2.pingPong(-2.4, -13.7, 0); P1.beanbag(-5.9, -12.6, '#8c3b2f'); P1.beanbag(-4.9, -12.1, '#ffb703', .9); P1.plant(2.55, -11.7, .95, 'broad', 'black');
   { const g = grp(-6.6, -14.2, PI / 2); cbox(.5, .85, .5, .02, M.black, 0, 0, 0, g); box(.44, .78, .01, M.vend || M.glassT, 0, .04, .252, g).castShadow = false; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) cyl(.03, .03, .11, R(pick(['#c1121f', '#2a6fb0', '#2f8f4e', '#f4c20d']), .4), -.15 + j * .1, .1 + i * .25, .12, 6, g); }
@@ -225,7 +234,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   if (XMAS) inBucket('upper', () => { const fm = [0, 1, 2].map(i => std('fairy' + i)); for (let x = -13.8; x < -1.4; x += .3) if (x < -8.3 || x > -6.9) ico(.025, fm[Math.floor((x + 20) * 3) % 3], x, 2.45 + Math.sin(x * 4) * .05, .1, null, 0).castShadow = false; });
 
   /* ---------- ceiling (walk mode) ---------- */
-  inBucket('ceil', () => { const cm = std('ceilM', { color: '#ffffff', roughness: .95 }, k.TX.tiles('#f4f3f0', '#d9d6cf', 1.2, 2)); box(28, .05, 26, cm, 0, WH, -4).castShadow = false; for (let x = -12; x <= 12; x += 4) for (let z = -15; z <= 7; z += 3.5) if (!(z < -9 && z > -11.5)) box(1.2, .01, .6, M.panel, x, WH - .012, z).castShadow = false; });
+  inBucket('ceil', () => { const cm = std('ceilM', { color: '#ffffff', roughness: .95 }, k.TX.tiles('#f4f3f0', '#d9d6cf', 1.2, 2)); box(28, .05, 26, cm, 0, WH, -4).castShadow = false; box(12, .05, 6.4, cm, -2, WH, -20.3).castShadow = false; for (let x = -12; x <= 12; x += 4) for (let z = -15; z <= 7; z += 3.5) if (!(z < -9 && z > -11.5)) box(1.2, .01, .6, M.panel, x, WH - .012, z).castShadow = false; });
 
   /* ---------- routes: nodes people walk between, seats and break spots ---------- */
   const N = { out: [EX, 12.3], door: [EX, 9.1], lobS: [EX, 7.75], lobW: [-.5, 7.75], lobE: [4.45, 6.4], lobM: [4.3, 4.0], lobN: [4.4, 1.2], rec: [3.25, 2.0],
@@ -234,17 +243,18 @@ export function buildWorld(k, M, P1, P2, ctx) {
     cW: [-7.6, -10.05], cWC: [-8.5, -10.05], cG: [-2, -10.05], cH: [4.4, -10.05], cS: [5.5, -10.05], cT: [9.5, -10.05],
     hS: [4.4, -.6], hM: [4.4, -4.65], hK: [4.4, -7.5], hN: [4.4, -8.6], mD: [3.6, -4.65], mE: [3.02, -4.65], mEN: [3.02, -7.4], mES: [3.02, -1.5], mSW: [-.72, -1.5], mW: [-.72, -4.65], mWN: [-.72, -7.4],
     kN: [6.1, -7.6], kC: [6.6, -7.3], kM: [6.6, -4.7], kS2: [6.6, -2.1], kS: [6.3, -2.1], wI: [-8.5, -11.9], wC: [-9.0, -14.3], gI: [-2, -11.9], gW: [-5.3, -12.4], gE: [1.3, -12.5], gSE: [2.72, -13.2],
+    gM: [-.15, -12.6], gN1: [-.45, -16.2], gDo: [-.6, -17], gyD: [-.6, -17.9], gyC: [-.6, -20.25], gyW: [-5.6, -20.25], gyE: [.6, -20.25],
     sI: [5.5, -11.9], dD: [5.2, 6.4], dI: [5.95, 6.3], dA: [6.35, 2.4], dM: [9.75, 5.25], dB: [10.35, 2.4] };
   const E = [['out', 'door'], ['door', 'lobS'], ['lobS', 'lobW'], ['lobW', 'ooD'], ['ooD', 'ooSE'], ['lobS', 'lobE'], ['lobE', 'lobM'], ['lobM', 'lobN'], ['lobN', 'hS'], ['lobM', 'rec'], ['lobN', 'rec'], ['lobE', 'dD'], ['dD', 'dI'], ['dI', 'dA'], ['dI', 'dM'], ['dM', 'dB'],
     ['ooSE', 'ooE'], ['ooE', 'ooNE'], ['ooL', 'lgS'], ['lgS', 'lgC'], ['lgC', 'lgN'], ['lgN', 'lgD'], ['lgD', 'cW'], ['lgC', 'lgE'], ['lgC', 'lgW'], ['lgW', 'tD'], ['tD', 'tO'],
-    ['cW', 'cWC'], ['cW', 'cG'], ['cG', 'cH'], ['cH', 'cS'], ['cS', 'cT'], ['cS', 'sI'], ['cWC', 'wI'], ['wI', 'wC'], ['cG', 'gI'], ['gI', 'gW'], ['gI', 'gE'], ['gE', 'gSE'], ['cH', 'hN'], ['hN', 'hK'], ['hK', 'hM'], ['hM', 'hS'], ['hM', 'mD'], ['mD', 'mE'], ['mE', 'mEN'], ['mE', 'mES'], ['mES', 'mSW'], ['mSW', 'mW'], ['mW', 'mWN'], ['hK', 'kN'], ['kN', 'kC'], ['kC', 'kM'], ['kM', 'kS2'], ['kS2', 'kS'], ['hS', 'kS']];
+    ['cW', 'cWC'], ['cW', 'cG'], ['cG', 'cH'], ['cH', 'cS'], ['cS', 'cT'], ['cS', 'sI'], ['cWC', 'wI'], ['wI', 'wC'], ['cG', 'gI'], ['gI', 'gW'], ['gI', 'gE'], ['gE', 'gSE'], ['cH', 'hN'], ['hN', 'hK'], ['hK', 'hM'], ['hM', 'hS'], ['hM', 'mD'], ['mD', 'mE'], ['mE', 'mEN'], ['mE', 'mES'], ['mES', 'mSW'], ['mSW', 'mW'], ['mW', 'mWN'], ['gI', 'gM'], ['gM', 'gN1'], ['gN1', 'gDo'], ['gDo', 'gyD'], ['gyD', 'gyC'], ['gyC', 'gyW'], ['gyC', 'gyE'], ['hK', 'kN'], ['kN', 'kC'], ['kC', 'kM'], ['kM', 'kS2'], ['kS2', 'kS'], ['hS', 'kS']];
   const backs = [...XS.map((x, i) => ['n' + i, x]), ['ooL', -7.6], ['ooNE', -1.85]].sort((a, b) => a[1] - b[1]); XS.forEach((x, i) => { N['n' + i] = [x, .55]; N['s' + i] = [x, 7.2]; });
   for (let i = 0; i < backs.length - 1; i++) E.push([backs[i][0], backs[i + 1][0]]); for (let i = 0; i < 4; i++) E.push(['s' + i, 's' + (i + 1)]); E.push(['s4', 'ooSE']);
   ROWN.forEach((id, i) => { SEATS[id].at = 'n' + i; SEATS[id].talk = { x: XS[i] + .72, z: .68 }; }); ROWS.forEach((id, i) => { SEATS[id].at = 's' + i; SEATS[id].talk = { x: XS[i] - .74, z: 6.95 }; });
   SEATS.andy.at = 'dA'; SEATS.alex.at = 'dB'; SEATS.sophie.at = 'dI'; SEATS.sophie.talk = { x: 6.75, z: 6.85 }; SEATS.bob.at = 'sI'; SEATS.bob.talk = { x: 6.55, z: -13.5 }; SEATS.eva.at = 'rec'; SEATS.eva.talk = { x: 2.6, z: 4.35 };
   const S = (x, z, r, act, at, o = {}) => ({ x, z, r, act, at, ...o });
   const SPOTS = {
-    coffee: [6.95, 7.75, 8.75, 9.65].map(x => S(x, -7.72, PI, 'coffee', 'kC')),
+    coffee: [8.0, 8.65, 9.3, 9.95].map(x => S(x, -7.76, PI, 'coffee', 'kC', { pre: [[7.3, -7.8]] })),
     toilet: [-12.9, -11.5, -10.1].map(x => S(x, -14.95, PI, 'hide', 'wC', { hz: -16.2 })),
     game: [S(-6.2, -15.82, PI, 'play', 'gW'), S(-5.35, -15.82, PI, 'play', 'gW'), S(-4.12, -13.7, PI / 2, 'pong', 'gW'), S(-.68, -13.7, -PI / 2, 'pong', 'gE'), S(.75, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] }), S(1.85, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] })],
     pool: [S(-8.08, -6.6, -PI / 2, 'pool', 'lgC', { pre: [[-8.0, -5.6]] }), S(-9.9, -5.38, PI, 'pool', 'lgC', { pre: [[-8.6, -5.15]] })],
@@ -253,12 +263,14 @@ export function buildWorld(k, M, P1, P2, ctx) {
     sofa: [S(-4.95, -8.2, 0, 'sofa', 'lgE', { pre: [[-5.35, -6.15], [-5.15, -7.6]] }), S(-3.05, -8.2, 0, 'sofa', 'lgE', { pre: [[-2.7, -6.15], [-2.9, -7.6]] })],
     outside: [S(-15.35, -6.55, PI / 2 + .5, 'outside', 'tO'), S(-15.7, -3.9, PI / 2, 'outside', 'tO')],
     rack: [S(4.8, -13.45, PI, 'rack', 'sI', { pre: [[5.3, -12.7]] }), S(5.65, -13.45, PI, 'rack', 'sI')],
+    gym: [...[-7.15, -6.05, -4.95].map(x => S(x, -21.9, PI, 'run', 'gyW', { pre: [[x, -21.05]], y: .17 })), S(-1.65, -22.05, PI, 'cycle', 'gyC', { pre: [[-1.2, -21.45]], y: .14 }), S(-.8, -22.05, PI, 'cycle', 'gyC', { pre: [[-.35, -21.45]], y: .14 }),
+      S(-6.33, -18.15, -PI / 2, 'lift', 'gyW', { pre: [[-6.33, -19.2]] }), S(-4.3, -20.15, -PI / 2, 'squat', 'gyW'), S(1.35, -17.65, PI / 2, 'boxing', 'gyD'), S(1.55, -21.45, PI / 2, 'smoothie', 'gyE'), S(1.55, -20.45, PI / 2, 'smoothie', 'gyE')],
     water: [S(-8.3, 7.95, 0, 'water', 's2')], print: [S(-10.1, 7.85, 0, 'print', 's1')],
     meet: [S(1.15, -1.72, PI, 'meet', 'mES', { pre: [[1.15, -1.2]], head: 1 }), ...MZ.flatMap(z => [S(.06, z, PI / 2, 'meet', z < -6 ? 'mWN' : z < -3.4 ? 'mW' : 'mSW', { pre: [[-.72, z]] }), S(2.24, z, -PI / 2, 'meet', z < -6 ? 'mEN' : z < -3.4 ? 'mE' : 'mES', { pre: [[3.02, z]] })]), S(-.72, -8.3, PI / 2 + .6, 'meetstand', 'mWN'), S(3.02, -8.3, -PI / 2 - .6, 'meetstand', 'mEN')],
   };
   // a cue appears in the hands of whoever plays pool
   dynamic(() => { for (const s of SPOTS.pool) { const g = grp(s.x, s.z, s.r), q = grp(0, 0, 0, 0, g); rod([.12, .98, -.1], [-.1, 1.0, 1.3], .013, R('#c9a06a', .5), q, 6, .006); rod([.12, .98, -.1], [.075, .984, .18], .0135, R('#2a1c14', .5), q, 6, .0125); g.visible = false; s.prop = g; } const bm = c => R(c, .15), cb = ico(.028, bm('#f7f5ef'), -10.65, .863, -6.55, null, 1), ob = ico(.028, bm('#e63946'), -9.75, .863, -6.72, null, 1); SPOTS.poolBalls = { cb, ob }; });
   const PATROL = ['door', 'lobS', 'lobW', 'ooD', 'ooSE', 's2', 's0', 's2', 'ooSE', 'ooE', 'ooNE', 'ooL', 'lgS', 'lgC', 'lgN', 'lgD', 'cW', 'cG', 'cH', 'hN', 'hM', 'hS', 'lobN', 'lobM', 'lobE', 'lobS', 'door', 'out'];
-  buildFun(k, M, ctx);
+  buildFun(k, M, ctx); buildGym(k, M, ctx);
   return { WALLS, DESKS, SEATS, SPOTS, NAV: { N, E }, DOORS, PATROL, CUT, WH };
 }

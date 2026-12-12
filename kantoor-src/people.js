@@ -53,18 +53,18 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
 
   /* ---------- breaks and gatherings ---------- */
   const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455 };
-  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen' };
+  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar' };
   function outing(a, spot, dur) { spot.busy = a; const path = pathTo(a, spot); a.note = LABEL[spot.act]; a.away = { spot, path };
     walk(a, path, () => { a.state = 'away'; a.act = spot.act; a.g.rotation.y = spot.r; a.awayT = dur;
       if (spot.act.startsWith('meet') && !meeting) { comeBack(a); return; } if (spot.act === 'lunch' && !lunch) { comeBack(a); return; }
       if (SEATED[spot.act]) seatAt(a, spot.x, spot.z, spot.r, spot.head ? .48 : SEATED[spot.act]);
-      if (spot.prop) spot.prop.visible = true;
+      if (spot.prop) spot.prop.visible = true; if (spot.y) a.g.position.y = spot.y;
       if (spot.act === 'hide') { a.g.position.z = spot.hz; a.g.visible = false; } }); }
   function comeBack(a) { if (!a.away) return; const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
   const free = l => l.filter(s => !s.busy);
   function takeBreak(a) { const r = rnd(), busy = !isDir(a) && !a.guard && openOf(a).length && !SHOW; let kd;
     if (a.id === 'bob' && r < .55) kd = 'rack'; else if (a.recep) kd = r < .65 ? 'coffee' : 'toilet'; else if (r < .3) kd = 'coffee'; else if (r < .44) kd = 'toilet'; else if (r < .52) kd = 'water'; else if (r < .58 && !isDir(a)) kd = 'print';
-    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'game', 'pool', 'outside']);
+    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym']);
     if (kd === 'outside' && isWet && isWet()) kd = 'sofa';
     const f = free(SP[kd]); if (!f.length) return; const sp = pick(f);
     outing(a, sp, kd === 'rack' ? 18 + rnd() * 16 : kd === 'coffee' ? 14 + rnd() * 10 : kd === 'toilet' ? 12 + rnd() * 8 : kd === 'water' ? 6 + rnd() * 5 : kd === 'print' ? 8 + rnd() * 6 : kd === 'sofa' ? 25 + rnd() * 20 : 30 + rnd() * 40); }
@@ -137,13 +137,18 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       else if (act === 'sofa') { sl = -.9; el = -1.35; sr = -.1; er = -.4; look = 0; nod = .3; phone = 1; lean = -.12; }
       else if (act === 'lunch') { const e = Math.max(0, Math.sin(T * 1.1 + a.i * 1.9)); sl = -.45; el = -.8; sr = -.5 - e * .35; er = -.9 - e * 1.1; nod = .12 + e * .1; look = Math.sin(T * .6 + a.i) * .35 * (1 - e); lean = .08; }
       else { sl = sr = -.25; el = er = -.7; lean = -.05; } }
-    else if (st === 'away' && (act === 'coffee' || act === 'water' || act === 'bar')) { const e = Math.max(0, Math.sin(T * .8 + a.i)); sr = -.45 - e * .2; er = -1.5 - e * .5; cup = 1; if (act === 'bar') { sl = -.5; el = -.9; lean = .06; } }
+    else if (st === 'away' && (act === 'coffee' || act === 'water' || act === 'bar' || act === 'smoothie')) { const e = Math.max(0, Math.sin(T * .8 + a.i)); sr = -.45 - e * .2; er = -1.5 - e * .5; cup = 1; if (act === 'bar') { sl = -.5; el = -.9; lean = .06; } }
     else if (st === 'away' && act === 'play') { sr = -.9 + Math.sin(T * 7 + a.i) * .3; er = -.55; sl = -.65; el = -.6; look = 0; nod = .1; }
     else if (st === 'away' && act === 'pong') { const s = Math.sin(T * 3.2 + a.i * 2); sr = -.7 + s * .5; er = -.8 - s * .3; srz = .2 + s * .25; sl = -.2; el = -.5; hl = .12; hr = -.12; look = s * .2; bob = Math.abs(s) * .02; }
     else if (st === 'away' && act === 'pool') { const q = Math.sin(T * 1.3 + a.g.position.x); lean = .72; bob = -.07; hl = hr = -.4; kl = kr = .8; sl = -2.05; el = -.15; slz = .25; sr = .85; er = -2.0 + q * .22; srz = -.2; look = 0; nod = -.55; }
     else if (st === 'away' && act === 'rack') { sl = -.7; el = -1.25; phone = 1; sr = -1.15 + Math.sin(T * 1.7) * .12; er = -.45; nod = .12 + Math.sin(T * .6) * .1; look = Math.sin(T * .5) * .2; }
     else if (st === 'away' && act === 'print') { sl = sr = -.6; el = er = -.8 + Math.sin(T * 2) * .1; nod = .25; look = 0; }
     else if (st === 'away' && act === 'outside') { const e = Math.max(0, Math.sin(T * .45 + a.i * 3)); sr = -.3 - e * .3; er = -.6 - e * 1.5; sl = -.05; el = -.2; look = Math.sin(T * .25 + a.i) * .5; }
+    else if (st === 'away' && act === 'run') { const s = Math.sin(T * 9.5 + a.i); hl = s * .75; hr = -s * .75; kl = Math.max(0, -s) * 1.2 + .1; kr = Math.max(0, s) * 1.2 + .1; sl = -s * .7; sr = s * .7; el = er = -1.35; bob = Math.abs(Math.cos(T * 9.5 + a.i)) * .045; lean = .1; look = 0; }
+    else if (st === 'away' && act === 'cycle') { const s = Math.sin(T * 6 + a.i); hl = -.8 + s * .42; kl = 1.25 - s * .42; hr = -.8 - s * .42; kr = 1.25 + s * .42; lean = .5; sl = sr = -1.15; el = er = -.35; nod = -.35; look = 0; }
+    else if (st === 'away' && act === 'lift') { const s = Math.sin(T * 2.4 + a.i); sl = sr = -.12; el = -1.25 - s; er = -1.25 + s; slz = -.12; srz = .12; look = 0; nod = .05; }
+    else if (st === 'away' && act === 'squat') { const q = (1 - Math.cos(T * 1.9 + a.i)) / 2; hl = hr = -1.25 * q; kl = kr = 1.75 * q; bob = -.36 * q; lean = .3 * q; sl = sr = -1.35; el = er = -.15; look = 0; }
+    else if (st === 'away' && act === 'boxing') { const s = Math.sin(T * 7 + a.i), p = Math.max(0, s), q = Math.max(0, -s); sr = -1.25 - p * .45; er = -1.9 + p * 1.7; sl = -1.25 - q * .45; el = -1.9 + q * 1.7; hl = .2; hr = -.2; kl = kr = .15; bob = Math.abs(s) * .02 - .02; lean = .1; look = 0; }
     else if (a.guard && !a.recep && st === 'idle') { sl = sr = .22; el = er = -.3; slz = .1; srz = -.1; look = Math.sin(T * .35 + a.i * 2) * .6; }
     else if (st === 'talk' || st === 'stand' || act === 'meetstand') { sr = -.6 + Math.sin(T * 5) * .18; er = -.7; sl = -.1; el = -.3; look = Math.sin(T * 2) * .1; }
     L.hl.rotation.x = hl - lean; L.hr.rotation.x = hr - lean; L.kl.rotation.x = kl; L.kr.rotation.x = kr; L.sl.rotation.set(sl, 0, slz); L.sr.rotation.set(sr, 0, srz); L.el.rotation.x = el; L.er.rotation.x = er;
