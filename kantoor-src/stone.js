@@ -101,3 +101,43 @@ export function drawTiles(c, W, H) {
     c.restore(); }
   c.strokeStyle = 'rgba(104,84,60,.5)'; c.lineWidth = 2; c.beginPath(); for (let r = 0; r <= 4; r++) { c.moveTo(0, r * SH); c.lineTo(W, r * SH); if (r < 4) for (let q = 0; q <= 2; q++) { const x = q * SW + (r % 2) * SW / 2; c.moveTo(x % W, r * SH); c.lineTo(x % W, r * SH + SH); } } c.stroke();
 }
+
+// mocha marble: the mid tone between the cream and the dark stone
+export const TAUPE = ['#8c7155', [['104,82,60', .24], ['168,142,112', .24], ['78,60,44', .18]],
+  [['236,224,204', .4, 2, 2.4, 1.1, 301], ['120,96,72', .42, 3, 1.6, 1.25, 337], ['214,180,120', .4, 2, 1.2, .95, 371]]];
+// A round inlay for the lobby floor: a compass star of cream marble on taupe, inside a band of dark stone, with lines of brass between the stones
+// and the monogram in the middle. Everything outside the circle stays clear, so the slabs of the floor show around it.
+export function drawMedallion(c, W, H) {
+  const cx = W / 2, cy = H / 2, R = W * .492, PI = Math.PI, gold = '#c9a24a', goldL = '#e6cc86';
+  c.clearRect(0, 0, W, H);
+  const fill = (path, pal, rot = 0) => { c.save(); c.beginPath(); path(); c.clip(); c.translate(cx, cy); c.rotate(rot); c.translate(-cx, -cy); stone(c, W, H, ...pal); c.restore(); };
+  const ring = (r, w, col = gold) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(cx, cy, r, 0, 6.3); c.stroke(); };
+  const P = (a, r) => [cx + Math.sin(a) * r, cy - Math.cos(a) * r];
+  fill(() => c.arc(cx, cy, R, 0, 6.3), DARK); fill(() => c.arc(cx, cy, R * .86, 0, 6.3), TAUPE);
+  // sixteen points: eight long, eight short; every point is two facets, one a shade darker, so the star seems cut in relief
+  for (const [n, len, half, off] of [[8, .6, .16, PI / 8], [8, .84, .2, 0]]) for (let i = 0; i < n; i++) { const a = off + i * 2 * PI / n, tip = P(a, R * len), b = P(a, R * .1);
+    for (const sd of [-1, 1]) { const w = P(a + sd * half * 1.7, R * .26), path = () => { c.moveTo(...b); c.lineTo(...w); c.lineTo(...tip); c.closePath(); };
+      fill(path, WARM, a + sd * .5); if (sd > 0) { c.save(); c.beginPath(); path(); c.fillStyle = 'rgba(112,84,52,.26)'; c.fill(); c.restore(); }
+      c.strokeStyle = gold; c.lineWidth = W / 380; c.lineJoin = 'round'; c.beginPath(); path(); c.stroke(); } }
+  fill(() => c.arc(cx, cy, R * .2, 0, 6.3), DARK, 1); ring(R * .2, W / 170); ring(R * .2 - W / 110, W / 500, goldL);
+  ring(R * .86, W / 150); ring(R * .86 + W / 90, W / 520, goldL); ring(R * .93, W / 400); ring(R - W / 190, W / 110); ring(R - W / 190, W / 520, goldL);
+  for (let i = 0; i < 32; i++) { const p = P(i * PI / 16 + PI / 32, R * .93); c.fillStyle = gold; c.beginPath(); c.arc(p[0], p[1], W / 230, 0, 6.3); c.fill(); }
+  c.fillStyle = gold; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${Math.round(W * .1)}px Jost, sans-serif`; c.fillText('W&V', cx, cy + W * .006);
+}
+
+// The lobby floor: square slabs of 0.8 m, a shade deeper than the hall, with a small dark stone set in brass where four slabs meet.
+// Two by two slabs on a square canvas that repeats every 1.6 m.
+export function drawCabochon(c, W, H) {
+  const S = W / 2, k = S * .09, u = S / 300; c.fillStyle = '#cbb695'; c.fillRect(0, 0, W, H);
+  for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) { const x0 = q * S, y0 = r * S, sd = (q + r * 2) * 61.3 + 500, h = hsh(sd);
+    c.save(); c.beginPath(); c.rect(x0, y0, S, S); c.clip();
+    c.fillStyle = h < .5 ? `rgba(140,106,70,${(.03 + hsh(sd + 1) * .07).toFixed(3)})` : `rgba(248,238,216,${(.05 + hsh(sd + 1) * .14).toFixed(3)})`; c.fillRect(x0, y0, S, S);
+    cloud(c, x0 + hsh(sd + 2) * S, y0 + hsh(sd + 3) * S, S * (.25 + hsh(sd + 4) * .3), '160,128,90', .16); cloud(c, x0 + hsh(sd + 5) * S, y0 + hsh(sd + 6) * S, S * (.25 + hsh(sd + 7) * .3), '246,238,220', .24);
+    const a = hsh(sd + 8) < .5 ? .5 + hsh(sd + 9) * .45 : 2.2 + hsh(sd + 9) * .45, len = S * 1.3 / Math.sin(a);
+    vein(c, x0 + S * (.2 + hsh(sd + 10) * .6) - Math.cos(a) * len * .5, y0 - 8, a, len, (2 + hsh(sd + 11) * 1.4) * u, '160,118,62', .55, sd * 1.3 + 5);
+    if (h > .3) vein(c, x0 + S * hsh(sd + 12) - Math.cos(a) * len * .5, y0 - 8, a + (hsh(sd + 13) - .5) * .4, len, 1.1 * u, '118,94,72', .4, sd * 2.1 + 9);
+    c.restore(); }
+  c.strokeStyle = 'rgba(112,88,60,.55)'; c.lineWidth = 2; for (const p of [0, S, W]) { c.beginPath(); c.moveTo(p, 0); c.lineTo(p, H); c.moveTo(0, p); c.lineTo(W, p); c.stroke(); }
+  for (const px of [0, S, W]) for (const py of [0, S, W]) { const path = () => { c.beginPath(); c.moveTo(px, py - k); c.lineTo(px + k, py); c.lineTo(px, py + k); c.lineTo(px - k, py); c.closePath(); };
+    c.save(); path(); c.clip(); c.translate(px - W * .3, py - H * .6); stone(c, W, H, ...DARK); c.restore(); c.strokeStyle = '#c9a24a'; c.lineWidth = W / 300; path(); c.stroke(); }
+}

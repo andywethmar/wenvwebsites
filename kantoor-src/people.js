@@ -54,7 +54,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   /* ---------- breaks and gatherings ---------- */
   const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455 };
   const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar' };
-  function outing(a, spot, dur) { spot.busy = a; const path = pathTo(a, spot); a.note = LABEL[spot.act]; a.away = { spot, path };
+  function outing(a, spot, dur) { spot.busy = a; const path = pathTo(a, spot); a.note = spot.note || LABEL[spot.act]; a.away = { spot, path };
     walk(a, path, () => { a.state = 'away'; a.act = spot.act; a.g.rotation.y = spot.r; a.awayT = dur;
       if (spot.act.startsWith('meet') && !meeting) { comeBack(a); return; } if (spot.act === 'lunch' && !lunch) { comeBack(a); return; }
       if (SEATED[spot.act]) seatAt(a, spot.x, spot.z, spot.r, spot.head ? .48 : SEATED[spot.act]);

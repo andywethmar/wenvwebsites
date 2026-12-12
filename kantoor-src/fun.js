@@ -60,28 +60,35 @@ export function buildFun(k, M, ctx) {
     [[.62, .2, .3, .22, '#c1121f', .3], [-.5, .45, .24, .3, '#2a9d8f', 1.1], [.1, -.68, .34, .16, '#264653', 2.0], [-.62, -.3, .2, .2, '#e9c46a', .5], [.5, -.42, .18, .26, '#8d2a4c', 1.6]].forEach(([x, z, w, h, c, ry]) => {
       const q = grp(x, z, ry, 0, g); cbox(w, h, w, .008, R(c, .45), 0, 0, 0, q); box(w + .006, h + .004, .04, lint, 0, 0, 0, q); box(.04, h + .004, w + .006, lint, 0, 0, 0, q); ico(.035, lint, 0, h + .02, 0, q, 0); });
   }
-  { // Robin, de AI-stagiair: staat bij de receptie met een dienblad koffie
-    const g = grp(4.05, 6.4, -.5), sh = std('botshell', { physical: true, color: '#f1f2f4', roughness: .28, metalness: .1, clearcoat: .6 }), jt = R('#2b2e34', .45, .5), glow = std('botglow', { color: '#001018', emissive: '#35c8ff', emissiveIntensity: 2.4 });
+  { // Robin, de AI-barista: staat achter de koffiebar in de kantine en schenkt melk in een cappuccino (de bar zelf staat in rooms.js)
+    const g = grp(12.66, -3.72, .2), sh = std('botshell', { physical: true, color: '#f1f2f4', roughness: .28, metalness: .1, clearcoat: .6 }), jt = R('#2b2e34', .45, .5), glow = std('botglow', { color: '#001018', emissive: '#35c8ff', emissiveIntensity: 2.4 });
     for (const s of [-1, 1]) { // benen
       cbox(.15, .05, .26, .02, jt, s * .1, 0, .03, g); cyl(.045, .05, .34, sh, s * .1, .06, 0, 12, g); ico(.055, jt, s * .1, .43, 0, g, 1); cyl(.06, .05, .36, sh, s * .1, .46, 0, 12, g); }
     cbox(.3, .14, .18, .05, jt, 0, .8, 0, g);                                   // heup
-    const t = cbox(.4, .46, .24, .09, sh, 0, .93, 0, g); t.scale.set(1, 1, 1);  // romp
-    cbox(.18, .1, .012, .02, R('#14161a', .3), 0, 1.2, .122, g);
-    pic(.16, .08, label(256, 128, '#14161a', '#35c8ff', 'W&V', '700 84px Jost, sans-serif', .9), 0, 1.24, .13, 0, g);
+    cbox(.4, .46, .24, .09, sh, 0, .93, 0, g);                                  // romp
     cyl(.05, .06, .07, jt, 0, 1.39, 0, 12, g);                                  // nek
-    const h = cbox(.3, .25, .26, .1, sh, 0, 1.45, 0, g);                        // hoofd met donker vizier
+    cbox(.3, .25, .26, .1, sh, 0, 1.45, 0, g);                                  // hoofd met donker vizier
     cbox(.24, .13, .02, .05, R('#0b0d10', .15, .4), 0, 1.51, .125, g);
     for (const s of [-1, 1]) ico(.022, glow, s * .055, 1.585, .136, g, 1).castShadow = false;
     const sm = tor(.045, .007, glow, 0, 1.56, .136, PI, g); sm.rotation.z = PI; sm.castShadow = false;
     for (const s of [-1, 1]) cyl(.03, .03, .03, jt, s * .16, 1.56, 0, 10, g).rotation.z = PI / 2;
     cyl(.006, .006, .12, jt, .08, 1.7, 0, 6, g); ico(.02, std('botant', { color: '#200', emissive: '#ff4d4d', emissiveIntensity: 2.2 }), .08, 1.83, 0, g, 1).castShadow = false;
-    for (const s of [-1, 1]) { // armen: bovenarm omlaag, onderarm naar voren onder het dienblad
-      ico(.065, jt, s * .25, 1.3, 0, g, 1); rod([s * .26, 1.3, 0], [s * .27, 1.04, .02], .042, sh, g); ico(.045, jt, s * .27, 1.03, .02, g, 1); rod([s * .27, 1.03, .02], [s * .2, 1.06, .3], .036, sh, g); ico(.04, jt, s * .2, 1.06, .31, g, 1); }
-    cbox(.5, .02, .3, .01, R('#8a6a46', .5), 0, 1.1, .36, g);                     // dienblad
-    for (const [x, z] of [[-.13, .34], [.02, .4], [.15, .33]]) { cyl(.034, .028, .075, R('#f7f5ef', .4), x, 1.12, z, 12, g); cyl(.028, .028, .004, R('#3b2416', .3), x, 1.193, z, 12, g); }
-    const st = grp(.5, .25, .3, 0, g); cyl(.012, .012, .9, jt, 0, 0, 0, 6, st); cbox(.4, .2, .02, .008, R('#14161a', .5), 0, .88, 0, st);
-    pic(.38, .18, ctexMat(512, 240, (c, W, H) => { c.fillStyle = '#14161a'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#35c8ff'; c.font = '700 64px Jost, sans-serif'; c.fillText('ROBIN', W / 2, 84); c.fillStyle = '#f1f2f4'; c.font = '500 34px Jost, sans-serif'; c.fillText('AI-stagiair · haalt koffie', W / 2, 162); }, .8), 0, .98, .012, 0, st);
+    // schort: donker linnen met cognac leren banden, een zakje en het W&V-label op de borst
+    const schort = R('#33261e', .8), band = R('#a9683c', .55);
+    cbox(.3, .33, .014, .005, schort, 0, .97, .121, g); cbox(.4, .5, .014, .005, schort, 0, .49, .1, g); cbox(.412, .03, .252, .01, band, 0, .965, 0, g);
+    for (const s of [-1, 1]) { rod([s * .12, 1.29, .128], [s * .06, 1.4, .03], .008, band, g, 5); cyl(.011, .011, .006, M.brass, s * .12, 1.277, .135, 8, g).rotation.x = PI / 2; }
+    cbox(.17, .11, .008, .003, R('#2a1f18', .85), 0, .62, .108, g); box(.17, .006, .01, band, 0, .73, .109, g);
+    pic(.16, .08, label(256, 128, '#14161a', '#35c8ff', 'W&V', '700 84px Jost, sans-serif', .9), 0, 1.2, .1295, 0, g);
+    pic(.1, .032, ctexMat(256, 80, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 46px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ROBIN', W / 2, H / 2 + 3); }), .08, 1.09, .1295, 0, g);
+    // armen: bovenarm omlaag, onderarm omhoog naar voren; links het kopje, rechts het melkkannetje
+    const hand = { '-1': [-.12, 1.13, .3], 1: [.14, 1.21, .3] };
+    for (const s of [-1, 1]) { ico(.065, jt, s * .25, 1.3, 0, g, 1); rod([s * .26, 1.3, 0], [s * .27, 1.04, .02], .042, sh, g); ico(.045, jt, s * .27, 1.03, .02, g, 1); rod([s * .27, 1.03, .02], hand[s], .036, sh, g); ico(.04, jt, hand[s][0], hand[s][1], hand[s][2] + .01, g, 1); }
+    const wit = R('#f7f5ef', .35), staal = M.steel;
+    cyl(.058, .05, .008, wit, -.12, 1.168, .33, 14, g); cyl(.04, .03, .055, wit, -.12, 1.176, .33, 14, g); cyl(.034, .034, .003, R('#8a5a34', .4), -.12, 1.229, .33, 12, g); ico(.012, R('#f3e6d0', .5), -.115, 1.2315, .33, g, 0).scale.set(1.3, .12, 1); // kopje op een schotel, een hartje melkschuim
+    const pk = grp(.115, .33, 0, 1.25, g); pk.rotation.z = .75; cyl(.034, .04, .09, staal, 0, 0, 0, 12, pk); cyl(.03, .03, .004, R('#f7f5ef', .5), 0, .084, 0, 10, pk); box(.03, .012, .02, staal, -.04, .08, 0, pk); tor(.026, .005, staal, .056, .046, 0, PI * 2, pk, 4, 10);
+    rod([.03, 1.292, .33], [-.1, 1.236, .33], .0035, R('#fbf8f1', .4), g, 4).castShadow = false; // het straaltje melk
   }
+
 
   if (ctx.XMAS) { // Kerst in de tuin: sneeuwpoppen bij de hoek en de kerstman met arreslee op het gazon
     const gY = -.3, snow = R('#f7f9fb', .85), coal = R('#16171a', .6), wortel = R('#f08a1c', .5), hout = R('#5a3b22', .9);

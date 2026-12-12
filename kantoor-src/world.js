@@ -13,9 +13,9 @@ export function buildWorld(k, M, P1, P2, ctx) {
   const DESKS = {}, SEATS = {}, WALLS = [];
 
   /* ---------- floors ---------- */
-  flat(12.7, 9, M.carpet, -7.65, 4.5); flat(6.5, 9, M.oak, 1.95, 4.5); flat(8.8, 9, M.walnut, 9.6, 4.5);
-  flat(12.7, 9, M.oak, -7.65, -4.5); flat(4.9, 9, M.carpetM, 1.15, -4.5); flat(1.6, 9, M.marbleFloor, 4.4, -4.5); flat(8.8, 9, M.oak, 9.6, -4.5);
-  flat(28, 2.1, M.marbleFloor, 0, -10.05); flat(7, 5.9, wcFloorMat(k), -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.walnut, 11, -14.05);
+  flat(12.7, 9, M.carpet, -7.65, 4.5); flat(6.5, 9, M.marbleLobby, 1.95, 4.5); flat(8.8, 9, M.floorLotus, 9.6, 4.5); // marble with small dark stones set in brass in the lobby; walnut marquetry for the directors (parquet: wood.js)
+  flat(12.7, 9, M.floorChevron, -7.65, -4.5); flat(4.9, 9, M.floorVersailles, 1.15, -4.5); flat(1.6, 9, M.marbleFloor, 4.4, -4.5); flat(8.8, 3.05, M.marbleFloor, 9.6, -7.475); flat(8.8, 5.95, M.floorHerring, 9.6, -2.975);
+  flat(28, 2.1, M.marbleFloor, 0, -10.05); flat(7, 5.9, wcFloorMat(k), -10.5, -14.05); flat(10, 5.9, M.carpetG, -2, -14.05); flat(5, 5.9, M.raised, 5.5, -14.05); flat(6, 5.9, M.floorHerringW, 11, -14.05);
 
   /* ---------- walls ---------- */
   function piece(hz, cx, cz, len, y0, y1, m, t, cutH) { const put = (a, b, bucket) => { if (b - a < .001) return; inBucket(bucket, () => { const o = box(hz ? len : t, b - a, hz ? t : len, m, cx, a, cz); if (m === M.glass || m === M.glassP || m === M.frost) o.castShadow = false; }); };
@@ -110,9 +110,8 @@ export function buildWorld(k, M, P1, P2, ctx) {
     P1.frame(.4, .5, qa(0, true, 3), 5.72, 1.95, .11, 0); }
   const dA = P2.execDesk(7.7, 3.3, PI, { name: 'ANDY WETHMAR', car: '#6a2d35', kind: 'charts', kind2: 'mail', photo: ctx.photoM.andy }); DESKS.andy = dA.scr; SEATS.andy = dA.seat; P1.chairExec(dA.seat.x, dA.seat.z, 0);
   const dB = P2.execDesk(11.7, 3.3, PI, { name: 'ALEX VERMOLEN', car: '#1c3f66', kind: 'crm', kind2: 'doc', photo: ctx.photoM.alex }); DESKS.alex = dB.scr; SEATS.alex = dB.seat; P1.chairExec(dB.seat.x, dB.seat.z, 0);
-  for (const x of [7.2, 8.2, 11.2, 12.2]) { const o = P1.chairGuest(x, 4.75, PI + (rnd() - .5) * .3, '#6a442b'); o.scale.setScalar(.0001); o.position.y = -3; } // kept for the seeded stream; the new chairs, the sofa group and the meeting table are in rooms.js
+  for (const x of [7.2, 8.2, 11.2, 12.2]) { const o = P1.chairGuest(x, 4.75, PI + (rnd() - .5) * .3, '#6a442b'); o.scale.setScalar(.0001); o.position.y = -3; } // kept for the seeded stream; the lounge that replaced them is in rooms.js
   for (const o of [P1.sofa(13.2, 7.0, -PI / 2, 2.4, M.leatherC, { pillows: ['#264653', '#e9c46a'] }), P1.coffeeTable(11.75, 7.0, PI / 2, 1.2, .6)]) { o.scale.setScalar(.0001); o.position.y = -3; }
-  { const g = grp(8.65, 7.15, .5, .74); P2.laptop(g, 0, 0, 0, 0, null); }
   { // Sophie, executive assistant: by the door, between the directors and everyone else; she keeps track of the costs
     const g = P1.tableRect(6.75, 8.0, -PI / 2, 1.5, .7, { top: M.oakTop, leg: M.woodK, base: 'panel' }); DESKS.sophie = [P2.monitor(g, -.1, .74, -.17, .1, 'sheet', { w: .6 }), P2.laptop(g, .52, .74, -.02, -.45, 'mail')]; P2.keyboard(g, -.1, .74, .2); P2.mouse(g, .24, .74, .21);
     P2.nameplate(g, -.5, .74, -.26, PI, 'SOPHIE', 'Executive assistant'); P2.phone(g, .56, .74, .24, -.3); P1.deskLamp(g, -.62, .74, -.1, .5, '#c9a24a');
@@ -192,10 +191,10 @@ export function buildWorld(k, M, P1, P2, ctx) {
     lathe('tvaas', [[.03, 0], [.055, .03], [.06, .08], [.035, .12], [.03, .14], [.001, .14]], R('#6e2a25', .5), 0, .743, 0, 12, g); for (let q = 0; q < 7; q++) { const a2 = q * .9, l = cone(.018, .2, R(q % 2 ? '#6f8f6a' : '#8aa585', .8), Math.sin(a2) * .03, .87, Math.cos(a2) * .03, 4, g); l.rotation.z = Math.sin(a2) * .5; l.rotation.x = Math.cos(a2) * .5; }
     for (const dx of [-1.1, 0, 1.1]) P1.pendant(tx + dx, tz, 1.78, { kind: 'dome', c: '#c9a24a', metal: 1, s: .8 }); });
   { // serving trolley with soup and bread
-    const g = grp(12.3, -4.7, -PI / 2 + .2); for (const y of [.25, .82]) cbox(.9, .03, .5, .01, M.oakTop, 0, y, 0, g); for (const s of [-1, 1]) for (const tt of [-1, 1]) { box(.03, .85, .03, M.black, s * .42, .06, tt * .22, g); cyl(.035, .035, .03, M.black, s * .42, 0, tt * .22, 6, g); }
+    const g = grp(5.62, -3.52, -PI / 2); for (const y of [.25, .82]) cbox(.9, .03, .5, .01, M.oakTop, 0, y, 0, g); for (const s of [-1, 1]) for (const tt of [-1, 1]) { box(.03, .85, .03, M.black, s * .42, .06, tt * .22, g); cyl(.035, .035, .03, M.black, s * .42, 0, tt * .22, 6, g); }
     lathe('pan', [[.14, 0], [.16, .02], [.16, .2], [.15, .2], [.15, .03], [.001, .03]], M.steel, -.2, .85, 0, 10, g); cyl(.145, .145, .02, R('#c0392b', .5), -.2, 1.01, 0, 10, g); for (const s of [-1, 1]) box(.05, .02, .03, M.black, -.2 + s * .18, .98, 0, g); rod([-.12, 1.02, .05], [.02, 1.2, .12], .008, M.steel, g, 4);
     for (let i = 0; i < 6; i++) lathe('sbowl', [[.03, 0], [.07, .03], [.075, .06], [.068, .06], [.06, .035], [.001, .03]], M.ceramic, .22, .85 + i * .022, .08, 8, g); for (let i = 0; i < 5; i++) cyl(.1, .1, .01, M.ceramic, .22, .28 + i * .012, 0, 12, g); cbox(.3, .1, .2, .02, R('#c8a36a', .95), -.2, .28, 0, g); }
-  { const g = P1.tableRect(13.5, -2.9, PI / 2, 2.1, .5, { h: 1.05, top: marble }); for (const z of [-3.6, -2.9, -2.2]) P1.stool(12.98, z, .76, '#8a5a3c'); cyl(.035, .03, .1, M.ceramic, -.5, 1.05, 0, 8, g); P2.laptop(g, .3, 1.05, 0, PI / 2, null); }
+  for (const z of [-3.6, -2.9, -2.2]) { const o = P1.stool(12.98, z, .76, '#8a5a3c'); o.scale.setScalar(.0001); o.position.y = -3; } // kept for the seeded stream; Robin's coffee bar stands here now (rooms.js)
   P2.vending(5.6, -4.7, PI / 2); P1.recycling(13.6, -4.75, -PI / 2);
   { // the menu of the week on a big easel board, facing the hall
     const g = grp(5.95, -2.35, 1.05); const m = ctexMat(512, 720, (c, w, h) => { c.fillStyle = '#1f2a26'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9d9b8'; c.lineWidth = 3; c.strokeRect(18, 18, w - 36, h - 36); c.fillStyle = '#f1f1e8'; c.textAlign = 'center'; c.font = '300 34px Jost, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('MENU VAN DE WEEK', w / 2 + 4, 84); if ('letterSpacing' in c) c.letterSpacing = '0px'; c.fillStyle = '#c9a24a'; c.fillRect(w / 2 - 60, 104, 120, 3);
@@ -265,7 +264,7 @@ export function buildWorld(k, M, P1, P2, ctx) {
   SEATS.andy.at = 'dA'; SEATS.alex.at = 'dB'; SEATS.sophie.at = 'dI'; SEATS.sophie.talk = { x: 6.75, z: 6.85 }; SEATS.bob.at = 'sI'; SEATS.bob.talk = { x: 6.55, z: -13.5 }; SEATS.eva.at = 'rec'; SEATS.eva.talk = { x: 2.6, z: 4.35 };
   const S = (x, z, r, act, at, o = {}) => ({ x, z, r, act, at, ...o });
   const SPOTS = {
-    coffee: [8.0, 8.65, 9.3, 9.95].map(x => S(x, -7.76, PI, 'coffee', 'kC', { pre: [[7.3, -7.8]] })),
+    coffee: [...[8.0, 8.65, 9.3, 9.95].map(x => S(x, -7.76, PI, 'coffee', 'kC', { pre: [[7.3, -7.8]] })), S(12.15, -2.08, PI, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' }), S(11.5, -2.92, PI / 2, 'coffee', 'kS2', { pre: [[6.95, -.93], [11.45, -.93]], note: 'Koffie bij barista Robin' })],
     toilet: [-12.9, -11.5, -10.1].map(x => S(x, -14.95, PI, 'hide', 'wC', { hz: -16.2 })),
     game: [S(-6.2, -15.82, PI, 'play', 'gW'), S(-5.35, -15.82, PI, 'play', 'gW'), S(-4.12, -13.7, PI / 2, 'pong', 'gW'), S(-.68, -13.7, -PI / 2, 'pong', 'gE'), S(.75, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] }), S(1.85, -14.68, PI, 'sitplay', 'gSE', { pre: [[2.72, -15.4]] })],
     pool: [S(-8.08, -6.6, -PI / 2, 'pool', 'lgC', { pre: [[-8.0, -5.6]] }), S(-9.9, -5.38, PI, 'pool', 'lgC', { pre: [[-8.6, -5.15]] })],

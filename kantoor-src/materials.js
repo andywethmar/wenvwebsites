@@ -1,10 +1,13 @@
 // Named materials of the office. Textured surfaces get their own material; plain colours go through k.R (vertex colours).
 import * as THREE from 'three';
 import * as TX from './textures.js';
-import { stone, WARM, DARK, drawTiles } from './stone.js';
+import { stone, WARM, DARK, drawTiles, drawCabochon } from './stone.js';
+import { drawHerring, drawChevron, drawVersailles, drawLotus, OAK, SMOKED, HONEY, WALNUT, WALNUTR } from './wood.js';
 
 export function makeMaterials(k) {
   const { std, R } = k;
+  // parquet: painted once on a canvas that repeats (wood.js); size is how many metres one repeat covers
+  const parquet = (key, fn, size) => { const t = TX.draw(1024, 1024, (c, W) => fn(c, W)); return std(key, { color: '#ffffff', roughness: .36, envMapIntensity: 1.2 }, { map: t, size }); };
   const tiles = k.ctex(1024, 1024, drawTiles); tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; // marble floor slabs, repeating every 2.4 m
   const M = {
     // floors
@@ -68,6 +71,9 @@ export function makeMaterials(k) {
     alu: R('#2b2d31', .35, .7), aluL: R('#b8bcc2', .3, .8), steel: R('#c4c8cc', .35, .9), black: R('#1c1d20', .45, .3), dark: R('#2b2d31', .6), chrome: R('#e6e8ea', .12, 1), brass: R('#c9a24a', .25, 1),
     whiteLac: R('#f3f2ef', .35), greyLac: R('#5a5f66', .4), ceramic: R('#f4f2ee', .15), soil: R('#3b2a1f', 1), paper: R('#f7f5ef', .9),
     wood: R('#a9744a', .6), woodD: R('#6a4229', .55), woodL: R('#d2a878', .6), woodK: R('#3a2619', .5),
+    floorLotus: parquet('floorLotus', (c, N) => drawLotus(c, N, WALNUT), 1.15), floorVersailles: parquet('floorVers', (c, N) => drawVersailles(c, N, HONEY), 1.0), floorChevron: parquet('floorChev', (c, N) => drawChevron(c, N, SMOKED), 1.4),
+    floorHerring: parquet('floorHerr', (c, N) => drawHerring(c, N, OAK, 5), 1.0), floorHerringW: parquet('floorHerrW', (c, N) => drawHerring(c, N, WALNUTR, 5), 1.0),
+    marbleLobby: std('marbleLobby', { color: '#ffffff', roughness: .36 }, { map: TX.draw(1024, 1024, (c, W, H) => drawCabochon(c, W, H ?? W)), size: 1.6 }),
     marbleFloor: std('marbleFloor', { color: '#ffffff', roughness: .4 }, { map: tiles, size: 2.4 }),
     // warm marble, painted once and shared: a lying slab, a standing slab and a square one for round tops
     marbleW: k.ctexMat(1024, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWT: k.ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWS: k.ctexMat(512, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3),
