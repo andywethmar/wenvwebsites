@@ -214,16 +214,4 @@ export function buildFun(k, M, ctx) {
           lay(.038, .2, flesK[n], bx - dir * .03, yy, -.02, 'x', Wn, 10); lay(.016, .09, flesK[n], bx + dir * .115, yy, -.02, 'x', Wn, 8); lay(.018, .035, capK[(b + r + q) % 3], bx + dir * .165, yy, -.02, 'x', Wn, 8); } } }
     for (const x of [-1.27, 1.27]) noSh(box(.01, 2.1, .012, warm, x, .12, .17, Wn));
   }
-
-  { // Toiletten: verlichting onder het meubel, zeep, handdoeken, geurstokjes, bankje, grote plant en een loper
-    const mat = R('#17181b', .4, .3), warm = std('wcwarm', { color: '#1a0c00', emissive: '#ffcf8a', emissiveIntensity: 1.6 }), g = grp(0, 0, 0);
-    box(.03, .03, 2.2, warm, -13.44, .06, -12.9, g).castShadow = false;
-    for (const z of [-13.22, -12.02]) { cyl(.028, .028, .13, mat, -13.7, .9, z, 8, g); rod([-13.7, 1.03, z], [-13.64, 1.05, z], .007, mat, g); }
-    cbox(.2, .02, .34, .006, R('#8a6a46', .7), -13.68, .9, -12.9, g); for (const [dz, y] of [[-.08, .92], [.08, .92], [0, .985]]) cyl(.04, .04, .16, R('#f4f1ea', .9), -13.68, y + .04, -12.9 + dz, 10, g).rotation.x = PI / 2;
-    cyl(.035, .03, .08, R('#d8c7a8', .3), -13.72, .9, -11.92, 8, g); for (let q = 0; q < 5; q++) rod([-13.72, .97, -11.92], [-13.72 + Math.sin(q * 1.3) * .05, 1.04, -11.92 + Math.cos(q * 1.3) * .05], .003, R('#5a3b22', .9), g);
-    cbox(.36, .06, 1.3, .015, R('#8a6a46', .6), -7.42, .4, -13.2, g); for (const z of [-13.75, -12.65]) cbox(.3, .4, .05, .01, mat, -7.42, 0, z, g); cbox(.3, .08, .3, .03, R('#e9e4d8', .9), -7.42, .46, -13.5, g);
-    const pl = grp(-7.75, -16.35, 0, 0, g); cyl(.24, .18, .46, R('#2b2f33', .7), 0, 0, 0, 14, pl); for (let q = 0; q < 9; q++) { const a = q * .7, c = cone(.07, .7 + (q % 3) * .16, R(q % 2 ? '#2f6b3a' : '#3f8a4c', .8), Math.sin(a) * .09, .44, Math.cos(a) * .09, 5, pl); c.rotation.z = Math.sin(a) * .28; c.rotation.x = Math.cos(a) * .28; }
-    pic(4.1, .8, ctexMat(256, 64, (c, W, H) => { c.fillStyle = '#2a2d31'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.strokeRect(5, 5, W - 10, H - 10); }, 0, .95), -11.5, .004, -14.55, 0, g).rotation.x = -PI / 2;
-    cyl(.13, .11, .3, R('#b9bdc4', .3, .8), -9.0, 0, -11.6, 12, g);
-  }
 }

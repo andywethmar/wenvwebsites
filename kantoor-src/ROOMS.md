@@ -25,5 +25,6 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 - [ ] Game room
 - [ ] Studio
 - [ ] Server room
-- [ ] Toilets, hall and corridor
+- [x] Toilets: warm marble, walnut and brass (in `rooms.js`); mirrors, ceiling and south wall still to polish
+- [ ] Hall and corridor
 - [ ] Terrace, entrance and parking
