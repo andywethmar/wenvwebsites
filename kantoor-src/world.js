@@ -150,11 +150,11 @@ export function buildWorld(k, M, P1, P2, ctx) {
 
   /* ---------- boardroom: a seat for everyone, the screen shows what the meeting is about ---------- */
   P2.meetingTable(1.15, -5.15, 0, 5.9, 1.5); const MZ = [-7.6, -6.78, -5.97, -5.15, -4.33, -3.52, -2.7];
-  for (const z of MZ) { P1.chairOffice(.06, z, PI / 2, { c: '#2e3a4d', arm: false }); P1.chairOffice(2.24, z, -PI / 2, { c: '#2e3a4d', arm: false }); } P1.chairExec(1.15, -1.72, PI, M.leatherK);
-  { const g = grp(1.15, -5.15, 0, .772); for (const [x, z, r] of [[-.44, -2.0, PI / 2], [.44, -.9, -PI / 2], [-.44, .5, PI / 2], [.44, 1.6, -PI / 2]]) P2.laptop(g, x, 0, z, r, null); for (const [x, z] of [[.42, -2.3], [-.42, -.9], [.44, .3], [-.44, 1.7], [.0, 2.5], [.42, -1.6], [-.44, -2.4]]) { box(.21, .006, .297, M.paper, x, 0, z, g).rotation.y = (rnd() - .5) * .5; rod([x + .14, .008, z - .08], [x + .16, .008, z + .06], .005, R('#1d3557', .5), g, 4); }
+  P1.chairExec(1.15, -1.72, PI, M.leatherK); // the fourteen chairs, the marble in the table, the lamp and the screen wall are in rooms.js
+  { const g = grp(1.15, -5.15, 0, .781); for (const [x, z, r] of [[-.44, -2.0, PI / 2], [.44, -.9, -PI / 2], [-.44, .5, PI / 2], [.44, 1.6, -PI / 2]]) P2.laptop(g, x, 0, z, r, null); for (const [x, z] of [[.42, -2.3], [-.42, -.9], [.44, .3], [-.44, 1.7], [.0, 2.5], [.42, -1.6], [-.44, -2.4]]) { box(.21, .006, .297, M.paper, x, 0, z, g).rotation.y = (rnd() - .5) * .5; rod([x + .14, .008, z - .08], [x + .16, .008, z + .06], .005, R('#1d3557', .5), g, 4); }
     lathe('carafe', [[.05, 0], [.07, .04], [.07, .16], [.035, .24], [.04, .27], [.032, .27], [.028, .24], [.062, .15], [.062, .05], [.001, .04]], M.glassT, 0, 0, -1.3, 8, g).castShadow = false; lathe('carafe', [[.05, 0], [.07, .04], [.07, .16], [.035, .24], [.04, .27], [.032, .27], [.028, .24], [.062, .15], [.062, .05], [.001, .04]], M.glassT, 0, 0, 1.1, 8, g).castShadow = false; for (const [x, z] of [[.15, -1.5], [-.14, -1.15], [.3, .9], [-.3, 1.3], [.2, -.2], [-.25, 2.1]]) cyl(.032, .028, .1, M.glassT, x, 0, z, 8, g).castShadow = false; }
-  P2.tvStand(1.15, -8.6, 0, ctx.meetM, 1.9, { y: 1.0 }); P2.flipchart(-.62, -8.35, .5); { const g = P1.sideboard(1.15, -.38, PI, 2.4); P2.coffeeMachine(g, -.7, .72, 0).scale.setScalar(.8); for (let i = 0; i < 4; i++) cyl(.035, .03, .08, M.ceramic, .1 + i * .1, .72, .02, 8, g); P1.miniPlant(g, .9, .72, 0, 1.4); }
-  P1.plant(3.05, -8.5, 1.1, 'snake', 'grey'); P1.plant(-.8, -.7, 1.15, 'fig', 'terra'); for (const z of [-7.0, -5.15, -3.3]) P1.pendant(1.15, z, 1.82, { kind: 'dome', c: '#c9a24a', metal: 1, s: .9 });
+  P2.tvWall(1.15, 1.0, -8.79, 0, ctx.meetM, 1.9); P2.flipchart(-.62, -8.35, .5); { const g = P1.sideboard(1.15, -.38, PI, 2.4); P2.coffeeMachine(g, -.7, .72, 0).scale.setScalar(.8); for (let i = 0; i < 4; i++) cyl(.035, .03, .08, M.ceramic, .1 + i * .1, .72, .02, 8, g); P1.miniPlant(g, .9, .72, 0, 1.4); }
+  P1.plant(3.05, -8.5, 1.1, 'snake', 'grey'); P1.plant(-.8, -.7, 1.15, 'fig', 'terra'); 
   inBucket('upper', () => { P2.whiteboardWall(-1.2, 1.0, -5.3, PI / 2, 2.4); P1.frame(.62, .78, qa(0, true, 3), 3.0, 1.85, -8.88, 0); });
 
   /* ---------- hall ---------- */

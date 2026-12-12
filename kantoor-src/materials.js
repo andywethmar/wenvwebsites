@@ -1,7 +1,7 @@
 // Named materials of the office. Textured surfaces get their own material; plain colours go through k.R (vertex colours).
 import * as THREE from 'three';
 import * as TX from './textures.js';
-import { stone, WARM } from './stone.js';
+import { stone, WARM, DARK } from './stone.js';
 
 export function makeMaterials(k) {
   const { std, R } = k;
@@ -69,6 +69,7 @@ export function makeMaterials(k) {
     wood: R('#a9744a', .6), woodD: R('#6a4229', .55), woodL: R('#d2a878', .6), woodK: R('#3a2619', .5),
     // warm marble, painted once and shared: a lying slab, a standing slab and a square one for round tops
     marbleW: k.ctexMat(1024, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWT: k.ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...WARM), 0, .3), marbleWS: k.ctexMat(512, 512, (c, W, H) => stone(c, W, H, ...WARM), 0, .3),
+    marbleDT: k.ctexMat(512, 1024, (c, W, H) => stone(c, W, H, ...DARK), 0, .28), // dark marble, standing slab
     // glass and light
     glass: std('glass', { physical: true, color: '#cfe3ea', roughness: .04, metalness: 0, transparent: true, opacity: .16, depthWrite: false, envMapIntensity: 1.4, emissive: '#ffd59a', emissiveIntensity: 0 }),
     glassP: std('glassP', { physical: true, color: '#e6f1f4', roughness: .06, transparent: true, opacity: .1, depthWrite: false, envMapIntensity: 1.2 }),

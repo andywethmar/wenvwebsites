@@ -100,8 +100,8 @@ export function buildRooms(k, M, P1, P2, ctx) {
   // a small tub chair for a table or a desk: four brass legs, a round seat, a low curved back; it faces local +z
   function dineTub(x, z, r, fab) { const g = grp(x, z, r), B = [[.235, .33], [.268, .37], [.285, .5], [.283, .7], [.268, .78], [.245, .8], [.226, .78], [.22, .7], [.222, .47]];
     for (const a of [.6, 2.54, 3.74, 5.68]) rod([Math.sin(a) * .2, 0, Math.cos(a) * .2], [Math.sin(a) * .17, .32, Math.cos(a) * .17], .013, brass, g, 6, .017);
-    latheS('dtseat', [[.001, .3], [.22, .3], [.245, .32], [.25, .41], [.235, .455], [.19, .47], [.001, .475]], fab, 0, 0, .015, 24, g);
-    latheS('dtback', B, fab, 0, 0, 0, 24, g, PI - 1.75, 3.5); capS('dtback', B, fab, PI - 1.75, 0, 0, 0, g); capS('dtback', B, fab, PI + 1.75, 0, 0, 0, g); return g; }
+    latheS('dtseat', [[.001, .3], [.22, .3], [.245, .32], [.25, .41], [.235, .455], [.19, .47], [.001, .475]], fab, 0, 0, .015, 20, g);
+    latheS('dtback', B, fab, 0, 0, 0, 16, g, PI - 1.75, 3.5); capS('dtback', B, fab, PI - 1.75, 0, 0, 0, g); capS('dtback', B, fab, PI + 1.75, 0, 0, 0, g); return g; }
   // a bar cart: brass frame on castors, two marble shelves, a decanter, bottles and glasses
   function barCart(x, z, r) { const g = grp(x, z, r), am = R('#8a5320', .15);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { rod([sx * .34, .07, sz * .19], [sx * .34, .84, sz * .19], .011, brass, g, 6); tor(.035, .012, R('#2a2420', .5), sx * .34, .035, sz * .19, PI * 2, g, 5, 12); }
@@ -207,6 +207,28 @@ export function buildRooms(k, M, P1, P2, ctx) {
     // the round table: marble on a fluted drum, three small tub chairs
     drumTable(8.65, 7.15, .58, .74); for (const a of [.4, 2.5, 4.6]) dineTub(8.65 + Math.sin(a) * .93, 7.15 + Math.cos(a) * .93, a + PI, forest);
     ceilDisc(11.7, 7.0, 1.7);
+  }
+
+  { /* ---------- boardroom: dark marble let into the table, cognac chairs, a brass rail of globes, the screen on a slat wall ---------- */
+    const cog = R('#a9683c', .6), T = grp(1.15, -5.15, 0);
+    // three book-matched slabs let into the walnut top, brass between and around them
+    for (let i = -1; i <= 1; i++) { const sl = noSh(box(1.24, .012, 1.72, M.marbleDT, 0, .7675, i * 1.728, T)); if (!i) sl.scale.x = -1; }
+    for (const z of [-.864, .864]) noSh(box(1.24, .0125, .008, brass, 0, .7675, z, T)); for (const sx of [-1, 1]) noSh(box(.008, .0125, 5.192, brass, sx * .624, .7675, 0, T)); for (const sz of [-1, 1]) noSh(box(1.256, .0125, .008, brass, 0, .7675, sz * 2.596, T));
+    cbox(.5, .004, .1, .002, brassD, 0, .7795, 0, T);                                                                // the cable trough
+    // a rug under table and chairs: plain and deep, with a double border
+    noSh(box(3.5, .014, 6.9, ctexMat(350, 690, (c, W, H) => { c.fillStyle = '#5f4d3f'; c.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { c.fillStyle = i % 2 ? 'rgba(255,240,220,.07)' : 'rgba(20,12,8,.1)'; c.fillRect(hsh(i * 1.37) * W, hsh(i * 2.11 + 5) * H, 2, 2); }
+      c.strokeStyle = 'rgba(226,212,188,.9)'; c.lineWidth = 5; c.strokeRect(14, 14, W - 28, H - 28); c.strokeStyle = 'rgba(190,150,92,.9)'; c.lineWidth = 2; c.strokeRect(24, 24, W - 48, H - 48); }, 0, 1), 1.15, .012, -5.15));
+    for (const z of [-7.6, -6.78, -5.97, -5.15, -4.33, -3.52, -2.7]) { dineTub(.06, z, PI / 2, cog); dineTub(2.24, z, -PI / 2, cog); }
+    // a brass rail with nine opal globes over the table
+    { const y = 2.02, H = [.3, .18, .38, .24, .14, .34, .2, .4, .26]; rod([1.15, y, -7.45], [1.15, y, -2.85], .012, brass, null, 8); for (const z of [-6.9, -5.15, -3.4]) noSh(box(.006, 2.8 - y, .006, M.black, 1.15, y, z));
+      for (let i = 0; i < 9; i++) { const z = -7.25 + i * .525, sx = i % 2 ? .07 : -.07; rod([1.15, y, z], [1.15 + sx, y - H[i], z], .004, brass, null, 4); cyl(.02, .026, .03, brass, 1.15 + sx, y - H[i] - .012, z, 8); noSh(ico(.075, opal, 1.15 + sx, y - H[i] - .075, z, null, 1)); } }
+    // the screen hangs on a walnut slat wall, lit from above, over a floating console
+    noSh(box(2.5, 2.45, .02, R('#241812', .8), 1.15, 0, -8.885)); for (let i = 0; i < 23; i++) box(.055, 2.43, .04, wal, -.05 + i * 2.4 / 22, .01, -8.855);
+    noSh(box(2.4, .012, .012, led, 1.15, 2.425, -8.83)); pic(2.4, .7, glowM, 1.15, 2.08, -8.832, 0).rotation.z = PI;
+    cbox(2.1, .28, .32, .012, oakK, 1.15, .42, -8.7); for (let i = 0; i < 45; i++) k.flute(.019, .25, flute, .13 + i * 2.04 / 44, .435, -8.542); cbox(2.14, .02, .35, .004, mw, 1.15, .7, -8.69); box(2.1, .012, .012, brass, 1.15, .408, -8.545); noSh(box(2.0, .008, .012, led, 1.15, .41, -8.83));
+    book(.45, .72, -8.68, .2, .3, .22, .03, '#2b2a28'); book(.46, .75, -8.68, -.15, .26, .2, .024, '#efe9dd'); orchid(1.9, .72, -8.7, 1.0);
+    cbox(2.44, .014, .47, .004, mw, 1.15, .72, -.38);                                                                 // a marble top on the coffee sideboard
+    slatRaft(1.15, -5.15, 2.2, 6.4);
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

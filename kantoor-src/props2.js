@@ -139,7 +139,7 @@ export function props2(k, M, P1, ctx) {
   function meetingTable(x, z, r, L = 5, W = 1.5) { // long table, long side along local z
     const g = grp(x, z, r), sh = [], n = 5, rr = .3, a = W / 2, b = L / 2; for (const [cx, cz, a0] of [[a - rr, b - rr, 0], [-a + rr, b - rr, PI / 2], [-a + rr, -b + rr, PI], [a - rr, -b + rr, PI * 1.5]]) for (let i = 0; i <= n; i++) { const t = a0 + i / n * PI / 2; sh.push([cx + rr * Math.cos(t), cz + rr * Math.sin(t)]); }
     const top = extr(`mt${L},${W}`, sh, .05, M.walnutTop, 0, .745, 0, g, .008); top.rotation.x = -PI / 2;
-    for (const s of [-1, 1]) { cbox(W * .5, .69, .1, .015, M.black, 0, 0, s * (L / 2 - .7), g); cbox(W * .62, .03, .36, .01, M.black, 0, 0, s * (L / 2 - .7), g); } box(.06, .08, L - 1.5, M.black, 0, .6, 0, g);
+    for (const s of [-1, 1]) { cbox(W * .5, .69, .1, .015, R('#3a2619', .5), 0, 0, s * (L / 2 - .7), g); cbox(W * .62, .03, .36, .01, M.brass, 0, 0, s * (L / 2 - .7), g); for (const t of [-1, 1]) { const n = Math.round(W * .5 / .046); for (let i = 0; i < n; i++) k.flute(.019, .62, R('#5a3b27', .5), -W * .25 + .023 + i * (W * .5 - .046) / (n - 1), .04, s * (L / 2 - .7) + t * .05, g, t > 0 ? 0 : PI); } } box(.06, .08, L - 1.5, R('#2a1b12', .55), 0, .6, 0, g); // dark oak legs, fluted on both faces, on brass feet
     cbox(.34, .006, .16, .003, M.black, 0, .768, 0, g); { const q = grp(0, .6, 0, .766, g); lathe('conf', [[.1, 0], [.11, .012], [.06, .04], [.001, .045]], M.dark, 0, 0, 0, 3, q); }
     return g;
   }

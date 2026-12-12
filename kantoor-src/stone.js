@@ -30,6 +30,10 @@ export function stone(c, W, H, base, clouds, veins) {
 export const WARM = ['#efe6d7', [['206,182,146', .2], ['255,252,244', .3], ['196,170,132', .14]],
   [['188,160,120', .22, 2, 30, 1.1, 5], ['172,128,66', .78, 2, 5, 1.12, 21], ['126,102,84', .5, 2, 2.6, 1.2, 47], ['192,150,92', .55, 3, 1.4, 1.02, 83]]];
 
+// dark marble: deep brown with a net of pale and golden veins
+export const DARK = ['#4b382c', [['40,28,21', .3], ['128,98,74', .24], ['30,20,15', .25]],
+  [['236,218,190', .5, 2, 2.6, 1.1, 91], ['206,160,96', .5, 3, 1.4, 1.28, 133], ['236,218,190', .34, 3, 1.0, .92, 177], ['236,218,190', .3, 2, 1.0, 2.1, 211]]];
+
 // The toilet floor as a map of the room (200 px per metre, west on the left, north on top):
 // slabs of 1.2 x 0.6 m in half bond, each with its own tone and veins, around a dark inlaid panel.
 export function drawWcFloor(c, W, H) {
