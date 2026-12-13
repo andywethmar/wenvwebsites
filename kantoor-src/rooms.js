@@ -409,6 +409,7 @@ export function buildRooms(k, M, P1, P2, ctx) {
     { const g = grp(4.42, -20.3, PI / 2); cbox(1.3, 1.5, .34, .01, oakK, 0, 0, 0, g); for (let r = 0; r < 3; r++) { box(1.22, .02, .3, brass, 0, .12 + r * .46, .02, g); for (let i = 0; i < 6; i++) { const t = k.cylS(.075, .075, .28, i % 3 ? R('#f7f5ef', .95) : cog, -.5 + i * .2, .22 + r * .46, .04, 8, g); t.rotation.x = PI / 2; t.position.y = .22 + r * .46; } } cbox(1.34, .03, .36, .006, mw, 0, 1.5, 0, g); }
     { const x = 13.55, z = -20.4; cbox(.5, .03, 1.0, .006, dk, x, .012, z); rod([x + .2, 0, z], [x + .2, 2.1, z], .02, brass, null, 8); rod([x + .2, 2.1, z], [x - .15, 2.1, z], .016, brass, null, 8); cyl(.11, .11, .02, brass, x - .15, 2.07, z, 14); noSh(box(.02, 1.9, 1.0, M.glassT, x - .3, .04, z)); }
     slatRaft(8.6, -18.1, 7.5, 1.6, 2.64, .18);
+    inBucket('ceil', () => noSh(box(10.2, .05, 6.6, ceilP, 9.05, 2.8, -20.2))); // a plaster ceiling for walk mode: this room had none, the sky showed
     // outside, through the door in the east wall: a cold plunge on a timber deck. A barrel of staves with brass hoops, ice on the water, steps, a bench and a sign
     { const g = grp(15.6, -22.0, 0), tim = R('#9a6b42', .75), timD = R('#6f4a2c', .8), ijs = std('plungeIce', { color: '#e8fbff', roughness: .1, transparent: true, opacity: .85 });
       box(2.9, .3, 3.6, timD, -.05, -.3, 0, g); for (let i = 0; i < 12; i++) box(2.9, .012, .26, tim, -.05, 0, -1.65 + i * .3, g);
@@ -418,6 +419,75 @@ export function buildRooms(k, M, P1, P2, ctx) {
       cbox(1.2, .06, .38, .015, tim, .2, .42, 1.2, g); for (const sx of [-1, 1]) cbox(.06, .42, .34, .01, timD, .2 + sx * .5, .012, 1.2, g); const tw = soft(.4, .06, .3, .02, R('#f7f5ef', .95), -.1, .48, 1.2, g); const kn = k.cylS(.07, .07, .3, R('#8a5230', .5), .45, .48, 1.2, 10, g); kn.rotation.x = PI / 2; kn.position.y = .55;
       rod([1.15, .012, -1.3], [1.15, 1.5, -1.3], .02, timD, g, 6); pic(.62, .4, ctexMat(384, 248, (c, W, H) => { c.fillStyle = '#1f2a26'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a24a'; c.lineWidth = 4; c.strokeRect(10, 10, W - 20, H - 20); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#c9a24a'; c.font = '600 44px Jost, sans-serif'; c.fillText('COLD PLUNGE', W / 2, 78); c.fillStyle = '#bfeef2'; c.font = '700 76px Jost, sans-serif'; c.fillText('4 °C', W / 2, 150); c.fillStyle = '#e9d9b8'; c.font = '400 24px Jost, sans-serif'; c.fillText('adem in · stap in · 2 minuten', W / 2, 212); }, 0, .6), 1.15, 1.32, -1.28, -.5, g);
       for (const sz of [-1.7, 1.7]) { cyl(.12, .1, .3, R('#2b2622', .8), -1.25, .012, sz, 12, g); for (let i = 0; i < 5; i++) blade(-1.25 + Math.cos(i * 1.3) * .03, .31, sz + Math.sin(i * 1.3) * .03, i * 1.3, .3, .5 + (i % 2) * .15, .05, R('#55865a', .75), g); } }
+  }
+
+  { /* ---------- changing room: three rain showers in marble and glass along the back wall, walnut lockers, a leather bench, a vanity on the gym side ---------- */
+    const X0 = -13.83, X1 = -8.09, ZN = -23.23, ZS = -17.17, CX = (X0 + X1) / 2, ZB = ZN + .05, ZF = -21.9, XC = [-13.13, -11.73, -10.33]; // inner faces of the walls, the shower backs and fronts, the middle of each shower
+    const dk = M.marbleDT, cog = R('#8a5230', .45), taupe = R('#b9a98f', .95), white = R('#f7f5ef', .95), ink = R('#2b2622', .6), dry = M.plasterS;
+    // linings: standing slabs behind the showers and along the south wall (book-matched), a dado with a brass rail on the gym side, warm plaster above
+    [...XC, -8.86].forEach((xc, i) => { const s = box(i < 3 ? 1.4 : 1.54, 2.4, .05, mwT, xc, 0, ZN + .025); if (i % 2) s.scale.x = -1; });
+    box(.05, 2.4, ZF - ZN + .03, mwT, X0 + .025, 0, (ZN + ZF + .03) / 2);
+    for (let q = 0; q < 4; q++) { const s = box(1.435, 2.5, .04, mwT, X0 + 1.435 * (q + .5), 0, ZS - .02); if (q % 2) s.scale.x = -1; }
+    for (let q = 0; q < 4; q++) { const s = box(.02, 1.05, 1.185, mw, X1 - .01, 0, -21.91 + 1.185 * (q + .5)); if (q % 2) s.scale.z = -1; } box(.012, .02, 4.74, brass, X1 - .026, .985, -19.54); box(.02, 1.05, .14, mw, X1 - .01, 0, -23.16);
+    inBucket('upper', () => { box(X1 - X0, .4, .03, dry, CX, 2.4, ZN + .015); box(.03, .4, 1.36, dry, X0 + .015, 2.4, -22.55); box(.03, .82, ZS - ZF, dry, X0 + .015, 1.98, (ZS + ZF) / 2); box(X1 - X0, .3, .03, dry, CX, 2.5, ZS - .015); box(.012, 1.75, 4.74, dry, X1 - .007, 1.05, -19.54); box(.012, 1.75, .14, dry, X1 - .007, 1.05, -23.16); });
+    noSh(box(.05, .004, 1.02, brass, -8, .012, -22.5)); // threshold
+
+    // showers: a dark marble tray with a brass drain, marble fins between them, a glass front with a door, a rain head, a thermostat, a hand shower and a shelf
+    for (const x of [-12.43, -11.03, -9.63]) box(.05, 2.1, ZF - ZB + .03, mwT, x, 0, (ZB + ZF + .03) / 2);
+    box(4.25, .1, .06, oakK, -11.73, 2.05, ZF); box(4.25, .012, .07, brass, -11.73, 2.15, ZF); noSh(box(4.1, .012, .012, led, -11.73, 2.04, ZF - .04));
+    XC.forEach((xc, i) => {
+      box(1.35, .03, ZF - ZB, dk, xc, .012, (ZB + ZF) / 2).castShadow = false; noSh(box(.6, .004, .06, brassD, xc, .042, ZB + .16)); noSh(box(1.35, .012, .024, brass, xc, .042, ZF));
+      noSh(box(.6, 2.0, .012, M.glassT, xc - .375, .045, ZF)); noSh(box(.72, 2.0, .012, M.glassT, xc + .3, .045, ZF)); box(.018, 2.0, .022, brass, xc - .068, .045, ZF); for (const y of [.4, 1.7]) box(.03, .09, .03, brass, xc + .658, y, ZF);
+      rod([xc + .02, .95, ZF + .04], [xc + .02, 1.35, ZF + .04], .011, brass, null, 8); for (const y of [1.0, 1.3]) rod([xc + .02, y, ZF], [xc + .02, y, ZF + .04], .007, brass);
+      lay(.03, .012, brass, xc, 2.15, ZB + .006, 'z', null, 12); rod([xc, 2.15, ZB], [xc, 2.15, ZB + .5], .012, brass, null, 8); rod([xc, 2.15, ZB + .5], [xc, 2.1, ZB + .5], .012, brass, null, 8); cyl(.14, .14, .014, brass, xc, 2.086, ZB + .5, 20); cyl(.125, .125, .004, brassD, xc, 2.082, ZB + .5, 20); // rain head
+      box(.14, .28, .012, brass, xc + .34, .98, ZB + .006); lay(.032, .03, brassD, xc + .34, 1.19, ZB + .027, 'z', null, 14); lay(.022, .03, brassD, xc + .34, 1.05, ZB + .027, 'z', null, 12); // thermostat
+      rod([xc + .54, 1.0, ZB + .035], [xc + .54, 1.8, ZB + .035], .008, brass, null, 6); for (const y of [1.02, 1.78]) rod([xc + .54, y, ZB], [xc + .54, y, ZB + .035], .006, brass); lay(.014, .16, brass, xc + .54, 1.62, ZB + .09, 'z', null, 8); cyl(.036, .036, .014, brass, xc + .54, 1.585, ZB + .17, 12); // hand shower on its rail
+      box(.44, .014, .12, brass, xc - .36, 1.12, ZB + .06); bottle(xc - .46, 1.134, ZB + .06); bottle(xc - .37, 1.134, ZB + .06, ink); cyl(.034, .034, .05, R('#efe7d8', .5), xc - .26, 1.134, ZB + .06, 10); // shelf: shampoo, shower gel, soap
+      noSh(box(1.26, .01, .014, led, xc, 2.385, ZB + .012)); pic(1.3, .9, glowM, xc, 1.94, ZB + .004, 0).rotation.z = PI; // light washing down the slab
+      noSh(box(.74, .016, .46, taupe, xc + .3, .012, ZF + .36)); // bath mat
+    });
+    // a towel on a brass hook at the end of each fin, two robes in the corner by the door
+    [-12.43, -11.03, -9.63].forEach((x, i) => { rod([x, 1.66, ZF + .045], [x, 1.68, ZF + .085], .008, brass); ico(.016, brass, x, 1.685, ZF + .09, null, 0); noSh(soft(.3, .78, .035, .015, i === 1 ? cog : white, x, .9, ZF + .075, null, 1)); });
+    for (const [x, c] of [[-9.2, white], [-8.72, taupe]]) { rod([x, 1.74, ZB], [x, 1.76, ZB + .05], .008, brass); ico(.016, brass, x, 1.765, ZB + .055, null, 0); soft(.36, 1.12, .09, .04, c, x, .64, ZB + .06, null, 1); soft(.4, .16, .1, .04, c, x, 1.6, ZB + .065, null, 1); }
+    // the glass mists over while someone showers
+    if (ctx.SPOTS) dynamic(() => ctx.SPOTS.gym.filter(s => s.shower).forEach(s => { const o = box(1.33, 1.98, .008, M.frost, s.x - .3, .05, ZF - .014); o.castShadow = false; o.visible = false; s.prop = o; }));
+
+    // lockers along the west wall: two tiers of walnut doors in a dark oak carcass, brass pulls and number plates, light under the plinth
+    { const n = 10, L = ZS - ZF - .03, z0 = ZF + .03, cw = L / n, zc = z0 + L / 2, fx = X0 + .5;
+      box(.5, 1.95, L, oakK, X0 + .25, .07, zc); box(.44, .07, L - .04, ink, X0 + .23, 0, zc); box(.02, .012, L, brass, fx - .01, 2.02, zc); noSh(box(.012, .01, L - .1, led, fx - .03, .052, zc)); { const o = pic(L - .1, .8, glowM, fx + .34, .016, zc, 0); o.rotation.order = 'YXZ'; o.rotation.set(-PI / 2, -PI / 2, 0); }
+      for (let i = 0; i < n; i++) for (let t = 0; t < 2; t++) { const z = z0 + cw * (i + .5), y = .1 + t * .96; box(.022, .93, cw - .02, wal, fx + .011, y, z); box(.012, .11, .014, brass, fx + .028, y + (t ? .12 : .7), z + cw / 2 - .06); box(.004, .034, .06, brass, fx + .024, y + .8, z); for (let q = 0; q < 3; q++) noSh(box(.003, .007, cw * .5, oakK, fx + .0235, y + .87 + q * .016, z)); } }
+
+    // a bench in cognac leather in the middle, with what someone left on it: towels, a weekend bag, a bottle; trainers underneath
+    { const g = benchS(-11.2, -20.45, 0, 2.6, cog); for (let q = 0; q < 3; q++) soft(.34, .045, .26, .018, q === 1 ? taupe : white, -.85, .44 + q * .045, 0, g, 1); const t = k.cylS(.06, .06, .3, white, -.45, .44, 0, 12, g); t.rotation.x = PI / 2; t.position.y = .5;
+      soft(.52, .27, .27, .1, ink, .6, .44, .02, g); box(.4, .008, .012, brass, .6, .712, .02, g); for (const sz of [-.07, .11]) tor(.1, .009, cog, .6, .69, sz, PI, g, 5, 12); cyl(.032, .032, .19, R('#9fc4cf', .2), 1.02, .44, -.05, 10, g); cyl(.02, .024, .03, brass, 1.02, .63, -.05, 8, g);
+      for (const [sx, a] of [[.2, .12], [.33, -.06]]) { const s = grp(sx, -.02, a, 0, g); box(.095, .026, .27, white, 0, 0, 0, s); soft(.09, .07, .25, .03, R('#e9e4da', .8), 0, .024, -.005, s, 1); box(.03, .004, .1, cog, 0, .095, .03, s); } }
+    // three opal globes on a brass rail over the bench
+    { const y = 2.12; rod([-12.1, y, -20.45], [-10.3, y, -20.45], .01, brass, null, 8); for (const x of [-11.9, -11.2, -10.5]) { rod([x, y, -20.45], [x, 2.72, -20.45], .005, brass, null, 5); cyl(.022, .03, .035, brass, x, y - .03, -20.45, 10); noSh(ico(.095, opal, x, y - .115, -20.45, null, 2)); } }
+
+    // the vanity on the gym side: a floating marble top on fluted drawers, two stone bowls with brass taps; mirrors and lights hang above the cut
+    { const VZ = -20.3, bz = [VZ - .68, VZ + .68];
+      cbox(.52, .13, 2.7, .008, mw, X1 - .27, .75, VZ); box(.42, .29, 2.56, oakK, X1 - .22, .46, VZ); for (let j = 0; j < 51; j++) k.flute(.02, .28, flute, X1 - .432, .465, VZ - 1.25 + j * .05, null, -PI / 2); box(.43, .012, 2.56, brass, X1 - .225, .448, VZ);
+      noSh(box(.014, .01, 2.46, led, X1 - .4, .436, VZ)); { const o = pic(2.6, .9, glowM, X1 - .78, .016, VZ, 0); o.rotation.order = 'YXZ'; o.rotation.set(-PI / 2, PI / 2, 0); }
+      for (const z of bz) { latheS('wcbasin2', [[.06, 0], [.1, .004], [.14, .018], [.178, .048], [.2, .09], [.211, .13], [.208, .137], [.2, .136], [.19, .1], [.168, .062], [.13, .036], [.08, .026], [.001, .024]], trav, X1 - .3, .88, z, 24); cyl(.02, .02, .006, brass, X1 - .3, .904, z, 10);
+        cyl(.022, .026, .02, brass, X1 - .08, .88, z, 10); rod([X1 - .08, .9, z], [X1 - .08, 1.06, z], .012, brass, null, 8); rod([X1 - .08, 1.06, z], [X1 - .24, 1.06, z], .012, brass, null, 8); rod([X1 - .24, 1.06, z], [X1 - .25, 1.03, z], .012, brass, null, 8, .01); rod([X1 - .08, .96, z + .06], [X1 - .08, .97, z + .11], .007, brass); }
+      inBucket('upper', () => { for (const z of bz) { box(.02, 1.26, .56, brass, X1 - .024, 1.1, z); noSh(box(.006, 1.2, .5, M.mirror, X1 - .036, 1.13, z)); pic(.5, 1.2, mirT, X1 - .0405, 1.73, z, -PI / 2); }
+        for (const z of [VZ - 1.3, VZ, VZ + 1.3]) { noSh(cbox(.03, .7, .03, .012, opal, X1 - .045, 1.33, z)); for (const y of [1.305, 2.03]) box(.04, .025, .04, brass, X1 - .045, y, z); } });
+      box(.22, .012, .42, brassD, X1 - .3, .88, VZ); bottle(X1 - .27, .892, VZ - .14); bottle(X1 - .27, .892, VZ - .06, ink); for (const [dz, dy] of [[.07, 0], [.145, 0], [.1075, .062]]) lay(.034, .17, linen, X1 - .3, .926 + dy, VZ + dz, 'x', null, 10);
+      orchid(X1 - .22, .88, VZ - 1.18, .9); candle(X1 - .34, .88, VZ + 1.2, .034, .07, R('#e9e0d0', .5)); box(.13, .075, .24, oakK, X1 - .18, .88, VZ + 1.14); cone(.03, .06, M.paper, X1 - .18, .955, VZ + 1.14, 5);
+      pouf(X1 - .95, VZ + .68, boucle); cyl(.2, .17, .34, R('#a9825a', .95), X1 - .3, 0, -18.55, 14); ico(.15, linen, X1 - .3, .31, -18.55, null, 1).scale.y = .5; } // basket for used towels
+
+    // south wall: a tall mirror, a console to get ready at, an olive tree in the corner
+    box(.6, 1.72, .02, brass, -12.2, .2, ZS - .052); noSh(box(.54, 1.66, .006, M.mirror, -12.2, .23, ZS - .064)); pic(.54, 1.66, mirT, -12.2, 1.06, ZS - .0685, PI);
+    consoleS(-10.5, ZS - .21, PI, 1.3); olive(-8.6, -17.65, 2.2, 0, 12);
+    // name on the gym side of the door
+    inBucket('upper', () => pic(.62, .16, ctexMat(372, 96, (c, W, H) => { c.fillStyle = '#1d1a17'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.strokeRect(5, 5, W - 10, H - 10); c.fillStyle = '#e9d9b8'; c.font = '500 44px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; if ('letterSpacing' in c) c.letterSpacing = '5px'; c.fillText('KLEEDRUIMTE', W / 2, H / 2 + 3); if ('letterSpacing' in c) c.letterSpacing = '0px'; }, 0, .5), -7.893, 2.47, -22.5, PI / 2));
+    // ceiling: a plaster tray with a lowered border, light in the cove, brass downlights
+    inBucket('ceil', () => { const Y = 2.56, D = 2.745 - Y, b = .45, zA = ZN + b, zB = ZS - b, xa = X0 + b, xb = X1 - b, zc = (zA + zB) / 2;
+      noSh(box(6.2, .03, 6.5, ceilP, -11.05, 2.745, -20.2)); for (const z of [ZN + b / 2, ZS - b / 2]) noSh(box(X1 - X0, D, b, ceilP, CX, Y, z)); for (const x of [X0 + b / 2, X1 - b / 2]) noSh(box(b, D, zB - zA, ceilP, x, Y, zc));
+      const wash = (len, x, z, rz) => { const o = pic(len, .75, glowM, x, 2.742, z, 0); o.rotation.set(PI / 2, 0, rz); };
+      for (const z of [zA + .01, zB - .01]) noSh(box(xb - xa, .012, .012, led, CX, 2.722, z)); for (const x of [xa + .01, xb - .01]) noSh(box(.012, .012, zB - zA, led, x, 2.722, zc));
+      wash(xb - xa, CX, zA + .375, 0); wash(xb - xa, CX, zB - .375, PI); wash(zB - zA, xa + .375, zc, -PI / 2); wash(zB - zA, xb - .375, zc, PI / 2);
+      for (const [x, z] of [...XC.map(x => [x, ZN + .23]), [-8.86, ZN + .23], [X0 + .23, -21], [X0 + .23, -19.6], [X0 + .23, -18.2], [X1 - .23, -21.2], [X1 - .23, -20.3], [X1 - .23, -19.4], [-12.2, ZS - .23], [-10.5, ZS - .23]]) { cyl(.05, .05, .006, brass, x, Y - .006, z, 10); noSh(cyl(.034, .034, .004, opal, x, Y - .009, z, 8)); } });
   }
 
   { /* ---------- toilets: warm marble, walnut and brass ---------- */

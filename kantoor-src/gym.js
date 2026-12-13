@@ -46,7 +46,7 @@ export function buildGym(k, M, ctx) {
     for (const s of [-1, 1]) { rod([s * .35, .2, .62], [s * .35, 1.12, .86], .028, chr, t, 8); rod([s * .37, 1.0, .83], [s * .37, .94, .12], .022, st, t, 8); ico(.028, st, s * .37, .94, .12, t, 0); }
     const c = cbox(.82, .3, .07, .025, st, 0, 1.06, .88, t); c.rotation.x = .42; const p = noSh(pic(.46, .2, runM, 0, 1.226, .843, PI, t)); p.rotation.x = .42;   // console, tilted towards the runner
     rod([-.3, 1.02, .8], [.3, 1.02, .8], .02, st, t, 8); cyl(.034, .03, .16, R('#2f7fd0', .3), .31, 1.14, .9, 8, t); };
-  [-5.15, -4.05, -2.95].forEach(treadmill);
+  [-4.7, -3.7, -2.7].forEach(treadmill); // a step closer together: the door to the changing room is in the corner beside them
   const bike = X => { const b = grp(X, -2.15, PI, 0, G0), wheel = (r, w, m) => lay(r, w, m, 0, .34, .3, 'x', b, 22);
     for (const z of [-.42, .46]) { cbox(.56, .05, .09, .02, st, 0, 0, z, b); for (const s of [-1, 1]) cyl(.03, .03, .02, rub, s * .25, 0, z, 6, b); } cbox(.07, .06, .92, .02, st, 0, .04, .02, b);
     wheel(.235, .045, acc); wheel(.2, .06, stS); wheel(.05, .1, chr);
@@ -62,13 +62,13 @@ export function buildGym(k, M, ctx) {
     lay(.27, .13, stS, 0, .42, .78, 'x', r, 22); lay(.2, .15, acc, 0, .42, .78, 'x', r, 16); cbox(.3, .06, .26, .02, pad, 0, .37, -.45, r);
     for (const s of [-1, 1]) { const f = cbox(.11, .02, .28, .008, st, s * .15, .34, .28, r); f.rotation.x = -.7; }
     rod([-.2, .52, .32], [.2, .52, .32], .014, st, r, 8); rod([0, .52, .32], [0, .46, .62], .004, rub, r, 4); rod([0, .6, .82], [0, .98, .62], .02, st, r, 8); const c = cbox(.2, .14, .03, .012, st, 0, .96, .6, r); c.rotation.x = .35; }
-  { const w = grp(-2.0, -2.74, 0, 0, G0); cbox(.7, 1.0, .36, .02, wood, 0, 0, 0, w); cbox(.72, .03, .38, .01, st, 0, 1.0, 0, w);                 // water and towels between the treadmills and the jetty door
+  { const w = grp(-1.9, -2.74, 0, 0, G0); cbox(.7, 1.0, .36, .02, wood, 0, 0, 0, w); cbox(.72, .03, .38, .01, st, 0, 1.0, 0, w);                 // water and towels between the treadmills and the jetty door
     cbox(.3, .46, .28, .03, white, -.16, 1.03, 0, w); cyl(.1, .1, .28, R('#bfe3f5', .15), -.16, 1.49, 0, 12, w); box(.1, .06, .02, st, -.16, 1.16, .15, w);
     for (let q = 0; q < 6; q++) lay(.05, .22, R(q % 3 ? '#f4f1ea' : '#ff6b4a', .9), .1 + (q % 2) * .11, 1.08 + Math.floor(q / 2) * .095 + (q % 2 ? 0 : .002), .02, 'z', w, 10); for (const y of [.3, .6]) box(.66, .012, .02, st, 0, y, .181, w); }
 
   /* ---------- free weights: mirrors on the west wall, dumbbells along the south wall, two benches ---------- */
   for (const z of [-.3, .95, 2.2]) { box(.05, 2.05, 1.24, st, -5.8, .08, z, G0); noSh(box(.02, 1.95, 1.18, M.mirror, -5.765, .13, z, G0)); }
-  { const r = grp(-5.48, -.15, PI / 2, 0, G0); for (const s of [-1, 1]) box(.04, .66, .34, st, s * .62, 0, 0, r);                                // kettlebells, heavy below
+  { const r = grp(-5.48, 1.85, PI / 2, 0, G0); for (const s of [-1, 1]) box(.04, .66, .34, st, s * .62, 0, 0, r);                                // kettlebells, heavy below
     [[.12, 4, .105], [.5, 5, .078]].forEach(([y, n, k0]) => { box(1.24, .03, .34, st, 0, y, 0, r); for (let q = 0; q < n; q++) { const kk = k0 + (n - 1 - q) * .011, x = -.48 + q * (.96 / (n - 1));
       ico(kk, kb, x, y + .03 + kk * .94, 0, r, 1); tor(kk * .6, kk * .2, kb, x, y + .03 + kk * 1.84, 0, PI, r); lay(kk * .5, .014, R(['#ff6b4a', '#ffbe0b', '#1fb5a4', '#7b61ff', '#e9e4d8'][q], .5), x, y + .03 + kk * .94, kk * .93, 'z', r, 10); } }); }
   { const r = grp(-4.35, 2.76, PI, 0, G0); for (const s of [-1, 1]) { box(.05, 1.0, .46, st, s * 1.1, 0, 0, r); box(.09, .03, .56, st, s * 1.1, 0, 0, r); }   // dumbbell rack, three tiers

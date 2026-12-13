@@ -43,10 +43,13 @@ export function makeKit(scene) {
   }
   const inBucket = (b, fn) => { const pb = S.B; S.B = b; try { return fn(); } finally { S.B = pb; } };
   const dynamic = fn => { const ps = S.STATIC; S.STATIC = false; try { return fn(); } finally { S.STATIC = ps; } };
+  // take something out again that was only built to keep the seeded stream in step: its meshes leave the buckets, so they are neither merged nor drawn
+  const drop = o => { if (!o) return; o.traverse(m => { if (!m.isMesh) return; const l = BUCKETS[m.userData.b], i = l ? l.lastIndexOf(m) : -1; if (i >= 0) l.splice(i, 1); }); if (o.parent) o.parent.remove(o); };
 
   /* ---------- primitives (y is always the underside, except ico/tor/pic: centre) ---------- */
   const box = (w, h, d, m, x, y, z, p) => add(G(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), m, x, y + h / 2, z, p);
-  const cbox = (w, h, d, c, m, x, y, z, p) => add(G(`cb${w},${h},${d},${c}`, () => facet(new RoundedBoxGeometry(w, h, d, 1, Math.max(.001, Math.min(c, w / 2.01, h / 2.01, d / 2.01))))), m, x, y + h / 2, z, p);
+  // a chamfer of 6 mm or less is not worth its 96 extra triangles: those boxes stay sharp
+  const cbox = (w, h, d, c, m, x, y, z, p) => c <= .006 ? box(w, h, d, m, x, y, z, p) : add(G(`cb${w},${h},${d},${c}`, () => facet(new RoundedBoxGeometry(w, h, d, 1, Math.max(.001, Math.min(c, w / 2.01, h / 2.01, d / 2.01))))), m, x, y + h / 2, z, p);
   const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s))), m, x, y + h / 2, z, p);
   const cylS = (rt, rb, h, m, x, y, z, s = 24, p) => add(G(`cs${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
   const tube = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`tu${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s, 1, true))), m, x, y + h / 2, z, p);
@@ -120,6 +123,6 @@ export function makeKit(scene) {
     const out = []; for (const list of by.values()) { const mg = mergeMeshes(list, g); const o = new THREE.Mesh(mg, list[0].material); o.castShadow = list[0].castShadow; o.receiveShadow = true; out.push(o); }
     for (const m of ms) m.parent.remove(m); for (const o of out) g.add(o); return g; }
 
-  return { THREE, TX, scene, std, MATS, VCM, paint, R, shade, mixc, BUCKETS, GROUPS, S, G, facet, flip, orient, colorize, add, inBucket, dynamic,
+  return { THREE, TX, scene, std, MATS, VCM, paint, R, shade, mixc, BUCKETS, GROUPS, S, G, facet, flip, orient, colorize, add, inBucket, dynamic, drop,
     box, cbox, rbox: cbox, cyl, cylS, tube, flute, cone, ico, sph: ico, tor, latheGeo, lathe, pic, grp, flat, rod, beam, loftGeo, ring8, loft, extrGeo, extr, ctex, ctexMat, ctexAlpha, mergeMeshes, mergeStatics, bake };
 }
