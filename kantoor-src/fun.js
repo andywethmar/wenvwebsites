@@ -16,15 +16,32 @@ export function buildFun(k, M, ctx) {
     pic(.42, .14, label(512, 170, '#18181b', '#ff5a7a', 'OPNAME · @wenvwebsites', '700 40px Jost, sans-serif', .9), 0, 1.13, .012, 0, s);
   }
 
-  { // De kantoorkat slaapt op een kussen bij de kopieermachine
-    const g = grp(-9.25, 7.5, .6), fur = R('#d98a3d', .95), dark = R('#b96d28', .95);
-    cyl(.3, .32, .07, R('#5d6b52', 1), 0, 0, 0, 18, g);
-    const b = ico(.17, fur, 0, .15, 0, g, 2); b.scale.set(1.25, .62, .95);
-    const h = ico(.085, fur, .2, .15, .08, g, 2); h.scale.set(1, .85, 1);
-    cone(.03, .06, dark, .17, .235, .1, 4, g); cone(.03, .06, dark, .23, .235, .05, 4, g);
-    const t = tor(.15, .022, dark, -.05, .09, .04, PI * 1.15, g); t.rotation.x = PI / 2; t.rotation.z = 2.4;
-    for (const [x, z] of [[.18, .15], [.05, .2]]) { const p = ico(.03, fur, x, .09, z, g, 1); p.scale.set(1.3, .7, 1); }
+  { // De huisdieren van het kantoor: een cyperse kat op het kussen, een schildpadpoes op wandel, en bij de directie een golden retriever met een tennisbal en een teckelpup
+    const eye = (g, x, y, z, c) => { ico(.017, R(c, .2), x, y, z, g, 1); ico(.009, R('#0b0b0b', .2), x * 1.02, y, z + .011, g, 0); };
+    // een zittend dier, kijkt naar +z: o = { s, vacht, accent, oor: 'punt' | 'hang', snuit, staart }
+    const zit = (x, z, ry, o) => { const g = grp(x, z, ry), f = R(o.vacht, .95), ac = R(o.accent || o.vacht, .95), zw = R('#1a1512', .5), hang = o.oor === 'hang', sn = o.snuit || 1;
+      const r = ico(.17, f, 0, .16, -.1, g, 2); r.scale.set(1.08, .9, 1.15); const br = ico(.15, f, 0, .3, .03, g, 2); br.scale.set(.95, 1.3, .9); ico(.085, ac, 0, .3, .13, g, 2).scale.set(.9, 1.3, .6);
+      for (const sd of [-1, 1]) { cyl(.036, .032, .26, f, sd * .075, 0, .13, 8, g); ico(.045, ac, sd * .075, .03, .16, g, 1).scale.set(1, .6, 1.35); ico(.055, f, sd * .14, .04, .02, g, 1).scale.set(.9, .6, 1.5); }
+      ico(.11, f, 0, .53, .09, g, 2); const m = ico(.062, ac, 0, .5, .17 + .02 * sn, g, 2); m.scale.set(.95, .78, 1.1 * sn); ico(.022, R(o.neus || '#1a1512', .35), 0, .515, .235 + .06 * (sn - 1) + .02 * sn, g, 1);
+      for (const sd of [-1, 1]) { eye(g, sd * .048, .56, .175, o.oog || '#3a2a1c'); if (o.wenkbrauw) ico(.016, ac, sd * .05, .595, .165, g, 0);
+        if (hang) { const e = ico(.07, R(o.oorK || o.vacht, .95), sd * .115, .5, .06, g, 2); e.scale.set(.32, o.oorL || 1.1, .8); e.rotation.z = sd * .18; } else { const e = cone(.042, .08, f, sd * .065, .615, .07, 4, g); e.rotation.z = -sd * .2; cone(.024, .05, R('#d9a08a', .8), sd * .065, .622, .082, 4, g).rotation.z = -sd * .2; } }
+      if (o.strepen) { for (const zz of [-.22, -.14, -.06]) tor(.176 - Math.abs(zz + .1) * .25, .007, zw, 0, .17, zz, PI, g, 4, 12).scale.y = .92; for (const zz of [-.03, .04]) tor(.14, .006, zw, 0, .36, zz, PI, g, 4, 12).scale.y = 1.25; for (const zz of [.04, .08, .12]) tor(.108 - Math.abs(zz - .08) * .3, .005, zw, 0, .545, zz, PI * .6, g, 4, 8).rotation.z = PI * .2; for (const sd of [-1, 1]) for (let q = 0; q < 3; q++) rod([sd * .06, .5 - q * .008, .2], [sd * .17, .51 - q * .02, .22], .0012, R('#f2f2f2', .5), g, 3); }
+      if (o.staart === 'krul') { const t = tor(.16, .022, f, -.02, .05, -.1, PI * 1.1, g); t.rotation.x = PI / 2; t.rotation.z = -.4; } else rod([0, .12, -.26], [.14, .05, -.42], .03, f, g, 6, .014);
+      if (o.bal) { ico(.05, R('#b9d12e', .9), 0, .47, .25, g, 2); const l = tor(.05, .004, R('#f4f4ea', .8), 0, .47, .25, PI * 2, g, 4, 14); l.rotation.y = .6; ico(.03, R('#e58aa0', .6), .035, .435, .23, g, 1).scale.set(.7, .4, 1.2); }
+      if (o.halsband) { const h = tor(.085, .012, R(o.halsband, .5), 0, .43, .05, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .3; ico(.016, M.brass, 0, .4, .125, g, 0); }
+      g.scale.setScalar(o.s || 1); return g; };
+    cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
+    zit(-9.25, 7.5, .5, { s: .62, vacht: '#7d7466', accent: '#9a8f7d', oor: 'punt', oog: '#9aa86a', neus: '#b5705e', strepen: 1, staart: 'krul' }).position.y = .07;
+    zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' });
+    zit(8.05, 6.25, 1.3, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
+    { // de schildpadpoes loopt met de staart omhoog langs het raam
+      const g = grp(-6.9, 7.35, -1.9), zw = R('#1c1512', .95), or = R('#b06a2c', .95); const b = ico(.13, zw, 0, .2, 0, g, 2); b.scale.set(.85, .82, 1.75);
+      [[.06, .27, .08, .05], [-.07, .24, -.05, .06], [.03, .28, -.14, .05], [-.05, .2, .15, .045], [.08, .2, -.1, .04]].forEach(([x, y, z, r2]) => ico(r2, or, x, y, z, g, 1).scale.set(1, .5, 1.3));
+      [[-.05, .12, .06], [.05, .13, -.02], [-.05, .12, -.14], [.05, -.19, .0]].forEach(([x, z, sw]) => { rod([x, .16, z], [x, .02, z + sw], .022, zw, g, 6, .018); ico(.024, x > 0 && z > 0 ? or : zw, x, .018, z + sw + .012, g, 0).scale.set(1, .6, 1.3); });
+      ico(.075, zw, 0, .3, .24, g, 2); ico(.04, or, -.03, .29, .29, g, 1).scale.set(1, 1.2, .6); ico(.014, R('#1a1512', .4), 0, .285, .315, g, 0); for (const sd of [-1, 1]) { eye(g, sd * .03, .315, .295, '#a9b56a'); cone(.03, .055, zw, sd * .045, .365, .23, 4, g).rotation.z = -sd * .2; }
+      rod([0, .24, -.2], [0, .42, -.27], .022, zw, g, 6); rod([0, .42, -.27], [.01, .56, -.24], .02, zw, g, 6); rod([.01, .56, -.24], [.02, .6, -.19], .018, zw, g, 6, .012); }
   }
+
 
   { // Daans debug-eend (uit de kluiten gewassen)
     const g = grp(-7.5, 1.05, .9), y = R('#ffd23f', .35), o = R('#f08a1c', .4);
