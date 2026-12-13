@@ -64,9 +64,9 @@ export function buildFun(k, M, ctx) {
         rod([sd * .09, .13, .28], [sd * .1, .05, .6], .05, f, g, 8, .042); ico(.05, ac, sd * .1, .045, .63, g).scale.set(1, .6, 1.35); ico(.12, f, sd * .17, .12, -.3, g).scale.set(.8, .8, 1.45); ico(.048, ac, sd * .2, .04, -.1, g).scale.set(1, .6, 1.4); }
       [[.17, .1, -.6], [.32, .07, -.6], [.44, .06, -.53]].reduce((p2, q, i) => { rod(p2, q, .05 - i * .008, f, g, 7, .042 - i * .008); return q; }, [0, .2, -.42]); ico(.06, ac, .3, .05, -.62, g).scale.set(1.8, .4, .7);
       const h = tor(.098, .013, R(o.halsband, .5), 0, .345, .3, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .5; ico(.017, M.brass, 0, .29, .385, g); return g; };
-    cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
-    naam(-8.82, 7.72, .5, 'KOA');
-    naam(-6.6, 7.75, -.3, 'CARLY');
+    cyl(.3, .32, .07, R('#5d6b52', 1), -1.95, 0, -8.2, 18); // Koa's cushion beside the sofa in the lounge; Carly naps on the sofa itself
+    naam(-1.95, -7.75, 0, 'KOA');
+    naam(-4.3, -7.68, 0, 'CARLY');
     bed(8.5, 7.05, .9); naam(9.0, 7.5, .9, 'CHARLIE');
     bed(12.35, 1.55, .5, 1.05, .95); naam(12.75, 2.05, .5, 'TOBY');
     // ---- they live now: every pet rests at its own spot, gets up now and then, walks a round, sits or stands a moment, and goes back (no random numbers: the times come from hs)
@@ -91,12 +91,12 @@ export function buildFun(k, M, ctx) {
       g.scale.setScalar(o.s || 1); return g; };
     const pets = [], pet = (rest, walk, base, routes, o) => { walk.visible = false; walk.position.set(base[0], 0, base[1]); pets.push({ rest, walk, base, routes, ...o, mode: 'rest', t: o.first, n: 0, ph: 0, path: null, hd: base[2] }); };
     k.dynamic(() => {
-      const koaS = kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }); koaS.position.y = .07;
+      const koaS = kat(-1.95, -8.2, -.4, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }); koaS.position.y = .07;
       const koaW = rigBake(kat(0, 0, 0, cypers, { s: 1.15, rig: 1, donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }));
-      pet(rigBake(koaS), koaW, [-9.25, 7.5, .5, .07], [[[-10.4, 7.05], [-11.9, 6.95], 'P', [-10.4, 7.1], [-9.25, 7.5]], [[-8.6, 6.95], [-7.6, 6.75], 'P', [-8.6, 7.0], [-9.25, 7.5]]], { v: .42, cat: 1, first: 50, rd: [50, 110] });
-      const caS = kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, pose: 'zit', donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512' });
+      pet(rigBake(koaS), koaW, [-1.95, -8.2, -.4, .07], [[[-2.3, -7.2], [-4.0, -5.5], [-7.6, -4.8], [-7.6, -.7], [-7.6, .55], [-1.85, .55], [-1.85, 3.8], 'P', [-1.85, .55], [-7.6, .55], [-7.6, -.7], [-7.6, -4.8], [-4.0, -5.5], [-2.3, -7.2], [-1.95, -8.2]], [[-2.3, -7.2], [-4.0, -5.5], [-7.6, -4.8], [-7.6, -.7], [-7.6, .55], [-1.85, .55], [-1.85, 7.75], [-1.3, 7.75], [-.5, 7.75], [1.6, 7.75], 'P', [-.5, 7.75], [-1.3, 7.75], [-1.85, 7.75], [-1.85, .55], [-7.6, .55], [-7.6, -.7], [-7.6, -4.8], [-4.0, -5.5], [-2.3, -7.2], [-1.95, -8.2]]], { v: .42, cat: 1, first: 50, rd: [50, 110] });
+      const caS = kat(-4.85, -8.32, .3, schildpad, { s: 1.15, pose: 'zit', donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512' }); caS.position.y = .48;
       const caW = rigBake(kat(0, 0, 0, schildpad, { s: 1.15, rig: 1, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }));
-      pet(rigBake(caS), caW, [-6.9, 7.35, -1.9, 0], [[[-5.4, 7.2], [-3.4, 7.0], 'P', [-5.0, 7.3], [-6.9, 7.35]], [[-6.2, 6.8], [-4.6, 6.75], 'P', [-5.8, 7.2], [-6.9, 7.35]]], { v: .45, cat: 1, first: 6, rd: [30, 70] });
+      pet(rigBake(caS), caW, [-4.85, -8.32, .3, .48], [[[-4.85, -7.4], [-4.0, -5.5], [-7.6, -4.8], [-7.6, -8.4], [-7.6, -9], [-7.6, -10.05], [-2, -10.05], [-2, -11.9], [-.15, -12.6], 'P', [-2, -11.9], [-2, -10.05], [-7.6, -10.05], [-7.6, -9], [-7.6, -8.4], [-7.6, -4.8], [-4.0, -5.5], [-4.85, -7.4], [-4.85, -8.32]], [[-4.85, -7.4], [-4.0, -5.5], [-7.6, -4.8], [-7.6, -9], [-7.6, -10.05], [4.4, -10.05], [4.4, -8.6], [4.4, -7.5], [6.1, -7.6], [6.6, -7.3], [6.6, -4.7], 'P', [6.6, -7.3], [6.1, -7.6], [4.4, -7.5], [4.4, -8.6], [4.4, -10.05], [-7.6, -10.05], [-7.6, -9], [-7.6, -4.8], [-4.0, -5.5], [-4.85, -7.4], [-4.85, -8.32]], [[-4.85, -7.4], [-7.6, -4.8], [-10.4, -4.0], [-12.6, -4.8], 'P', [-10.4, -4.0], [-7.6, -4.8], [-4.0, -5.5], [-4.85, -7.4], [-4.85, -8.32]]], { v: .45, cat: 1, first: 6, rd: [30, 70] });
       { const dg = grp(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#f1e8d6', accent: '#faf5ea', oorK: '#e6cc9c', neus: '#5a403a', halsband: '#2b2a24' }); /* Charlie is an English cream golden: almost white, a touch of gold on the ears, a brown nose, a dark harness */ d.position.y = .2; dg.add(d); k.bake(dg);
         const bg = grp(8.5, 7.05, .9); ico(.05, R('#b9d12e', .9), .33, .27, .38, bg); const l = tor(.05, .004, R('#f4f4ea', .8), .33, .27, .38, PI * 2, bg, 4, 14); l.rotation.y = .6; k.bake(bg);
         const w = rigBake(hond({ s: 1, L: .74, H: .3, vacht: '#efe4cf', accent: '#faf5ea', oorK: '#e3c592', neus: '#5a403a', halsband: '#2b2a24', sn: 1.1 }));
