@@ -322,7 +322,8 @@ export function buildRooms(k, M, P1, P2, ctx) {
     noSh(box(3.2, .014, 2.4, rugMat(31, '#33415c', ['rgba(226,214,194,.9)', 'rgba(212,160,60,.8)', 'rgba(168,85,58,.75)', 'rgba(120,150,180,.5)', 'rgba(22,30,48,.5)']), 1.3, .012, -15.2));
     sofaS(1.3, -14.55, PI, 2.3, navy, { sh: .48, pillows: [['#d4a03c', -.98, .16], ['#a8553a', .98, -.16]] });
     const bag = (x, z, c, sc, ry) => { const o = latheS('beanbag', [[.001, 0], [.3, 0], [.41, .06], [.46, .2], [.43, .36], [.33, .52], [.2, .62], [.09, .67], [.001, .68]], R(c, .95), x, 0, z, 24); o.scale.set(sc, sc * .9, sc * 1.08); o.rotation.y = ry; };
-    bag(-5.9, -12.6, '#a8553a', 1, .4); bag(-4.9, -12.1, '#d4a03c', .9, 1.3);
+    bag(-5.9, -12.6, '#8a5230', 1, .4); bag(-4.9, -12.1, '#e6dccb', .9, 1.3);
+    noSh(box(3.7, .014, 2.6, rugMat(53, '#26344f', ['rgba(226,214,194,.75)', 'rgba(201,162,74,.6)', 'rgba(60,84,120,.6)', 'rgba(16,24,40,.5)', 'rgba(150,92,56,.45)']), -2.4, .012, -13.7)); for (const sz of [-1, 1]) box(3.7, .004, .014, brass, -2.4, .0245, -13.7 + sz * 1.26);
     stemTable(2.75, -14.45, .17, .5); { const g = grp(2.75, -14.45, 0, .5); cbox(.15, .03, .1, .012, R('#1c1d20', .4), -.02, 0, .03, g).rotation.y = .5; cyl(.033, .033, .11, R('#c1121f', .3), .06, 0, -.05, 10, g); } // a controller and a can within reach
     // a brass ring of light over the table
     { const x = -2.4, z = -13.7, y = 2.08; tor(.62, .022, brass, x, y, z, PI * 2, null, 6, 40).rotation.x = PI / 2; noSh(tor(.62, .012, led, x, y - .022, z, PI * 2, null, 4, 40)).rotation.x = PI / 2; for (const a of [.5, 2.6, 4.7]) noSh(rod([x + Math.sin(a) * .62, y, z + Math.cos(a) * .62], [x, 2.8, z], .003, M.black, null, 3)); }
