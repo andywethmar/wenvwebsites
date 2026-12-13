@@ -1,6 +1,7 @@
 // People: who sits where, how they walk (a small route network), what they do on a break, and how they move.
 import * as THREE from 'three';
 import * as TX from './textures.js';
+let PB = null, PBt = 0; // the ping-pong ball: made the first time somebody plays
 import { buildCharacter } from './character.js';
 import { team as TEAM, dirs as DIRS, staff as STAFF } from './roster.js';
 
@@ -124,7 +125,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   }
   function pose(a, T, dt = .016) {
     const L = a.L, st = a.state, act = a.act || ''; let hl = 0, kl = 0, hr = 0, kr = 0, sl = -.04, el = -.1, sr = -.04, er = -.1, slz = -.06, srz = .06, bob = 0, lean = 0, look = Math.sin(T * .4 + a.i * 1.7) * .14, nod = 0, cup = 0, phone = 0;
-    const breathe = Math.sin(T * 1.6 + a.i) * .005;
+    const breathe = Math.sin(T * 1.6 + a.i) * .005; if (PB && T - PBt > .4) PB.visible = false;
     if (st === 'walk') { const s = Math.sin(a.ph); hl = s * .5; hr = -s * .5; kl = Math.max(0, -s) * .8; kr = Math.max(0, s) * .8; sl = -s * .4; sr = s * .4; el = er = -.3; bob = Math.abs(Math.cos(a.ph)) * .03; look = 0; lean = .04; if (a.carry) { sr = -.5; er = -1.25; cup = 1; } }
     else if (a.seated) { hl = hr = -1.5; kl = kr = 1.5;
       const typing = st === 'work' || (st === 'idle' && !act && (a.recep || isDir(a)) && Math.sin(T * .11 + a.i * 2.3) > -.35);
@@ -139,7 +140,12 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       else { sl = sr = -.25; el = er = -.7; lean = -.05; } }
     else if (st === 'away' && (act === 'coffee' || act === 'water' || act === 'bar' || act === 'smoothie')) { const e = Math.max(0, Math.sin(T * .8 + a.i)); sr = -.45 - e * .2; er = -1.5 - e * .5; cup = 1; if (act === 'bar') { sl = -.5; el = -.9; lean = .06; } }
     else if (st === 'away' && act === 'play') { sr = -.9 + Math.sin(T * 7 + a.i) * .3; er = -.55; sl = -.65; el = -.6; look = 0; nod = .1; }
-    else if (st === 'away' && act === 'pong') { const s = Math.sin(T * 3.2 + a.i * 2); sr = -.7 + s * .5; er = -.8 - s * .3; srz = .2 + s * .25; sl = -.2; el = -.5; hl = .12; hr = -.12; look = s * .2; bob = Math.abs(s) * .02; }
+    else if (st === 'away' && act === 'pong') { // a rally: both players follow the same ball, step sideways with it, bend the knees and swing when it comes to their end
+      const sp = a.away && a.away.spot, west = !sp || sp.x < -2.4, c = Math.cos(T * 3.4) * (west ? 1 : -1), hit = Math.max(0, c) ** 2, bz = Math.sin(T * 1.27) * .4 + Math.sin(T * .53) * .18;
+      sr = -.5 - hit * 1.0; er = -1.0 + hit * .55; srz = .3 - c * .4; sl = -.3; el = -.75; slz = -.22; hl = -.32 - hit * .1; hr = -.2; kl = .5 + hit * .15; kr = .38; lean = .14 + hit * .08; look = bz * .5 * (west ? -1 : 1); nod = .08; bob = -.035 + Math.abs(Math.sin(T * 3.4)) * .03;
+      if (sp) a.g.position.z = sp.z + bz * .75;
+      if (!PB && a.g.parent) { PB = new THREE.Mesh(new THREE.SphereGeometry(.021, 10, 8), new THREE.MeshStandardMaterial({ color: '#ff8a1f', emissive: '#ff6a00', emissiveIntensity: .7, roughness: .4 })); a.g.parent.add(PB); }
+      if (PB) { PB.visible = true; PBt = T; PB.position.set(-2.4 - Math.cos(T * 3.4) * 1.32, .8 + Math.abs(Math.sin(T * 3.4)) * .26, -13.7 + bz * .8); } }
     else if (st === 'away' && act === 'pool') { const q = Math.sin(T * 1.3 + a.g.position.x); lean = .72; bob = -.07; hl = hr = -.4; kl = kr = .8; sl = -2.05; el = -.15; slz = .25; sr = .85; er = -2.0 + q * .22; srz = -.2; look = 0; nod = -.55; }
     else if (st === 'away' && act === 'rack') { sl = -.7; el = -1.25; phone = 1; sr = -1.15 + Math.sin(T * 1.7) * .12; er = -.45; nod = .12 + Math.sin(T * .6) * .1; look = Math.sin(T * .5) * .2; }
     else if (st === 'away' && act === 'print') { sl = sr = -.6; el = er = -.8 + Math.sin(T * 2) * .1; nod = .25; look = 0; }

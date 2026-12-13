@@ -308,6 +308,8 @@ export function buildRooms(k, M, P1, P2, ctx) {
     for (const [z, off] of [[2.77, 0], [4.78, 1]]) [-12.72, -10.47, -8.22, -5.97, -3.72].forEach((x, i) => { if ((i + off) % 2) return; cbox(1.3, .1, .13, .012, oakK, x, 1.27, z); box(1.26, .01, .1, M.soil, x, 1.365, z);
       for (let q = 0; q < 11; q++) { const bx = x - .56 + q * .112, a = q * 2.4 + i; blade(bx, 1.37, z, a, .5 + (q % 3) * .25, .16 + (q % 4) * .04, .03, leaf[q % 3]); blade(bx + .03, 1.37, z, a + 2.6, -.5 + (q % 2) * .2, .2 + (q % 3) * .05, .026, leaf[(q + 1) % 3]); } });
     slatRaft(-8.22, 2.3, 11.2, 1.9, 2.64, .18); slatRaft(-8.22, 5.25, 11.2, 1.9, 2.64, .18);
+    // marble on the work floor: a console with a lamp where the boxes stood, marble caps on the lockers and the archive
+    consoleS(-9.2, 8.58, PI, 1.25); cbox(.5, .03, 1.24, .006, mw, -13.72, 1.86, 6.2); box(.47, .01, 1.21, brass, -13.72, 1.85, 6.2); cbox(1.56, .03, .64, .006, mw, -12.3, 1.3, 8.52); box(1.53, .01, .61, brass, -12.3, 1.29, 8.52);
     // a long runner down the aisle between the rows, brass pendants over the desks that have no plants
     noSh(box(8.6, .014, 1.2, rugMat(47, '#2f463c', ['rgba(233,223,203,.85)', 'rgba(201,162,74,.6)', 'rgba(150,92,56,.55)', 'rgba(24,38,32,.5)', 'rgba(226,214,194,.7)']), -8.75, .012, 3.775)); for (const sz of [-1, 1]) box(8.6, .004, .014, brass, -8.75, .0245, 3.775 + sz * .56);
     for (const [x, z] of [[-10.47, 2.77], [-5.97, 2.77], [-12.72, 4.78], [-8.22, 4.78], [-3.72, 4.78]]) pendantS(x, z, 1.98, brass, .6);
@@ -327,6 +329,16 @@ export function buildRooms(k, M, P1, P2, ctx) {
     stemTable(2.75, -14.45, .17, .5); { const g = grp(2.75, -14.45, 0, .5); cbox(.15, .03, .1, .012, R('#1c1d20', .4), -.02, 0, .03, g).rotation.y = .5; cyl(.033, .033, .11, R('#c1121f', .3), .06, 0, -.05, 10, g); } // a controller and a can within reach
     // a brass ring of light over the table
     { const x = -2.4, z = -13.7, y = 2.08; tor(.62, .022, brass, x, y, z, PI * 2, null, 6, 40).rotation.x = PI / 2; noSh(tor(.62, .012, led, x, y - .022, z, PI * 2, null, 4, 40)).rotation.x = PI / 2; for (const a of [.5, 2.6, 4.7]) noSh(rod([x + Math.sin(a) * .62, y, z + Math.cos(a) * .62], [x, 2.8, z], .003, M.black, null, 3)); }
+    // more game around the screen: a neon sign above it, hexagons of light beside it, light under the cabinet, speakers, a low table with controllers in front
+    { const neon = ctexAlpha(768, 256, (c, W, H) => { c.clearRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 150px Jost, sans-serif'; c.shadowColor = '#ff4d9d'; c.shadowBlur = 26; c.strokeStyle = '#ff7ab6'; c.lineWidth = 7; c.strokeText('GAME ON', W / 2, H / 2 + 8); c.shadowBlur = 0; c.strokeStyle = '#ffe3f0'; c.lineWidth = 2.5; c.strokeText('GAME ON', W / 2, H / 2 + 8); }, { emissive: '#ffffff', ei: 1.5 });
+      noSh(pic(1.5, .5, neon, 1.3, 2.2, -16.915, 0));
+      const hexM = ['#ff4d9d', '#35c8ff', '#ffd23f', '#8a5cff'].map((c, i) => std('gameHex' + i, { color: '#080808', emissive: c, emissiveIntensity: 1.3 }));
+      [[-.32, 1.75, 0], [-.32, 1.47, 1], [-.08, 1.61, 2], [-.08, 1.33, 3], [-.32, 1.19, 2], [2.92, 1.75, 1], [2.92, 1.47, 3], [2.68, 1.61, 0], [2.68, 1.33, 1], [2.92, 1.19, 0]].forEach(([x, y, i]) => { const h = noSh(cyl(.15, .15, .02, hexM[i], x, y, -16.925, 6)); h.rotation.x = PI / 2; });
+      noSh(box(1.9, .01, .012, cyan, 1.3, .03, -16.5)); pic(2.0, .5, glowM, 1.3, .017, -16.26, 0).rotation.set(-PI / 2, 0, PI);
+      for (const sx of [-1, 1]) { const x = 1.3 + sx * 1.22; cbox(.2, .78, .22, .02, R('#17181b', .5), x, 0, -16.76); for (const y of [.2, .52]) { const o = cyl(.07, .07, .012, R('#0b0c0e', .4), x, y, -16.645, 14); o.rotation.x = PI / 2; noSh(tor(.072, .006, brass, x, y + .006, -16.64, PI * 2, null, 4, 14)); } }
+      const t = grp(1.3, -15.6, 0); box(.86, .03, .4, R('#0f1013', .3, .3), 0, .32, 0, t); noSh(box(.84, .008, .38, pink, 0, .312, 0, t)); for (const sx of [-1, 1]) cbox(.05, .32, .36, .01, brass, sx * .38, 0, 0, t);
+      for (const [x, z, ry, c] of [[-.22, .04, .4, '#f1f1f1'], [.2, -.05, -.5, '#1c1d20']]) { const o = cbox(.15, .035, .1, .014, R(c, .4), x, .35, z, t); o.rotation.y = ry; for (const s of [-1, 1]) ico(.012, R('#35c8ff', .3), x + s * .04, .392, z, t, 0); }
+      cyl(.09, .07, .07, R('#f4f1ea', .6), 0, .35, .08, 12, t); for (let i = 0; i < 7; i++) ico(.022, R('#f2c14e', .8), Math.sin(i * 2.4) * .05, .43 + (i % 2) * .012, .08 + Math.cos(i * 2.4) * .05, t, 0); }
     // light in the games case
     for (let i = 1; i <= 4; i++) noSh(box(1.56, .008, .012, led, -3.5, .08 + i * .359 - .036, -16.88));
   }
