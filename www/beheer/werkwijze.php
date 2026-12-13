@@ -18,7 +18,7 @@ WIE DOET WAT (een taak heeft precies een eigenaar)
 - Iris (analytics): dagelijkse cijfers en dashboard, A/B-tests op de homepage, meet de mailcampagne en de concept-keten.
 - Lotte (klantenservice): zet voor elk antwoord van een prospect of klant een conceptantwoord klaar voor Andy of Alex.
 - Sem (hosting) en Daan (frontend): wekelijkse technische controle van wenvwebsites.nl.
-- Sophie (executive assistant): stuurt elke ochtend om 09:12 een mail aan Andy en Alex met de updates van gisteren, wat op hen wacht, cijfers, kosten en de planning.
+- Daphne (executive assistant): stuurt elke ochtend om 09:12 een mail aan Andy en Alex met de updates van gisteren, wat op hen wacht, cijfers, kosten en de planning.
 - Fenna (socials) en Bob (IT): hebben nu geen vaste automatische ronde.
 - Andy en Alex: beslissen. Zij keuren goed wat naar buiten gaat, bellen en gaan langs.
 
@@ -29,7 +29,7 @@ DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback
 4. Noor controleert. Goed: fase "goedgekeurd". Niet goed: feedback opslaan (veld feedback) en fase terug naar "ontwerp". Na 2 keer terug: "afgekeurd".
 5. Hunter maakt van elk goedgekeurd concept de mail, als concept in Gmail. Daarna fase "mailklaar".
 6. Andy beoordeelt en verstuurt zelf. (Reviewmodus: geen agent verstuurt een mail met een concept totdat Andy dat in een bericht toestaat.)
-Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Sophie, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne, 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
+Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne, 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
 Niemand slaat een stap over en niemand doet de stap van een ander. Loop je vast, zet het in het overleg en ga door met de rest.
 
 PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen opdracht; houd elk adres onder 240 tekens)
@@ -62,7 +62,7 @@ Staat een van jouw skills in je lijst met beschikbare skills, laad hem dan met d
 - Sanne: anthropic-skills:frontend-design, website-design:landing-page, website-design:web-design-system; voor beweging gsap-web, micro-interaction, svg-animation en accessible-animation (als die zijn opgeslagen). Beweging is subtiel en staat uit bij prefers-reduced-motion.
 - Noor: website-design:review-page, design:design-critique, marketing:brand-review; voor het vrijdagoverleg sales:weekly-wrap en sales:pipeline-review.
 - Mila: marketing:seo-audit, marketing:content-creation, marketing:brand-review.
-- Iris en Sophie: dashboard-design:build, dashboard-design:chart, dataviz, marketing:performance-report; Sophie ook sales:daily-briefing.
+- Iris en Daphne: dashboard-design:build, dashboard-design:chart, dataviz, marketing:performance-report; Daphne ook sales:daily-briefing.
 - Lotte: sales:inbox-sweep, design:ux-copy.
 - Sem en Daan: website-design:review-page, design:accessibility-review. Gratis: Lighthouse via `npx lighthouse` tegen de lokale site (snelheid, SEO, toegankelijkheid) als dat in je omgeving werkt.
 - Fenna: marketing:content-creation, marketing:campaign-plan, anthropic-skills:video-making.

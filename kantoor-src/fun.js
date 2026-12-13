@@ -17,6 +17,7 @@ export function buildFun(k, M, ctx) {
   }
 
   { // De huisdieren van het kantoor: een cyperse kat op het kussen, een schildpadpoes op wandel, en bij de directie een golden retriever met een tennisbal en een teckelpup
+    const ico = (r, m, x, y, z, p) => k.add(k.G(`sph${r}`, () => new k.THREE.SphereGeometry(r, 14, 10)), m, x, y, z, p); // in dit blok zijn de bollen glad in plaats van gefacetteerd
     const eye = (g, x, y, z, c) => { ico(.017, R(c, .2), x, y, z, g, 1); ico(.009, R('#0b0b0b', .2), x * 1.02, y, z + .011, g, 0); };
     // een zittend dier, kijkt naar +z: o = { s, vacht, accent, oor: 'punt' | 'hang', snuit, staart }
     const zit = (x, z, ry, o) => { const g = grp(x, z, ry), f = R(o.vacht, .95), ac = R(o.accent || o.vacht, .95), zw = R('#1a1512', .5), hang = o.oor === 'hang', sn = o.snuit || 1;
@@ -44,7 +45,7 @@ export function buildFun(k, M, ctx) {
         [[-.08, .05, -.15], [-.16, .04, -.08], [-.19, .035, .02], [-.17, .03, .1], [-.1, .028, .15]].reduce((p, q, i) => { rod(p, q, .022 - i * .002, i % 2 ? don : vel, g, 6, .02 - i * .002); return q; }, [0, .07, -.17]); }
       else { bol(.1, 0, .2, 0, 1, .95, 1.75); [[-.045, .12, .05], [.045, .13, -.03], [-.045, -.13, .05], [.045, -.15, -.03]].forEach(([lx, lz, sw]) => { rod([lx, .17, lz], [lx, .09, lz + sw * .4], .024, vel, g, 7, .02); rod([lx, .09, lz + sw * .4], [lx, .015, lz + sw], .019, vel, g, 7, .017); ico(.023, o.sok && lx > 0 && lz > 0 ? R(o.sok, .9) : don, lx, .014, lz + sw + .012, g, 1).scale.set(1, .55, 1.35); });
         [[0, .34, -.25], [0, .46, -.29], [.005, .56, -.27], [.012, .62, -.22]].reduce((p, q, i) => { rod(p, q, .021 - i * .002, i % 2 ? don : vel, g, 6, .019 - i * .002); return q; }, [0, .23, -.17]); }
-      bol(.075, 0, hy, hz, 1.08, .92, .95, .5); for (const sd of [-1, 1]) { ico(.03, sn, sd * .02, hy - .028, hz + .058, g, 1).scale.set(1.1, .8, .9); const e = cone(.034, .07, don, sd * .048, hy + .05, hz - .005, 4, g); e.rotation.z = -sd * .25; cone(.02, .045, R('#c9968a', .8), sd * .048, hy + .054, hz + .006, 4, g).rotation.z = -sd * .25;
+      bol(.075, 0, hy, hz, 1.08, .92, .95, .5); for (const sd of [-1, 1]) { ico(.024, sn, sd * .018, hy - .028, hz + .056, g, 1).scale.set(1.1, .8, .9); const e = cone(.034, .07, don, sd * .048, hy + .05, hz - .005, 4, g); e.rotation.z = -sd * .25; cone(.02, .045, R('#c9968a', .8), sd * .048, hy + .054, hz + .006, 4, g).rotation.z = -sd * .25;
         ico(.0135, R(o.oog, .15), sd * .032, hy + .012, hz + .06, g, 1); ico(.0075, R('#090909', .2), sd * .033, hy + .012, hz + .0705, g, 0).scale.set(.55, 1.5, .6); for (let q = 0; q < 3; q++) rod([sd * .03, hy - .03, hz + .065], [sd * .12, hy - .025 - q * .014, hz + .06], .0011, R('#f4f4f4', .5), g, 3); }
       ico(.011, R(o.neus, .4), 0, hy - .014, hz + .078, g, 0); if (o.bef) ico(.045, sn, 0, hy - .09, hz - .02, g, 1).scale.set(1, 1.2, .6);
       g.scale.setScalar(o.s || 1); return g; };

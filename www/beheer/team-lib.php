@@ -9,7 +9,7 @@ const WV_TEAM_INFO = [
     'noor' => ['Noor', 'Projectleider', '#f4a259'], 'hunter' => ['Hunter', 'Sales & prospectie', '#ffbe0b'], 'sanne' => ['Sanne', 'Design', '#e05297'],
     'daan' => ['Daan', 'Frontend', '#3a86ff'], 'sem' => ['Sem', 'Hosting & backend', '#8338ec'], 'lotte' => ['Lotte', 'Klantenservice', '#ff70a6'],
     'mila' => ['Mila', 'SEO & teksten', '#1fb5a4'], 'fenna' => ['Fenna', 'Socials & content', '#fb5607'], 'iris' => ['Iris', 'Analytics', '#00b4d8'],
-    'bram' => ['Bram', 'Testen', '#3f7d3a'], 'bob' => ['Bob', 'IT & datacenter', '#8ac926'], 'sophie' => ['Sophie', 'Executive assistant', '#6d8fb3'],
+    'bram' => ['Bram', 'Testen', '#3f7d3a'], 'bob' => ['Bob', 'IT & datacenter', '#8ac926'], 'sophie' => ['Daphne', 'Executive assistant', '#6d8fb3'],
     'andy' => ['Andy', 'Directeur', '#ff6b4a'], 'alex' => ['Alex', 'Directeur', '#7b61ff'],
 ];
 const WV_KANTOOR_START = [
