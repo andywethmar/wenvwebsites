@@ -213,7 +213,15 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     cross: { L: 4.54, w: .93, r: .36, fa: 1.42, ra: -1.31, top: [2, 6], pillar: [-1.5, -1.86],
       B: [[-2.27, .68, .5, 1.0, 0], [-2.24, .8, .38, 1.09, .008], [-2.14, .88, .31, 1.135, .012], [-1.8, .92, .27, 1.13, .016], [-1.31, .93, .25, 1.11, .02], [-.5, .915, .24, 1.09, .02], [.3, .915, .24, 1.08, .025],
         [.95, .92, .24, 1.068, .04], [1.42, .93, .25, 1.045, .045], [1.85, .9, .27, 1.01, .04], [2.1, .84, .31, .96, .03], [2.225, .76, .38, .9, .014], [2.27, .62, .5, .81, 0]],
-      C: [[-2.13, .78, 1.13, .73, 1.145, 0], [-1.98, .8, 1.125, .66, 1.36, .008], [-1.78, .81, 1.12, .6, 1.565, .015], [-1.5, .82, 1.115, .6, 1.6, .02], [-.95, .83, 1.1, .61, 1.64, .025], [-.3, .83, 1.085, .61, 1.655, .025], [.25, .825, 1.075, .6, 1.6, .02], [.65, .815, 1.07, .66, 1.36, .01], [.95, .8, 1.065, .74, 1.08, 0]] } };
+      C: [[-2.13, .78, 1.13, .73, 1.145, 0], [-1.98, .8, 1.125, .66, 1.36, .008], [-1.78, .81, 1.12, .6, 1.565, .015], [-1.5, .82, 1.115, .6, 1.6, .02], [-.95, .83, 1.1, .61, 1.64, .025], [-.3, .83, 1.085, .61, 1.655, .025], [.25, .825, 1.075, .6, 1.6, .02], [.65, .815, 1.07, .66, 1.36, .01], [.95, .8, 1.065, .74, 1.08, 0]] },
+    // small round city car (a 500-like shape, no badges): short rounded bonnet, a tall bubble of a cabin, an upright tail
+    cinq: { L: 3.57, w: .82, r: .3, fa: 1.17, ra: -1.13, top: [2, 6], pillar: [-1.28, -1.6],
+      B: [[-1.785, .64, .4, .86, 0], [-1.76, .73, .31, .9, .008], [-1.62, .79, .25, .93, .014], [-1.13, .815, .23, .94, .02], [0, .815, .22, .93, .02], [.85, .812, .23, .905, .035], [1.25, .795, .25, .87, .06], [1.55, .755, .28, .81, .065], [1.72, .68, .33, .75, .045], [1.785, .58, .41, .69, 0]],
+      C: [[-1.68, .73, .93, .7, .95, 0], [-1.63, .74, .93, .63, 1.2, .01], [-1.52, .75, .935, .59, 1.42, .02], [-1.25, .755, .94, .6, 1.5, .03], [-.6, .76, .94, .61, 1.535, .035], [0, .755, .935, .61, 1.535, .035], [.36, .75, .925, .59, 1.47, .03], [.76, .745, .91, .62, 1.2, .015], [1.05, .735, .89, .7, .9, 0]] },
+    // low shooting brake (a CLA-like estate, no badges): long low bonnet, a roof that falls gently into a short sloping tailgate
+    brake: { L: 4.69, w: .91, r: .34, fa: 1.5, ra: -1.35, top: [2, 6], pillar: [-1.7, -2.05],
+      B: [[-2.345, .66, .42, .86, 0], [-2.32, .78, .32, .92, .006], [-2.2, .86, .27, .95, .01], [-1.35, .9, .24, .96, .016], [-.5, .895, .23, .94, .02], [.4, .895, .23, .92, .025], [1.0, .9, .235, .9, .035], [1.5, .905, .245, .86, .045], [1.95, .87, .27, .8, .04], [2.2, .8, .31, .74, .025], [2.3, .72, .36, .7, .01], [2.345, .6, .44, .66, 0]],
+      C: [[-2.22, .76, .95, .72, .97, 0], [-2.12, .78, .955, .64, 1.2, .008], [-1.9, .8, .96, .6, 1.36, .015], [-1.5, .81, .96, .6, 1.41, .02], [-.8, .82, .955, .61, 1.44, .025], [-.1, .82, .94, .61, 1.445, .025], [.3, .815, .93, .6, 1.41, .02], [.85, .8, .91, .64, 1.18, .01], [1.2, .78, .89, .72, .9, 0]] } };
   const seam = std('carseam', { color: '#0b0c0e', roughness: .6 });
   function car(x, z, ry, o = {}) {
     const K = o.kind || 'cross', coupe = K === 'coupe', S = SPEC[K], g = grp(x, z, ry, gY + .02), { L, w, r, fa, ra, B, C } = S, hl = L / 2, e = .011;
@@ -243,8 +251,8 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
         const fl = tor(k + .012, .026, o.clad ? blkM : paintM, ax, r - .01, s * (w - .004), PI, g, 6, 18); fl.scale.z = .7; // the flare over the wheel
         wheel(g, ax, s * (w - .125), r, o.rim || std('rimS', { color: '#c9cdd2', roughness: .2, metalness: 1 }), o.accent); }
     }
-    for (const s of [-1, 1]) for (let i = S.top[0] + 1; i < S.top[1] - 1; i++) beam([C[i][0], C[i][4] + .035, s * (C[i][3] - .05)], [C[i + 1][0], C[i + 1][4] + .035, s * (C[i + 1][3] - .05)], .03, .03, blk, g);
-    const rt = C[S.top[0]]; cbox(.2, .03, 2 * rt[3] - .04, .012, blk, rt[0] + .02, rt[4] + rt[5] - .004, 0, g); // spoiler lip above the rear window
+    if (K !== 'cinq' && K !== 'brake') for (const s of [-1, 1]) for (let i = S.top[0] + 1; i < S.top[1] - 1; i++) beam([C[i][0], C[i][4] + .035, s * (C[i][3] - .05)], [C[i + 1][0], C[i + 1][4] + .035, s * (C[i + 1][3] - .05)], .03, .03, blk, g);
+    const rt = C[S.top[0]]; if (K !== 'cinq') cbox(.2, .03, 2 * rt[3] - .04, .012, blk, rt[0] + .02, rt[4] + rt[5] - .004, 0, g); // spoiler lip above the rear window
     if (coupe) { // tall eight-sided grille in a dark frame, slim lights at its top corners, a light bar across the tail, four pipes
       const oct = (a, h) => [[-a + .12, -h], [a - .12, -h], [a, -h + .13], [a, h - .1], [a - .1, h], [-a + .1, h], [-a, h - .1], [-a, -h + .13]];
       const fr = add(G('cframe', () => xg(oct(.56, .25), .03, .012)), std('grframe', { color: '#2a2c30', roughness: .28, metalness: .85 }), hl - .03, .64, 0, g); fr.rotation.y = PI / 2;
@@ -257,6 +265,20 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       box(.04, .04, 1.52, tail, -hl + .028, 1.03, 0, g); box(.04, .065, 1.4, blk, -hl + .02, .975, 0, g);
       for (const s of [-1, 1]) { const t = box(.045, .05, .2, tail, -hl + .05, 1.03, s * .8, g); t.rotation.y = s * .32; }
       box(.16, .17, 1.6, blkM, -hl + .09, .3, 0, g); for (const s of [-1, 1]) for (const d of [-.08, .08]) { const p = cylS(.047, .047, .1, std('pipe', { color: '#15171a', roughness: .2, metalness: .9 }), 0, 0, 0, 14, g); p.rotation.z = PI / 2; p.position.set(-hl + .01, .335, s * .56 + d); }
+    } else if (K === 'brake') { // a wide low grille with one chrome bar, slim angled lights, tail lights that run into the tailgate, two chrome exhaust trims
+      const chrome = std('chrome5', { color: '#d9dde2', roughness: .15, metalness: 1 });
+      cbox(.05, .2, .86, .04, blk, hl - .03, .42, 0, g); box(.03, .022, .84, chrome, hl - .005, .53, 0, g); ico(.05, chrome, hl - .0, .53, 0, g, 1).scale.set(.4, 1, 1);
+      for (const s of [-1, 1]) { const h = box(.24, .045, .26, head, hl - .14, .66, s * .62, g); h.rotation.y = -s * .3; h.rotation.z = -.12; const d = box(.2, .012, .22, drl, hl - .13, .69, s * .62, g); d.rotation.y = -s * .3;
+        const t = box(.05, .06, .36, tail, -hl + .04, .86, s * .55, g); t.rotation.y = s * .2; box(.04, .05, .2, tail, -hl + .02, .86, s * .2, g);
+        const ex = cbox(.05, .07, .22, .02, chrome, -hl + .05, .3, s * .5, g); ex.rotation.y = s * .05; }
+      box(.12, .14, 1.5, blkM, hl - .06, .28, 0, g); box(.14, .16, 1.6, blkM, -hl + .07, .32, 0, g); box(.02, .02, 1.2, chrome, -hl + .0, .42, 0, g);
+    } else if (K === 'cinq') { // round headlights with round lamps below them, a chrome bar like a moustache, a small grille low in the bumper, upright tail lights
+      const chrome = std('chrome5', { color: '#d9dde2', roughness: .15, metalness: 1 });
+      for (const s of [-1, 1]) { const h = cylS(.085, .085, .03, head, 0, 0, 0, 20, g); h.rotation.z = PI / 2; h.position.set(hl - .1, .74, s * .55); const hr = tor(.088, .012, chrome, hl - .085, .74, s * .55, PI * 2, g, 5, 20); hr.rotation.y = PI / 2;
+        const f = cylS(.055, .055, .03, drl, 0, 0, 0, 18, g); f.rotation.z = PI / 2; f.position.set(hl - .06, .55, s * .5);
+        const t = cbox(.04, .2, .11, .03, tail, -hl + .035, .72, s * .66, g); t.rotation.y = s * .25; box(.03, .03, .09, M.bulb || drl, -hl + .02, .77, s * .66, g); }
+      box(.03, .025, .5, chrome, hl - .03, .66, 0, g); ico(.035, chrome, hl - .01, .66, 0, g, 1).scale.set(.5, 1, 1);
+      cbox(.06, .1, .5, .03, blk, hl - .02, .44, 0, g); box(.1, .14, 1.36, blkM, hl - .06, .3, 0, g); box(.12, .16, 1.4, blkM, -hl + .07, .3, 0, g); box(.02, .02, .9, chrome, -hl + .005, .55, 0, g);
     } else { // crossover: slim running lights high on the nose, the main lights below, tall tail lights, black bumpers all round
       const hx = [[0, -.15], [.4, -.15], [.5, 0], [.4, .13], [-.4, .13], [-.5, 0], [-.4, -.15]]; const gr = add(G('hgrille', () => xg(hx, .02, .01)), blk, hl - .012, .58, 0, g); gr.rotation.y = PI / 2; for (let q = 0; q < 3; q++) box(.012, .016, .78, std('grbar', { color: '#34373c', roughness: .3, metalness: .7 }), hl + .013, .49 + q * .07, 0, g);
       for (const s of [-1, 1]) { const d = box(.2, .024, .06, drl, hl - .4, .985, s * .66, g); d.rotation.y = s * .25; const h = box(.05, .1, .2, head, hl - .13, .7, s * .6, g); h.rotation.y = -s * .4;
@@ -278,7 +300,8 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   // Andy: big coupé-SUV, matt wine red with black details. Alex: compact crossover, dark blue with black cladding and blue wheel accents.
   car(18.0, BAYS[0], PI, { kind: 'coupe', c: '#6a2d35', matte: 1, roof: std('roofK', { physical: true, color: '#0b0c0e', roughness: .18, metalness: .6, clearcoat: 1 }), plate: 'W-V-01', rim: std('rimK', { color: '#0c0d0f', roughness: .25, metalness: .9 }), mirror: blk });
   car(17.8, BAYS[1], PI, { kind: 'cross', c: '#1c3f66', clad: 1, plate: 'W-V-02', rim: std('rimD', { color: '#8d939a', roughness: .25, metalness: 1 }), accent: std('rimBlue', { color: '#1f6fd6', roughness: .3, metalness: .6 }), mirror: blk });
-  car(17.8, BAYS[3], PI, { kind: 'cross', c: '#d9d6cf' });
+  car(18.0, BAYS[3], PI, { kind: 'cinq', c: '#121316', plate: 'W-V-03', rim: std('rim5', { color: '#d4d8dc', roughness: .2, metalness: 1 }), mirror: blk }); // the visitors' bays: a small black city car and a black shooting brake
+  car(18.0, BAYS[4], PI, { kind: 'brake', c: '#0e0f12', plate: 'W-V-04', rim: std('rimG', { color: '#5d6168', roughness: .25, metalness: 1 }), accent: std('rimGa', { color: '#2c2f34', roughness: .3, metalness: .8 }), mirror: blk });
   for (const z of [7.15, 1.35]) { const g = grp(15.5, z, 0, gY); cbox(.24, 1.25, .16, .03, M.whiteLac, 0, 0, 0, g); box(.1, .14, .01, M.ledG, .0, .95, .082, g).castShadow = false; rod([.0, .7, .08], [.3, .25, .3], .014, M.black, g, 4); }
   { cyl(.06, .09, 4.6, M.alu, 23.0, gY, 3.1, 8); cbox(.6, .1, .24, .03, M.alu, 22.7, gY + 4.5, 3.1); box(.5, .02, .18, M.bulb, 22.7, gY + 4.49, 3.1).castShadow = false; plight(22.5, gY + 4.2, 3.1, 16, 2.4, true); }
   // the road stays quiet: now and then one car drives past, every two to four minutes, alternating the lanes (the parked cars on the road are gone)
