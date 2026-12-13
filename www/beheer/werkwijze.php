@@ -29,6 +29,15 @@ DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback
 4. Noor controleert. Goed: fase "goedgekeurd". Niet goed: feedback opslaan (veld feedback) en fase terug naar "ontwerp". Na 2 keer terug: "afgekeurd".
 5. Hunter maakt van elk goedgekeurd concept de mail, als concept in Gmail. Daarna fase "mailklaar".
 6. Andy beoordeelt en verstuurt zelf. (Reviewmodus: geen agent verstuurt een mail met een concept totdat Andy dat in een bericht toestaat.)
+Kerstactie "Jouw website onder de boom" (14 t/m 26 december, goedgekeurd door Andy): de eerste ondernemer die zich aanmeldt krijgt de website gratis; wie zich voor 24 december aanmeldt krijgt een gratis conceptontwerp van de homepage. Pagina: https://wenvwebsites.nl/kerst/. Beloof niets anders dan dit.
+- Hunter: gebruik in de eerste mail de kerstactie als aanleiding en link naar de kerstpagina.
+- Sanne: lever de conceptontwerpen als kerstcadeau bij Hunters mails.
+- Mila: houd de kerstpagina vindbaar (titel, beschrijving, interne links).
+- Iris: meet aanmeldingen met bron=kerst en meld dagelijks de stand.
+- Jesse: zet kerstposts klaar voor Instagram en TikTok; Andy plaatst ze zelf.
+- Bram en Noor: controleer dat elke uiting precies dit aanbod noemt.
+- Daphne: neem de stand van de actie op in de ochtendmail.
+
 Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne, 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
 Niemand slaat een stap over en niemand doet de stap van een ander. Loop je vast, zet het in het overleg en ga door met de rest.
 
