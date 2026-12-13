@@ -1,0 +1,9 @@
+# W&V Websites: één adres voor zoekmachines. www.wenvwebsites.nl en http sturen blijvend (301) door naar https://wenvwebsites.nl
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.wenvwebsites\.nl$ [NC]
+  RewriteRule ^(.*)$ https://wenvwebsites.nl/$1 [R=301,L]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP_HOST} ^wenvwebsites\.nl$ [NC]
+  RewriteRule ^(.*)$ https://wenvwebsites.nl/$1 [R=301,L]
+</IfModule>
