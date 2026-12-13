@@ -87,7 +87,7 @@ export function buildFun(k, M, ctx) {
       if (o.muts) { const c = cone(.05, .11, R('#c1121f', .8), 0, .1, 0, 10, hp); c.rotation.z = .25; const r = tor(.05, .014, R('#f7f5ef', .95), 0, .102, 0, PI * 2, hp, 5, 14); r.rotation.x = PI / 2; bl(.018, R('#f7f5ef', .95), -.03, .215, 0, hp); }
       const h = tor(.1, .013, R(o.halsband, .5), 0, H + .25, L / 2 + .02, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .6; bl(.017, M.brass, 0, H + .17, L / 2 + .1, g);
       const tp = grp(0, -L / 2 + .02, 0, H + .14, g); parts.push(tp); g.userData.tail = tp;
-      if (o.staart === 'dun') rod([0, 0, 0], [0, .07, -.2], .022, f, tp, 6, .012); else { [[0, .0, -.16], [0, -.03, -.32], [0, -.02, -.44]].reduce((p2, q, i) => { rod(p2, q, .034 - i * .009, f, tp, 7, .027 - i * .008); return q; }, [0, 0, 0]); const fe = bl(.05, ac, 0, -.06, -.27, tp); fe.scale.set(.35, 1.1, 2.6); } // a golden's tail: carried level, with a long feathering underneath, it wags
+      if (o.staart === 'dun') rod([0, 0, 0], [0, .07, -.2], .022, f, tp, 6, .012); else { [[0, .0, -.16], [0, -.03, -.32], [0, -.02, -.44]].reduce((p2, q, i) => { rod(p2, q, .034 - i * .009, f, tp, 7, .027 - i * .008); return q; }, [0, 0, 0]); const fe = bl(.04, ac, 0, -.045, -.26, tp); fe.scale.set(.3, .8, 2.2); } // a golden's tail: carried level, with a long feathering underneath, it wags
       g.scale.setScalar(o.s || 1); return g; };
     const pets = [], pet = (rest, walk, base, routes, o) => { walk.visible = false; walk.position.set(base[0], 0, base[1]); pets.push({ rest, walk, base, routes, ...o, mode: 'rest', t: o.first, n: 0, ph: 0, path: null, hd: base[2] }); };
     k.dynamic(() => {
@@ -97,9 +97,9 @@ export function buildFun(k, M, ctx) {
       const caS = kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, pose: 'zit', donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512' });
       const caW = rigBake(kat(0, 0, 0, schildpad, { s: 1.15, rig: 1, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }));
       pet(rigBake(caS), caW, [-6.9, 7.35, -1.9, 0], [[[-5.4, 7.2], [-3.4, 7.0], 'P', [-5.0, 7.3], [-6.9, 7.35]], [[-6.2, 6.8], [-4.6, 6.75], 'P', [-5.8, 7.2], [-6.9, 7.35]]], { v: .45, cat: 1, first: 6, rd: [30, 70] });
-      { const dg = grp(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#e9cc95', accent: '#f3e2bd', oorK: '#d9b071', neus: '#4a3830', halsband: '#2f463c' }); d.position.y = .2; dg.add(d); k.bake(dg);
+      { const dg = grp(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#f1e8d6', accent: '#faf5ea', oorK: '#e6cc9c', neus: '#5a403a', halsband: '#2b2a24' }); /* Charlie is an English cream golden: almost white, a touch of gold on the ears, a brown nose, a dark harness */ d.position.y = .2; dg.add(d); k.bake(dg);
         const bg = grp(8.5, 7.05, .9); ico(.05, R('#b9d12e', .9), .33, .27, .38, bg); const l = tor(.05, .004, R('#f4f4ea', .8), .33, .27, .38, PI * 2, bg, 4, 14); l.rotation.y = .6; k.bake(bg);
-        const w = rigBake(hond({ s: 1, L: .74, H: .3, vacht: '#ddb46e', accent: '#f3e2bd', oorK: '#d9b071', neus: '#3a2a22', halsband: '#2f463c', sn: 1.15 }));
+        const w = rigBake(hond({ s: 1, L: .74, H: .3, vacht: '#efe4cf', accent: '#faf5ea', oorK: '#e3c592', neus: '#5a403a', halsband: '#2b2a24', sn: 1.1 }));
         const mb = grp(0, .17, 0, -.07, w.userData.head); bl(.05, R('#b9d12e', .9), 0, 0, 0, mb); const l2 = tor(.05, .004, R('#f4f4ea', .8), 0, 0, 0, PI * 2, mb, 4, 14); l2.rotation.y = .6; k.bake(mb); // the ball goes with him
         pet(dg, w, [8.5, 7.05, .9, 0], [[[8.2, 6.0], [7.4, 5.0], [8.0, 4.3], [9.2, 4.6], 'P', [8.9, 5.6], [8.5, 7.05]]], { v: .6, first: 65, rd: [70, 140], ball: bg }); }
       { const s = zit(12.35, 1.55, .5, { s: 1.3, vacht: '#d9a45c', accent: '#ebc488', oor: 'hang', oorK: '#c78d45', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }); s.position.y = .2; k.bake(s);

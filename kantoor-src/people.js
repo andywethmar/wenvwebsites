@@ -61,13 +61,17 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       if (SEATED[spot.act]) seatAt(a, spot.x, spot.z, spot.r, spot.head ? .48 : SEATED[spot.act]);
       if (spot.prop) spot.prop.visible = true; if (spot.y) a.g.position.y = spot.y;
       if (spot.act === 'hide') { a.g.position.z = spot.hz; a.g.visible = false; } }); }
-  function comeBack(a) { if (!a.away) return; const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
+  function comeBack(a) { if (!a.away) return; const pm = a.pongMate; if (pm) { a.pongMate = null; if (pm.pongMate === a) { pm.pongMate = null; comeBack(pm); } } const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
   const free = l => l.filter(s => !s.busy);
   function takeBreak(a) { if (borrel || rec) return; const r = rnd(), busy = !isDir(a) && !a.guard && openOf(a).length && !SHOW; let kd;
     if (a.id === 'bob' && r < .55) kd = 'rack'; else if (a.recep) kd = r < .65 ? 'coffee' : 'toilet'; else if (r < .3) kd = 'coffee'; else if (r < .44) kd = 'toilet'; else if (r < .52) kd = 'water'; else if (r < .58 && !isDir(a)) kd = 'print';
     else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym']);
     if (kd === 'outside' && isWet && isWet()) kd = 'sofa';
-    const f = free(SP[kd]); if (!f.length) return; const sp = pick(f);
+    const f = free(SP[kd]); if (!f.length) return; let sp = pick(f);
+    if (sp.act === 'pong') { // ping-pong takes two: bring a free colleague to the other end, or play something else
+      const other = SP.game.find(s => s.act === 'pong' && s !== sp && !s.busy), mate = other && all.find(b => b !== a && (!b.guard || b.recep) && (b.state === 'idle' || b.state === 'work') && !b.queue.length && !(openOf(b).length && !isDir(b) && !SHOW));
+      if (other && mate) { const d = 30 + rnd() * 40; a.pongMate = mate; mate.pongMate = a; outing(a, sp, d); outing(mate, other, d); return; }
+      const g2 = f.filter(s => s.act !== 'pong'); if (!g2.length) return; sp = g2[0]; }
     outing(a, sp, kd === 'rack' ? 18 + rnd() * 16 : kd === 'coffee' ? 14 + rnd() * 10 : kd === 'toilet' ? 12 + rnd() * 8 : kd === 'water' ? 6 + rnd() * 5 : kd === 'print' ? 8 + rnd() * 6 : kd === 'sofa' ? 25 + rnd() * 20 : 30 + rnd() * 40); }
   let meeting = null, lunch = null, borrel = null, rec = null;
   // everyone who is asked comes over; whoever is busy elsewhere finishes that first
@@ -156,7 +160,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       else { sl = sr = -.25; el = er = -.7; lean = -.05; } }
     else if (st === 'away' && (act === 'coffee' || act === 'water' || act === 'bar' || act === 'smoothie')) { const e = Math.max(0, Math.sin(T * .8 + a.i)); sr = -.45 - e * .2; er = -1.5 - e * .5; cup = 1; if (act === 'bar') { sl = -.5; el = -.9; lean = .06; } }
     else if (st === 'away' && act === 'play') { sr = -.9 + Math.sin(T * 7 + a.i) * .3; er = -.55; sl = -.65; el = -.6; look = 0; nod = .1; }
-    else if (st === 'away' && act === 'pong') { // a rally: both players follow the same ball, step sideways with it, bend the knees and swing when it comes to their end
+    else if (st === 'away' && act === 'pong' && (!a.pongMate || a.pongMate.state === 'away')) { // a rally: both players follow the same ball, step sideways with it, bend the knees and swing when it comes to their end
       const sp = a.away && a.away.spot, west = !sp || sp.x < -2.4, c = Math.cos(T * 3.4) * (west ? 1 : -1), hit = Math.max(0, c) ** 2, bz = Math.sin(T * 1.27) * .4 + Math.sin(T * .53) * .18;
       sr = -.5 - hit * 1.0; er = -1.0 + hit * .55; srz = .3 - c * .4; sl = -.3; el = -.75; slz = -.22; hl = -.32 - hit * .1; hr = -.2; kl = .5 + hit * .15; kr = .38; lean = .14 + hit * .08; look = bz * .5 * (west ? -1 : 1); nod = .08; bob = -.035 + Math.abs(Math.sin(T * 3.4)) * .03;
       if (sp) a.g.position.z = sp.z + bz * .75;
