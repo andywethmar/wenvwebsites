@@ -230,7 +230,10 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   car(17.8, BAYS[3], PI, { kind: 'cross', c: '#d9d6cf' });
   for (const z of [7.15, 1.35]) { const g = grp(15.5, z, 0, gY); cbox(.24, 1.25, .16, .03, M.whiteLac, 0, 0, 0, g); box(.1, .14, .01, M.ledG, .0, .95, .082, g).castShadow = false; rod([.0, .7, .08], [.3, .25, .3], .014, M.black, g, 4); }
   { cyl(.06, .09, 4.6, M.alu, 23.0, gY, 3.1, 8); cbox(.6, .1, .24, .03, M.alu, 22.7, gY + 4.5, 3.1); box(.5, .02, .18, M.bulb, 22.7, gY + 4.49, 3.1).castShadow = false; plight(22.5, gY + 4.2, 3.1, 16, 2.4, true); }
-  car(-22, 15.1, 0, { kind: 'cross', c: '#55606a' }); car(30, 17.6, PI, { kind: 'cross', c: '#b9b4a8' }); car(-12, 17.6, PI, { kind: 'coupe', c: '#202226' });
+  // the road stays quiet: now and then one car drives past, every two to four minutes, alternating the lanes (the parked cars on the road are gone)
+  { const pc = k.dynamic(() => car(0, 15.1, 0, { kind: 'cross', c: '#55606a' })); k.bake(pc); pc.visible = false; let t = 45, n = 0, dir = 1;
+    (ctx.TICK || (ctx.TICK = [])).push(dt => { if (!pc.visible) { t -= dt; if (t > 0) return; n++; dir = n % 2 ? 1 : -1; pc.position.set(-dir * 62, gY + .02, dir > 0 ? 15.1 : 17.6); pc.rotation.y = dir > 0 ? 0 : PI; pc.visible = true; return; }
+      pc.position.x += dir * 8.5 * dt; if (Math.abs(pc.position.x) > 62) { pc.visible = false; t = 120 + ((n * .618) % 1) * 120; } }); }
 
   /* ---------- trees, hedges, neighbours ---------- */
   const fairyM = ['#ffd9a0', '#ffe6b8', '#ffcf80'].map((c, i) => std('fairy' + i, { color: '#000', emissive: c, emissiveIntensity: 3 }));
