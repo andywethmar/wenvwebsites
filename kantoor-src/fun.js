@@ -51,11 +51,13 @@ export function buildFun(k, M, ctx) {
       g.scale.setScalar(o.s || 1); return g; };
     // een messing bordje met de naam, schuin op de vloer
     const naam = (x, z, ry, t) => { const g = grp(x, z, ry); const o = pic(.2, .07, ctexMat(256, 90, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 50px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, W / 2, H / 2 + 3); }), 0, .04, 0, 0, g); o.rotation.x = -.9; cbox(.2, .012, .08, .004, R('#3a2619', .5), 0, 0, 0, g); };
+    // een sjieke mand: cognac leren rand met messing voetjes, een creme kussen
+    const mand = (x, z) => { const g = grp(x, z, 0), t = tor(.43, .085, R('#7a4526', .4), 0, .1, 0, PI * 2, g, 10, 28); t.rotation.x = PI / 2; cyl(.42, .42, .07, R('#ece3d2', .95), 0, .02, 0, 24, g); const b = tor(.43, .012, M.brass, 0, .025, 0, PI * 2, g, 4, 28); b.rotation.x = PI / 2; };
     cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
     kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }).position.y = .07; naam(-8.82, 7.72, .5, 'KOA');
     kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }); naam(-6.6, 7.75, -.3, 'CARLY');
-    zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' }); naam(8.95, 7.4, .9, 'CHARLIE');
-    zit(13.0, 3.7, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }); naam(13.35, 4.1, .5, 'TOBY');
+    mand(8.5, 7.05); zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' }).position.y = .07; naam(9.0, 7.5, .9, 'CHARLIE');
+    mand(12.35, 1.55); zit(12.35, 1.55, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }).position.y = .07; naam(12.75, 2.05, .5, 'TOBY');
     zit(6.35, 6.95, 1.2, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
   }
 
