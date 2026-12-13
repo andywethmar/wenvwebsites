@@ -244,6 +244,8 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
     <details class="st-menu"><summary>Kantoor</summary><div>
       <button type="button" id="mopen">Overleg starten</button>
       <button type="button" id="mlunch">Samen lunchen</button>
+      <button type="button" id="mborrel">Borrel met karaoke</button>
+      <button type="button" id="mrec">Interview opnemen</button>
       <select id="weer" aria-label="Weer"><option value="live">Weer: live</option><option value="clear">Zon</option><option value="cloudy">Bewolkt</option><option value="drizzle">Motregen</option><option value="rain">Regen</option><option value="snow">Sneeuw</option><option value="fog">Mist</option></select>
       <select id="tijd" aria-label="Tijd van de dag"><option value="live">Licht: live</option><option value="day">Dag</option><option value="dusk">Schemer</option><option value="night">Nacht</option></select>
     </div></details>
@@ -609,13 +611,15 @@ document.addEventListener('click', e => { const m = $('.st-menu'); if (m.open &&
 const meetdlg = $('#meetdlg');
 function renderMeet() { const wie = ROSTER.filter(r => r.agent || r.dir);
   $('#mkies').innerHTML = wie.map(r => `<button type="button" data-id="${r.id}" class="${mSel.has(r.id) ? 'on' : ''}" style="--c:${r.color}" aria-pressed="${mSel.has(r.id)}">${av(r, 'kl')}<span>${esc(r.name)}</span></button>`).join('');
-  $('#mknop').textContent = P?.meeting ? 'Overleg afronden' : 'Start overleg'; $('#mknop').disabled = !P || (!P.meeting && !mSel.size); $('#mlunch').textContent = P?.lunch ? 'Lunch afronden' : 'Samen lunchen'; }
+  $('#mknop').textContent = P?.meeting ? 'Overleg afronden' : 'Start overleg'; $('#mknop').disabled = !P || (!P.meeting && !mSel.size); $('#mlunch').textContent = P?.lunch ? 'Lunch afronden' : 'Samen lunchen'; $('#mborrel').textContent = P?.borrel ? 'Borrel afronden' : 'Borrel met karaoke'; }
 $('#mopen').onclick = () => { $('.st-menu').open = false; renderMeet(); meetdlg.showModal(); };
 $('#mkies').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || P?.meeting) return; mSel.has(b.dataset.id) ? mSel.delete(b.dataset.id) : mSel.add(b.dataset.id); renderMeet(); });
 $('#malle').onclick = () => { const wie = ROSTER.filter(r => r.agent || r.dir); if (mSel.size === wie.length) mSel.clear(); else wie.forEach(r => mSel.add(r.id)); renderMeet(); };
 $('#mdicht').onclick = () => meetdlg.close();
 $('#mknop').onclick = () => { if (!P) return; if (P.meeting) P.endMeeting(); else if (P.startMeeting([...mSel], $('#mtopic').value.trim() || undefined) === false) return meld('Dat kan nu niet: er loopt al een overleg of de lunch.', true); meetdlg.close(); renderMeet(); if (smal.matches) scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#mlunch').onclick = () => { if (!P) return; P.lunch ? P.endLunch() : P.startLunch(); $('.st-menu').open = false; renderMeet(); };
+$('#mborrel').onclick = () => { if (!P || !P.startBorrel) return; if (P.borrel) P.endBorrel(); else if (P.startBorrel() === false) return meld('Dat kan nu niet: de lunch loopt nog.', true); $('.st-menu').open = false; renderMeet(); };
+$('#mrec').onclick = () => { if (!P || !P.record) return; if (P.record() === false) return meld('Er is nu niemand vrij voor een interview, of er loopt al iets in de studio.', true); $('.st-menu').open = false; meld('Interview in de studio gestart.'); };
 
 // ---------- alles samen ----------
 function render() { renderTeam(); renderKaart(); renderTaken(); renderFeed(); renderConcepten(); renderKosten(); zetSchermen();

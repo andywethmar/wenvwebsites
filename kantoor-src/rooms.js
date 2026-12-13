@@ -349,6 +349,8 @@ export function buildRooms(k, M, P1, P2, ctx) {
     tubChair(10.95, -15.1, .35, cog); tubChair(12.1, -15.1, -.35, cog);
     stemTable(11.52, -14.85, .22, .52); { const g = grp(11.52, -14.85); P2.micArm(g, -.1, .52, 0, 2.4); P2.micArm(g, .1, .52, 0, .7); }
     floorLampS(13.4, -16.0); slatRaft(11.5, -14.6, 3.6, 3.0, 2.64, .15);
+    // ON AIR lights up red while an interview is recorded (people.js shows it when the interviewer sits down)
+    if (ctx.SPOTS) dynamic(() => { const m = ctexMat(256, 80, (c, w, h) => { c.fillStyle = '#ff1f1f'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff6f0'; c.font = '800 48px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ON AIR', 128, 42); }, 2.6); const o = pic(.8, .25, m, 13.2, 2.53, -16.81, 0); o.castShadow = false; o.visible = false; ctx.SPOTS.studio[0].prop = o; });
     // the server room keeps its tools; a line of cold light runs along the foot of each row of racks
     const cold = std('ledCold', { color: '#02121a', emissive: '#7fdcff', emissiveIntensity: 1.7 }), glowC = ctexAlpha(64, 128, (c, W, H) => { c.clearRect(0, 0, W, H); const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, 'rgba(140,225,255,.75)'); g.addColorStop(.35, 'rgba(120,210,255,.26)'); g.addColorStop(1, 'rgba(110,200,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, { emissive: '#9fe4ff', ei: .9, rough: 1 });
     for (const z of [-16.35, -14.3]) { noSh(box(2.5, .01, .014, cold, 4.8, .02, z + .462)); pic(2.6, .6, glowC, 4.8, .017, z + .76, 0).rotation.set(-PI / 2, 0, PI); }

@@ -89,7 +89,7 @@ export function start(opts) {
   // the directors' own photos (from the website) hang on the wall and stand on their desks
   const photoM = {}; for (const id of ['andy', 'alex']) { const m = new THREE.MeshStandardMaterial({ color: '#d9d2c7', roughness: .6 }); photoM[id] = m;
     if (BASE) new THREE.TextureLoader().load(BASE + id + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; }, undefined, () => { }); }
-  const ctx = { EX, XMAS, SHOW, screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
+  const ctx = { TICK: [], EX, XMAS, SHOW, screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
     plight: (x, y, z, d, i, street) => street || quality === 'high' ? plight(x, y, z, d, i, street) : null }; // decorative lights only on fast devices
   const P1 = props1(k, M), P2 = props2(k, M, P1, ctx);
   const OUT = buildOutdoor(k, M, P1, P2, ctx), W = buildWorld(k, M, P1, P2, ctx);
@@ -322,7 +322,7 @@ export function start(opts) {
     const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
     if (document.hidden || paused) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background or the page says the office is out of sight
     try {
-      weatherStep(dt, T); P.sim(dt, T); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
+      weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
       screensStep(dt);
       if (composer) composer.render(dt); else renderer.render(scene, cam);
       tags();
@@ -342,8 +342,8 @@ export function start(opts) {
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },
     // for tests and stills: run the office forward without drawing, then draw one frame
-    advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); doorStep(step); } },
-    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
+    advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); doorStep(step); } },
+    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
     stats: () => ({ tris: TRIS, calls: renderer.info.render.calls, drawn: renderer.info.render.triangles, lights: lamps.length, screens: SC.SCREENS.length }),
     cam, controls, scene, renderer, walk, world: W,
   };

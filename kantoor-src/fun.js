@@ -43,7 +43,8 @@ export function buildFun(k, M, ctx) {
       const hy = zit2 ? .33 : .27, hz = zit2 ? .1 : .23;
       if (zit2) { bol(.115, 0, .11, -.06, 1.1, .95, 1.2); bol(.095, 0, .2, .02, 1, 1.45, .95, .25); for (const sd of [-1, 1]) { rod([sd * .045, .2, .08], [sd * .045, .015, .1], .022, vel, g, 7, .02); ico(.026, sn, sd * .045, .016, .115, g, 1).scale.set(1, .55, 1.3); ico(.04, vel, sd * .1, .03, .0, g, 1).scale.set(.8, .6, 1.6); }
         [[-.08, .05, -.15], [-.16, .04, -.08], [-.19, .035, .02], [-.17, .03, .1], [-.1, .028, .15]].reduce((p, q, i) => { rod(p, q, .022 - i * .002, i % 2 ? don : vel, g, 6, .02 - i * .002); return q; }, [0, .07, -.17]); }
-      else { bol(.1, 0, .2, 0, 1, .95, 1.75); [[-.045, .12, .05], [.045, .13, -.03], [-.045, -.13, .05], [.045, -.15, -.03]].forEach(([lx, lz, sw]) => { rod([lx, .17, lz], [lx, .09, lz + sw * .4], .024, vel, g, 7, .02); rod([lx, .09, lz + sw * .4], [lx, .015, lz + sw], .019, vel, g, 7, .017); ico(.023, o.sok && lx > 0 && lz > 0 ? R(o.sok, .9) : don, lx, .014, lz + sw + .012, g, 1).scale.set(1, .55, 1.35); });
+      else { bol(.1, 0, .2, 0, 1, .95, 1.75); [[-.045, .12, .05], [.045, .13, -.03], [-.045, -.13, .05], [.045, -.15, -.03]].forEach(([lx, lz, sw]) => { let lg = g; if (o.rig) { const pv = grp(lx, lz, 0, .17, g); (g.userData.legs = g.userData.legs || []).push(pv); lg = grp(-lx, -lz, 0, -.17, pv); sw *= .2; } // with a rig each leg swings from the hip
+        rod([lx, .17, lz], [lx, .09, lz + sw * .4], .024, vel, lg, 7, .02); rod([lx, .09, lz + sw * .4], [lx, .015, lz + sw], .019, vel, lg, 7, .017); ico(.023, o.sok && lx > 0 && lz > 0 ? R(o.sok, .9) : don, lx, .014, lz + sw + .012, lg, 1).scale.set(1, .55, 1.35); });
         [[0, .34, -.25], [0, .46, -.29], [.005, .56, -.27], [.012, .62, -.22]].reduce((p, q, i) => { rod(p, q, .021 - i * .002, i % 2 ? don : vel, g, 6, .019 - i * .002); return q; }, [0, .23, -.17]); }
       bol(.075, 0, hy, hz, 1.08, .92, .95, .5); for (const sd of [-1, 1]) { ico(.024, sn, sd * .018, hy - .028, hz + .056, g, 1).scale.set(1.1, .8, .9); const e = cone(.034, .07, don, sd * .048, hy + .05, hz - .005, 4, g); e.rotation.z = -sd * .25; cone(.02, .045, R('#c9968a', .8), sd * .048, hy + .054, hz + .006, 4, g).rotation.z = -sd * .25;
         ico(.0135, R(o.oog, .15), sd * .032, hy + .012, hz + .06, g, 1); ico(.0075, R('#090909', .2), sd * .033, hy + .012, hz + .0705, g, 0).scale.set(.55, 1.5, .6); for (let q = 0; q < 3; q++) rod([sd * .03, hy - .03, hz + .065], [sd * .12, hy - .025 - q * .014, hz + .06], .0011, R('#f4f4f4', .5), g, 3); }
@@ -64,12 +65,90 @@ export function buildFun(k, M, ctx) {
       [[.17, .1, -.6], [.32, .07, -.6], [.44, .06, -.53]].reduce((p2, q, i) => { rod(p2, q, .05 - i * .008, f, g, 7, .042 - i * .008); return q; }, [0, .2, -.42]); ico(.06, ac, .3, .05, -.62, g).scale.set(1.8, .4, .7);
       const h = tor(.098, .013, R(o.halsband, .5), 0, .345, .3, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .5; ico(.017, M.brass, 0, .29, .385, g); return g; };
     cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
-    kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }).position.y = .07; naam(-8.82, 7.72, .5, 'KOA');
-    kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }); naam(-6.6, 7.75, -.3, 'CARLY');
-    { const b = bed(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#f1e6cf', accent: '#f8f1e2', oorK: '#e6cfa4', neus: '#4a3830', halsband: '#2f463c' }); d.position.y = .2; b.add(d); ico(.05, R('#b9d12e', .9), .33, .27, .38, b); const l = tor(.05, .004, R('#f4f4ea', .8), .33, .27, .38, PI * 2, b, 4, 14); l.rotation.y = .6; } naam(9.0, 7.5, .9, 'CHARLIE');
-    bed(12.35, 1.55, .5, 1.05, .95); zit(12.35, 1.55, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }).position.y = .2; naam(12.75, 2.05, .5, 'TOBY');
-    zit(6.35, 6.95, 1.2, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
-    { const g = grp(6.35, 6.95, 1.2), rood = R('#c1121f', .8), wit = R('#f7f5ef', .95); const c = cone(.05, .11, rood, 0, .325, .04, 10, g); c.rotation.z = .25; const r = tor(.05, .014, wit, 0, .327, .04, PI * 2, g, 5, 14); r.rotation.x = PI / 2; ico(.018, wit, -.03, .44, .04, g); } // kerstmutsje voor de teckel
+    naam(-8.82, 7.72, .5, 'KOA');
+    naam(-6.6, 7.75, -.3, 'CARLY');
+    bed(8.5, 7.05, .9); naam(9.0, 7.5, .9, 'CHARLIE');
+    bed(12.35, 1.55, .5, 1.05, .95); naam(12.75, 2.05, .5, 'TOBY');
+    // ---- they live now: every pet rests at its own spot, gets up now and then, walks a round, sits or stands a moment, and goes back (no random numbers: the times come from hs)
+    const THREE = k.THREE, bl = (r, m, x, y, z, p) => k.add(k.G(`sphL${r}`, () => new THREE.SphereGeometry(r, 12, 8)), m, x, y, z, p);
+    // merge a model per moving part: legs, head and tail each become one piece, the rest is the body
+    const rigBake = g => { const parts = [...(g.userData.legs || []), ...(g.userData.parts || [])]; parts.forEach(p => k.bake(p)); const body = new THREE.Group(); g.children.filter(c => c.isMesh).forEach(m => body.add(m)); g.add(body); k.bake(body); return g; };
+    // a standing dog with legs that swing, faces +z: o = { s, L, H, vacht, accent, oorK, neus, halsband, sn, oorL, staart: 'pluim' | 'dun', muts }
+    const hond = o => { const g = grp(0, 0, 0), f = R(o.vacht, .95), ac = R(o.accent, .95), H = o.H, L = o.L, sn = o.sn || 1, legs = g.userData.legs = [], parts = g.userData.parts = [];
+      bl(.2, f, 0, H + .1, -.02, g).scale.set(.92, .82, L / .4); bl(.17, f, 0, H + .1, L / 2 - .08, g).scale.set(.95, 1.05, .9); bl(.1, ac, 0, H + .03, L / 2 + .02, g).scale.set(1, 1.2, .6);
+      for (const sd of [-1, 1]) bl(.11, f, sd * .085, H + .07, -L / 2 + .1, g).scale.set(.7, 1.1, 1.2);
+      for (const [x, z] of [[-.08, L / 2 - .07], [.08, L / 2 - .07], [-.085, -L / 2 + .1], [.085, -L / 2 + .1]]) { const p = grp(x, z, 0, H, g); legs.push(p); rod([0, .02, 0], [0, -H * .55, .01], .045, f, p, 7, .036); rod([0, -H * .55, .01], [0, -H + .03, 0], .034, f, p, 7, .03); bl(.042, ac, 0, -H + .025, .03, p).scale.set(1, .55, 1.35); }
+      rod([0, H + .16, L / 2 - .04], [0, H + .32, L / 2 + .08], .085, f, g, 8, .07);
+      const hp = grp(0, L / 2 + .14, 0, H + .36, g); parts.push(hp); g.userData.head = hp;
+      bl(.11, f, 0, .03, 0, hp).scale.set(1, .92, 1.05); bl(.066, ac, 0, -.01, .1 * sn, hp).scale.set(.92, .74, 1.3 * sn); bl(.024, R(o.neus, .35), 0, .005, .17 + .08 * (sn - 1), hp); bl(.03, R('#2a1c16', .5), 0, -.045, .12 * sn, hp).scale.set(1.2, .25, 1.2);
+      for (const sd of [-1, 1]) { eye(hp, sd * .05, .06, .085, '#3a2a1c'); bl(.02, ac, sd * .05, .095, .075, hp).scale.set(1.4, .6, .8); const e = bl(.075, R(o.oorK, .95), sd * .11, -.01, -.01, hp); e.scale.set(.3, o.oorL || 1.15, .85); e.rotation.z = sd * .2; }
+      if (o.muts) { const c = cone(.05, .11, R('#c1121f', .8), 0, .1, 0, 10, hp); c.rotation.z = .25; const r = tor(.05, .014, R('#f7f5ef', .95), 0, .102, 0, PI * 2, hp, 5, 14); r.rotation.x = PI / 2; bl(.018, R('#f7f5ef', .95), -.03, .215, 0, hp); }
+      const h = tor(.1, .013, R(o.halsband, .5), 0, H + .25, L / 2 + .02, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .6; bl(.017, M.brass, 0, H + .17, L / 2 + .1, g);
+      const tp = grp(0, -L / 2 + .02, 0, H + .14, g); parts.push(tp); g.userData.tail = tp;
+      if (o.staart === 'dun') rod([0, 0, 0], [0, .07, -.2], .022, f, tp, 6, .012); else [[0, .03, -.11], [0, -.02, -.22]].reduce((p2, q, i) => { rod(p2, q, .04 - i * .01, f, tp, 7, .032 - i * .01); return q; }, [0, 0, 0]); // a golden's plume: short, hanging, it wags
+      g.scale.setScalar(o.s || 1); return g; };
+    const pets = [], pet = (rest, walk, base, routes, o) => { walk.visible = false; walk.position.set(base[0], 0, base[1]); pets.push({ rest, walk, base, routes, ...o, mode: 'rest', t: o.first, n: 0, ph: 0, path: null, hd: base[2] }); };
+    k.dynamic(() => {
+      const koaS = kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }); koaS.position.y = .07;
+      const koaW = rigBake(kat(0, 0, 0, cypers, { s: 1.15, rig: 1, donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }));
+      pet(rigBake(koaS), koaW, [-9.25, 7.5, .5, .07], [[[-10.4, 7.05], [-11.9, 6.95], 'P', [-10.4, 7.1], [-9.25, 7.5]], [[-8.6, 6.95], [-7.6, 6.75], 'P', [-8.6, 7.0], [-9.25, 7.5]]], { v: .42, cat: 1, first: 50, rd: [50, 110] });
+      const caS = kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, pose: 'zit', donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512' });
+      const caW = rigBake(kat(0, 0, 0, schildpad, { s: 1.15, rig: 1, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }));
+      pet(rigBake(caS), caW, [-6.9, 7.35, -1.9, 0], [[[-5.4, 7.2], [-3.4, 7.0], 'P', [-5.0, 7.3], [-6.9, 7.35]], [[-6.2, 6.8], [-4.6, 6.75], 'P', [-5.8, 7.2], [-6.9, 7.35]]], { v: .45, cat: 1, first: 6, rd: [30, 70] });
+      { const dg = grp(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#f1e6cf', accent: '#f8f1e2', oorK: '#e6cfa4', neus: '#4a3830', halsband: '#2f463c' }); d.position.y = .2; dg.add(d); k.bake(dg);
+        const bg = grp(8.5, 7.05, .9); ico(.05, R('#b9d12e', .9), .33, .27, .38, bg); const l = tor(.05, .004, R('#f4f4ea', .8), .33, .27, .38, PI * 2, bg, 4, 14); l.rotation.y = .6; k.bake(bg);
+        const w = rigBake(hond({ s: 1, L: .62, H: .36, vacht: '#f1e6cf', accent: '#f8f1e2', oorK: '#e6cfa4', neus: '#4a3830', halsband: '#2f463c', sn: 1.1 }));
+        const mb = grp(0, .17, 0, -.07, w.userData.head); bl(.05, R('#b9d12e', .9), 0, 0, 0, mb); const l2 = tor(.05, .004, R('#f4f4ea', .8), 0, 0, 0, PI * 2, mb, 4, 14); l2.rotation.y = .6; k.bake(mb); // the ball goes with him
+        pet(dg, w, [8.5, 7.05, .9, 0], [[[8.2, 6.0], [7.4, 5.0], [8.0, 4.3], [9.2, 4.6], 'P', [8.9, 5.6], [8.5, 7.05]]], { v: .6, first: 65, rd: [70, 140], ball: bg }); }
+      { const s = zit(12.35, 1.55, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }); s.position.y = .2; k.bake(s);
+        pet(s, rigBake(hond({ s: 1, L: .62, H: .36, vacht: '#ead4a4', accent: '#f1e2bf', oorK: '#d9bb84', neus: '#3a2c26', halsband: '#8a5230', sn: 1.25 })), [12.35, 1.55, .5, .2], [[[11.3, 1.25], [10.1, 1.6], [9.9, 4.3], [8.9, 4.6], 'P', [9.9, 4.3], [10.1, 1.6], [11.3, 1.25], [12.35, 1.55]]], { v: .6, first: 35, rd: [60, 120] }); }
+      { const s = zit(6.35, 6.95, 1.2, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
+        const rood = R('#c1121f', .8), wit = R('#f7f5ef', .95); const c = cone(.05 / .5, .11 / .5, rood, 0, .325 / .5, .04 / .5, 10, s); c.rotation.z = .25; const r = tor(.05 / .5, .014 / .5, wit, 0, .327 / .5, .04 / .5, PI * 2, s, 5, 14); r.rotation.x = PI / 2; ico(.018 / .5, wit, -.03 / .5, .44 / .5, .04 / .5, s); k.bake(s); // kerstmutsje voor de teckel
+        pet(s, rigBake(hond({ s: .55, L: .72, H: .17, vacht: '#4a2c1d', accent: '#b9783f', oorK: '#3f2518', neus: '#5a3a2c', halsband: '#c1121f', sn: 1.2, oorL: 1.6, staart: 'dun', muts: 1 })), [6.35, 6.95, 1.2, 0], [[[6.9, 6.2], [7.5, 5.4], [6.9, 4.8], 'P', [6.6, 5.9], [6.35, 6.95]]], { v: .38, first: 18, rd: [40, 90] }); }
+    });
+    // walking: a trot (left front with right hind), the body bobs, a dog wags; at 'P' a cat sits down and a dog stands and looks around
+    const lerpA = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+    (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { for (const p of pets) { const w = p.walk, L = w.userData.legs, tail = w.userData.tail, head = w.userData.head;
+      if (p.mode === 'rest') { p.t -= dt; if (p.t > 0) continue; p.path = p.routes[p.n % p.routes.length].slice(); p.n++; p.mode = 'go'; p.rest.visible = false; w.visible = true; w.position.set(p.base[0], 0, p.base[1]); w.rotation.y = p.base[2]; if (p.ball) p.ball.visible = false; continue; }
+      if (p.mode === 'pause') { p.t -= dt; L.forEach(l => { l.rotation.x *= .85; }); if (tail) tail.rotation.y = Math.sin(T * 9) * .5; if (head) head.rotation.y = Math.sin(T * .8 + p.n) * .5;
+        if (p.t <= 0) { p.mode = 'go'; if (p.cat) { p.rest.visible = false; p.rest.position.set(p.base[0], p.base[3], p.base[1]); p.rest.rotation.y = p.base[2]; w.visible = true; } } continue; }
+      let q = p.path[0]; if (q === 'P') { p.path.shift(); p.mode = 'pause'; p.t = 8 + hs(p.n * 3.1 + p.v) * 9;
+        if (p.cat) { w.visible = false; p.rest.position.set(w.position.x, 0, w.position.z); p.rest.rotation.y = w.rotation.y; p.rest.visible = true; } continue; }
+      const dx = q[0] - w.position.x, dz = q[1] - w.position.z, d = Math.hypot(dx, dz), st = p.v * dt;
+      w.rotation.y = lerpA(w.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 5));
+      if (d <= st) { w.position.x = q[0]; w.position.z = q[1]; p.path.shift(); if (!p.path.length) { p.mode = 'rest'; w.visible = false; p.rest.visible = true; if (p.ball) p.ball.visible = true; p.t = p.rd[0] + hs(p.n * 7.3 + p.v) * (p.rd[1] - p.rd[0]); } }
+      else { w.position.x += dx / d * st; w.position.z += dz / d * st; }
+      p.ph += dt * p.v * (p.cat ? 26 : 16); const s = Math.sin(p.ph) * .55; if (L) { L[0].rotation.x = s; L[3].rotation.x = s; L[1].rotation.x = -s; L[2].rotation.x = -s; }
+      w.position.y = Math.abs(Math.cos(p.ph)) * .012; if (tail) tail.rotation.y = Math.sin(p.ph * .5) * .35; if (head) head.rotation.y *= .9; } });
+  }
+
+  { // Robin, de AI-barista: staat achter de koffiebar in de kantine en schenkt melk in een cappuccino (de bar zelf staat in rooms.js)
+    const g = grp(12.82, -3.74, -.45), sh = std('botshell', { physical: true, color: '#f1f2f4', roughness: .28, metalness: .1, clearcoat: .6 }), jt = R('#2b2e34', .45, .5), glow = std('botglow', { color: '#001018', emissive: '#35c8ff', emissiveIntensity: 2.4 });
+    for (const s of [-1, 1]) { // benen
+      cbox(.15, .05, .26, .02, jt, s * .1, 0, .03, g); cyl(.045, .05, .34, sh, s * .1, .06, 0, 12, g); ico(.055, jt, s * .1, .43, 0, g, 1); cyl(.06, .05, .36, sh, s * .1, .46, 0, 12, g); }
+    cbox(.3, .14, .18, .05, jt, 0, .8, 0, g);                                   // heup
+    cbox(.4, .46, .24, .09, sh, 0, .93, 0, g);                                  // romp
+    cyl(.05, .06, .07, jt, 0, 1.39, 0, 12, g);                                  // nek
+    cbox(.3, .25, .26, .1, sh, 0, 1.45, 0, g);                                  // hoofd met donker vizier
+    cbox(.24, .13, .02, .05, R('#0b0d10', .15, .4), 0, 1.51, .125, g);
+    for (const s of [-1, 1]) ico(.022, glow, s * .055, 1.585, .136, g, 1).castShadow = false;
+    const sm = tor(.045, .007, glow, 0, 1.56, .136, PI, g); sm.rotation.z = PI; sm.castShadow = false;
+    for (const s of [-1, 1]) cyl(.03, .03, .03, jt, s * .16, 1.56, 0, 10, g).rotation.z = PI / 2;
+    cyl(.006, .006, .12, jt, .08, 1.7, 0, 6, g); ico(.02, std('botant', { color: '#200', emissive: '#ff4d4d', emissiveIntensity: 2.2 }), .08, 1.83, 0, g, 1).castShadow = false;
+    // schort: donker linnen met cognac leren banden, een zakje en het W&V-label op de borst
+    const schort = R('#33261e', .8), band = R('#a9683c', .55);
+    cbox(.3, .33, .014, .005, schort, 0, .97, .121, g); cbox(.4, .5, .014, .005, schort, 0, .49, .1, g); cbox(.412, .03, .252, .01, band, 0, .965, 0, g);
+    for (const s of [-1, 1]) { rod([s * .12, 1.29, .128], [s * .06, 1.4, .03], .008, band, g, 5); cyl(.011, .011, .006, M.brass, s * .12, 1.277, .135, 8, g).rotation.x = PI / 2; }
+    cbox(.17, .11, .008, .003, R('#2a1f18', .85), 0, .62, .108, g); box(.17, .006, .01, band, 0, .73, .109, g);
+    pic(.16, .08, label(256, 128, '#14161a', '#35c8ff', 'W&V', '700 84px Jost, sans-serif', .9), 0, 1.2, .1295, 0, g);
+    pic(.1, .032, ctexMat(256, 80, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 46px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ROBIN', W / 2, H / 2 + 3); }), .08, 1.09, .1295, 0, g);
+    // armen: bovenarm omlaag, onderarm omhoog naar voren; links het kopje, rechts het melkkannetje
+    const hand = { '-1': [-.12, 1.13, .3], 1: [.14, 1.21, .3] };
+    for (const s of [-1, 1]) { ico(.065, jt, s * .25, 1.3, 0, g, 1); rod([s * .26, 1.3, 0], [s * .27, 1.04, .02], .042, sh, g); ico(.045, jt, s * .27, 1.03, .02, g, 1); rod([s * .27, 1.03, .02], hand[s], .036, sh, g); ico(.04, jt, hand[s][0], hand[s][1], hand[s][2] + .01, g, 1); }
+    const wit = R('#f7f5ef', .35), staal = M.steel;
+    cyl(.058, .05, .008, wit, -.12, 1.168, .33, 14, g); cyl(.04, .03, .055, wit, -.12, 1.176, .33, 14, g); cyl(.034, .034, .003, R('#8a5a34', .4), -.12, 1.229, .33, 12, g); ico(.012, R('#f3e6d0', .5), -.115, 1.2315, .33, g, 0).scale.set(1.3, .12, 1); // kopje op een schotel, een hartje melkschuim
+    const pk = grp(.115, .33, 0, 1.25, g); pk.rotation.z = .75; cyl(.034, .04, .09, staal, 0, 0, 0, 12, pk); cyl(.03, .03, .004, R('#f7f5ef', .5), 0, .084, 0, 10, pk); box(.03, .012, .02, staal, -.04, .08, 0, pk); tor(.026, .005, staal, .056, .046, 0, PI * 2, pk, 4, 10);
+    rod([.03, 1.292, .33], [-.1, 1.236, .33], .0035, R('#fbf8f1', .4), g, 4).castShadow = false; // het straaltje melk
   }
 
   if (ctx.XMAS) { // Kerst in de tuin: sneeuwpoppen bij de hoek en de kerstman met arreslee op het gazon

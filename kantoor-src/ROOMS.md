@@ -37,14 +37,18 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 
 - [x] Wellness (x 4..14, z -23.4..-17, east of the gym; door in the gym's east wall): pool, whirlpool, sauna cabin, daybeds, towel shelf, shower (`rooms.js`). No people spots yet. `ctexMat`'s 4th argument is an emissive intensity (a number): a colour string there turns the whole frame black
 - [x] Changing room (x -14..-8, z -23.4..-17, behind the toilets; door at the north end of the gym's west wall, x = -8, z -23.05..-21.95): three rain showers in marble and glass with brass fittings, walnut lockers along the west wall, a cognac leather bench, a vanity with two stone bowls on the gym side, tall mirror and console on the south wall, plaster tray ceiling with cove (`rooms.js`). Route nodes `gyNW`, `gyND`, `crD`, `crI`, `crC`; two shower spots in `SPOTS.gym` (act `hide`, `shower: 1`): the person disappears and the glass mists over. The treadmills and the kettlebell rack in the gym moved a little to free the door
-- [x] Pets in `fun.js` (smooth spheres inside that block): Koa (tabby, cushion on the work floor), Carly (tortoiseshell, walking), Charlie (golden, lying in a leather bed behind the small sofa), Toby (golden, behind Alex), the dachshund puppy with Daphne. All static for now. Triangles are at 507k: trim before adding more
+- [x] Pets in `fun.js`: Koa, Carly, Charlie, Toby and the dachshund rest at their own spot and now and then walk a round (`pets` and the `ctx.TICK` hook at the end of the pet block). Each has a rest model (sitting or lying) and a walking model (`kat(..., { rig: 1 })` for cats, `hond()` for dogs) with legs that swing from the hip, a wagging tail and a head that looks around; `rigBake` merges each moving part into one mesh. Charlie takes his tennis ball out of the bed and carries it. At 'P' in a route a cat sits down and a dog stands still. Times come from `hs()`, never from `rnd()`
+- [x] Robin the barista is back in `fun.js`: commit d31c9a4 (pets) had removed the whole block by accident
+- [x] Vinkeveense Plassen behind the office (`outdoor.js`): the lawn stops at the quay, open water with a rippling normal map to the horizon, legakkers with willows and reed, a far shore with roofs, a sloop and a sailing boat under way and one at anchor (moved by `ctx.TICK`). The trees that stood across the old canal are built and dropped for the seeded stream
+- [x] Borrel with karaoke in the lounge (`people.js` `startBorrel`, `SPOTS.borrel` in `world.js`): one sings at the karaoke mic, one sings along with a drink, four at the bar, four in a circle, two on the sofa. Automatic Thursday and Friday 16:30 to 18:30 (Amsterdam time), on the website every 5 to 8 minutes for 85 seconds, and from the portal button 'Borrel met karaoke'
+- [x] Interviews in the studio (`people.js` `record`, `SPOTS.studio`): a director and a colleague in the tub chairs, a third behind the camera, ON AIR lights red (`rooms.js`). Every 25 to 50 minutes in the portal, every 3 to 5 minutes on the website, and from the portal button 'Interview opnemen'
 
 ## Open work (handover, 13 December 2026)
 
 Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.
 
 1. ~~Changing room~~ done 13 December (see Status).
-2. **Life in the new rooms.** The pets are static: let them walk around and lie down, with their bed or cushion as base (Koa and Carly on the work floor, Charlie behind the small sofa in the directors' room, Toby behind Alex, the dachshund with Daphne). They need a walking pose with moving legs; a sitting dog that slides looks wrong. Charlie should pick up his tennis ball now and then. The team does not use the wellness or the cold plunge yet: add spots (swim, whirlpool, sauna, daybed, plunge) and route nodes from the gym door (x = 4, z -18.75..-17.65) and the east door (x = 14, z -21.15..-20.05).
+2. **Life in the new rooms.** ~~Pets~~ done 13 December (see Status). The team does not use the wellness or the cold plunge yet: add spots (swim, whirlpool, sauna, daybed, plunge) and route nodes from the gym door (x = 4, z -18.75..-17.65) and the east door (x = 14, z -21.15..-20.05).
 3. **Clothing**: clearer jackets (Andy: a jacket with a shirt under it should read well) and loafers, more detail in the figures (`character.js`).
 4. **Dogs**: more detail in coat and head; Andy finds them too simple. The cats were redone with painted coats and were accepted.
 
@@ -55,6 +59,9 @@ Smaller points:
 - Christmas campaign is live (`www/kerst/`, bar on the homepage, tasks per agent in `www/beheer/werkwijze.php`). Ads and Instagram are Andy's; remove the bar and the campaign paragraph after 26 December.
 
 Lessons from this session:
+- `people.js` has no `PI`: write `Math.PI`. An error in `pose()` breaks every frame, so run a long `K.advance()` with every activity (see the stress test idea: start a borrel, an interview and lunch in a loop) before pushing.
+- Never call `rnd()` at build time in new code in `people.js` either: everything people draw after it (clothes, timers) shifts.
+- Moving parts: build them with `k.dynamic()`, then `k.bake()` each part, so a pet is five or six draw calls instead of sixty. Moving things are not in `K.stats().tris` (that counts only the merged statics, 475k now); `drawn` after a real frame is the honest number.
 - To compare two builds pixel for pixel, freeze `Math.random`, `Date` and `performance.now` in the test page and turn off snow (`K.setFestive(false)`, `K.setWeather('clear')`): otherwise two renders of the same build already differ.
 - Furniture kept only for the seeded stream: build it, then `k.drop(o)`. Never leave it out.
 - `ctexMat(w, h, draw, emissive, rough)`: `emissive` is a number. A colour string there makes the whole frame black.

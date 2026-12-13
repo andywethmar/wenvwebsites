@@ -3,23 +3,23 @@ import * as THREE from 'three';
 import { rnd, pick } from './textures.js';
 
 export function buildOutdoor(k, M, P1, P2, ctx) {
-  const { R, paint, std, box, cbox, cyl, cylS, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, inBucket, loft, ring8, extr } = k;
+  const { scene, R, paint, std, box, cbox, cyl, cylS, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, inBucket, loft, ring8, extr } = k;
   const { EX, XMAS, plight } = ctx, PI = Math.PI, gY = -.3;
   /* ---------- ground, street, canal ---------- */
-  box(130, .2, 96, M.grass, 0, gY - .26, -6).castShadow = false;
+  box(130, .2, 66.4, M.grass, 0, gY - .26, 8.8).castShadow = false; // the lawn stops at the quay: behind it are the lakes
   { // the lawn itself: one sheet whose tone drifts slowly from patch to patch, like real grass
     const hsh = (i, j) => { const q = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return q - Math.floor(q); };
     const vn = (px, pz) => { const xi = Math.floor(px), zi = Math.floor(pz), fx = px - xi, fz = pz - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz); return (hsh(xi, zi) * (1 - sx) + hsh(xi + 1, zi) * sx) * (1 - sz) + (hsh(xi, zi + 1) * (1 - sx) + hsh(xi + 1, zi + 1) * sx) * sz; };
-    const lg = new THREE.PlaneGeometry(130, 96, 86, 64); lg.rotateX(-PI / 2); const lp = lg.attributes.position, col = new Float32Array(lp.count * 3);
-    for (let i = 0; i < lp.count; i++) { const px = lp.getX(i), pz = lp.getZ(i), a = vn(px / 13 + 7, pz / 13 + 3), b = vn(px / 4.5, pz / 4.5), t = .82 + (a - .5) * .34 + (b - .5) * .12, dry = (vn(px / 21 + 40, pz / 21) - .5) * .12; col[i * 3] = t * (1 + dry); col[i * 3 + 1] = t; col[i * 3 + 2] = t * (1 - dry * .8); }
-    lg.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(lg, M.lawn, 0, gY, -6).castShadow = false; }
+    const lg = new THREE.PlaneGeometry(130, 66.4, 86, 44); lg.rotateX(-PI / 2); const lp = lg.attributes.position, col = new Float32Array(lp.count * 3);
+    for (let i = 0; i < lp.count; i++) { const px = lp.getX(i), pz = lp.getZ(i) + 14.8, a = vn(px / 13 + 7, pz / 13 + 3), b = vn(px / 4.5, pz / 4.5), t = .82 + (a - .5) * .34 + (b - .5) * .12, dry = (vn(px / 21 + 40, pz / 21) - .5) * .12; col[i * 3] = t * (1 + dry); col[i * 3 + 1] = t; col[i * 3 + 2] = t * (1 - dry * .8); }
+    lg.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(lg, M.lawn, 0, gY, 8.8).castShadow = false; }
   box(28.6, .3, 26.6, M.concrete, 0, gY, -4);
   box(84, .02, 2.8, M.klinker, 0, gY, 12.3).castShadow = false; box(5.0, .025, 2.4, M.concrete, EX, gY, 10.1).castShadow = false;
   { const r = extr('ramp', [[0, 0], [1.2, gY + .025], [0, gY + .025]], 3.0, M.concrete, EX, 0, 9.3); r.rotation.y = -PI / 2; for (const s of [-1, 1]) box(.06, .05, 1.2, M.alu, EX + s * 1.5, gY + .02, 9.9); }
   const roadM = M.asphalt; box(84, .02, 5.6, roadM, 0, gY - .01, 16.3).castShadow = false;
   for (let x = -40; x < 41; x += 4) flat(1.8, .13, R('#e6e1cf', .6), x, 16.3, gY + .012);
   box(84, .14, .2, M.concrete, 0, gY, 13.72); box(84, .14, .2, M.concrete, 0, gY, 18.95); box(84, .02, 2.6, M.klinker, 0, gY, 20.4).castShadow = false;
-  box(74, .02, 9, M.water, 0, gY + .004, -29).castShadow = false; box(74, .12, .35, M.concrete, 0, gY, -24.4); box(74, .12, .35, M.concrete, 0, gY, -33.6);
+  box(74, .12, .35, M.concrete, 0, gY, -24.4); // the quay; the water itself is the lake below
   for (let i = 0; i < 9; i++) box(.7, .08, 3.2, M.deck, -6 + i * .75, gY - .02, -26.2); for (const x of [-6.1, -.1]) for (const z of [-24.9, -27.6]) cyl(.08, .08, .9, M.woodD, x, gY - .6, z, 8);
   { // the team sloop at the jetty: this is Vinkeveen after all. Navy hull with a rope fender, teak deck, cushions all round, a console with a wheel, a spray hood, flag and lights
     const BX = 2.0, BZ = -27.95, BR = .12, BS = 1.3, g = grp(BX, BZ, BR, gY - .05), hull = (w, y, f) => [[0, y, 2.3 * f], [w * .6, y, 1.6 * f], [w, y, .4], [w, y, -1.7], [w * .7, y, -2.1], [-w * .7, y, -2.1], [-w, y, -1.7], [-w, y, .4], [-w * .6, y, 1.6 * f]];
@@ -51,6 +51,48 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   { const g = grp(-4.6, 11.6, 0, gY); for (let i = 0; i < 5; i++) { tor(.3, .016, M.aluL, i * .56, .32, 0, PI, g, 5, 10).rotation.y = PI / 2; } box(2.6, .03, .06, M.aluL, 1.12, 0, .3, g); box(2.6, .03, .06, M.aluL, 1.12, 0, -.3, g); }
   for (let i = 0; i < 4; i++) bike(-4.6 + i * .56 + (i === 2 ? .56 : 0), 11.6, (rnd() - .5) * .12, pick(['#1c1c1e', '#2d4b6e', '#6b1f2a', '#e7e2d6', '#2f6b6b']));
 
+  { /* ---------- the Vinkeveense Plassen behind the office: open water to the horizon, legakkers with reed and willows, boats under way ---------- */
+    const LZ = -24.4, hs = (i, j) => { const q = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return q - Math.floor(q); }; // no random numbers: the seeded stream stays as it was
+    // ripples: a tileable normal map from a few crossing waves (no random numbers), drifting slowly
+    const rip = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), TAU = PI * 2;
+      const hgt = (u, v) => Math.sin(TAU * (3 * u + 1 * v)) * .5 + Math.sin(TAU * (-2 * u + 5 * v) + 1.3) * .35 + Math.sin(TAU * (7 * u - 3 * v) + .4) * .18 + Math.sin(TAU * (11 * u + 9 * v) + 2.1) * .08;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, e = 1 / N, dx = (hgt(u + e, v) - hgt(u - e, v)) * 2.2, dy = (hgt(u, v + e) - hgt(u, v - e)) * 2.2, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+        im.data[i] = (-dx / l * .5 + .5) * 255; im.data[i + 1] = (-dy / l * .5 + .5) * 255; im.data[i + 2] = (1 / l * .5 + .5) * 255; im.data[i + 3] = 255; }
+      g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(100, 49); return t; })();
+    const lakeM = std('lake', { physical: true, color: '#27434f', roughness: .1, metalness: .1, envMapIntensity: 1.4, clearcoat: 1, clearcoatRoughness: .05 }); lakeM.normalMap = rip; lakeM.normalScale.set(.32, .32);
+    add(G('lake', () => { const g = new THREE.PlaneGeometry(900, 440); g.rotateX(-PI / 2); return g; }), lakeM, 0, gY + .02, LZ - 220).castShadow = false;
+    (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { rip.offset.set(T * .006, T * .0035); });
+    const reedM = R('#8c8a4e', .95), reedD = R('#6f7a3c', .95), bankM = R('#4e5a2e', .95), willowM = [R('#5f8a45', .9), R('#71964c', .9), R('#55803f', .9)], trunkM = R('#5a4632', .95);
+    const reed = (x, z, s) => { const c = cone(.22 * s, 1.1 * s, s > 1 ? reedD : reedM, x, gY, z, 5); c.castShadow = false; };
+    // reed along the banks beside the quay
+    for (const s of [-1, 1]) for (let i = 0; i < 40; i++) reed(s * (37.6 + i * .7 + hs(i, s) * .5), LZ - .25 - hs(s, i) * .9, .8 + hs(i + 9, s) * .6);
+    // legakkers: long narrow strips of land, the old peat banks of the lakes
+    [[-72, -104, 48, 5, .05], [-8, -112, 40, 4.5, -.04], [56, -103, 52, 5, .03], [-40, -136, 64, 6, -.02], [44, -140, 58, 6, .02], [-110, -132, 40, 5, .06], [112, -128, 46, 5, -.03]].forEach(([x, z, L, w, r], n) => {
+      const g = grp(x, z, r); cbox(L, .45, w, .2, bankM, 0, gY - .3, 0, g).castShadow = false;
+      const nt = Math.floor(L / 4.5); for (let i = 0; i < nt; i++) { const t = (i + .5) / nt - .5; willowS(g, t * (L - 3) + (hs(n, i) - .5) * 1.6, (hs(i, n) - .5) * (w - 2.4), .8 + hs(n + 5, i) * .55, n * 13 + i); }
+      for (let i = 0; i < Math.floor(L / 2.6); i++) for (const sd of [-1, 1]) { const c = cone(.3, 1.0 + hs(i, n + sd) * .5, (i + n) % 3 ? reedM : reedD, -L / 2 + 1.2 + i * 2.6 + hs(n, i + sd) * .8, gY, sd * (w / 2 + .1 - hs(i + sd, n) * .4), 5, g); c.castShadow = false; }
+    });
+    function willowS(g, x, z, s, i) { cyl(.07 * s, .11 * s, 1.3 * s, trunkM, x, gY + .1, z, 5, g).castShadow = false; const o = ico(1.25 * s, willowM[i % 3], x, gY + 1.9 * s, z, g, 0); o.scale.set(1, .8 + hs(i, 3) * .3, 1); o.rotation.y = hs(i, 4) * 3; o.castShadow = false; }
+    // the far shore: a low line of trees with a few roofs between them
+    box(700, .5, 8, bankM, 0, gY - .3, -186).castShadow = false; for (let i = 0; i < 70; i++) { const o = ico(1.25 * (1.4 + hs(i, 2) * .9), willowM[i % 3], -240 + i * 7 + (hs(i, 1) - .5) * 3, gY + 2.4 + hs(i, 2) * 1.2, -185 + (hs(1, i) - .5) * 4, null, 0); o.scale.y = .8; o.castShadow = false; } // trunks are lost in the haze at this distance
+    for (const [x, c] of [[-150, '#7a3e2e'], [-62, '#3a3a3e'], [-55, '#7a3e2e'], [30, '#4a3b34'], [96, '#7a3e2e'], [170, '#3a3a3e']]) { box(6, 3, 5, R('#d8cfc0', .9), x, gY + .2, -183).castShadow = false; const rf = cone(4.6, 2.2, R(c, .8), x, gY + 3.2, -183, 4); rf.rotation.y = PI / 4; rf.scale.set(1, 1, .8); rf.castShadow = false; }
+    // boats under way: a sloop along the shore, a sailing boat further out, one at anchor by a legakker
+    const sailM = std('sail', { color: '#f3efe6', roughness: .85, side: THREE.DoubleSide }), hullW = R('#f2f0ea', .35), hullN = R('#1f2d44', .35), teak = R('#9a6a3e', .7), cush = R('#e9e2d4', .8), lampM = std('navlamp', { color: '#000', emissive: '#ffd9a0', emissiveIntensity: 2 });
+    const triG = (key, a, b, c) => G(key, () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); return g; });
+    const hull = (g, L, Wd, col) => { cbox(L, .45, Wd, .12, col, 0, 0, 0, g); const b = cone(Wd / 2, Wd * 1.1, col, L / 2 + Wd * .5, .22, 0, 4, g); b.rotation.z = -PI / 2; b.position.y = .22; b.scale.set(1, 1, 1); b.rotation.x = PI / 4; box(L * .92, .03, Wd * .82, teak, -.05, .45, 0, g); };
+    const sloop = () => { const g = new THREE.Group(); hull(g, 4.6, 1.8, hullN); box(1.4, .34, 1.4, cush, -1.4, .48, 0, g); box(.5, .5, .4, hullW, .6, .48, 0, g); cyl(.012, .012, .7, R('#c9a24a', .3), -2.2, .48, 0, 5, g); box(.3, .2, .02, R('#ae1c28', .8), -2.05, 1.0, 0, g); box(.3, .07, .02, R('#f2f0ea', .8), -2.05, .93, 0, g); box(.3, .07, .02, R('#21468b', .8), -2.05, .86, 0, g); ico(.05, lampM, 2.1, .7, 0, g, 0); return g; };
+    const sailer = (s = 1) => { const g = new THREE.Group(); hull(g, 5.6, 1.9, hullW); cyl(.04, .05, 8.4, R('#cfd2d4', .3), .5, .45, 0, 6, g); rod([.5, 1.3, 0], [-2.2, 1.3, 0], .03, R('#cfd2d4', .3), g); add(triG('mainsail', [.45, 1.35, 0], [.45, 8.6, 0], [-2.15, 1.35, 0]), sailM, 0, 0, 0, g); add(triG('jib', [.55, 1.0, 0], [.55, 7.6, 0], [3.3, .6, 0]), sailM, 0, 0, 0, g); ico(.05, lampM, .5, 8.9, 0, g, 0); g.scale.setScalar(s); return g; };
+    const boats = k.dynamic(() => [
+      { g: sloop(), cx: -18, cz: -45, rx: 56, rz: 8, w: -.05, p: 0 },
+      { g: sailer(), cx: 12, cz: -78, rx: 96, rz: 13, w: .022, p: 2.2, heel: .14 },
+      { g: sailer(.9), cx: 30, cz: -126, rx: 0, rz: 0, w: 0, p: 1, at: [24, -121, .6] }]);
+    for (const b of boats) { scene.add(b.g); b.g.traverse(m => { if (m.isMesh) m.castShadow = false; }); }
+    const step = (dt, T) => { for (const b of boats) { const g = b.g;
+      if (b.at) { g.position.set(b.at[0], gY + .02 + Math.sin(T * .9 + b.p) * .04, b.at[1]); g.rotation.set(Math.sin(T * .7) * .03, b.at[2] + Math.sin(T * .1) * .15, Math.sin(T * .8 + 1) * .04); continue; }
+      const a = T * b.w + b.p, x = b.cx + Math.cos(a) * b.rx, z = b.cz + Math.sin(a) * b.rz, dx = -Math.sin(a) * b.rx * Math.sign(b.w), dz = Math.cos(a) * b.rz * Math.sign(b.w);
+      g.position.set(x, gY + .02 + Math.sin(T * 1.3 + b.p) * .05, z); g.rotation.order = 'YXZ'; g.rotation.set(Math.sin(T * 1.1 + b.p) * .02, Math.atan2(-dz, dx), (b.heel || 0) * -Math.sign(b.w) + Math.sin(T * .9 + b.p) * .03); } };
+    step(0, 0); (ctx.TICK || (ctx.TICK = [])).push(step);
+  }
   /* ---------- cars: generic SUVs in the colours of the directors' own cars, no badges ---------- */
   function shapeOf(pts) { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; }
   function xg(pts, depth, bevel = .06) { const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -depth / 2); return g; }
@@ -175,7 +217,7 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       return; }
     const m = R(pick(roundC), .9); for (let q = 0; q < 3; q++) { const o = ico(1, m, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s, null, 0); o.scale.setScalar((.75 + rnd() * .4) * s); o.rotation.set(rnd() * 3, rnd() * 3, 0); }
   }
-  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35); }
+  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35); if (z < -24) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
   for (const [x, z] of [[-22, 12.6], [27, 13], [-30, 12.8], [-12, 20.5], [6, 20.6], [-24, 20.5], [24.6, 7], [24.8, -1]]) tree(x, z, 1.1, 'round');
   for (const [x, z] of [[-20, 6], [-19.5, -12], [-20.5, 2], [17, -15], [16, -19], [20, -8], [25, -6]]) tree(x, z, 1.2, 'pine', true);
   const hedge = (x1, x2, z, d = .7) => cbox(x2 - x1, .75, d, .2, M.foliage, (x1 + x2) / 2, gY, z);
