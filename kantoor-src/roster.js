@@ -14,7 +14,7 @@ export const team = [
   // Bob keeps the server room running; his desk is in there
   { id: 'bob', name: 'Bob', role: 'IT & datacenter', color: '#8ac926', h: 1, bw: 1.07, skin: '#eac09c', hair: '#6f6257', hs: 'bald', beard: 'full', wear: 'cardigan', jacket: '#3d4a5c', inner: '#8ac926', pants: '#2f3440', shoe: '#2a2b30', glasses: 1, frame: '#1d1e22', lanyard: '#8ac926', eye: '#4a5a6a' },
   // Daphne (id still 'sophie') assists the directors and keeps the books; she sits in their office, by the door
-  { id: 'sophie', name: 'Daphne', role: 'Executive assistant', color: '#6d8fb3', f: 1, h: .96, skin: '#e8b995', hair: '#2a1d18', hs: 'bob', wear: 'blazer', jacket: '#27364a', inner: '#f7f2e4', pants: '#2b2d35', shoe: '#2a2b30', glasses: 1, frame: '#b08d57', eye: '#3b2a1c', badge: false }];
+  { id: 'sophie', name: 'Daphne', role: 'Executive assistant', color: '#6d8fb3', f: 1, h: .98, skin: '#d9a27c', hair: '#8d6f4a', hl: '#b89160', hs: 'longwavy', wear: 'dress', top: '#0f0f11', pants: '#0f0f11', belt: '#0f0f11', shoe: '#121214', sole: '#121214', sock: '#d9a27c', bracelet: '#d4af37', earring: '#d4af37', eye: '#4a3426', lip: '#c47a6a', brow: '#5c4128', badge: false }];
 export const dirs = [
   // Andy: short dark hair, stubble, white shirt under a sand-coloured jacket. Alex: blond hair combed back, clean shaven, white shirt.
   { id: 'andy', name: 'Andy', role: 'Directeur', dir: 1, color: '#ff6b4a', h: 1.02, bw: 1.04, skin: '#e2b08c', hair: '#33261f', hs: 'crop', beard: 'stubble', stub: .5, wear: 'blazer', jacket: '#26344d', inner: '#ffffff', pants: '#cbb893', square: '#ff6b4a', shoe: '#5d4030', sole: '#2a2420', eye: '#5d7f9a', jaw: 1.06, browH: .013 },

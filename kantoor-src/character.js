@@ -67,13 +67,13 @@ export function buildCharacter(a) {
   const mb = new MB(), on = k => mb.at(IDX[k], OFF[k]);
   const skin = a.skin, hair = a.hair, top = a.top || a.color, wear = a.wear || 'shirt', pants = a.pants || '#2b2f3a';
   const lip = a.lip || (f ? mix(skin, '#b0403e', .58) : mix(skin, '#6a2f26', .6)), brow = a.brow || mix(hair, '#1a120c', .35), iris = a.eye || '#3a2a1e';
-  const jacket = a.jacket || top, armc = wear === 'blazer' || wear === 'cardigan' ? jacket : top;
+  const jacket = a.jacket || top, dress = wear === 'dress', armc = dress ? skin : wear === 'blazer' || wear === 'cardigan' ? jacket : top;
 
   /* legs and shoes */
   const foot = (k, y, t = 1) => [[.03, .162 * t], [.052, .09 * t], [.05, -.03], [.03, -.078], [-.03, -.078], [-.05, -.03], [-.052, .09 * t], [-.03, .162 * t]].map(([x, z]) => [x * k, y, z]);
   for (const s of ['l', 'r']) {
     on('h' + s).color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.061, .067, -.42)]);
-    on('k' + s).color(pants).loft([o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null);
+    on('k' + s).color(pants).loft(dress ? [o8(.064, .07, 0), o8(.062, .068, -.2), o8(.072, .076, -.345)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null);
     mb.color(a.sock || '#23252b').loft([o8(.04, .045, -.36), o8(.038, .042, -.4)], false, false);
     mb.color(a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
     mb.color(a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
@@ -90,12 +90,15 @@ export function buildCharacter(a) {
   on('body').color(pants).loft([o8(.11, .085, .84), o8(f ? .162 : .158, .102, .9), o8(f ? .15 : .152, .1, .99)]);
   mb.color(a.belt || '#1d1e22').loft([o8((f ? .139 : .152) * bwk + .003, .102, .985), o8((f ? .139 : .152) * bwk + .003, .102, 1.022)], false, false);
   if (!f || a.buckle) mb.color(a.buckle || '#b9bcc2').box(.034, .028, .008, 0, 1.003, .104);
+  if (dress) mb.color(pants).loft([o8(.15, .1, .92), o8(.162, .112, .7), o8(.176, .124, .5), o8(.19, .134, .44)], false, true); // the skirt falls from the hips; the legs inside it carry it on to the hem
   if (wear === 'plaid') { // checked shirt: finer loft with a three-tone check
     const rows = []; for (let i = 0; i < T.length - 1; i++) { const A = sub(tr(T[i])), B = sub(tr(T[i + 1])), n = Math.max(1, Math.round((T[i + 1][0] - T[i][0]) / .045)); for (let k = 0; k < n; k++) rows.push(lerpRing(A, B, k / n)); if (i === T.length - 2) rows.push(B); }
     const c2 = mul(top, .55), c1 = mix(top, c2, .5); mb.loft(rows, false, true, (i, j) => (i % 2 && j % 2) ? c2 : (i % 2 || j % 2) ? c1 : top);
-  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
+  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, dress ? T.map(r => r[0] > 1.36 ? skin : body) : T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
   mb.color(mul(skin, .93)).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
   const Z = (y, e = .003) => front(y) + e;
+  if (dress) { const g = a.gold || '#d4af37';     for (const s of [-1, 1]) { mb.color(g).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .006, .006).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .006, .006); }
+    mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).ico(.006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
   const collar = c => { for (const s of [-1, 1]) mb.color(c).box(.075, .03, .05, s * .047, 1.487, .058, .25, s * -.35, s * .42); };
   if (wear === 'shirt' || wear === 'plaid' || wear === 'uniform') {
     collar(wear === 'plaid' ? mul(top, .7) : top);
@@ -153,7 +156,7 @@ export function buildCharacter(a) {
   if (a.scarf) mb.color(a.scarf).loft([o8(.06, .062, 1.468), o8(.066, .07, 1.5), o8(.056, .06, 1.53)], false, false).box(.04, .12, .02, .03, 1.42, Z(1.42, .01), 0, 0, -.1);
 
   /* arms and hands */
-  const short = wear === 'tee' || a.sleeve === 'short', rolled = a.sleeve === 'rolled';
+  const short = wear === 'tee' || a.sleeve === 'short' || dress, rolled = a.sleeve === 'rolled';
   for (const s of ['l', 'r']) {
     on('s' + s);
     if (short) { mb.color(armc).loft([o8(.026, .032, .042), o8(.05, .056, .014), o8(.05, .055, -.1), o8(.051, .056, -.125)], true, false); mb.color(skin).loft([o8(.043, .047, -.12), o8(.04, .044, -.27)], false, false); }
@@ -162,6 +165,7 @@ export function buildCharacter(a) {
     if (short) mb.color(skin).loft([o8(.04, .044, 0), o8(.033, .037, -.24)], false, false);
     else if (rolled) { mb.color(armc).loft([o8(.043, .047, 0), o8(.044, .048, -.075)], false, false).color(mul(armc, .86)).loft([o8(.046, .05, -.06), o8(.046, .05, -.09)], false, true); mb.color(skin).loft([o8(.037, .041, -.085), o8(.033, .037, -.24)], false, false); }
     else { mb.color(armc).loft([o8(.043, .047, 0), o8(.036, .04, -.222)], false, true); mb.color(a.cuff || (wear === 'blazer' ? (a.inner || '#ffffff') : mul(armc, .84))).loft([o8(.037, .041, -.214), o8(.035, .039, -.242)], false, true); }
+    if (a.bracelet && s === 'r') mb.color(a.bracelet).loft([o8(.037, .041, -.205), o8(.037, .041, -.214)], false, false).loft([o8(.036, .04, -.222), o8(.036, .04, -.228)], false, false);
     mb.color(skin).loft([o8(.021, .034, -.236, .6), o8(.025, .043, -.285, .6), o8(.022, .037, -.335, .55), o8(.013, .021, -.357, .5)]);
     mb.box(.02, .05, .022, 0, -.285, .045, .35, 0, 0);
   }
@@ -217,12 +221,18 @@ export function buildCharacter(a) {
   else if (hs === 'long' || hs === 'bob' || hs === 'wavy') { cap(.015, .19, .09); const L = hs === 'bob' ? [[.18, .113, .012, -.12, .042], [.07, .12, .002, -.126, .04], [.005, .115, -.008, -.12, .024]] : [[.18, .112, .012, -.121, .04], [.06, .114, -.008, -.124, .024], [-.05, .108, -.03, -.119, -.004], [-.15, hs === 'wavy' ? .1 : .09, -.046, -.106, -.03]];
     mb.loft(L.map(r => hring(...r)), false, true); mb.loft([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)], true, true);
     if (a.bangs) mb.box(.15, .034, .022, 0, .178, .096, .1, 0, 0); else mb.color(mul(hair, .72)).box(.006, .02, .12, 0, .268, .0, 0, 0, 0); }
+  else if (hs === 'longwavy') { cap(.015, .19, .09); const hl = a.hl || mul(hair, 1.25), wv = [.0, .008, -.004, .01, -.002, .012, .004, -.003];
+    const L = [[.18, .113, .014, -.122, .042], [.08, .117, -.004, -.127, .03], [-.02, .118, -.02, -.127, .01], [-.11, .121, -.034, -.124, -.012], [-.2, .118, -.045, -.118, -.03], [-.29, .116, -.055, -.112, -.04], [-.38, .11, -.06, -.104, -.045], [-.45, .094, -.062, -.088, -.05]].map((r, i) => { r[1] += wv[i]; return r; });
+    mb.loft(L.map(r => hring(...r)), false, true, (i, j) => i > 2 && (j % 3 === 1 || (i > 5 && j % 2)) ? hl : hair); mb.color(hair).loft([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)], true, true);
+    mb.color(mul(hair, .7)).box(.005, .02, .12, 0, .27, .0, 0, 0, 0);
+    for (const s of [-1, 1]) mb.color(hair).loft([o8(.016, .022, .1, .7, s * .108, .02), o8(.02, .026, .0, .7, s * (.12 + wv[2]), .03), o8(.022, .028, -.1, .7, s * (.135 - wv[3]), .04), o8(.02, .026, -.19, .7, s * (.142 + wv[4]), .045), o8(.012, .016, -.25, .7, s * .138, .044)], true, true, (i) => i > 1 ? hl : hair); }
   else if (hs === 'pony') { cap(.012, .19, .07); mb.loft([zsec(.1, .186, .236, .07), zsec(.03, .216, .272, .088), zsec(-.06, .226, .27, .082)], true, true);
     mb.loft([o8(.03, .028, .2, .7, 0, -.118), o8(.042, .036, .13, .7, 0, -.165), o8(.034, .03, .0, .7, 0, -.182), o8(.016, .014, -.1, .7, 0, -.165)]); mb.color(a.tieC || a.color).loft([o8(.034, .03, .192, .7, 0, -.125), o8(.036, .032, .172, .7, 0, -.138)], false, false); }
   else if (hs === 'bun') { cap(.012, .19, .08); mb.loft([zsec(.1, .186, .234, .07), zsec(.03, .216, .27, .088), zsec(-.06, .226, .268, .082)], true, true); mb.ico(.056, 0, a.topbun ? .3 : .215, a.topbun ? -.03 : -.125, 1, .95, 1, 1); }
   else if (hs === 'afro') { cap(.045, .205, .06); mb.ico(.118, 0, .255, -.02, 1.12, .82, 1.05, 1).ico(.085, -.1, .19, -.03, 1, 1, 1.1, 1).ico(.085, .1, .19, -.03, 1, 1, 1.1, 1).ico(.095, 0, .16, -.1, 1.2, 1, 1, 1); }
   else if (hs === 'curly') { cap(.02, .198, .06); let q = 7; const r = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
     for (let k = 0; k < 13; k++) { const t = k / 13 * Math.PI * 2, rr = k < 8 ? .085 : .04; mb.ico(.042 + r() * .012, Math.sin(t) * rr, (k < 8 ? .235 : .278) + r() * .012, Math.cos(t) * rr * .95 - .015, 1, 1, 1, 0); } mb.ico(.05, 0, .285, -.01, 1, .8, 1, 0); }
+  if (a.earring) for (const s of [-1, 1]) mb.color(a.earring).ico(.007, s * .108, .098, -.004, 1, 1, 1, 0);
   if (a.sideburn) for (const s of [-1, 1]) mb.color(hair).box(.01, .05, .026, s * .1, .105, .028);
 
   /* accessories */
