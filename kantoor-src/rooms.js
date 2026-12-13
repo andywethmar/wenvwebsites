@@ -384,6 +384,33 @@ export function buildRooms(k, M, P1, P2, ctx) {
     box(2.94, .03, .34, brass, 9.4, gY + 1.0, 10.45);                                                                                                                      // a brass cap on the sign by the road
   }
 
+  { /* ---------- wellness: a pool with a dark stone edge, a round whirlpool, a sauna cabin in the far corner, daybeds along the wall ---------- */
+    const water = ctexMat(512, 512, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#39c3d2'); g.addColorStop(1, '#1b93ad'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(214,250,252,.5)'; c.lineWidth = 2.2;
+      for (let r = 0; r < 14; r++) { c.beginPath(); for (let x = 0; x <= W; x += 12) { const y = r * H / 14 + Math.sin(x * .035 + r * 1.9) * 9 + Math.sin(x * .011 + r) * 14; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+      for (let r = 0; r < 9; r++) { c.beginPath(); for (let y = 0; y <= H; y += 12) { const x = r * W / 9 + Math.sin(y * .03 + r * 2.3) * 12; y ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } }, .3, .08);
+    const dk = M.marbleDT, cream = R('#ece3d2', .95), cog = R('#8a5230', .45), glowW = std('wellGlow', { color: '#04181c', emissive: '#bff6ff', emissiveIntensity: 1.6 });
+    // the pool: 6 by 2.6 m, flush with the floor; steps at the west end, lights under water, a brass handrail
+    { const x = 7.8, z = -21.6, w = 6, d = 2.6; noSh(box(w, .006, d, water, x, .013, z)); for (const sz of [-1, 1]) cbox(w + .56, .05, .28, .01, dk, x, .012, z + sz * (d / 2 + .14)); for (const sx of [-1, 1]) cbox(.28, .05, d, .01, dk, x + sx * (w / 2 + .14), .012, z);
+      for (let i = 0; i < 3; i++) noSh(box(.3, .004, d - .1, R('#bfeef2', .2), x - w / 2 + .17 + i * .3, .0195 - i * .0005, z)).material.opacity = 1; for (let i = 0; i < 5; i++) for (const sz of [-1, 1]) noSh(cyl(.05, .05, .003, glowW, x - 2 + i * 1.1, .0195, z + sz * (d / 2 - .12), 10));
+      for (const sz of [-.5, .5]) { rod([x - w / 2 - .2, .06, z + sz], [x - w / 2 - .2, .85, z + sz], .016, brass, null, 8); rod([x - w / 2 - .2, .85, z + sz], [x - w / 2 + .5, .55, z + sz], .016, brass, null, 8); rod([x - w / 2 + .5, .55, z + sz], [x - w / 2 + .5, .02, z + sz], .016, brass, null, 8); } }
+    // the whirlpool: a round tub clad in marble, bubbling water, steps and a brass rail
+    { const x = 12.3, z = -18.75; k.cylS(1.0, 1.0, .5, mw, x, 0, z, 32); cyl(1.02, 1.02, .04, dk, x, .5, z, 32); noSh(cyl(.82, .82, .012, water, x, .535, z, 28)); cyl(.84, .84, .03, R('#e9e4da', .4), x, .5, z, 28);
+      for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .12 + (i % 7) * .1; noSh(ico(.02 + (i % 3) * .008, R('#f2fdff', .2), x + Math.cos(a) * r, .55, z + Math.sin(a) * r, null, 0)); }
+      cbox(.8, .17, .34, .02, dk, x - 1.25, 0, z); cbox(.8, .34, .3, .02, dk, x - 1.02, 0, z).scale.x = .55; rod([x - 1.3, .17, z + .45], [x - 1.3, .95, z + .45], .016, brass, null, 8); rod([x - 1.3, .95, z + .45], [x - .7, .95, z + .45], .016, brass, null, 8); }
+    // the sauna: a cabin of warm timber with a glass front, benches and a glowing stove inside
+    { const g = grp(12.75, -22.15, 0), tim = R('#b98556', .7), timD = R('#8f623c', .75); box(2.0, .08, 2.1, timD, 0, 0, 0, g); box(2.0, 2.05, .08, tim, 0, .08, -1.01, g); for (const sx of [-1, 1]) box(.08, 2.05, 2.1, tim, sx * .96, .08, 0, g); box(2.08, .1, 2.18, timD, 0, 2.13, 0, g);
+      for (let i = 0; i < 12; i += 2) box(.012, 2.03, .01, timD, -.9 + i * .164, .09, -.965, g); noSh(box(1.84, 1.95, .02, M.glassT, 0, .08, 1.0, g)); box(.05, 2.05, .06, brass, -.2, .08, 1.01, g); box(.03, .3, .03, brass, -.27, .95, 1.04, g);
+      box(1.84, .08, .55, tim, 0, .45, -.68, g); box(1.84, .08, .5, tim, 0, .9, -.72, g); box(.5, .08, 1.3, tim, -.66, .45, .1, g); cbox(.4, .5, .4, .02, R('#1d1d1f', .5, .4), .62, .08, .5, g); for (let i = 0; i < 9; i++) ico(.06, R('#3a3632', .9), .5 + (i % 3) * .12, .62, .38 + Math.floor(i / 3) * .12, g, 0);
+      noSh(box(.34, .02, .34, std('saunaGloed', { color: '#200800', emissive: '#ff7a2a', emissiveIntensity: 1.8 }), .62, .57, .5, g)); noSh(box(1.8, .012, .012, led, 0, .44, -.42, g)); cyl(.12, .1, .2, timD, -.1, .08, .4, 12, g); rod([-.1, .28, .4], [.05, .5, .46], .012, timD, g, 5); }
+    // daybeds along the wall, towels, a table between them; olive trees; a shelf of rolled towels; a shower
+    for (const [x, i] of [[5.6, 0], [7.5, 1], [9.4, 2]]) { const g = grp(x, -18.05, PI + (i - 1) * .04); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.025, .02, .22, brass, sx * .3, 0, sz * .85, 8, g); cbox(.74, .06, 1.95, .02, oakK, 0, .22, 0, g); soft(.7, .11, 1.3, .04, cream, 0, .28, .3, g); const b = soft(.7, .11, .66, .04, cream, 0, .4, -.6, g); b.rotation.x = .5;
+      const t = k.cylS(.07, .07, .5, i % 2 ? cog : R('#f7f5ef', .95), 0, .43, .75, 14, g); t.rotation.z = PI / 2; t.position.set(0, .46, .75); if (i < 2) { drumTable(x + .95, -18.0, .2, .42); candle(x + .95, .42, -18.0, .035, .08, R('#efe7d8', .5)); } }
+    olive(4.6, -22.9, .4, 0, 14); olive(10.9, -17.6, 1.2, 0, 14);
+    { const g = grp(4.42, -20.3, PI / 2); cbox(1.3, 1.5, .34, .01, oakK, 0, 0, 0, g); for (let r = 0; r < 3; r++) { box(1.22, .02, .3, brass, 0, .12 + r * .46, .02, g); for (let i = 0; i < 6; i++) { const t = k.cylS(.075, .075, .28, i % 3 ? R('#f7f5ef', .95) : cog, -.5 + i * .2, .22 + r * .46, .04, 8, g); t.rotation.x = PI / 2; t.position.y = .22 + r * .46; } } cbox(1.34, .03, .36, .006, mw, 0, 1.5, 0, g); }
+    { const x = 13.55, z = -20.4; cbox(.5, .03, 1.0, .006, dk, x, .012, z); rod([x + .2, 0, z], [x + .2, 2.1, z], .02, brass, null, 8); rod([x + .2, 2.1, z], [x - .15, 2.1, z], .016, brass, null, 8); cyl(.11, .11, .02, brass, x - .15, 2.07, z, 14); noSh(box(.02, 1.9, 1.0, M.glassT, x - .3, .04, z)); }
+    slatRaft(8.6, -18.1, 7.5, 1.6, 2.64, .18);
+  }
+
   { /* ---------- toilets: warm marble, walnut and brass ---------- */
     const XS = [-12.9, -11.5, -10.1], ZB = -16.8, ZF = -15.29, FX = -11.6025, FW = 4.455; // back lining, stall fronts, and the middle and width of the whole row
     // brass strips let into the floor around the dark panel

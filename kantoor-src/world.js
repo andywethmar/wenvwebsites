@@ -38,7 +38,8 @@ export function buildWorld(k, M, P1, P2, ctx) {
   wall(-14, 9, EX - 1.3, 9, 'ext'); wall(EX + 1.3, 9, 14, 9, 'ext'); wall(-14, -17, -14, -5.5, 'ext'); wall(-14, -4.1, -14, 9, 'ext'); wall(14, -17, 14, 9, 'ext'); wall(-14, -17, -8, -17, 'ext'); wall(4, -17, 14, -17, 'ext');
   // the gym extension behind the game room: where the back wall was there is now a glass partition with a door, and the gym has its own outer walls with a door to the jetty
   wall(-8, -17, -7, -17, 'plain', M.plaster, { cut: 1 }); wall(-7, -17, -1.15, -17, 'glass', null, { cut: 1 }); wall(-.05, -17, 3, -17, 'glass', null, { cut: 1 }); wall(3, -17, 4, -17, 'plain', M.plaster, { cut: 1 }); doorway(-1.15, -17, -.05, -17, M.alu);
-  wall(-8, -23.4, -8, -17.2, 'ext'); wall(4, -23.4, 4, -17.2, 'ext'); wall(-8, -23.4, -3.4, -23.4, 'ext'); wall(-2.3, -23.4, 4, -23.4, 'ext'); doorway(-3.4, -23.4, -2.3, -23.4, M.alu);
+  wall(-8, -23.4, -8, -17.2, 'ext'); wall(4, -23.4, 4, -18.75, 'glass'); wall(4, -17.65, 4, -17.2, 'glass'); doorway(4, -18.75, 4, -17.65, M.alu); // door from the gym to the wellness
+  wall(4, -23.4, 14, -23.4, 'ext'); wall(14, -23.4, 14, -17, 'ext'); box(10.2, .3, 6.5, M.concrete, 9.05, -.3, -20.2); flat(10, 6.4, M.marbleFloor, 9, -20.2); // the wellness beside the gym, behind the server room and the studio (rooms.js fits it out) wall(-8, -23.4, -3.4, -23.4, 'ext'); wall(-2.3, -23.4, 4, -23.4, 'ext'); doorway(-3.4, -23.4, -2.3, -23.4, M.alu);
   box(12.34, .3, 6.3, M.concrete, -2, -.3, -20.43); box(1.5, .06, .9, M.concrete, -2.85, -.3, -24.0).castShadow = false;
   wall(-14, 0, -8.3, 0, 'plain', M.plasterK, { tall: 1 }); wall(-6.9, 0, -1.3, 0, 'glass'); doorway(-8.3, 0, -6.9, 0, M.alu);
   wall(-1.3, 0, 3.6, 0, 'plain', M.plasterS, { tall: 1 }); wall(5.2, 0, 14, 0, 'plain', M.plasterG, { tall: 1 }); doorway(3.6, 0, 5.2, 0);
