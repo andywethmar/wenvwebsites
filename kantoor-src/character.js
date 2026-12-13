@@ -67,16 +67,17 @@ export function buildCharacter(a) {
   const mb = new MB(), on = k => mb.at(IDX[k], OFF[k]);
   const skin = a.skin, hair = a.hair, top = a.top || a.color, wear = a.wear || 'shirt', pants = a.pants || '#2b2f3a';
   const lip = a.lip || (f ? mix(skin, '#b0403e', .58) : mix(skin, '#6a2f26', .6)), brow = a.brow || mix(hair, '#1a120c', .35), iris = a.eye || '#3a2a1e';
-  const jacket = a.jacket || top, dress = wear === 'dress', armc = dress ? skin : wear === 'blazer' || wear === 'cardigan' ? jacket : top;
+  const jacket = a.jacket || top, dress = wear === 'dress', swim = wear === 'swim', sw = a.swimC || mul(a.color, .72), armc = dress || swim ? skin : wear === 'blazer' || wear === 'cardigan' ? jacket : top;
 
   /* legs and shoes */
   const foot = (k, y, t = 1) => [[.03, .162 * t], [.052, .09 * t], [.05, -.03], [.03, -.078], [-.03, -.078], [-.05, -.03], [-.052, .09 * t], [-.03, .162 * t]].map(([x, z]) => [x * k, y, z]);
   for (const s of ['l', 'r']) {
-    on('h' + s).color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.061, .067, -.42)]);
-    on('k' + s).color(dress ? skin : pants).loft(dress ? [o8(.052, .058, 0), o8(.046, .052, -.2), o8(.038, .043, -.372)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null); // under a dress: bare, slimmer legs
-    mb.color(a.sock || '#23252b').loft([o8(.04, .045, -.36), o8(.038, .042, -.4)], false, false);
-    mb.color(a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
-    mb.color(a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
+    if (swim) on('h' + s).color(skin).loft([o8(.082, .094, .03), o8(.078, .088, -.12), o8(.073, .081, -.2), o8(.061, .067, -.42)], true, true, f ? null : [sw, skin, skin]); // swim shorts for the men, bare legs under a swimsuit
+    else on('h' + s).color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.061, .067, -.42)]);
+    on('k' + s).color(dress || swim ? skin : pants).loft(dress ? [o8(.052, .058, 0), o8(.046, .052, -.2), o8(.038, .043, -.372)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null); // under a dress: bare, slimmer legs
+    mb.color(swim ? skin : a.sock || '#23252b').loft([o8(.04, .045, -.36), o8(.038, .042, -.4)], false, false);
+    mb.color(swim ? mul(skin, .9) : a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
+    mb.color(swim ? skin : a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
     if (a.laces) mb.color(a.laces).box(.05, .006, .05, 0, -.415, .06, -.5, 0, 0);
   }
 
@@ -87,16 +88,17 @@ export function buildCharacter(a) {
   const tr = r => o8(r[1], r[2], r[0], .68, 0, r[3]);
   const front = y => { for (let i = 0; i < T.length - 1; i++) if (y <= T[i + 1][0]) { const t = Math.max(0, (y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][2] + T[i][3] + (T[i + 1][2] + T[i + 1][3] - T[i][2] - T[i][3]) * t; } return T[T.length - 1][2]; };
   const halfW = y => { for (let i = 0; i < T.length - 1; i++) if (y <= T[i + 1][0]) { const t = Math.max(0, (y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][1] + (T[i + 1][1] - T[i][1]) * t; } return T[T.length - 1][1]; };
-  on('body').color(pants).loft([o8(.11, .085, .84), o8(f ? .162 : .158, .102, .9), o8(f ? .15 : .152, .1, .99)]);
-  mb.color(a.belt || '#1d1e22').loft([o8((f ? .139 : .152) * bwk + .003, .102, .985), o8((f ? .139 : .152) * bwk + .003, .102, 1.022)], false, false);
-  if (!f || a.buckle) mb.color(a.buckle || '#b9bcc2').box(.034, .028, .008, 0, 1.003, .104);
+  on('body').color(swim ? sw : pants).loft([o8(.11, .085, .84), o8(f ? .162 : .158, .102, .9), o8(f ? .15 : .152, .1, .99)]);
+  mb.color(swim ? mul(sw, f ? 1 : .8) : a.belt || '#1d1e22').loft([o8((f ? .139 : .152) * bwk + .003, .102, .985), o8((f ? .139 : .152) * bwk + .003, .102, 1.022)], false, false);
+  if (!swim && (!f || a.buckle)) mb.color(a.buckle || '#b9bcc2').box(.034, .028, .008, 0, 1.003, .104);
   if (dress) mb.color(pants).loft([o8(.15, .1, .92), o8(.164, .114, .7), o8(.178, .126, .45), o8(.184, .13, .4)], false, true); // the skirt falls from the hips; the legs inside it carry it on to the hem
   if (wear === 'plaid') { // checked shirt: finer loft with a three-tone check
     const rows = []; for (let i = 0; i < T.length - 1; i++) { const A = sub(tr(T[i])), B = sub(tr(T[i + 1])), n = Math.max(1, Math.round((T[i + 1][0] - T[i][0]) / .045)); for (let k = 0; k < n; k++) rows.push(lerpRing(A, B, k / n)); if (i === T.length - 2) rows.push(B); }
     const c2 = mul(top, .55), c1 = mix(top, c2, .5); mb.loft(rows, false, true, (i, j) => (i % 2 && j % 2) ? c2 : (i % 2 || j % 2) ? c1 : top);
-  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, dress ? T.map(r => r[0] > 1.36 ? skin : body) : T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
+  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = swim ? (f ? sw : skin) : wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, dress || (swim && f) ? T.map(r => r[0] > 1.36 ? skin : body) : T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
   mb.color(mul(skin, .93)).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
   const Z = (y, e = .003) => front(y) + e;
+  if (swim && f) for (const s of [-1, 1]) mb.color(sw).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .008, .008).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .008, .008); // swimsuit straps
   if (dress) { const g = a.gold || '#d4af37';     for (const s of [-1, 1]) { mb.color(g).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .006, .006).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .006, .006); }
     mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).color(a.diamonds ? '#ffffff' : g).ico(a.diamonds ? .008 : .006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
   const collar = c => { for (const s of [-1, 1]) mb.color(c).box(.075, .03, .05, s * .047, 1.487, .058, .25, s * -.35, s * .42); };
@@ -152,14 +154,14 @@ export function buildCharacter(a) {
     if (a.print) mb.color(a.print).box(.075, .05, .004, 0, 1.33, Z(1.33, .002));
     if (wear === 'sweater' && a.inner) collar(a.inner);
   }
-  if (a.badge !== false && !a.guard && !a.dir) { // lanyard and badge
+  if (a.badge !== false && !a.guard && !a.dir && !swim) { // lanyard and badge
     const yb = 1.2, zb = Z(yb, .012); for (const s of [-1, 1]) mb.color(a.lanyard || '#1b1b1b').bar([s * .045, 1.482, Z(1.482, .01)], [0, yb + .04, zb], .009, .004);
     mb.color('#fafafa').box(.046, .062, .005, 0, yb, zb).color(a.color).box(.046, .015, .006, 0, yb + .023, zb).color('#b9bec6').box(.018, .022, .006, -.009, yb - .008, zb);
   }
-  if (a.scarf) mb.color(a.scarf).loft([o8(.06, .062, 1.468), o8(.066, .07, 1.5), o8(.056, .06, 1.53)], false, false).box(.04, .12, .02, .03, 1.42, Z(1.42, .01), 0, 0, -.1);
+  if (a.scarf && !swim) mb.color(a.scarf).loft([o8(.06, .062, 1.468), o8(.066, .07, 1.5), o8(.056, .06, 1.53)], false, false).box(.04, .12, .02, .03, 1.42, Z(1.42, .01), 0, 0, -.1);
 
   /* arms and hands */
-  const short = wear === 'tee' || a.sleeve === 'short' || dress, rolled = a.sleeve === 'rolled';
+  const short = wear === 'tee' || a.sleeve === 'short' || dress || swim, rolled = a.sleeve === 'rolled';
   for (const s of ['l', 'r']) {
     on('s' + s);
     if (short) { mb.color(armc).loft([o8(.026, .032, .042), o8(.05, .056, .014), o8(.05, .055, -.1), o8(.051, .056, -.125)], true, false); mb.color(skin).loft([o8(.043, .047, -.12), o8(.04, .044, -.27)], false, false); }
@@ -245,14 +247,14 @@ export function buildCharacter(a) {
   /* accessories */
   if (a.glasses === 2) { mb.color('#0c0d10'); for (const s of [-1, 1]) mb.box(.052, .035, .008, s * EX, EY, .0975, 0, s * -.14, 0).box(.005, .007, .1, s * .1, EY + .01, .048); mb.box(.02, .007, .008, 0, EY + .008, .1); }
   else if (a.glasses) { mb.color(a.frame || '#1b1b1e'); for (const s of [-1, 1]) { mb.box(.05, .005, .007, s * EX, EY + .0195, .0985, 0, s * -.14, 0).box(.05, .005, .007, s * EX, EY - .0185, .0985, 0, s * -.14, 0).box(.005, .04, .007, s * (EX - .023), EY, .1, 0, 0, 0).box(.005, .04, .007, s * (EX + .024), EY, .096, 0, 0, 0).box(.004, .006, .1, s * .101, EY + .01, .047); } mb.box(.014, .005, .007, 0, EY + .006, .101); }
-  if (a.phones) { mb.color('#1d1e22'); const Rr = .12, cy = .125, n = 7; let prev = null; for (let i = 0; i <= n; i++) { const t = (-82 + 164 * i / n) * Math.PI / 180, p = [Math.sin(t) * Rr, cy + Math.cos(t) * Rr, -.012]; if (prev) mb.bar(prev, p, .012, .03); prev = p; }
+  if (a.phones && !swim) { mb.color('#1d1e22'); const Rr = .12, cy = .125, n = 7; let prev = null; for (let i = 0; i <= n; i++) { const t = (-82 + 164 * i / n) * Math.PI / 180, p = [Math.sin(t) * Rr, cy + Math.cos(t) * Rr, -.012]; if (prev) mb.bar(prev, p, .012, .03); prev = p; }
     for (const s of [-1, 1]) mb.color('#1d1e22').box(.028, .07, .062, s * .118, .12, -.012).color(a.phones === 2 ? a.color : '#3a3d44').box(.006, .05, .044, s * .134, .12, -.012);
     if (a.mic) { mb.color('#1d1e22').bar([-.118, .095, .02], [-.07, .05, .02], .007, .007); mb.box(.008, .008, .08, -.066, .05, .058, 0, .5, 0).color('#2c2f36').ico(.012, -.045, .05, .094, 1, 1, 1, 0); } }
-  if (a.cap) { const cc = a.cap; mb.color(cc).loft([hring(.186, .106, .104, -.114), hring(.236, .104, .1, -.11), hring(.268, .084, .072, -.09)], false, true).box(.17, .012, .085, 0, .19, .14, .16, 0, 0);
+  if (a.cap && !swim) { const cc = a.cap; mb.color(cc).loft([hring(.186, .106, .104, -.114), hring(.236, .104, .1, -.11), hring(.268, .084, .072, -.09)], false, true).box(.17, .012, .085, 0, .19, .14, .16, 0, 0);
     mb.color(mul(cc, .7)).loft([hring(.186, .1075, .1055, -.1155), hring(.203, .1075, .1055, -.1155)], false, false);
     const sc = [0, .232, .1045], st = []; for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2, rr = i % 2 ? .011 : .026; st.push([Math.sin(t) * rr, .232 + Math.cos(t) * rr, .1045]); } mb.color(a.star || '#e9e9ea'); for (let i = 0; i < 10; i++) mb.tri(sc, st[i], st[(i + 1) % 10], [0, .232, 0]); }
-  if (a.xmas === 'hat') { mb.color('#f4f4f2').loft([hring(.2, .112, .11, -.12), hring(.236, .11, .106, -.118)], false, true); mb.color('#c1121f').loft([o8(.092, .092, .234, .7, 0, -.008), o8(.062, .062, .31, .7, .01, -.03), o8(.03, .03, .365, .7, .04, -.07), o8(.008, .008, .36, .7, .085, -.1)], false, true); mb.color('#f4f4f2').ico(.028, .092, .35, -.105, 1, 1, 1, 0); }
-  if (a.xmas === 'antlers') { mb.color('#7a4a2c').loft([hring(.215, .104, .04, -.06, .04), hring(.232, .1, .03, -.05, .03)], false, true); for (const s of [-1, 1]) { mb.bar([s * .06, .24, -.01], [s * .1, .37, -.01], .016, .016).bar([s * .08, .3, -.01], [s * .14, .33, -.01], .013, .013).bar([s * .092, .345, -.01], [s * .05, .395, -.01], .012, .012); } mb.color('#c1121f').ico(.02, 0, .095, .135, 1, 1, 1, 0); }
+  if (a.xmas === 'hat' && !swim) { mb.color('#f4f4f2').loft([hring(.2, .112, .11, -.12), hring(.236, .11, .106, -.118)], false, true); mb.color('#c1121f').loft([o8(.092, .092, .234, .7, 0, -.008), o8(.062, .062, .31, .7, .01, -.03), o8(.03, .03, .365, .7, .04, -.07), o8(.008, .008, .36, .7, .085, -.1)], false, true); mb.color('#f4f4f2').ico(.028, .092, .35, -.105, 1, 1, 1, 0); }
+  if (a.xmas === 'antlers' && !swim) { mb.color('#7a4a2c').loft([hring(.215, .104, .04, -.06, .04), hring(.232, .1, .03, -.05, .03)], false, true); for (const s of [-1, 1]) { mb.bar([s * .06, .24, -.01], [s * .1, .37, -.01], .016, .016).bar([s * .08, .3, -.01], [s * .14, .33, -.01], .013, .013).bar([s * .092, .345, -.01], [s * .05, .395, -.01], .012, .012); } mb.color('#c1121f').ico(.02, 0, .095, .135, 1, 1, 1, 0); }
 
   /* skeleton */
   const bones = {}; for (const k of ORDER) { const b = new THREE.Bone(); b.name = k; bones[k] = b; }

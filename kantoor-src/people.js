@@ -19,6 +19,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   function build(a, i) {
     a.i = i; a.done = 0; a.state = 'idle'; a.task = ''; a.note = ''; a.wait = 0; a.queue = []; a.ph = rnd() * 6; a.blink = rnd() * 4; a.sc = a.h || 1; a.breakT = (SHOW ? 12 : 40) + rnd() * (SHOW ? 110 : 260);
     const c = buildCharacter(a), g = new THREE.Group(); g.add(c.mesh); g.scale.setScalar(a.sc); scene.add(g); a.g = g; a.L = c.bones; a.tris = c.tris;
+    if (!a.guard || a.recep) { const c2 = buildCharacter({ ...a, wear: 'swim' }); c.mesh.updateMatrixWorld(true); c2.mesh.bind(c.mesh.skeleton, c.mesh.bindMatrix); c2.mesh.visible = false; g.add(c2.mesh); a.meshes = [c.mesh, c2.mesh]; } /* swimwear for the wellness, on the same bones */
     const bl = new THREE.Mesh(blobG, blobM); bl.rotation.x = -Math.PI / 2; bl.scale.set(.7, .7, 1); bl.renderOrder = 2; scene.add(bl); a.blob = bl;
     const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--c', a.color);
     t.innerHTML = `<div class="r">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : ''}<i></i><b>${esc(a.name)}</b><span class="ro">${esc(a.role)}</span><span class="st"></span></div><div class="t"></div>`; a.st = t.querySelector('.st'); a.tt = t.querySelector('.t');
@@ -60,8 +61,10 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       if (spot.act.startsWith('meet') && !meeting) { comeBack(a); return; } if (spot.act === 'lunch' && !lunch) { comeBack(a); return; } if (spot.borrel && !borrel) { comeBack(a); return; }
       if (SEATED[spot.act]) seatAt(a, spot.x, spot.z, spot.r, spot.head ? .48 : SEATED[spot.act]);
       if (spot.prop) spot.prop.visible = true; if (spot.y) a.g.position.y = spot.y;
-      if (spot.act === 'hide') { a.g.position.z = spot.hz; a.g.visible = false; } }); }
-  function comeBack(a) { if (!a.away) return; const pm = a.pongMate; if (pm) { a.pongMate = null; if (pm.pongMate === a) { pm.pongMate = null; comeBack(pm); } } const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
+      if (spot.act === 'hide') { a.g.position.z = spot.hz; a.g.visible = false; }
+      if (a.meshes && WET[spot.act]) { a.meshes[0].visible = false; a.meshes[1].visible = true; } }); }
+  const WET = { swim: 1, tub: 1, sauna: 1, lounge: 1 }; // in the wellness they wear swimwear
+  function comeBack(a) { if (!a.away) return; const pm = a.pongMate; if (pm) { a.pongMate = null; if (pm.pongMate === a) { pm.pongMate = null; comeBack(pm); } } const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; if (a.meshes) { a.meshes[0].visible = true; a.meshes[1].visible = false; } a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
   const free = l => l.filter(s => !s.busy);
   function takeBreak(a) { if (borrel || rec) return; const r = rnd(), busy = !isDir(a) && !a.guard && openOf(a).length && !SHOW; let kd;
     if (a.id === 'bob' && r < .55) kd = 'rack'; else if (a.recep) kd = r < .65 ? 'coffee' : 'toilet'; else if (r < .3) kd = 'coffee'; else if (r < .44) kd = 'toilet'; else if (r < .52) kd = 'water'; else if (r < .58 && !isDir(a)) kd = 'print';
