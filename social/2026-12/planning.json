@@ -75,7 +75,40 @@
    "gepland": null
   },
   {
-   "volgorde": 7,
+   "code": "kerst-3",
+   "bestand": "kerst-3-kerstdiner.jpg",
+   "soort": "post",
+   "titel": "Kerstactie, post 3",
+   "caption": "Jij geniet van je kerstdiner. Wij bouwen je website.\n\nMeld je voor 24 december aan en je krijgt een gratis conceptontwerp van je homepage. Zo zie je hoe je website eruit kan zien, voordat je iets beslist.\n\nKerstactie loopt t/m 26 december. Link in bio.\n\n#kerst #website #ondernemen #zzp #mkb #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null,
+   "volgorde": 7
+  },
+  {
+   "code": "kerst-2",
+   "bestand": "kerst-2-eerste-gratis.jpg",
+   "soort": "post",
+   "titel": "Kerstactie, post 2",
+   "caption": "De eerste ondernemer die zich voor onze kerstactie aanmeldt, krijgt zijn website gratis.\n\nAlle anderen die zich voor 24 december aanmelden krijgen een gratis conceptontwerp van hun homepage. Vrijblijvend.\n\nAanmelden via de link in bio.\n\n#kerstactie #website #gratis #ondernemen #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null,
+   "volgorde": 8
+  },
+  {
+   "code": "kerst-1",
+   "bestand": "kerst-1-onder-de-boom.jpg",
+   "soort": "post",
+   "titel": "Kerstactie, post 1",
+   "caption": "Jouw website onder de boom 🎄\n\nDeze kerst geven we twee cadeaus weg:\n• De eerste aanmelder krijgt zijn website gratis.\n• Iedereen die zich voor 24 december aanmeldt, krijgt een gratis conceptontwerp van de homepage.\n\nWebsites op maat, binnen dagen live. Loopt t/m 26 december. Link in bio.\n\n#kerst #kerstactie #website #dongen #vinkeveen #ondernemen #wenvwebsites",
+   "asset": null,
+   "buffer_post": null,
+   "gepland": null,
+   "volgorde": 9
+  },
+  {
+   "volgorde": 10,
    "code": "dec-7",
    "bestand": "eerst-zien-post.jpg",
    "soort": "post",
@@ -86,7 +119,7 @@
    "gepland": null
   },
   {
-   "volgorde": 8,
+   "volgorde": 11,
    "code": "N16",
    "bestand": "N16-Websites-is-stap-1.jpg",
    "soort": "post",
@@ -97,7 +130,7 @@
    "gepland": null
   },
   {
-   "volgorde": 9,
+   "volgorde": 12,
    "code": "N15",
    "bestand": "N15-Blijft-van-jou.jpg",
    "soort": "post",
@@ -108,7 +141,7 @@
    "gepland": null
   },
   {
-   "volgorde": 10,
+   "volgorde": 13,
    "code": "N14",
    "bestand": "N14-Waarom-zelf-de-prijs.jpg",
    "soort": "post",
@@ -119,7 +152,7 @@
    "gepland": null
   },
   {
-   "volgorde": 11,
+   "volgorde": 14,
    "code": "N13",
    "bestand": "N13-Waar-we-voor-staan.jpg",
    "soort": "post",
@@ -130,7 +163,7 @@
    "gepland": null
   },
   {
-   "volgorde": 12,
+   "volgorde": 15,
    "code": "N12",
    "bestand": "N12-Ierland.jpg",
    "soort": "post",
@@ -141,7 +174,7 @@
    "gepland": null
   },
   {
-   "volgorde": 13,
+   "volgorde": 16,
    "code": "N11",
    "bestand": "N11-Andy.jpg",
    "soort": "post",
@@ -152,7 +185,7 @@
    "gepland": null
   },
   {
-   "volgorde": 14,
+   "volgorde": 17,
    "code": "N10",
    "bestand": "N10-Alex.jpg",
    "soort": "post",
@@ -163,7 +196,7 @@
    "gepland": null
   },
   {
-   "volgorde": 15,
+   "volgorde": 18,
    "code": "N09",
    "bestand": "N09-Voor-wie.jpg",
    "soort": "post",
@@ -174,7 +207,7 @@
    "gepland": null
   },
   {
-   "volgorde": 16,
+   "volgorde": 19,
    "code": "N08",
    "bestand": "N08-Vier-stappen.jpg",
    "soort": "post",
@@ -185,7 +218,7 @@
    "gepland": null
   },
   {
-   "volgorde": 17,
+   "volgorde": 20,
    "code": "N07",
    "bestand": "N07-Domein-en-hosting.jpg",
    "soort": "post",
@@ -196,7 +229,7 @@
    "gepland": null
   },
   {
-   "volgorde": 18,
+   "volgorde": 21,
    "code": "N06",
    "bestand": "N06-Vindbaar-in-Google.jpg",
    "soort": "post",
@@ -207,7 +240,7 @@
    "gepland": null
   },
   {
-   "volgorde": 19,
+   "volgorde": 22,
    "code": "N05",
    "bestand": "N05-Mobiel-en-snel.jpg",
    "soort": "post",
@@ -218,7 +251,7 @@
    "gepland": null
   },
   {
-   "volgorde": 20,
+   "volgorde": 23,
    "code": "N04",
    "bestand": "N04-Ontwerp-op-maat.jpg",
    "soort": "post",
@@ -229,7 +262,7 @@
    "gepland": null
   },
   {
-   "volgorde": 21,
+   "volgorde": 24,
    "code": "N03",
    "bestand": "N03-Herken-je-dit.jpg",
    "soort": "post",
@@ -240,7 +273,7 @@
    "gepland": null
   },
   {
-   "volgorde": 22,
+   "volgorde": 25,
    "code": "N02",
    "bestand": "N02-Herken-je-dit.jpg",
    "soort": "post",
@@ -251,7 +284,7 @@
    "gepland": null
   },
   {
-   "volgorde": 23,
+   "volgorde": 26,
    "code": "N01",
    "bestand": "N01-Herken-je-dit.jpg",
    "soort": "post",
@@ -262,7 +295,7 @@
    "gepland": null
   },
   {
-   "volgorde": 24,
+   "volgorde": 27,
    "code": "REEL",
    "bestand": "Reel-Wat-je-krijgt.mp4",
    "soort": "reel",
@@ -272,5 +305,6 @@
    "buffer_post": null,
    "gepland": null
   }
- ]
+ ],
+ "kerst": "Andy, 13-12-2026: kerstactie live. kerst-3, kerst-2, kerst-1 komen direct na dec-1, zodat kerst-1 bovenaan het profiel staat."
 }
