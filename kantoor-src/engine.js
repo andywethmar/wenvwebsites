@@ -190,7 +190,7 @@ export function start(opts) {
     hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF));
     scene.environmentIntensity = lerp(.15, 1, dayF) * envBase;
     const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .5 || (cl > .9 && dayF < .7) ? l.userData.i * 6 : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
-    M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night;
+    M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
     renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;

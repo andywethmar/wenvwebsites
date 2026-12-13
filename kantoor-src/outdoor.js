@@ -67,15 +67,41 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     // reed along the banks beside the quay
     for (const s of [-1, 1]) for (let i = 0; i < 40; i++) reed(s * (37.6 + i * .7 + hs(i, s) * .5), LZ - .25 - hs(s, i) * .9, .8 + hs(i + 9, s) * .6);
     // legakkers: long narrow strips of land, the old peat banks of the lakes
-    [[-72, -104, 48, 5, .05], [-8, -112, 40, 4.5, -.04], [56, -103, 52, 5, .03], [-40, -136, 64, 6, -.02], [44, -140, 58, 6, .02], [-110, -132, 40, 5, .06], [112, -128, 46, 5, -.03]].forEach(([x, z, L, w, r], n) => {
+    [[-150, -62, 40, 5, .05], [154, -66, 46, 5, -.03]].forEach(([x, z, L, w, r], n) => {
       const g = grp(x, z, r); cbox(L, .45, w, .2, bankM, 0, gY - .3, 0, g).castShadow = false;
       const nt = Math.floor(L / 4.5); for (let i = 0; i < nt; i++) { const t = (i + .5) / nt - .5; willowS(g, t * (L - 3) + (hs(n, i) - .5) * 1.6, (hs(i, n) - .5) * (w - 2.4), .8 + hs(n + 5, i) * .55, n * 13 + i); }
       for (let i = 0; i < Math.floor(L / 2.6); i++) for (const sd of [-1, 1]) { const c = cone(.3, 1.0 + hs(i, n + sd) * .5, (i + n) % 3 ? reedM : reedD, -L / 2 + 1.2 + i * 2.6 + hs(n, i + sd) * .8, gY, sd * (w / 2 + .1 - hs(i + sd, n) * .4), 5, g); c.castShadow = false; }
     });
     function willowS(g, x, z, s, i) { cyl(.07 * s, .11 * s, 1.3 * s, trunkM, x, gY + .1, z, 5, g).castShadow = false; const o = ico(1.25 * s, willowM[i % 3], x, gY + 1.9 * s, z, g, 0); o.scale.set(1, .8 + hs(i, 3) * .3, 1); o.rotation.y = hs(i, 4) * 3; o.castShadow = false; }
-    // the far shore: a low line of trees with a few roofs between them
-    box(700, .5, 8, bankM, 0, gY - .3, -186).castShadow = false; for (let i = 0; i < 70; i++) { const o = ico(1.25 * (1.4 + hs(i, 2) * .9), willowM[i % 3], -240 + i * 7 + (hs(i, 1) - .5) * 3, gY + 2.4 + hs(i, 2) * 1.2, -185 + (hs(1, i) - .5) * 4, null, 0); o.scale.y = .8; o.castShadow = false; } // trunks are lost in the haze at this distance
-    for (const [x, c] of [[-150, '#7a3e2e'], [-62, '#3a3a3e'], [-55, '#7a3e2e'], [30, '#4a3b34'], [96, '#7a3e2e'], [170, '#3a3a3e']]) { box(6, 3, 5, R('#d8cfc0', .9), x, gY + .2, -183).castShadow = false; const rf = cone(4.6, 2.2, R(c, .8), x, gY + 3.2, -183, 4); rf.rotation.y = PI / 4; rf.scale.set(1, 1, .8); rf.castShadow = false; }
+    // across the water: a zuwe with villas in the style of the Baambrugse Zuwe (white facades, dark zinc mansard roofs with dormers, black frames, glass orangeries, pools and jetties, lit in the evening). Our own designs, no real house
+    { const SH = -88, yb = gY + .15, wall = R('#eceae4', .85), wall2 = R('#d9d6ce', .8), zinc = R('#34383c', .45, .3), blk = R('#16181a', .4), stoneM = R('#d8d3c8', .8), cush = R('#efebe3', .9), hedgeM = R('#2f4a2a', .95), cyp = R('#24382a', .95), lawnF = R('#5a7c3c', .95);
+      const vwin = std('vwin', { color: '#465866', roughness: .05, metalness: .35, emissive: '#ffd59a', emissiveIntensity: 0 }), vlamp = std('vlamp', { color: '#fff4e0', emissive: '#ffe0b0', emissiveIntensity: 0 }), vpool = std('vpool', { color: '#3fb8cc', roughness: .05, emissive: '#2fb8d8', emissiveIntensity: .15 }), vfire = std('vfire', { color: '#ff9a3a', emissive: '#ff7a1a', emissiveIntensity: .6 });
+      box(700, .45, 220, lawnF, 0, gY - .3, SH - 110).castShadow = false; box(700, .35, .4, stoneM, 0, gY - .2, SH + .2).castShadow = false; // the bank and its edge
+      const mans = G('mansard', () => { const g = new THREE.CylinderGeometry(.72, 1, 1, 4, 1); g.rotateY(PI / 4); g.translate(0, .5, 0); return g; });
+      const villa = (x, i) => { const W = 15 + hs(i, 1) * 6, D = 9, Hb = 5.6, zc = SH - 22, zf = zc + D / 2, sd = hs(i, 2) < .5 ? -1 : 1, bay = hs(i, 3) > .45;
+        box(W, Hb, D, wall, x, yb, zc); box(W + .1, .35, D + .1, R('#5a5e62', .7), x, yb, zc); box(W + .3, .18, D + .3, wall2, x, yb + Hb, zc);
+        const m = add(mans, zinc, x, yb + Hb + .18, zc); m.scale.set(W / 1.414, 2.8, D / 1.414); box(W * .72, .1, D * .72, blk, x, yb + Hb + 2.98, zc);
+        const nd = Math.floor(W / 4.6); for (let q = 0; q < nd; q++) { const dx = x - W / 2 + W / nd * (q + .5); box(1.3, 1.45, 1.3, wall, dx, yb + Hb + .45, zf - .75); box(1.5, .14, 1.5, zinc, dx, yb + Hb + 1.9, zf - .75); box(.85, 1.0, .06, vwin, dx, yb + Hb + .65, zf - .08); }
+        const nc = Math.floor(W / 2.3); for (let q = 0; q < nc; q++) { const wx = x - W / 2 + W / nc * (q + .5); if (bay && Math.abs(wx - x - sd * W * .18) < 3) continue;
+          for (const [y, h] of [[yb + .5, 2.4], [yb + 3.3, 1.8]]) { box(1.3, h + .14, .08, blk, wx, y - .07, zf + .02); box(1.12, h, .06, vwin, wx, y, zf + .06); } }
+        if (hs(i, 6) > .35) { const Ww = W * .5, Dw = D * .85, wx0 = x - sd * (W / 2 + Ww / 2 - .2), wz = zc - 1.2; box(Ww, Hb * .78, Dw, wall, wx0, yb, wz); box(Ww + .3, .18, Dw + .3, wall2, wx0, yb + Hb * .78, wz); const m2 = add(mans, zinc, wx0, yb + Hb * .78 + .18, wz); m2.scale.set(Ww / 1.414, 2.2, Dw / 1.414); // a lower side wing with its own roof
+          const n2 = Math.floor(Ww / 2.3); for (let q = 0; q < n2; q++) { const wx = wx0 - Ww / 2 + Ww / n2 * (q + .5); box(1.3, 2.54, .08, blk, wx, yb + .43, wz + Dw / 2 + .02); box(1.12, 2.4, .06, vwin, wx, yb + .5, wz + Dw / 2 + .06); } for (let q = 0; q < Math.max(1, n2 - 1); q++) { const dx = wx0 - Ww / 2 + Ww / Math.max(1, n2 - 1) * (q + .5); box(1.2, 1.3, 1.2, wall, dx, yb + Hb * .78 + .4, wz + Dw / 2 - .7); box(1.4, .12, 1.4, zinc, dx, yb + Hb * .78 + 1.7, wz + Dw / 2 - .7); box(.8, .9, .06, vwin, dx, yb + Hb * .78 + .6, wz + Dw / 2 - .07); } }
+        box(W * .45, .14, 1.1, wall2, x - sd * W * .2, yb + 3.0, zf + .55); box(W * .45, .9, .03, M.glass, x - sd * W * .2, yb + 3.14, zf + 1.08); // balcony with a glass rail
+        if (bay) { const bx = x + sd * W * .18; cyl(2.6, 2.6, 3.1, vwin, bx, yb, zf, 14).castShadow = false; cyl(2.8, 2.8, .28, blk, bx, yb + 3.1, zf, 14); for (let q = 0; q < 7; q++) { const a = -PI / 2 + q * PI / 6; box(.07, 3.1, .07, blk, bx + Math.sin(a) * 2.62, yb, zf + Math.cos(a) * 2.62 * .99); } }
+        { const Wc = 6.5, Dc = 5.5, cx = x + sd * (W / 2 + Wc / 2 - .3), cz = zc + 1.2; box(Wc, 3.1, Dc, vwin, cx, yb, cz).castShadow = false; box(Wc + .3, .28, Dc + .3, blk, cx, yb + 3.1, cz); for (let q = 0; q <= 6; q++) box(.07, 3.1, .09, blk, cx - Wc / 2 + Wc * q / 6, yb, cz + Dc / 2 + .02); }
+        box(W + 12, .12, 11, stoneM, x, yb, zf + 5.5).castShadow = false; // terrace
+        const px = x - sd * 2, pw = W * .55; box(pw, .05, 3.8, vpool, px, yb + .1, zf + 6.4).castShadow = false; for (let q = 0; q < 4; q++) box(.75, .32, 1.9, cush, px - pw / 2 + .8 + q * 1.4, yb + .12, zf + 9.6);
+        if (hs(i, 4) > .4) { const fx = x + sd * (W / 2 + 2.5), fz = zf + 7.5; for (const [ox, oz, w, d] of [[0, -1.5, 3.6, .9], [0, 1.5, 3.6, .9], [-1.5, 0, .9, 2.1], [1.5, 0, .9, 2.1]]) box(w, .45, d, cush, fx + ox, yb + .12, fz + oz); box(.9, .35, .9, R('#6d6a64', .8), fx, yb + .12, fz); box(.6, .1, .6, vfire, fx, yb + .47, fz).castShadow = false; } // sunken lounge with a fire table
+        for (let q = 0; q < 5; q++) noSh2(ico(.09, vlamp, x - (W + 10) / 2 + (W + 10) * q / 4, yb + .25, zf + 11, null, 0)); for (let q = 0; q < 4; q++) noSh2(box(.12, .3, .12, vlamp, x - W / 2 + W * (q + .5) / 4, yb + .1, zf + .3)); // garden and facade lights
+        for (const s of [-1, 1]) box(.8, 1.5, 30, hedgeM, x + s * 15, yb, SH - 15).castShadow = false; // hedges between the plots
+        for (const s of [-1, 1]) { const c = cone(.7, 6 + hs(i, s) * 2, cyp, x + s * (W / 2 + 7.5), yb, zc - 2, 6); c.castShadow = false; }
+        const jx = x + sd * (W / 2 - 2); box(2, .12, 7, M.deck, jx, gY + .08, SH + 3.4).castShadow = false; for (const z of [SH + 1, SH + 6.8]) cyl(.08, .08, .8, M.woodD, jx + 1, gY - .5, z, 6); // jetty
+        cbox(1.8, .55, 4.6, .25, hs(i, 5) > .5 ? R('#1f2d44', .35) : R('#f2f0ea', .35), jx + 2.3, gY - .2, SH + 4).castShadow = false; box(1.4, .3, 2.4, cush, jx + 2.3, gY + .33, SH + 3.6).castShadow = false; // a sloop alongside
+      };
+      const noSh2 = o => { o.castShadow = false; return o; };
+      [-126, -95, -64, -33, -2, 29, 60, 91, 122].forEach((x, i) => villa(x, i + 1));
+      for (let i = 0; i < 44; i++) { const x = -240 + i * 11 + (hs(i, 7) - .5) * 4, o = ico(3 + hs(i, 8) * 1.6, willowM[i % 3], x, yb + 4.5 + hs(i, 9) * 2, SH - 40 - hs(i, 6) * 8, null, 0); o.scale.y = .85; o.castShadow = false; } // tall trees behind the villas
+    }
     // boats under way: a sloop along the shore, a sailing boat further out, one at anchor by a legakker
     const sailM = std('sail', { color: '#f3efe6', roughness: .85, side: THREE.DoubleSide }), hullW = R('#f2f0ea', .35), hullN = R('#1f2d44', .35), teak = R('#9a6a3e', .7), cush = R('#e9e2d4', .8), lampM = std('navlamp', { color: '#000', emissive: '#ffd9a0', emissiveIntensity: 2 });
     const triG = (key, a, b, c) => G(key, () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); return g; });
@@ -84,8 +110,8 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     const sailer = (s = 1) => { const g = new THREE.Group(); hull(g, 5.6, 1.9, hullW); cyl(.04, .05, 8.4, R('#cfd2d4', .3), .5, .45, 0, 6, g); rod([.5, 1.3, 0], [-2.2, 1.3, 0], .03, R('#cfd2d4', .3), g); add(triG('mainsail', [.45, 1.35, 0], [.45, 8.6, 0], [-2.15, 1.35, 0]), sailM, 0, 0, 0, g); add(triG('jib', [.55, 1.0, 0], [.55, 7.6, 0], [3.3, .6, 0]), sailM, 0, 0, 0, g); ico(.05, lampM, .5, 8.9, 0, g, 0); g.scale.setScalar(s); return g; };
     const boats = k.dynamic(() => [
       { g: sloop(), cx: -18, cz: -45, rx: 56, rz: 8, w: -.05, p: 0 },
-      { g: sailer(), cx: 12, cz: -78, rx: 96, rz: 13, w: .022, p: 2.2, heel: .14 },
-      { g: sailer(.9), cx: 30, cz: -126, rx: 0, rz: 0, w: 0, p: 1, at: [24, -121, .6] }]);
+      { g: sailer(), cx: 12, cz: -66, rx: 96, rz: 9, w: .022, p: 2.2, heel: .14 },
+      { g: sailer(.9), cx: 0, cz: 0, rx: 0, rz: 0, w: 0, p: 1, at: [-48, -79, .9] }]);
     for (const b of boats) { scene.add(b.g); b.g.traverse(m => { if (m.isMesh) m.castShadow = false; }); }
     const step = (dt, T) => { for (const b of boats) { const g = b.g;
       if (b.at) { g.position.set(b.at[0], gY + .02 + Math.sin(T * .9 + b.p) * .04, b.at[1]); g.rotation.set(Math.sin(T * .7) * .03, b.at[2] + Math.sin(T * .1) * .15, Math.sin(T * .8 + 1) * .04); continue; }
