@@ -73,7 +73,7 @@ export function buildCharacter(a) {
   const foot = (k, y, t = 1) => [[.03, .162 * t], [.052, .09 * t], [.05, -.03], [.03, -.078], [-.03, -.078], [-.05, -.03], [-.052, .09 * t], [-.03, .162 * t]].map(([x, z]) => [x * k, y, z]);
   for (const s of ['l', 'r']) {
     on('h' + s).color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.061, .067, -.42)]);
-    on('k' + s).color(pants).loft(dress ? [o8(.064, .07, 0), o8(.062, .068, -.2), o8(.072, .076, -.345)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null);
+    on('k' + s).color(dress ? skin : pants).loft(dress ? [o8(.052, .058, 0), o8(.046, .052, -.2), o8(.038, .043, -.372)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null); // under a dress: bare, slimmer legs
     mb.color(a.sock || '#23252b').loft([o8(.04, .045, -.36), o8(.038, .042, -.4)], false, false);
     mb.color(a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
     mb.color(a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
@@ -90,7 +90,7 @@ export function buildCharacter(a) {
   on('body').color(pants).loft([o8(.11, .085, .84), o8(f ? .162 : .158, .102, .9), o8(f ? .15 : .152, .1, .99)]);
   mb.color(a.belt || '#1d1e22').loft([o8((f ? .139 : .152) * bwk + .003, .102, .985), o8((f ? .139 : .152) * bwk + .003, .102, 1.022)], false, false);
   if (!f || a.buckle) mb.color(a.buckle || '#b9bcc2').box(.034, .028, .008, 0, 1.003, .104);
-  if (dress) mb.color(pants).loft([o8(.15, .1, .92), o8(.162, .112, .7), o8(.176, .124, .5), o8(.19, .134, .44)], false, true); // the skirt falls from the hips; the legs inside it carry it on to the hem
+  if (dress) mb.color(pants).loft([o8(.15, .1, .92), o8(.164, .114, .7), o8(.178, .126, .45), o8(.184, .13, .4)], false, true); // the skirt falls from the hips; the legs inside it carry it on to the hem
   if (wear === 'plaid') { // checked shirt: finer loft with a three-tone check
     const rows = []; for (let i = 0; i < T.length - 1; i++) { const A = sub(tr(T[i])), B = sub(tr(T[i + 1])), n = Math.max(1, Math.round((T[i + 1][0] - T[i][0]) / .045)); for (let k = 0; k < n; k++) rows.push(lerpRing(A, B, k / n)); if (i === T.length - 2) rows.push(B); }
     const c2 = mul(top, .55), c1 = mix(top, c2, .5); mb.loft(rows, false, true, (i, j) => (i % 2 && j % 2) ? c2 : (i % 2 || j % 2) ? c1 : top);
