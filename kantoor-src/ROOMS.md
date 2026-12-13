@@ -37,3 +37,23 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 
 - [x] Wellness (x 4..14, z -23.4..-17, east of the gym; door in the gym's east wall): pool, whirlpool, sauna cabin, daybeds, towel shelf, shower (`rooms.js`). No people spots yet. `ctexMat`'s 4th argument is an emissive intensity (a number): a colour string there turns the whole frame black
 - [x] Pets in `fun.js` (smooth spheres inside that block): Koa (tabby, cushion on the work floor), Carly (tortoiseshell, walking), Charlie (golden, lying in a leather bed behind the small sofa), Toby (golden, behind Alex), the dachshund puppy with Daphne. All static for now. Triangles are at 507k: trim before adding more
+
+## Open work (handover, 13 December 2026)
+
+Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.
+
+1. **Changing room with showers** next to the gym, behind the toilets (free plot: x -14..-8, z -23.4..-17). Same style as the toilets and the wellness: warm marble, dark oak, brass. Needs walls, a floor slab, a door from the gym (its west wall is at x = -8) and route nodes.
+2. **Life in the new rooms.** The pets are static: let them walk around and lie down, with their bed or cushion as base (Koa and Carly on the work floor, Charlie behind the small sofa in the directors' room, Toby behind Alex, the dachshund with Daphne). They need a walking pose with moving legs; a sitting dog that slides looks wrong. Charlie should pick up his tennis ball now and then. The team does not use the wellness or the cold plunge yet: add spots (swim, whirlpool, sauna, daybed, plunge) and route nodes from the gym door (x = 4, z -18.75..-17.65) and the east door (x = 14, z -21.15..-20.05).
+3. **Clothing**: clearer jackets (Andy: a jacket with a shirt under it should read well) and loafers, more detail in the figures (`character.js`).
+4. **Dogs**: more detail in coat and head; Andy finds them too simple. The cats were redone with painted coats and were accepted.
+
+Smaller points:
+- The daybeds in the wellness stand against the wall on the office side and were never checked in a render.
+- Triangles are at about 510k (limit was 500k). Speed was measured on Andy's PC at 466k (112 fps), not since, and never on phone or iPad.
+- The executive assistant is called Daphne now; her id is still `sophie` everywhere (seats, API, roster). The scheduled task is still named "Sophie ochtendmail" and its mail text was not checked.
+- Christmas campaign is live (`www/kerst/`, bar on the homepage, tasks per agent in `www/beheer/werkwijze.php`). Ads and Instagram are Andy's; remove the bar and the campaign paragraph after 26 December.
+
+Lessons from this session:
+- `ctexMat(w, h, draw, emissive, rough)`: `emissive` is a number. A colour string there makes the whole frame black.
+- Never `open(path, 'w')` in the same expression that can still fail: it empties the file first. Compute the new text, then write.
+- A group made with `grp()` is added to the scene; to put it inside another group, keep the returned group and `add` it yourself.
