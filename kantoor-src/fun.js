@@ -51,14 +51,25 @@ export function buildFun(k, M, ctx) {
       g.scale.setScalar(o.s || 1); return g; };
     // een messing bordje met de naam, schuin op de vloer
     const naam = (x, z, ry, t) => { const g = grp(x, z, ry); const o = pic(.2, .07, ctexMat(256, 90, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 50px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, W / 2, H / 2 + 3); }), 0, .04, 0, 0, g); o.rotation.x = -.9; cbox(.2, .012, .08, .004, R('#3a2619', .5), 0, 0, 0, g); };
-    // een sjieke mand: cognac leren rand met messing voetjes, een creme kussen
-    const mand = (x, z) => { const g = grp(x, z, 0), t = tor(.43, .085, R('#7a4526', .4), 0, .1, 0, PI * 2, g, 10, 28); t.rotation.x = PI / 2; cyl(.42, .42, .07, R('#ece3d2', .95), 0, .02, 0, 24, g); const b = tor(.43, .012, M.brass, 0, .025, 0, PI * 2, g, 4, 28); b.rotation.x = PI / 2; };
+    // een hondenbed: vierkant, cognac leer met opstaande randen op messing pootjes, een dik creme kussen met bies
+    const bed = (x, z, ry, w = 1.3, d = 1.1) => { const g = grp(x, z, ry), le = R('#7a4526', .4), cr = R('#ece3d2', .95); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.03, .025, .04, M.brass, sx * (w / 2 - .08), 0, sz * (d / 2 - .08), 8, g);
+      cbox(w, .1, d, .03, le, 0, .04, 0, g); cbox(w, .17, .15, .05, le, 0, .12, -d / 2 + .075, g); for (const sx of [-1, 1]) cbox(.15, .17, d, .05, le, sx * (w / 2 - .075), .12, 0, g); cbox(w - .3, .07, .1, .03, le, 0, .12, d / 2 - .05, g);
+      cbox(w - .32, .09, d - .27, .04, cr, 0, .13, .01, g); box(w - .3, .008, .012, M.brass, 0, .1, d / 2 + .002, g); return g; };
+    // een liggende golden: kop omhoog, voorpoten vooruit, staart opzij
+    const lig = (x, z, ry, o) => { const g = grp(x, z, ry), f = R(o.vacht, .95), ac = R(o.accent, .95), ok = R(o.oorK, .95);
+      ico(.2, f, 0, .2, -.1, g).scale.set(1.05, .85, 1.7); ico(.17, f, 0, .24, .2, g); ico(.11, ac, 0, .2, .31, g).scale.set(1.1, 1.15, .7); ico(.115, f, 0, .33, .29, g).scale.set(.95, 1.2, .9);
+      ico(.115, f, 0, .45, .37, g).scale.set(1, .92, 1.05); ico(.066, ac, 0, .42, .49, g).scale.set(.92, .74, 1.45); ico(.024, R(o.neus, .35), 0, .437, .58, g); ico(.03, R('#2a1c16', .5), 0, .39, .52, g).scale.set(1.2, .25, 1.2);
+      for (const sd of [-1, 1]) { eye(g, sd * .05, .49, .455, '#3a2a1c'); ico(.02, ac, sd * .05, .525, .44, g).scale.set(1.4, .6, .8); const e = ico(.078, ok, sd * .118, .42, .33, g); e.scale.set(.3, 1.2, .85); e.rotation.z = sd * .2; ico(.05, ok, sd * .125, .34, .34, g).scale.set(.3, 1, .8);
+        rod([sd * .09, .13, .28], [sd * .1, .05, .6], .05, f, g, 8, .042); ico(.05, ac, sd * .1, .045, .63, g).scale.set(1, .6, 1.35); ico(.12, f, sd * .17, .12, -.3, g).scale.set(.8, .8, 1.45); ico(.048, ac, sd * .2, .04, -.1, g).scale.set(1, .6, 1.4); }
+      [[.17, .1, -.6], [.32, .07, -.6], [.44, .06, -.53]].reduce((p2, q, i) => { rod(p2, q, .05 - i * .008, f, g, 7, .042 - i * .008); return q; }, [0, .2, -.42]); ico(.06, ac, .3, .05, -.62, g).scale.set(1.8, .4, .7);
+      const h = tor(.098, .013, R(o.halsband, .5), 0, .345, .3, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .5; ico(.017, M.brass, 0, .29, .385, g); return g; };
     cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
     kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }).position.y = .07; naam(-8.82, 7.72, .5, 'KOA');
     kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }); naam(-6.6, 7.75, -.3, 'CARLY');
-    mand(8.5, 7.05); zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' }).position.y = .07; naam(9.0, 7.5, .9, 'CHARLIE');
-    mand(12.35, 1.55); zit(12.35, 1.55, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }).position.y = .07; naam(12.75, 2.05, .5, 'TOBY');
+    { const b = bed(8.5, 7.05, .9), d = lig(0, -.05, .25, { vacht: '#f1e6cf', accent: '#f8f1e2', oorK: '#e6cfa4', neus: '#4a3830', halsband: '#2f463c' }); d.position.y = .2; b.add(d); ico(.05, R('#b9d12e', .9), .33, .27, .38, b); const l = tor(.05, .004, R('#f4f4ea', .8), .33, .27, .38, PI * 2, b, 4, 14); l.rotation.y = .6; } naam(9.0, 7.5, .9, 'CHARLIE');
+    bed(12.35, 1.55, .5, 1.05, .95); zit(12.35, 1.55, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }).position.y = .2; naam(12.75, 2.05, .5, 'TOBY');
     zit(6.35, 6.95, 1.2, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
+    { const g = grp(6.35, 6.95, 1.2), rood = R('#c1121f', .8), wit = R('#f7f5ef', .95); const c = cone(.05, .11, rood, 0, .325, .04, 10, g); c.rotation.z = .25; const r = tor(.05, .014, wit, 0, .327, .04, PI * 2, g, 5, 14); r.rotation.x = PI / 2; ico(.018, wit, -.03, .44, .04, g); } // kerstmutsje voor de teckel
   }
 
   if (ctx.XMAS) { // Kerst in de tuin: sneeuwpoppen bij de hoek en de kerstman met arreslee op het gazon
