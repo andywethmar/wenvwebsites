@@ -21,27 +21,42 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   box(84, .14, .2, M.concrete, 0, gY, 13.72); box(84, .14, .2, M.concrete, 0, gY, 18.95); box(84, .02, 2.6, M.klinker, 0, gY, 20.4).castShadow = false;
   box(74, .12, .35, M.concrete, 0, gY, -24.4); // the quay; the water itself is the lake below
   for (let i = 0; i < 9; i++) box(.7, .08, 3.2, M.deck, -6 + i * .75, gY - .02, -26.2); for (const x of [-6.1, -.1]) for (const z of [-24.9, -27.6]) cyl(.08, .08, .9, M.woodD, x, gY - .6, z, 8);
-  { // the team sloop at the jetty: this is Vinkeveen after all. Navy hull with a rope fender, teak deck, cushions all round, a console with a wheel, a spray hood, flag and lights
-    const BX = 2.0, BZ = -27.95, BR = .12, BS = 1.3, g = grp(BX, BZ, BR, gY - .05), hull = (w, y, f) => [[0, y, 2.3 * f], [w * .6, y, 1.6 * f], [w, y, .4], [w, y, -1.7], [w * .7, y, -2.1], [-w * .7, y, -2.1], [-w, y, -1.7], [-w, y, .4], [-w * .6, y, 1.6 * f]];
-    const navy = R('#1d3557', .35), touw = R('#d8c49a', .9), cu = R('#f4f1ea', .85), teak = R('#7a4526', .28), chr = R('#c9a24a', .3, .9), wit = R('#f1ede4', .4), doek = R('#e9e2d0', .9), goud = R('#c9a24a', .3, .9);
-    loft('boat', [hull(.55, 0, .9), hull(.95, .35, 1), hull(1, .55, 1.02)], navy, 0, 0, 0, g); loft('sloepstreep', [hull(.957, .35, 1.002), hull(.975, .41, 1.006)], goud, 0, 0, 0, g, false, false); loft('sloeprand', [hull(1.02, .5, 1.02), hull(1.055, .6, 1.035)], touw, 0, 0, 0, g, false, false);
-    box(1.7, .04, 3.4, M.deck, 0, .3, -.2, g); for (let q = 0; q < 7; q++) box(.006, .004, 3.3, R('#5a3b22', .8), -.72 + q * .24, .34, -.2, g);                                      // teak deck with seams
-    for (const s of [-1, 1]) { cbox(.34, .12, 1.7, .03, cu, s * .7, .44, -.55, g); cbox(.06, .3, 1.7, .02, cu, s * .9, .5, -.55, g); box(.345, .012, 1.7, R('#8a5230', .4), s * .7, .44, -.55, g); }   // side benches with backrests
-    cbox(1.5, .14, .38, .03, cu, 0, .44, -1.72, g); cbox(1.5, .32, .08, .03, cu, 0, .52, -1.95, g); for (const [x, c] of [[-.45, '#8a5230'], [.45, '#1d3557']]) { const p = cbox(.3, .26, .1, .04, R(c, .9), x, .6, -1.85, g); p.rotation.x = -.25; }   // stern bench, two cushions
-    cbox(.56, .32, .62, .03, teak, 0, .34, -.6, g); cbox(.6, .025, .66, .01, R('#8a5a36', .5), 0, .66, -.6, g); for (const [x, z, c] of [[-.15, -.5, '#f2c14e'], [.12, -.72, '#e76f51']]) { cyl(.034, .028, .11, M.glassT || M.glass, x, .685, z, 8, g).castShadow = false; cyl(.03, .024, .08, R(c, .3), x, .69, z, 8, g); }   // engine box doubles as the table
-    cbox(.52, .52, .34, .03, wit, .34, .34, .28, g); const ws = box(.5, .22, .015, M.glass, .34, .86, .4, g); ws.rotation.x = -.35; ws.castShadow = false; const wh = tor(.12, .014, teak, .34, .8, .1, PI * 2, g); wh.rotation.x = .5; rod([.34, .78, .12], [.34, .74, .2], .012, chr, g, 6); rod([.54, .86, .24], [.54, .97, .2], .008, chr, g, 5); ico(.016, R('#111', .4), .54, .98, .2, g, 0);   // console, windscreen, wheel, throttle
-    cbox(.42, .28, .3, .03, teak, -.36, .34, .3, g); box(.43, .012, .31, goud, -.36, .5, .3, g); cbox(.44, .05, .32, .02, cu, -.36, .62, .3, g);                                                                    // cooler
-    { const d = ico(.56, teak, 0, .42, 1.25, g, 2); d.scale.set(1.12, .55, 1.05); const t = tor(.62, .014, touw, 0, .36, .66, PI, g, 5, 14); t.scale.y = .6; }   // low canvas cover over the bow, with a rope along its edge
-    for (const s of [-1, 1]) for (const z of [-1.1, .1]) { cyl(.07, .07, .3, cu, s * 1.09, .26, z, 10, g); rod([s * 1.09, .56, z], [s * 1.02, .62, z], .006, touw, g, 4); }           // fenders
-    for (const s of [-1, 1]) for (const z of [-1.5, 1.3]) { box(.03, .025, .12, chr, s * (z > 0 ? .78 : .95), .61, z, g); }                                                           // cleats
-    { const lb = tor(.15, .045, R('#f26a1b', .5), -.93, .8, -1.55, PI * 2, g); lb.rotation.y = PI / 2; }
-    cbox(.32, .4, .3, .06, R('#22262b', .4, .5), 0, .47, -2.2, g); box(.325, .03, .305, wit, 0, .74, -2.2, g); cyl(.03, .03, .5, M.aluL, 0, .1, -2.3, 6, g); rod([0, .7, -2.1], [0, .78, -1.8], .014, R('#22262b', .4), g, 6);   // outboard with tiller
-    rod([.7, .58, -2.05], [.7, 1.5, -2.22], .012, chr, g, 6); [['#ae1c28', 1.41], ['#ffffff', 1.32], ['#21468b', 1.23]].forEach(([c, y]) => box(.012, .09, .44, R(c, .8), .7, y - .045, -2.46, g));
-    ico(.025, std('navG', { color: '#010', emissive: '#2bd46a', emissiveIntensity: 2 }), .3, .64, 1.92, g, 0).castShadow = false; ico(.025, std('navR', { color: '#100', emissive: '#ff3b30', emissiveIntensity: 2 }), -.3, .64, 1.92, g, 0).castShadow = false; rod([0, .6, 2.2], [0, .8, 2.2], .008, chr, g, 5);
-    { const nm = ctexMat(256, 72, (c, W, H) => { c.fillStyle = '#1d3557'; c.fillRect(0, 0, W, H); c.fillStyle = '#f4f1ea'; c.font = '700 48px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('W&V I', W / 2, H / 2 + 2); }, false, .4); for (const s of [-1, 1]) pic(.52, .15, nm, s * 1.0, .43, -1.0, s * PI / 2, g); }
-    g.scale.setScalar(BS);
-    const W = (x, y, z) => [BX + BS * (x * Math.cos(BR) + z * Math.sin(BR)), gY - .05 + BS * y, BZ + BS * (-x * Math.sin(BR) + z * Math.cos(BR))];                                      // mooring lines to the jetty posts, in world space
-    rod(W(-.78, .62, 1.3), [-.1, -.02, -24.9], .012, touw, null, 4); rod(W(-.95, .62, -1.5), [-.1, -.02, -27.6], .012, touw, null, 4); for (const z of [-24.9, -27.6]) tor(.09, .014, touw, -.1, -.03, z, PI * 2).rotation.x = PI / 2;
+  { // the team tender at the jetty: a long luxury sloop for twenty, cream hull with a thick rope fender all round, a sand teak deck, cream quilted leather in a U, two tables, a console with a cream wheel, a sunpad on the bow and one over the stern with a swim platform and steps
+    const BX = -3.1, BZ = -30.1, BR = -PI / 2, g = grp(BX, BZ, BR, gY - .12), hull = (w, y, f) => [[0, y, 5.0 * f], [w * .45, y, 4.3 * f], [w * .85, y, 2.8 * f], [w, y, 1.0], [w, y, -3.6], [w * .93, y, -4.6], [w * .6, y, -4.95], [-w * .6, y, -4.95], [-w * .93, y, -4.6], [-w, y, -3.6], [-w, y, 1.0], [-w * .85, y, 2.8 * f], [-w * .45, y, 4.3 * f]];
+    const cream = std('tenderHull', { physical: true, color: '#f1e8d4', roughness: .18, metalness: .05, clearcoat: 1, clearcoatRoughness: .06 }), touw = R('#c7aa78', .9), sand = R('#c8a676', .85), seam = R('#a58658', .9), leer = R('#efe5d1', .6), pipe = R('#c8a676', .7), chr = R('#d4d7db', .2, .9), teakT = R('#b88a58', .4), glasD = M.glassT || M.glass;
+    loft('tender', [hull(1.05, 0, .82), hull(1.45, .5, .97), hull(1.6, .95, 1.0)], cream, 0, 0, 0, g, true, false); // the hull, open at the top
+    loft('tenderIn', [hull(1.4, 1.0, .965), hull(1.34, .58, .955)], R('#ece2cc', .5), 0, 0, 0, g, false, false); // and its inside, facing in
+    loft('tenderStrip', [hull(1.468, .55, .982), hull(1.49, .6, .985)], chr, 0, 0, 0, g, false, false); // a chrome line along the side
+    loft('tenderRope', [hull(1.62, .8, 1.01), hull(1.7, .88, 1.025), hull(1.62, .96, 1.01)], touw, 0, 0, 0, g, false, false); // the thick rope fender
+    loft('tenderCap', [hull(1.6, .95, 1.0), hull(1.5, 1.02, .99), hull(1.38, 1.0, .97)], sand, 0, 0, 0, g, false, false); // the gunwale in sand
+    box(2.7, .04, 8.2, sand, 0, .58, -.5, g); for (let q = 0; q < 12; q++) box(.006, .004, 8.1, seam, -1.3 + q * .236, .622, -.5, g); // flexiteek deck with seams
+    // the U-shaped lounge: two long side benches and a stern bench, quilted cream leather with sand piping, backrests along the sides
+    const quilt = (w, d, x, y, z, rows) => { cbox(w, .14, d, .04, leer, x, y, z, g); box(w + .01, .012, d + .01, pipe, x, y + .005, z, g); for (let q = 1; q < rows; q++) box(w - .06, .004, .006, R('#d8ccb4', .7), x, y + .142, z - d / 2 + d * q / rows, g); };
+    for (const s of [-1, 1]) { quilt(.55, 6.2, s * 1.05, .62, -.9, 12); cbox(.12, .42, 6.2, .04, leer, s * 1.3, .66, -.9, g); box(.13, .012, 6.2, pipe, s * 1.3, 1.08, -.9, g); }
+    quilt(2.5, .55, 0, .62, -4.05, 5); cbox(2.6, .42, .12, .04, leer, 0, .66, -4.33, g); box(2.6, .012, .13, pipe, 0, 1.08, -4.33, g);
+    // two teak tables on chrome pedestals, with glasses and a bottle in a cooler
+    for (const z of [-2.6, -.4]) { cyl(.05, .07, .5, chr, 0, .6, z, 10, g); cbox(1.1, .05, 1.2, .03, teakT, 0, 1.1, z, g); box(1.1, .008, .012, R('#d4a24a', .3, .8), 0, 1.152, z + .6, g); }
+    for (const [x, z] of [[-.3, -2.8], [.25, -2.4], [-.2, -.2], [.3, -.6]]) { cyl(.03, .024, .12, glasD, x, 1.15, z, 8, g).castShadow = false; cyl(.026, .02, .07, R('#f2d27a', .3), x, 1.155, z, 8, g); }
+    cyl(.1, .09, .2, chr, .05, 1.15, -.4, 12, g); cyl(.035, .035, .26, R('#173a2c', .3), .05, 1.2, -.4, 8, g);
+    // the console forward: cream, a dark screen, a low windscreen, a cream wheel on chrome spokes, a leather seat behind it
+    cbox(1.0, .8, .7, .06, cream, .45, .6, 2.2, g); box(.5, .22, .02, R('#0b0d10', .2), .45, 1.32, 2.0, g).rotation.x = -.6; { const ws = box(1.0, .3, .015, glasD, .45, 1.42, 2.55, g); ws.rotation.x = -.4; ws.castShadow = false; }
+    { const wh = tor(.2, .022, R('#efe6d4', .4), .45, 1.3, 1.86, PI * 2, g, 6, 20); wh.rotation.x = .9; for (let q = 0; q < 3; q++) { const a = q * 2.09; rod([.45, 1.3, 1.86], [.45 + Math.cos(a) * .2, 1.3 + Math.sin(a) * .2 * .62, 1.86 + Math.sin(a) * .2 * .78], .008, chr, g, 5); } }
+    quilt(.7, .55, .45, .62, 1.35, 3); cbox(.7, .4, .1, .04, leer, .45, .74, 1.05, g);
+    cbox(.9, .5, .7, .06, cream, -.55, .6, 2.2, g); quilt(.9, .7, -.55, 1.1, 2.2, 3); // a seat for two beside the console, with a cooler under it
+    // the bow: a quilted sunpad in sand, as on the stern
+    cbox(1.6, .12, 1.2, .05, sand, 0, 1.0, 3.2, g); for (let q = 1; q < 5; q++) box(1.5, .004, .006, seam, 0, 1.122, 2.6 + q * .24, g); for (let q = 1; q < 5; q++) box(.006, .004, 1.1, seam, -.8 + q * .32, 1.122, 3.2, g);
+    // the stern: a sunpad over the engine, a swim platform with two steps, a chrome ladder, the flag
+    cbox(2.6, .14, .75, .05, sand, 0, 1.0, -4.62, g); for (let q = 1; q < 7; q++) box(.006, .004, .7, seam, -1.3 + q * .37, 1.142, -4.62, g);
+    cbox(2.4, .1, .8, .03, sand, 0, .3, -5.3, g); for (let q = 0; q < 2; q++) cbox(.9, .08, .28, .02, sand, 0, .55 + q * .2, -5.05 + q * .2, g); for (let q = 1; q < 8; q++) box(.006, .004, .78, seam, -1.2 + q * .3, .402, -5.3, g);
+    for (const sx of [-.15, .15]) rod([.8 + sx, .4, -5.6], [.8 + sx, -.3, -5.75], .012, chr, g, 6); for (let q = 0; q < 3; q++) rod([.65, .2 - q * .22, -5.67 - q * .03], [.95, .2 - q * .22, -5.67 - q * .03], .01, chr, g, 5);
+    rod([-1.0, 1.0, -4.9], [-1.0, 2.0, -5.1], .014, chr, g, 6); [['#ae1c28', 1.92], ['#ffffff', 1.82], ['#21468b', 1.72]].forEach(([c, y]) => box(.012, .1, .5, R(c, .8), -1.0, y - .05, -5.38, g));
+    for (const s of [-1, 1]) for (const z of [-3.8, 3.2]) box(.04, .03, .16, chr, s * (z > 0 ? 1.1 : 1.45), 1.04, z, g); // cleats
+    for (const z of [-3, -.5, 2]) { cyl(.1, .1, .42, R('#efe5d1', .7), -1.72, .35, z, 10, g); rod([-1.72, .77, z], [-1.55, .98, z], .007, touw, g, 4); } // fenders on the jetty side
+    ico(.03, std('navG', { color: '#010', emissive: '#2bd46a', emissiveIntensity: 2 }), .45, 1.08, 4.5, g, 0).castShadow = false; ico(.03, std('navR', { color: '#100', emissive: '#ff3b30', emissiveIntensity: 2 }), -.45, 1.08, 4.5, g, 0).castShadow = false;
+    { const nm = ctexMat(320, 72, (c, W, H) => { c.fillStyle = '#f1e8d4'; c.fillRect(0, 0, W, H); c.fillStyle = '#8a6a44'; c.font = '600 46px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; if ('letterSpacing' in c) c.letterSpacing = '6px'; c.fillText('W&V I', W / 2, H / 2 + 2); }, false, .4); for (const s of [-1, 1]) pic(.9, .2, nm, s * 1.481, .72, -3.0, s * PI / 2, g); }
+    // mooring lines to the jetty posts
+    const W = (x, y, z) => [BX + (x * Math.cos(BR) + z * Math.sin(BR)), gY - .12 + y, BZ + (-x * Math.sin(BR) + z * Math.cos(BR))];
+    rod(W(-1.45, 1.04, -3.8), [-.1, -.02, -27.6], .014, touw, null, 4); rod(W(-1.1, 1.04, 3.2), [-6.1, -.02, -27.6], .014, touw, null, 4); for (const x of [-.1, -6.1]) tor(.09, .014, touw, x, -.03, -27.6, PI * 2).rotation.x = PI / 2;
   }
   for (const x of [-16, -4, 8, 21]) { cyl(.05, .08, 4.2, M.alu, x, gY, 13.4, 8); box(.9, .05, .07, M.alu, x + .4, gY + 4.15, 13.4); cbox(.5, .1, .22, .03, M.alu, x + .85, gY + 4.05, 13.4); box(.4, .02, .16, M.bulb, x + .85, gY + 4.04, 13.4).castShadow = false; plight(x + .85, gY + 3.8, 13.6, 14, 2.2, true); }
   for (const x of [-9, 11.5]) { const g = grp(x, 12.9, 0, gY); for (let q = 0; q < 4; q++) cbox(1.6, .04, .1, .012, M.deck, 0, .44, -.18 + q * .12, g); for (let q = 0; q < 3; q++) cbox(1.6, .1, .03, .012, M.deck, 0, .56 + q * .12, .24, g); for (const dx of [-.7, .7]) box(.06, .75, .5, M.alu, dx, 0, 0, g); }

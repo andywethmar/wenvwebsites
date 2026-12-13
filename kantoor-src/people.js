@@ -53,8 +53,8 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   function pickDir() { const free = dirs.filter(d => d.state === 'idle' && !d.queue.length); const d = free.length === 1 ? free[0] : dirs[dirTurn % 2]; dirTurn = dirs.indexOf(d) + 1; return d; }
 
   /* ---------- breaks and gatherings ---------- */
-  const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455, drinksit: .48, interview: .46 };
-  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar', sing: 'Karaoke!', dance: 'Meezingen', drinksit: 'Borrel', interview: 'Interview in de studio', film: 'Camera bij de opname' };
+  const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455, drinksit: .48, interview: .46, tub: .22, sauna: .53, lounge: .4 };
+  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar', sing: 'Karaoke!', dance: 'Meezingen', drinksit: 'Borrel', interview: 'Interview in de studio', film: 'Camera bij de opname', swim: 'Baantjes zwemmen', tub: 'In de jacuzzi', sauna: 'Even in de sauna', lounge: 'Relaxen in de wellness' };
   function outing(a, spot, dur) { spot.busy = a; const path = pathTo(a, spot); a.note = spot.note || LABEL[spot.act]; a.away = { spot, path };
     walk(a, path, () => { a.state = 'away'; a.act = spot.act; a.g.rotation.y = spot.r; a.awayT = dur;
       if (spot.act.startsWith('meet') && !meeting) { comeBack(a); return; } if (spot.act === 'lunch' && !lunch) { comeBack(a); return; } if (spot.borrel && !borrel) { comeBack(a); return; }
@@ -65,7 +65,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   const free = l => l.filter(s => !s.busy);
   function takeBreak(a) { if (borrel || rec) return; const r = rnd(), busy = !isDir(a) && !a.guard && openOf(a).length && !SHOW; let kd;
     if (a.id === 'bob' && r < .55) kd = 'rack'; else if (a.recep) kd = r < .65 ? 'coffee' : 'toilet'; else if (r < .3) kd = 'coffee'; else if (r < .44) kd = 'toilet'; else if (r < .52) kd = 'water'; else if (r < .58 && !isDir(a)) kd = 'print';
-    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym']);
+    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym', 'wellness', 'wellness']);
     if (kd === 'outside' && isWet && isWet()) kd = 'sofa';
     const f = free(SP[kd]); if (!f.length) return; let sp = pick(f);
     if (sp.act === 'pong') { // ping-pong takes two: bring a free colleague to the other end, or play something else
@@ -150,6 +150,9 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       else if (typing) { const m = Math.floor(T / 6 + a.i * .37) % 5; lean = .07; nod = .1; sl = sr = -.52; el = -1.02 + Math.sin(T * 17 + a.i) * .05; er = -1.02 + Math.sin(T * 17 + a.i + 1.7) * .05; look = Math.sin(T * .3 + a.i) * .08;
         if (a.seat.top > .55) el = er = -.72; // on the high chair the keyboard is further down
         if (m === 3) { srz = .3; sr = -.45; er = -.95 + Math.sin(T * 2) * .03; look = .1; } if (m === 4 && a.i % 3 === 0) { sl = -.25; el = -2.2; slz = .12; nod = .05; lean = 0; } }
+      else if (act === 'lounge') { hl = hr = -1.45; kl = kr = .06; lean = -.6; sl = -.95; el = -1.3; sr = -.15; er = -.35; phone = 1; nod = .3; look = 0; }
+      else if (act === 'tub') { sl = sr = -.25; slz = -1.05; srz = 1.05; el = er = -.25; lean = -.25; look = Math.sin(T * .3 + a.i) * .5; nod = -.05; }
+      else if (act === 'sauna') { sl = sr = -.4; el = er = -.55; lean = .18; nod = .22 + Math.sin(T * .4 + a.i) * .05; look = Math.sin(T * .2 + a.i) * .2; }
       else if (act === 'drinksit') { const e = Math.max(0, Math.sin(T * .7 + a.i * 1.3)); sl = -.4; el = -.7; sr = -.5 - e * .2; er = -1.3 - e * .5; cup = 1; nod = .05; look = Math.sin(T * .5 + a.i) * .3; lean = -.04; }
       else if (act === 'interview') { const talk = Math.sin(T * .35 + (a.away && a.away.spot.lk > 0 ? 0 : Math.PI)) > 0, g = Math.sin(T * 3.1 + a.i); look = a.away ? a.away.spot.lk : 0; lean = .05; sl = -.45; el = -.8; sr = -.45; er = -.85;
         if (talk) { sr = -.75 + g * .12; er = -1.25 + g * .2; srz = .2; nod = Math.sin(T * 2.3) * .05; } else { nod = .08 + Math.max(0, Math.sin(T * 1.4 + a.i)) * .1; } }
@@ -175,6 +178,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
     else if (st === 'away' && act === 'lift') { const s = Math.sin(T * 2.4 + a.i); sl = sr = -.12; el = -1.25 - s; er = -1.25 + s; slz = -.12; srz = .12; look = 0; nod = .05; }
     else if (st === 'away' && act === 'squat') { const q = (1 - Math.cos(T * 1.9 + a.i)) / 2; hl = hr = -1.25 * q; kl = kr = 1.75 * q; bob = -.36 * q; lean = .3 * q; sl = sr = -1.35; el = er = -.15; look = 0; }
     else if (st === 'away' && act === 'boxing') { const s = Math.sin(T * 7 + a.i), p = Math.max(0, s), q = Math.max(0, -s); sr = -1.25 - p * .45; er = -1.9 + p * 1.7; sl = -1.25 - q * .45; el = -1.9 + q * 1.7; hl = .2; hr = -.2; kl = kr = .15; bob = Math.abs(s) * .02 - .02; lean = .1; look = 0; }
+    else if (st === 'away' && act === 'swim') { const s = Math.sin(T * 2.2 + a.i), p = Math.max(0, s); sl = sr = -1.35; slz = -.25 - p * .7; srz = .25 + p * .7; el = er = -.35 - (1 - p) * .6; lean = .2; bob = Math.sin(T * 2.2 + a.i + 1) * .025; nod = -.25; look = 0; kl = kr = .3; hl = hr = -.2; }
     else if (st === 'away' && act === 'sing') { const b = Math.sin(T * 2.2 + a.i); sr = -.85; er = -.5; srz = .1; sl = -.5 + b * .35; el = -1.1 + b * .35; slz = -.25; look = Math.sin(T * .9) * .12; nod = -.12 + Math.sin(T * 3.4) * .06; lean = Math.sin(T * 1.6) * .03; bob = Math.abs(Math.sin(T * 2.2)) * .015; }
     else if (st === 'away' && act === 'dance') { const b = Math.sin(T * 3.2 + a.i); bob = Math.abs(b) * .025; kl = kr = .1 + Math.abs(b) * .12; hl = hr = -.05 - Math.abs(b) * .1; sr = -.5; er = -1.6 + b * .2; cup = 1; sl = -.9 + b * .5; el = -1.3; slz = -.3; look = .35 + Math.sin(T * .6) * .15; nod = -.05 + b * .05; }
     else if (st === 'away' && act === 'film') { sl = sr = -.95; el = er = -.55; slz = .15; srz = -.15; lean = .1; nod = .18; look = 0; }
