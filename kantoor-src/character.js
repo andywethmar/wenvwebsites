@@ -98,7 +98,7 @@ export function buildCharacter(a) {
   mb.color(mul(skin, .93)).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
   const Z = (y, e = .003) => front(y) + e;
   if (dress) { const g = a.gold || '#d4af37';     for (const s of [-1, 1]) { mb.color(g).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .006, .006).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .006, .006); }
-    mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).ico(.006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
+    mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).color(a.diamonds ? '#ffffff' : g).ico(a.diamonds ? .008 : .006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
   const collar = c => { for (const s of [-1, 1]) mb.color(c).box(.075, .03, .05, s * .047, 1.487, .058, .25, s * -.35, s * .42); };
   if (wear === 'shirt' || wear === 'plaid' || wear === 'uniform') {
     collar(wear === 'plaid' ? mul(top, .7) : top);
@@ -117,13 +117,16 @@ export function buildCharacter(a) {
     mb.color('#17181b').box(.034, .07, .03, -.11, 1.43, .075).color('#3a3d44').box(.008, .04, .008, -.122, 1.475, .075); // shoulder radio
   }
   if (wear === 'blazer') {
-    const sh = a.inner || '#ffffff', lap = mul(jacket, .88);
-    mb.color(sh).quad([-.062, 1.487, Z(1.487, .001)], [.062, 1.487, Z(1.487, .001)], [.03, 1.17, Z(1.17, .003)], [-.03, 1.17, Z(1.17, .003)], [0, 1.3, 0]);
-    for (const y of [1.4, 1.33, 1.26, 1.2]) mb.color(mul(sh, .78)).box(.009, .009, .003, 0, y, Z(y, .004)); // shirt buttons under the open jacket
+    const sh = a.inner || '#ffffff', lap = mul(jacket, a.open ? .72 : .88), ow = a.open ? 1.4 : 1; // a.open: a wide white shirt front between strong lapels
+    mb.color(sh).quad([-.062 * ow, 1.487, Z(1.487, .001)], [.062 * ow, 1.487, Z(1.487, .001)], [.03 * ow, 1.17, Z(1.17, .003)], [-.03 * ow, 1.17, Z(1.17, .003)], [0, 1.3, 0]);
+    if (a.open) { mb.color(sh); for (let y = 1.17; y < 1.484; y += .026) { const y2 = Math.min(1.487, y + .026), w1 = (.03 + .032 * (y - 1.17) / .317) * ow, w2 = (.03 + .032 * (y2 - 1.17) / .317) * ow; mb.quad([-w1, y, Z(y, .005)], [w1, y, Z(y, .005)], [w2, y2, Z(y2, .005)], [-w2, y2, Z(y2, .005)], [0, 1.3, 0]); } } // the white shirt front in strips that follow the chest, so the jacket never covers it
+    if (a.open) for (const s of [-1, 1]) mb.color(sh).box(.085, .034, .05, s * .05, 1.478, .066, .35, s * -.45, s * .55); // collar points spread over the lapels
+    for (const y of [1.4, 1.33, 1.26, 1.2]) mb.color(mul(sh, .78)).box(.009, .009, .003, 0, y, Z(y, a.open ? .0068 : .004)); // shirt buttons under the open jacket
     for (const s of [-1, 1]) { mb.color(sh).box(.07, .028, .045, s * .043, 1.49, .06, .25, s * -.35, s * .42);
-      mb.color(lap).quad([s * .07, 1.492, Z(1.49, .006)], [s * .118, 1.42, Z(1.42, .007)], [s * .066, 1.27, Z(1.27, .008)], [s * .03, 1.17, Z(1.17, .007)], [0, 1.3, 0]); }
+      if (a.open) for (let y = 1.17; y < 1.49; y += .026) { const y2 = Math.min(1.492, y + .026), t1 = (y - 1.17) / .322, t2 = (y2 - 1.17) / .322, i1 = (.03 + .04 * t1) * ow, i2 = (.03 + .04 * t2) * ow, o1 = i1 + .025 + .045 * Math.sin(Math.min(1, t1 * 1.2) * Math.PI * .9), o2 = i2 + .025 + .045 * Math.sin(Math.min(1, t2 * 1.2) * Math.PI * .9); mb.color(lap).quad([s * i1, y, Z(y, .008)], [s * o1, y, Z(y, .008)], [s * o2, y2, Z(y2, .008)], [s * i2, y2, Z(y2, .008)], [0, 1.3, 0]); } else mb.color(lap).quad([s * .07, 1.492, Z(1.49, .006)], [s * .118, 1.42, Z(1.42, .007)], [s * .066, 1.27, Z(1.27, .008)], [s * .03, 1.17, Z(1.17, .007)], [0, 1.3, 0]);
+      }
     if (a.tie) { mb.color(a.tie).box(.03, .028, .012, 0, 1.462, Z(1.462, .004)); mb.quad([-.015, 1.45, Z(1.45, .005)], [.015, 1.45, Z(1.45, .005)], [.022, 1.2, Z(1.2, .006)], [-.022, 1.2, Z(1.2, .006)], [0, 1.3, 0]); }
-    else mb.color(skin).tri([-.028, 1.49, Z(1.49, .002)], [.028, 1.49, Z(1.49, .002)], [0, 1.425, Z(1.425, .004)], [0, 1.4, 0]);
+    else mb.color(skin).tri([-.028 * ow, 1.49, Z(1.49, .002)], [.028 * ow, 1.49, Z(1.49, .002)], [0, a.open ? 1.4 : 1.425, Z(1.425, .004)], [0, 1.4, 0]);
     mb.color(mul(jacket, .7)).box(.006, .17, .004, 0, 1.105, Z(1.105, .002));
     for (const y of [1.15, 1.08]) mb.color(mul(jacket, .55)).box(.012, .012, .005, .014, y, Z(y, .004));
     mb.color(a.square || '#ffffff').box(.04, .014, .005, .09, 1.345, Z(1.345, .004)); mb.color(lap).box(.05, .006, .004, .09, 1.335, Z(1.335, .003));
@@ -165,7 +168,11 @@ export function buildCharacter(a) {
     if (short) mb.color(skin).loft([o8(.04, .044, 0), o8(.033, .037, -.24)], false, false);
     else if (rolled) { mb.color(armc).loft([o8(.043, .047, 0), o8(.044, .048, -.075)], false, false).color(mul(armc, .86)).loft([o8(.046, .05, -.06), o8(.046, .05, -.09)], false, true); mb.color(skin).loft([o8(.037, .041, -.085), o8(.033, .037, -.24)], false, false); }
     else { mb.color(armc).loft([o8(.043, .047, 0), o8(.036, .04, -.222)], false, true); mb.color(a.cuff || (wear === 'blazer' ? (a.inner || '#ffffff') : mul(armc, .84))).loft([o8(.037, .041, -.214), o8(.035, .039, -.242)], false, true); }
-    if (a.bracelet && s === 'r') mb.color(a.bracelet).loft([o8(.037, .041, -.205), o8(.037, .041, -.214)], false, false).loft([o8(.036, .04, -.222), o8(.036, .04, -.228)], false, false);
+    const sx = s === 'l' ? -1 : 1;
+    if (a.bracelet && (s === 'r' || a.bracelets2)) mb.color(a.bracelet).loft([o8(.037, .041, -.205), o8(.037, .041, -.214)], false, false).loft([o8(.036, .04, -.222), o8(.036, .04, -.228)], false, false);
+    if (a.tennis && s === 'l') { mb.color('#eef2f7').loft([o8(.037, .041, -.209), o8(.037, .041, -.217)], false, false); for (let q = 0; q < 8; q++) { const t = q / 8 * Math.PI * 2; mb.color('#ffffff').ico(.0048, Math.sin(t) * .039, -.213, Math.cos(t) * .043, 1, 1, 1, 0); } } // a tennis bracelet of small diamonds
+    if (a.watch && s === 'l') { const wt = a.watch; mb.color(wt.band).loft([o8(.04, .044, -.192), o8(.04, .044, -.224)], false, false); mb.color(wt.case).box(.02, .05, .05, -.047, -.208, 0).color(wt.bezel || wt.case).box(.006, .046, .046, -.058, -.208, 0).color(wt.face).box(.004, .034, .034, -.0615, -.208, 0).color('#e8e8e8').box(.003, .014, .002, -.064, -.202, 0).box(.003, .002, .012, -.064, -.208, .005); } // a chunky watch: steel bracelet, gold bezel, dark dial
+    if (a.rings) for (const [y, z, big] of (s === 'r' ? [[-.318, .012, 1], [-.322, -.008, 0]] : [[-.316, .014, 1], [-.326, -.004, 0], [-.33, -.02, 0]])) { mb.color(a.bracelet || '#d4af37').box(.006, .008, .014, sx * .024, y, z); mb.color('#ffffff').ico(big ? .0075 : .0052, sx * .029, y + .002, z, 1, 1, 1, 0); } // rings with diamonds
     mb.color(skin).loft([o8(.021, .034, -.236, .6), o8(.025, .043, -.285, .6), o8(.022, .037, -.335, .55), o8(.013, .021, -.357, .5)]);
     mb.box(.02, .05, .022, 0, -.285, .045, .35, 0, 0);
   }
@@ -232,7 +239,7 @@ export function buildCharacter(a) {
   else if (hs === 'afro') { cap(.045, .205, .06); mb.ico(.118, 0, .255, -.02, 1.12, .82, 1.05, 1).ico(.085, -.1, .19, -.03, 1, 1, 1.1, 1).ico(.085, .1, .19, -.03, 1, 1, 1.1, 1).ico(.095, 0, .16, -.1, 1.2, 1, 1, 1); }
   else if (hs === 'curly') { cap(.02, .198, .06); let q = 7; const r = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
     for (let k = 0; k < 13; k++) { const t = k / 13 * Math.PI * 2, rr = k < 8 ? .085 : .04; mb.ico(.042 + r() * .012, Math.sin(t) * rr, (k < 8 ? .235 : .278) + r() * .012, Math.cos(t) * rr * .95 - .015, 1, 1, 1, 0); } mb.ico(.05, 0, .285, -.01, 1, .8, 1, 0); }
-  if (a.earring) for (const s of [-1, 1]) mb.color(a.earring).ico(.007, s * .108, .098, -.004, 1, 1, 1, 0);
+  if (a.earring) for (const s of [-1, 1]) { mb.color(a.diamonds ? '#ffffff' : a.earring).ico(.007, s * .108, .098, -.004, 1, 1, 1, 0); if (a.diamonds) mb.color(a.earring).ico(.004, s * .108, .084, -.004, 1, 1, 1, 0).color('#ffffff').ico(.0055, s * .108, .072, -.004, 1, 1, 1, 0); } // diamond studs with a small drop
   if (a.sideburn) for (const s of [-1, 1]) mb.color(hair).box(.01, .05, .026, s * .1, .105, .028);
 
   /* accessories */

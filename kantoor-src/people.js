@@ -23,7 +23,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
     const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--c', a.color);
     t.innerHTML = `<div class="r">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : ''}<i></i><b>${esc(a.name)}</b><span class="ro">${esc(a.role)}</span><span class="st"></span></div><div class="t"></div>`; a.st = t.querySelector('.st'); a.tt = t.querySelector('.t');
     { const im = t.querySelector('img'); if (im) im.addEventListener('error', () => im.remove()); }
-    t.onclick = () => onSelect(a); tagsEl.appendChild(t); a.tag = t;
+    t.onclick = () => { a.tagOpen = !a.tagOpen; onSelect(a); }; /* a tag shows only the name; a tap opens what they are doing */ tagsEl.appendChild(t); a.tag = t;
     a.screenOn = () => a.state === 'work' || ((isDir(a) || a.recep) && a.seated && a.state === 'idle');
     sit(a);
   }
@@ -185,7 +185,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   function tagUpdate(a, on) {
     const stt = a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.recep ? 'Aan de balie' : a.guard ? 'Op post' : isDir(a) ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
     if (a.st.textContent !== '· ' + stt) a.st.textContent = '· ' + stt;
-    const cls = 'tag' + (isDir(a) ? ' dir' : '') + (a.state === 'work' ? ' work' : '') + (on ? ' on' : '') + (a.state === 'away' && (a.act === 'lunch' || a.act === 'meet' || a.act === 'meetstand') ? ' mini' : ''); if (a.tag.className !== cls) a.tag.className = cls;
+    const cls = 'tag' + (isDir(a) ? ' dir' : '') + (a.state === 'work' ? ' work' : '') + (on ? ' on' : '') + (a.tagOpen ? ' open' : '') + (a.state === 'away' && (a.act === 'lunch' || a.act === 'meet' || a.act === 'meetstand') ? ' mini' : ''); if (a.tag.className !== cls) a.tag.className = cls;
     a.tag.dataset.s = a.state === 'work' ? 'w' : a.state === 'idle' ? 'i' : 'a';
     const t = SHOW ? '' : a.state === 'work' ? a.task : ''; if (a.tt.textContent !== t) a.tt.textContent = t; a.tt.style.display = t ? '' : 'none';
   }

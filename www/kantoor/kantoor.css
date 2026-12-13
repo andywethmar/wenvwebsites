@@ -39,3 +39,11 @@
 .ko-loading{position:absolute;inset:0;display:grid;place-items:center;color:#e9e4da;font:300 18px Jost,system-ui,sans-serif;letter-spacing:.04em;background:#111}
 @media (max-width:600px){.ko-stage .tag .ro{display:none}.ko-stage .tag:not(.on) .t{display:none!important}}
 @media (prefers-reduced-motion:reduce){.ko-stage .tag i{animation:none!important}}
+
+/* compact tags: just the name and a status dot; tap (or hover, or follow) to see what someone is doing */
+.ko-stage .tag:not(.on):not(.open):not(:hover){padding:2px 7px 2px 8px;opacity:.93}
+.ko-stage .tag:not(.on):not(.open):not(:hover) .st,.ko-stage .tag:not(.on):not(.open):not(:hover) .ro,.ko-stage .tag:not(.on):not(.open):not(:hover) .t{display:none!important}
+.ko-stage .tag:not(.on):not(.open):not(:hover) b{font-size:11px;font-weight:500}
+.ko-stage .tag:not(.on):not(.open):not(:hover) .r{gap:5px}
+.ko-stage .tag:not(.on):not(.open):not(:hover) i{width:6px;height:6px}
+.ko-stage .tag:not(.on):not(.open):not(:hover) img{width:16px;height:16px;margin:-1px 0 -1px -2px}
