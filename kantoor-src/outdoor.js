@@ -215,9 +215,9 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
         [.95, .92, .24, 1.068, .04], [1.42, .93, .25, 1.045, .045], [1.85, .9, .27, 1.01, .04], [2.1, .84, .31, .96, .03], [2.225, .76, .38, .9, .014], [2.27, .62, .5, .81, 0]],
       C: [[-2.13, .78, 1.13, .73, 1.145, 0], [-1.98, .8, 1.125, .66, 1.36, .008], [-1.78, .81, 1.12, .6, 1.565, .015], [-1.5, .82, 1.115, .6, 1.6, .02], [-.95, .83, 1.1, .61, 1.64, .025], [-.3, .83, 1.085, .61, 1.655, .025], [.25, .825, 1.075, .6, 1.6, .02], [.65, .815, 1.07, .66, 1.36, .01], [.95, .8, 1.065, .74, 1.08, 0]] },
     // small round city car (a 500-like shape, no badges): short rounded bonnet, a tall bubble of a cabin, an upright tail
-    cinq: { L: 3.57, w: .82, r: .3, fa: 1.17, ra: -1.13, top: [2, 6], pillar: [-1.28, -1.6],
+    cinq: { L: 3.57, w: .82, r: .3, fa: 1.17, ra: -1.13, top: [2, 7], pillar: [-1.3, -1.62],
       B: [[-1.785, .64, .4, .86, 0], [-1.76, .73, .31, .9, .008], [-1.62, .79, .25, .93, .014], [-1.13, .815, .23, .94, .02], [0, .815, .22, .93, .02], [.85, .812, .23, .905, .035], [1.25, .795, .25, .87, .06], [1.55, .755, .28, .81, .065], [1.72, .68, .33, .75, .045], [1.785, .58, .41, .69, 0]],
-      C: [[-1.68, .73, .93, .7, .95, 0], [-1.63, .74, .93, .63, 1.2, .01], [-1.52, .75, .935, .59, 1.42, .02], [-1.25, .755, .94, .6, 1.5, .03], [-.6, .76, .94, .61, 1.535, .035], [0, .755, .935, .61, 1.535, .035], [.36, .75, .925, .59, 1.47, .03], [.76, .745, .91, .62, 1.2, .015], [1.05, .735, .89, .7, .9, 0]] },
+      C: [[-1.69, .73, .93, .71, .95, 0], [-1.66, .74, .93, .66, 1.12, .012], [-1.58, .75, .935, .6, 1.3, .03], [-1.44, .755, .94, .56, 1.42, .05], [-1.15, .76, .94, .55, 1.475, .065], [-.5, .762, .94, .555, 1.495, .07], [.05, .758, .935, .55, 1.49, .07], [.4, .752, .925, .53, 1.43, .055], [.72, .745, .91, .56, 1.22, .03], [1.08, .735, .89, .7, .9, 0]] },
     // low shooting brake (a CLA-like estate, no badges): long low bonnet, a roof that falls gently into a short sloping tailgate
     brake: { L: 4.69, w: .91, r: .34, fa: 1.5, ra: -1.35, top: [2, 6], pillar: [-1.7, -2.05],
       B: [[-2.345, .66, .42, .86, 0], [-2.32, .78, .32, .92, .006], [-2.2, .86, .27, .95, .01], [-1.35, .9, .24, .96, .016], [-.5, .895, .23, .94, .02], [.4, .895, .23, .92, .025], [1.0, .9, .235, .9, .035], [1.5, .905, .245, .86, .045], [1.95, .87, .27, .8, .04], [2.2, .8, .31, .74, .025], [2.3, .72, .36, .7, .01], [2.345, .6, .44, .66, 0]],
@@ -227,7 +227,7 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
     const K = o.kind || 'cross', coupe = K === 'coupe', S = SPEC[K], g = grp(x, z, ry, gY + .02), { L, w, r, fa, ra, B, C } = S, hl = L / 2, e = .011;
     const paintM = std('car' + o.c + (o.matte ? 'm' : ''), o.matte ? { physical: true, color: o.c, roughness: .42, metalness: .35, clearcoat: .3, clearcoatRoughness: .5 } : { physical: true, color: o.c, roughness: .2, metalness: .6, clearcoat: 1, clearcoatRoughness: .05 });
     add(G('carB' + K, () => skinGeo(B.map(bodyRing))), paintM, 0, 0, 0, g);
-    add(G('carC' + K, () => skinGeo(C.map(cabRing))), glassC, 0, 0, 0, g);
+    add(G('carC' + K, () => skinGeo(C.map(cabRing))), o.glass || glassC, 0, 0, 0, g);
     // painted roof with its side rails, from the top of the windscreen to the spoiler
     add(G('carR' + K, () => skinGeo(C.slice(S.top[0], S.top[1] + 1).map(c => { const Q = cabPts(c), [px, , , wt, yt, cr] = c, h = [[Q[2][0] + e, Q[2][1] + .02], [Q[3][0] + e, Q[3][1] + e], [wt * .62, yt + cr * .8 + e], [0, yt + cr + e]]; return [...h.map(([pz, py]) => [px, py, -pz]).slice(0, 3), [px, h[3][1], 0], ...h.slice(0, 3).reverse().map(([pz, py]) => [px, py, pz])]; }), false)), o.roof || paintM, 0, 0, 0, g);
     for (const s of [-1, 1]) {
@@ -240,7 +240,7 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       const band = (xs, ts, off = .007) => skinGeo(xs.map(px => { const c = cabAt(C, px); return ts.map(t => { const [pz, py] = cabSide(c, t); return [px, py, s * (pz + e + off)]; }); }), false);
       const trimM = std('cartrimS', { color: '#30343a', roughness: .32, metalness: .85 }), pilM = std('carpil', { color: '#16181b', roughness: .55, metalness: .2 });
       const bx = []; for (let px = S.pillar[0]; px < C[C.length - 2][0] + .001; px += .2) bx.push(px); bx.push(C[C.length - 2][0] + .16);
-      add(G('carBelt' + K + s, () => band(bx, [.0, .035, .07])), o.clad || o.matte ? pilM : trimM, 0, 0, 0, g);
+      add(G('carBelt' + K + s, () => band(bx, [.0, .035, .07])), o.belt || (o.clad || o.matte ? pilM : trimM), 0, 0, 0, g);
       add(G('carPB' + K + s, () => band([-.17, -.12, -.07], [.05, .5, .9, .985])), pilM, 0, 0, 0, g);
       { const qx = ra + r + .16; add(G('carPQ' + K + s, () => band([qx - .028, qx, qx + .028], [.05, .5, .9, .985])), pilM, 0, 0, 0, g); }
       const cm = cabAt(C, C[C.length - 2][0] - .5), mz = cabSide(cm, .08); cbox(.12, .085, .17, .03, o.mirror || paintM, cm[0] + .42, mz[1], s * (mz[0] + .1), g); // mirror on the door
@@ -296,12 +296,11 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   for (let i = 0; i <= BAYS.length; i++) flat(5.2, .09, white, 17.8, i < BAYS.length ? BAYS[i] + 1.45 : BAYS[i - 1] - 1.45, gY + .014);
   function parkSign(z, l1, l2, c) { const g = grp(15.32, z, PI / 2, gY); cyl(.03, .03, 1.7, M.alu, 0, 0, 0, 6, g); const m = ctexMat(256, 160, (cx, w, h) => { cx.fillStyle = c; cx.fillRect(0, 0, w, h); cx.strokeStyle = '#fff'; cx.lineWidth = 6; cx.strokeRect(8, 8, w - 16, h - 16); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '500 34px Jost, sans-serif'; if ('letterSpacing' in cx) cx.letterSpacing = '4px'; cx.fillText(l1, w / 2 + 2, 56); cx.font = '700 50px Jost, sans-serif'; cx.fillText(l2, w / 2 + 2, 108); });
     cbox(.74, .48, .04, .01, R(c, .5), 0, 1.3, 0, g); pic(.7, .44, m, 0, 1.54, .022, 0, g); pic(.7, .44, m, 0, 1.54, -.022, PI, g); box(1.9, .12, .2, M.concrete, .0, 0, .55, g); }
-  parkSign(BAYS[0], 'DIRECTIE', 'ANDY', '#1d1d1f'); parkSign(BAYS[1], 'DIRECTIE', 'ALEX', '#1d1d1f'); for (const i of [2, 3, 4]) parkSign(BAYS[i], 'W&V', 'BEZOEKERS', '#2f6b6b');
+  parkSign(BAYS[0], 'DIRECTIE', 'ANDY', '#1d1d1f'); parkSign(BAYS[1], 'DIRECTIE', 'ALEX', '#1d1d1f'); parkSign(BAYS[3], 'W&V', 'DAPHNE', '#1d1d1f'); for (const i of [2, 4]) parkSign(BAYS[i], 'W&V', 'BEZOEKERS', '#2f6b6b');
   // Andy: big coupé-SUV, matt wine red with black details. Alex: compact crossover, dark blue with black cladding and blue wheel accents.
   car(18.0, BAYS[0], PI, { kind: 'coupe', c: '#6a2d35', matte: 1, roof: std('roofK', { physical: true, color: '#0b0c0e', roughness: .18, metalness: .6, clearcoat: 1 }), plate: 'W-V-01', rim: std('rimK', { color: '#0c0d0f', roughness: .25, metalness: .9 }), mirror: blk });
   car(17.8, BAYS[1], PI, { kind: 'cross', c: '#1c3f66', clad: 1, plate: 'W-V-02', rim: std('rimD', { color: '#8d939a', roughness: .25, metalness: 1 }), accent: std('rimBlue', { color: '#1f6fd6', roughness: .3, metalness: .6 }), mirror: blk });
-  car(18.0, BAYS[3], PI, { kind: 'cinq', c: '#121316', plate: 'W-V-03', rim: std('rim5', { color: '#d4d8dc', roughness: .2, metalness: 1 }), mirror: blk }); // the visitors' bays: a small black city car and a black shooting brake
-  car(18.0, BAYS[4], PI, { kind: 'brake', c: '#0e0f12', plate: 'W-V-04', rim: std('rimG', { color: '#5d6168', roughness: .25, metalness: 1 }), accent: std('rimGa', { color: '#2c2f34', roughness: .3, metalness: .8 }), mirror: blk });
+  car(18.0, BAYS[3], PI, { kind: 'cinq', c: '#121316', plate: 'W-V-03', glass: std('glass5', { physical: true, color: '#3b4c58', roughness: .04, metalness: .5, clearcoat: 1 }), belt: std('chrome5', { color: '#d9dde2', roughness: .15, metalness: 1 }), rim: std('rim5', { color: '#d4d8dc', roughness: .2, metalness: 1 }), mirror: blk }); // Daphne's car: a small black city car
   for (const z of [7.15, 1.35]) { const g = grp(15.5, z, 0, gY); cbox(.24, 1.25, .16, .03, M.whiteLac, 0, 0, 0, g); box(.1, .14, .01, M.ledG, .0, .95, .082, g).castShadow = false; rod([.0, .7, .08], [.3, .25, .3], .014, M.black, g, 4); }
   { cyl(.06, .09, 4.6, M.alu, 23.0, gY, 3.1, 8); cbox(.6, .1, .24, .03, M.alu, 22.7, gY + 4.5, 3.1); box(.5, .02, .18, M.bulb, 22.7, gY + 4.49, 3.1).castShadow = false; plight(22.5, gY + 4.2, 3.1, 16, 2.4, true); }
   // the road stays quiet: now and then one car drives past, every two to four minutes, alternating the lanes (the parked cars on the road are gone)
