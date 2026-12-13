@@ -66,6 +66,7 @@ Smaller points:
 - Christmas campaign is live (`www/kerst/`, bar on the homepage, tasks per agent in `www/beheer/werkwijze.php`). Ads and Instagram are Andy's; remove the bar and the campaign paragraph after 26 December.
 
 Lessons from this session:
+- Route node names must be unique: a second `wC` in the node list silently replaced the toilets' node and sent people through walls. The wellness nodes are `wl*`. Before pushing, check every edge, seat link and spot path against `K.world.WALLS` (segment intersection) and draw them on a top-down render; both found nothing after the fix (13 Dec). Lunch now walks into the aisles at the head of the tables (x = 7.0) instead of cutting through the chairs
 - `people.js` has no `PI`: write `Math.PI`. An error in `pose()` breaks every frame, so run a long `K.advance()` with every activity (see the stress test idea: start a borrel, an interview and lunch in a loop) before pushing.
 - Never call `rnd()` at build time in new code in `people.js` either: everything people draw after it (clothes, timers) shifts.
 - Moving parts: build them with `k.dynamic()`, then `k.bake()` each part, so a pet is five or six draw calls instead of sixty. Moving things are not in `K.stats().tris` (that counts only the merged statics, 475k now); `drawn` after a real frame is the honest number.
