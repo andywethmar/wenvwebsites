@@ -30,82 +30,33 @@ export function buildFun(k, M, ctx) {
       if (o.bal) { ico(.05, R('#b9d12e', .9), 0, .47, .25, g, 2); const l = tor(.05, .004, R('#f4f4ea', .8), 0, .47, .25, PI * 2, g, 4, 14); l.rotation.y = .6; ico(.03, R('#e58aa0', .6), .035, .435, .23, g, 1).scale.set(.7, .4, 1.2); }
       if (o.halsband) { const h = tor(.085, .012, R(o.halsband, .5), 0, .43, .05, PI * 2, g, 5, 14); h.rotation.x = PI / 2 - .3; ico(.016, M.brass, 0, .4, .125, g, 0); }
       g.scale.setScalar(o.s || 1); return g; };
+    // vacht als tekening op de bol: de ringen van de tekening lopen rond de as van het lijf (de bol wordt een kwartslag gekanteld)
+    const hs = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const cypers = ctexMat(512, 512, (c, W, H) => { c.fillStyle = '#857b6b'; c.fillRect(0, 0, W, H); for (let i = 0; i < 900; i++) { c.fillStyle = hs(i) < .5 ? 'rgba(60,52,44,.25)' : 'rgba(190,180,160,.22)'; c.fillRect(hs(i + .3) * W, hs(i + .7) * H, 2 + hs(i + .1) * 5, 1.5); }
+      c.strokeStyle = '#2b2520'; c.lineCap = 'round'; for (let r = 0; r < 11; r++) { const y0 = (r + .5) * H / 11; for (let q = 0; q < 2; q++) { c.lineWidth = 7 + hs(r * 3 + q) * 9; c.beginPath(); const x0 = q ? W * .52 : 0, x1 = q ? W : W * .46; for (let x = x0; x <= x1; x += 16) { const y = y0 + Math.sin(x * .03 + r * 1.7) * 7 + (hs(r + x) - .5) * 4; x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); } }
+      c.fillStyle = 'rgba(200,190,170,.5)'; c.fillRect(W * .2, 0, W * .1, H); }, 0, .95);
+    const schildpad = ctexMat(512, 512, (c, W, H) => { c.fillStyle = '#17110e'; c.fillRect(0, 0, W, H); for (let i = 0; i < 150; i++) { const x = hs(i * 1.3) * W, y = hs(i * 2.1 + 4) * H, r = 10 + hs(i * 3.7) * 34; c.fillStyle = ['rgba(176,102,40,.85)', 'rgba(206,138,62,.8)', 'rgba(120,66,28,.85)', 'rgba(20,14,11,.9)'][i % 4]; c.beginPath(); c.ellipse(x, y, r, r * (.35 + hs(i + 9) * .5), hs(i + 5) * 3.1, 0, 6.3); c.fill(); }
+      for (let i = 0; i < 700; i++) { c.fillStyle = hs(i + 50) < .55 ? 'rgba(18,12,9,.6)' : 'rgba(196,120,52,.5)'; c.fillRect(hs(i + 60) * W, hs(i + 70) * H, 3 + hs(i + 80) * 9, 1.6); } }, 0, .95);
+    // een kat, kijkt naar +z: zit (pose 'zit') of loopt met de staart omhoog
+    const kat = (x, z, ry, vel, o) => { const g = grp(x, z, ry), zit2 = o.pose === 'zit', don = R(o.donker, .95), sn = R(o.snuit || '#d9d2c4', .9), bol = (r, px, py, pz, sx, sy, sz, rx = PI / 2) => { const m = ico(r, vel, px, py, pz, g, 2); m.rotation.x = rx; m.scale.set(sx, sz, sy); return m; };
+      const hy = zit2 ? .33 : .27, hz = zit2 ? .1 : .23;
+      if (zit2) { bol(.115, 0, .11, -.06, 1.1, .95, 1.2); bol(.095, 0, .2, .02, 1, 1.45, .95, .25); for (const sd of [-1, 1]) { rod([sd * .045, .2, .08], [sd * .045, .015, .1], .022, vel, g, 7, .02); ico(.026, sn, sd * .045, .016, .115, g, 1).scale.set(1, .55, 1.3); ico(.04, vel, sd * .1, .03, .0, g, 1).scale.set(.8, .6, 1.6); }
+        [[-.08, .05, -.15], [-.16, .04, -.08], [-.19, .035, .02], [-.17, .03, .1], [-.1, .028, .15]].reduce((p, q, i) => { rod(p, q, .022 - i * .002, i % 2 ? don : vel, g, 6, .02 - i * .002); return q; }, [0, .07, -.17]); }
+      else { bol(.1, 0, .2, 0, 1, .95, 1.75); [[-.045, .12, .05], [.045, .13, -.03], [-.045, -.13, .05], [.045, -.15, -.03]].forEach(([lx, lz, sw]) => { rod([lx, .17, lz], [lx, .09, lz + sw * .4], .024, vel, g, 7, .02); rod([lx, .09, lz + sw * .4], [lx, .015, lz + sw], .019, vel, g, 7, .017); ico(.023, o.sok && lx > 0 && lz > 0 ? R(o.sok, .9) : don, lx, .014, lz + sw + .012, g, 1).scale.set(1, .55, 1.35); });
+        [[0, .34, -.25], [0, .46, -.29], [.005, .56, -.27], [.012, .62, -.22]].reduce((p, q, i) => { rod(p, q, .021 - i * .002, i % 2 ? don : vel, g, 6, .019 - i * .002); return q; }, [0, .23, -.17]); }
+      bol(.075, 0, hy, hz, 1.08, .92, .95, .5); for (const sd of [-1, 1]) { ico(.03, sn, sd * .02, hy - .028, hz + .058, g, 1).scale.set(1.1, .8, .9); const e = cone(.034, .07, don, sd * .048, hy + .05, hz - .005, 4, g); e.rotation.z = -sd * .25; cone(.02, .045, R('#c9968a', .8), sd * .048, hy + .054, hz + .006, 4, g).rotation.z = -sd * .25;
+        ico(.0135, R(o.oog, .15), sd * .032, hy + .012, hz + .06, g, 1); ico(.0075, R('#090909', .2), sd * .033, hy + .012, hz + .0705, g, 0).scale.set(.55, 1.5, .6); for (let q = 0; q < 3; q++) rod([sd * .03, hy - .03, hz + .065], [sd * .12, hy - .025 - q * .014, hz + .06], .0011, R('#f4f4f4', .5), g, 3); }
+      ico(.011, R(o.neus, .4), 0, hy - .014, hz + .078, g, 0); if (o.bef) ico(.045, sn, 0, hy - .09, hz - .02, g, 1).scale.set(1, 1.2, .6);
+      g.scale.setScalar(o.s || 1); return g; };
+    // een messing bordje met de naam, schuin op de vloer
+    const naam = (x, z, ry, t) => { const g = grp(x, z, ry); const o = pic(.2, .07, ctexMat(256, 90, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 50px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, W / 2, H / 2 + 3); }), 0, .04, 0, 0, g); o.rotation.x = -.9; cbox(.2, .012, .08, .004, R('#3a2619', .5), 0, 0, 0, g); };
     cyl(.3, .32, .07, R('#5d6b52', 1), -9.25, 0, 7.5, 18);
-    zit(-9.25, 7.5, .5, { s: .62, vacht: '#7d7466', accent: '#9a8f7d', oor: 'punt', oog: '#9aa86a', neus: '#b5705e', strepen: 1, staart: 'krul' }).position.y = .07;
-    zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' });
-    zit(8.05, 6.25, 1.3, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
-    { // de schildpadpoes loopt met de staart omhoog langs het raam
-      const g = grp(-6.9, 7.35, -1.9), zw = R('#1c1512', .95), or = R('#b06a2c', .95); const b = ico(.13, zw, 0, .2, 0, g, 2); b.scale.set(.85, .82, 1.75);
-      [[.06, .27, .08, .05], [-.07, .24, -.05, .06], [.03, .28, -.14, .05], [-.05, .2, .15, .045], [.08, .2, -.1, .04]].forEach(([x, y, z, r2]) => ico(r2, or, x, y, z, g, 1).scale.set(1, .5, 1.3));
-      [[-.05, .12, .06], [.05, .13, -.02], [-.05, .12, -.14], [.05, -.19, .0]].forEach(([x, z, sw]) => { rod([x, .16, z], [x, .02, z + sw], .022, zw, g, 6, .018); ico(.024, x > 0 && z > 0 ? or : zw, x, .018, z + sw + .012, g, 0).scale.set(1, .6, 1.3); });
-      ico(.075, zw, 0, .3, .24, g, 2); ico(.04, or, -.03, .29, .29, g, 1).scale.set(1, 1.2, .6); ico(.014, R('#1a1512', .4), 0, .285, .315, g, 0); for (const sd of [-1, 1]) { eye(g, sd * .03, .315, .295, '#a9b56a'); cone(.03, .055, zw, sd * .045, .365, .23, 4, g).rotation.z = -sd * .2; }
-      rod([0, .24, -.2], [0, .42, -.27], .022, zw, g, 6); rod([0, .42, -.27], [.01, .56, -.24], .02, zw, g, 6); rod([.01, .56, -.24], [.02, .6, -.19], .018, zw, g, 6, .012); }
+    kat(-9.25, 7.5, .5, cypers, { s: 1.15, pose: 'zit', donker: '#2b2520', oog: '#9aa86a', neus: '#b5705e', bef: 1 }).position.y = .07; naam(-8.82, 7.72, .5, 'KOA');
+    kat(-6.9, 7.35, -1.9, schildpad, { s: 1.15, donker: '#17110e', snuit: '#b97a3c', oog: '#a9b56a', neus: '#1a1512', sok: '#c98d5a' }); naam(-6.6, 7.75, -.3, 'CARLY');
+    zit(8.5, 7.05, .9, { s: 1.3, vacht: '#f1e6cf', accent: '#f7efde', oor: 'hang', oorK: '#e6cfa4', snuit: 1.25, neus: '#4a3830', bal: 1, halsband: '#2f463c' }); naam(8.95, 7.4, .9, 'CHARLIE');
+    zit(13.0, 3.7, .5, { s: 1.3, vacht: '#ead4a4', accent: '#f1e2bf', oor: 'hang', oorK: '#d9bb84', snuit: 1.25, neus: '#3a2c26', halsband: '#8a5230' }); naam(13.35, 4.1, .5, 'TOBY');
+    zit(6.35, 6.95, 1.2, { s: .5, vacht: '#4a2c1d', accent: '#b9783f', oor: 'hang', oorK: '#3f2518', oorL: 1.75, snuit: 1.15, neus: '#5a3a2c', oog: '#8fb0c4', wenkbrauw: 1 });
   }
-
-
-  { // Daans debug-eend (uit de kluiten gewassen)
-    const g = grp(-7.5, 1.05, .9), y = R('#ffd23f', .35), o = R('#f08a1c', .4);
-    const b = ico(.16, y, 0, .13, 0, g, 2); b.scale.set(1.15, .8, .95);
-    ico(.095, y, .1, .3, 0, g, 2); cone(.035, .09, o, .2, .29, 0, 6, g).rotation.z = -PI / 2;
-    const w = ico(.07, y, -.16, .19, 0, g, 1); w.scale.set(1, 1.3, .5);
-    for (const z of [-.04, .04]) ico(.014, R('#111', .3), .165, .33, z, g, 0);
-  }
-
-  { // Vrijdag is pizzadag: de dozen staan nog bij Sem
-    const g = grp(-4.95, 1.0, .35), kart = R('#d9c3a0', .9);
-    for (let i = 0; i < 3; i++) { const d = cbox(.36, .045, .36, .006, kart, (i % 2) * .02, i * .047, 0, g); d.rotation.y = i * .22; }
-    pic(.3, .3, ctexMat(256, 256, (c, W, H) => { c.fillStyle = '#d9c3a0'; c.fillRect(0, 0, W, H); c.strokeStyle = '#b3261e'; c.lineWidth = 10; c.beginPath(); c.arc(W / 2, H / 2, 96, 0, 7); c.stroke(); c.fillStyle = '#b3261e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 44px Jost, sans-serif'; c.fillText('PIZZA', W / 2, H / 2 - 16); c.font = '500 24px Jost, sans-serif'; c.fillText('vrijdag = pizzadag', W / 2, H / 2 + 30); }), .02, .145, 0, .44, g).rotation.x = -PI / 2;
-  }
-
-  { // Henk de robotstofzuiger, onderweg door het gangpad
-    const g = grp(-8.6, 3.95, .7);
-    cyl(.17, .17, .07, R('#23252a', .35, .2), 0, .012, 0, 24, g); cyl(.06, .06, .012, R('#3a3d44', .3, .4), 0, .082, 0, 16, g);
-    ico(.012, std('henkled', { color: '#000', emissive: '#4ade80', emissiveIntensity: 3 }), .1, .088, 0, g, 0).castShadow = false;
-    pic(.16, .06, label(256, 96, '#f4e06d', '#222', 'HENK', '700 60px Jost, sans-serif'), -.02, .0835, .09, 0, g).rotation.x = -PI / 2;
-  }
-
-  { // Basketbalring boven de prullenbak, met gemiste proppen eromheen
-    const g = grp(-11.2, 8.78, PI);
-    cbox(.46, .32, .025, .008, R('#f4f1ea', .5), 0, .66, 0, g); box(.18, .12, .004, R('#c0392b', .5), 0, .7, .015, g);
-    const r = tor(.12, .012, R('#e4572e', .4, .3), 0, .68, .15, PI * 2, g); r.rotation.x = PI / 2;
-    const prop = R('#f7f5ef', .95);
-    for (const [x, z, s] of [[.32, .38, 1], [-.28, .55, .8], [.12, .72, .9], [-.42, .3, .7], [.5, .62, .85]]) { const p = ico(.035 * s, prop, x, .035 * s, z, g, 0); p.rotation.set(x * 9, z * 7, x + z); }
-  }
-
-  if (ctx.XMAS) { // Cadeaus onder de boom op de werkvloer
-    const g = grp(-3.0, 3.78), lint = R('#f4d58d', .3, .3);
-    [[.62, .2, .3, .22, '#c1121f', .3], [-.5, .45, .24, .3, '#2a9d8f', 1.1], [.1, -.68, .34, .16, '#264653', 2.0], [-.62, -.3, .2, .2, '#e9c46a', .5], [.5, -.42, .18, .26, '#8d2a4c', 1.6]].forEach(([x, z, w, h, c, ry]) => {
-      const q = grp(x, z, ry, 0, g); cbox(w, h, w, .008, R(c, .45), 0, 0, 0, q); box(w + .006, h + .004, .04, lint, 0, 0, 0, q); box(.04, h + .004, w + .006, lint, 0, 0, 0, q); ico(.035, lint, 0, h + .02, 0, q, 0); });
-  }
-  { // Robin, de AI-barista: staat achter de koffiebar in de kantine en schenkt melk in een cappuccino (de bar zelf staat in rooms.js)
-    const g = grp(12.82, -3.74, -.45), sh = std('botshell', { physical: true, color: '#f1f2f4', roughness: .28, metalness: .1, clearcoat: .6 }), jt = R('#2b2e34', .45, .5), glow = std('botglow', { color: '#001018', emissive: '#35c8ff', emissiveIntensity: 2.4 });
-    for (const s of [-1, 1]) { // benen
-      cbox(.15, .05, .26, .02, jt, s * .1, 0, .03, g); cyl(.045, .05, .34, sh, s * .1, .06, 0, 12, g); ico(.055, jt, s * .1, .43, 0, g, 1); cyl(.06, .05, .36, sh, s * .1, .46, 0, 12, g); }
-    cbox(.3, .14, .18, .05, jt, 0, .8, 0, g);                                   // heup
-    cbox(.4, .46, .24, .09, sh, 0, .93, 0, g);                                  // romp
-    cyl(.05, .06, .07, jt, 0, 1.39, 0, 12, g);                                  // nek
-    cbox(.3, .25, .26, .1, sh, 0, 1.45, 0, g);                                  // hoofd met donker vizier
-    cbox(.24, .13, .02, .05, R('#0b0d10', .15, .4), 0, 1.51, .125, g);
-    for (const s of [-1, 1]) ico(.022, glow, s * .055, 1.585, .136, g, 1).castShadow = false;
-    const sm = tor(.045, .007, glow, 0, 1.56, .136, PI, g); sm.rotation.z = PI; sm.castShadow = false;
-    for (const s of [-1, 1]) cyl(.03, .03, .03, jt, s * .16, 1.56, 0, 10, g).rotation.z = PI / 2;
-    cyl(.006, .006, .12, jt, .08, 1.7, 0, 6, g); ico(.02, std('botant', { color: '#200', emissive: '#ff4d4d', emissiveIntensity: 2.2 }), .08, 1.83, 0, g, 1).castShadow = false;
-    // schort: donker linnen met cognac leren banden, een zakje en het W&V-label op de borst
-    const schort = R('#33261e', .8), band = R('#a9683c', .55);
-    cbox(.3, .33, .014, .005, schort, 0, .97, .121, g); cbox(.4, .5, .014, .005, schort, 0, .49, .1, g); cbox(.412, .03, .252, .01, band, 0, .965, 0, g);
-    for (const s of [-1, 1]) { rod([s * .12, 1.29, .128], [s * .06, 1.4, .03], .008, band, g, 5); cyl(.011, .011, .006, M.brass, s * .12, 1.277, .135, 8, g).rotation.x = PI / 2; }
-    cbox(.17, .11, .008, .003, R('#2a1f18', .85), 0, .62, .108, g); box(.17, .006, .01, band, 0, .73, .109, g);
-    pic(.16, .08, label(256, 128, '#14161a', '#35c8ff', 'W&V', '700 84px Jost, sans-serif', .9), 0, 1.2, .1295, 0, g);
-    pic(.1, .032, ctexMat(256, 80, (c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.fillStyle = '#1d1d1f'; c.font = '600 46px Jost, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ROBIN', W / 2, H / 2 + 3); }), .08, 1.09, .1295, 0, g);
-    // armen: bovenarm omlaag, onderarm omhoog naar voren; links het kopje, rechts het melkkannetje
-    const hand = { '-1': [-.12, 1.13, .3], 1: [.14, 1.21, .3] };
-    for (const s of [-1, 1]) { ico(.065, jt, s * .25, 1.3, 0, g, 1); rod([s * .26, 1.3, 0], [s * .27, 1.04, .02], .042, sh, g); ico(.045, jt, s * .27, 1.03, .02, g, 1); rod([s * .27, 1.03, .02], hand[s], .036, sh, g); ico(.04, jt, hand[s][0], hand[s][1], hand[s][2] + .01, g, 1); }
-    const wit = R('#f7f5ef', .35), staal = M.steel;
-    cyl(.058, .05, .008, wit, -.12, 1.168, .33, 14, g); cyl(.04, .03, .055, wit, -.12, 1.176, .33, 14, g); cyl(.034, .034, .003, R('#8a5a34', .4), -.12, 1.229, .33, 12, g); ico(.012, R('#f3e6d0', .5), -.115, 1.2315, .33, g, 0).scale.set(1.3, .12, 1); // kopje op een schotel, een hartje melkschuim
-    const pk = grp(.115, .33, 0, 1.25, g); pk.rotation.z = .75; cyl(.034, .04, .09, staal, 0, 0, 0, 12, pk); cyl(.03, .03, .004, R('#f7f5ef', .5), 0, .084, 0, 10, pk); box(.03, .012, .02, staal, -.04, .08, 0, pk); tor(.026, .005, staal, .056, .046, 0, PI * 2, pk, 4, 10);
-    rod([.03, 1.292, .33], [-.1, 1.236, .33], .0035, R('#fbf8f1', .4), g, 4).castShadow = false; // het straaltje melk
-  }
-
 
   if (ctx.XMAS) { // Kerst in de tuin: sneeuwpoppen bij de hoek en de kerstman met arreslee op het gazon
     const gY = -.3, snow = R('#f7f9fb', .85), coal = R('#16171a', .6), wortel = R('#f08a1c', .5), hout = R('#5a3b22', .9);
