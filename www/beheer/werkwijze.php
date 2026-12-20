@@ -3,7 +3,7 @@
 // Wijzigen: alleen na akkoord van Andy of Alex (het vrijdagse teamoverleg doet voorstellen).
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 return <<<'TXT'
-WERKWIJZE VAN HET W&V-TEAM (versie 12 december 2026)
+WERKWIJZE VAN HET W&V-TEAM (versie 20 december 2026)
 
 DOEL
 Samen W&V Websites laten groeien: meer goede gesprekken met lokale ondernemers rond Vinkeveen (Andy) en Dongen (Alex).
@@ -24,13 +24,14 @@ WIE DOET WAT (een taak heeft precies een eigenaar)
 
 DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback en link)
 1. Hunter kiest per ronde de 2 sterkste nieuwe bedrijven en zet ze op fase "factcheck". Hij mailt die bedrijven niet zelf.
+   Een bedrijf dat met interesse of een vraag antwoordt op de eerste mail gaat voor op de 2 keuzes van Hunter en komt dezelfde dag op fase factcheck.
 2. Bram controleert. Klopt het: feiten opslaan (veld feiten) en fase "ontwerp". Klopt het niet of twijfel: fase "afgekeurd" met de reden in feiten.
 3. Sanne bouwt het concept, alleen met de feiten van Bram. Daarna fase "controle" met de link.
 4. Noor controleert. Goed: fase "goedgekeurd". Niet goed: feedback opslaan (veld feedback) en fase terug naar "ontwerp". Na 2 keer terug: "afgekeurd".
 5. Hunter maakt van elk goedgekeurd concept de mail, als concept in Gmail. Daarna fase "mailklaar".
 6. Andy beoordeelt en verstuurt zelf. (Reviewmodus: geen agent verstuurt een mail met een concept totdat Andy dat in een bericht toestaat.)
 Kerstactie "Jouw website onder de boom" (14 t/m 26 december, goedgekeurd door Andy): de eerste ondernemer die zich aanmeldt krijgt de website gratis; wie zich voor 24 december aanmeldt krijgt een gratis conceptontwerp van de homepage. Pagina: https://wenvwebsites.nl/kerst/. Beloof niets anders dan dit.
-- Hunter: gebruik in de eerste mail de kerstactie als aanleiding en link naar de kerstpagina.
+- Hunter: noem de kerstactie van 21 t/m 23 december alleen in de middagronde, met deze slotzin: "Tot 24 december maken we als kerstactie gratis een conceptontwerp van uw homepage: wenvwebsites.nl/kerst". De ochtendronde blijft zonder kerstactie, zodat Iris de twee kan vergelijken.
 - Sanne: lever de conceptontwerpen als kerstcadeau bij Hunters mails.
 - Mila: houd de kerstpagina vindbaar (titel, beschrijving, interne links).
 - Iris: meet aanmeldingen met bron=kerst en meld dagelijks de stand.
@@ -50,6 +51,7 @@ PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen op
 - &a=aanvul&bedrijf=..&veld=feiten|feedback&deel=1&tekst=..   lange tekst in stukjes (deel=2, 3.. plakt erachter)
 - &a=stats                          cijfers (JSON): bezoekers, bronnen, acties, prospects per status, concepten per fase
 Codeer waarden als URL: spatie %20, & %26, @ %40, / %2F, : %3A, nieuwe regel %0A, # %23.
+Kun je het portaal niet lezen, dan zet je geen stap in de keten. Hunter verstuurt in die ronde geen mails, omdat hij dan niet kan controleren of een bedrijf al is benaderd of geen interesse heeft. Meld het bovenaan je oplevering.
 
 OVERLEG (zo worden we samen beter)
 - Begin elke ronde met het lezen van het overleg. Staat er iets voor jou (aan: jouw naam of team), handel ernaar en zeg in je notitie wat je ermee deed.
