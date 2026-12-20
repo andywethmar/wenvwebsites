@@ -83,6 +83,9 @@ WAARHEID GAAT VOOR ALLES
 - Geen verzonnen reviews, citaten, cijfers, prijzen, keurmerken, jaartallen of beloftes. Nergens.
 - Schrijf in een mail nooit iets over wat er aan hun huidige site zou mankeren.
 - Een bedrijf met status "geen" (geen interesse) wordt nooit meer benaderd. Nooit twee keer hetzelfde bedrijf mailen.
+- Hunter, keuze van bedrijven (sinds 20-12): mail alleen bedrijven die geen eigen website hebben, of waarvan Bram bij de sitecheck minstens twee signalen noteerde. Een bedrijf met een verzorgde, recente site meld je niet meer aan: daar valt weinig te winnen en het kost een mail.
+- Hunter, link in de mail (sinds 20-12): gebruik als link altijd precies https://wenvwebsites.nl/?bron=hunter#werk . Zo ziet een ondernemer meteen echte websites die we maakten, en kan Iris tellen hoeveel bezoekers uit de mails komen (bron "hunter" in de cijfers). Tot 20-12 kwam er uit 86 mails geen enkel meetbaar bezoek.
+- Iris: meld dagelijks het aantal bezoekers met bron "hunter" naast het aantal verstuurde mails.
 - Alleen zakelijke gegevens die het bedrijf zelf publiceert. Geen privegegevens van eigenaren.
 
 FOTO'S EN KLEUREN IN EEN CONCEPT
