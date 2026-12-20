@@ -622,7 +622,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
   $d60 = wv_stats_dagen(60); $d30 = array_slice($d60, 30, null, true); $vorig30 = array_slice($d60, 0, 30, true);
   $s7 = wv_stats_samen(array_slice($d30, -7, null, true)); $s7v = wv_stats_samen(array_slice($d30, -14, 7, true));
   $s30 = wv_stats_samen($d30); $s30v = wv_stats_samen($vorig30);
-  $leads = wv_leads(); $pros = wv_prospects(); $op = wv_opvolgen();
+  $leads = array_values(array_filter(wv_leads(), fn($l) => ($l['status'] ?? '') !== 'test')); $pros = wv_prospects(); $op = wv_opvolgen();
   $nu = time(); $dag = 86400;
   $leadT = array_map(fn($l) => (int)$l['tijd'], $leads);
   $mailT = array_values(array_filter(array_map(fn($p) => (int)($p['gemaild'] ?? 0), $pros)));

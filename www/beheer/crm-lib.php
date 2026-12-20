@@ -2,7 +2,7 @@
 // Aanvragen (van het formulier) en prospects (van de hunter) voor het portaal.
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 
-const WV_LEAD_STATUS = ['nieuw' => 'Nieuw', 'contact' => 'Contact gehad', 'voorstel' => 'Voorbeeld/voorstel gestuurd', 'klant' => 'Klant', 'afgerond' => 'Afgerond', 'geen' => 'Geen interesse'];
+const WV_LEAD_STATUS = ['nieuw' => 'Nieuw', 'contact' => 'Contact gehad', 'voorstel' => 'Voorbeeld/voorstel gestuurd', 'klant' => 'Klant', 'afgerond' => 'Afgerond', 'test' => 'Test (telt niet mee)', 'geen' => 'Geen interesse'];
 const WV_PROS_STATUS = ['gemaild' => 'Gemaild', 'klaar' => 'Mail klaar (zelf versturen)', 'bellen' => 'Bellen of langsgaan', 'geantwoord' => 'Heeft geantwoord', 'gesprek' => 'In gesprek', 'klant' => 'Klant', 'geen' => 'Geen interesse'];
 const WV_OPVOLG_DAGEN = 5;
 // Wie gaat er langs? Andy woont in Vinkeveen, Alex in Dongen.

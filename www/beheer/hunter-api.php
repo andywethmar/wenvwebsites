@@ -185,6 +185,21 @@ if ($a === 'overleg') {
     wv_team_log($wie, 'overleg > ' . $aan . ': ' . $tekst);
     echo "OK genoteerd\n"; exit;
 }
+if ($a === 'leadtest') {
+    // Zet de aanvragen van een dag op status "test" (bijvoorbeeld een proefaanvraag van een bekende) en haalt ze uit de dagtelling.
+    $dag = (string)($in['dag'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dag)) { http_response_code(400); echo "FOUT dag=JJJJ-MM-DD ontbreekt\n"; exit; }
+    $alle = wv_leads(); $n = 0;
+    foreach ($alle as &$l) if (date('Y-m-d', (int)($l['tijd'] ?? 0)) === $dag && ($l['status'] ?? '') !== 'test') { $l['status'] = 'test'; $l['bijgewerkt'] = time(); $l['door'] = 'andy'; $n++; }
+    unset($l);
+    if ($n) {
+        wv_schrijf('aanvragen', $alle);
+        $m = 'stats-' . substr($dag, 0, 7); $st = wv_lees($m, []);
+        if (isset($st[$dag]['act']['aanvraag'])) { $st[$dag]['act']['aanvraag'] = max(0, (int)$st[$dag]['act']['aanvraag'] - $n); if (!$st[$dag]['act']['aanvraag']) unset($st[$dag]['act']['aanvraag']); wv_schrijf($m, $st); }
+        wv_log('andy', "$n aanvraag van $dag op test gezet");
+    }
+    echo "OK $n op test\n"; exit;
+}
 if ($a === 'stats') {
     // Alleen lezen, voor de analytics- en SEO-agent: bezoekers, bronnen, acties, A/B-tellingen en de prospect-trechter.
     require __DIR__ . '/stats-lib.php';
