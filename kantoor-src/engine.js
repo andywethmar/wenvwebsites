@@ -223,11 +223,19 @@ export function start(opts) {
     if (follow) { const p = follow.g.position; tmp.set(p.x, .6, p.z); controls.target.lerp(tmp, .08); }
     if (distTo) { const L = off.length(); off.setLength(L + (distTo - L) * .08); if (Math.abs(distTo - L) < .05) distTo = null; }
     if (follow || distTo) cam.position.copy(controls.target).add(off);
-    const kx = (ovKeys.d || ovKeys.arrowright ? 1 : 0) - (ovKeys.a || ovKeys.arrowleft ? 1 : 0), kz = (ovKeys.s || ovKeys.arrowdown ? 1 : 0) - (ovKeys.w || ovKeys.arrowup ? 1 : 0);
-    if (kx || kz) { follow = null; const L = cam.position.distanceTo(controls.target), a = Math.atan2(cam.position.x - controls.target.x, cam.position.z - controls.target.z), sp = L * .016, mx = (Math.cos(a) * kx + Math.sin(a) * kz) * sp, mz = (-Math.sin(a) * kx + Math.cos(a) * kz) * sp; controls.target.x += mx; controls.target.z += mz; cam.position.x += mx; cam.position.z += mz; }
+    { const now = performance.now(), dt = Math.min(.05, (now - ovT) / 1000); ovT = now; const live = !intro && ovOn();
+      const kx = live ? (ovKeys.d || ovKeys.arrowright ? 1 : 0) - (ovKeys.a || ovKeys.arrowleft ? 1 : 0) : 0, kz = live ? (ovKeys.s || ovKeys.arrowdown ? 1 : 0) - (ovKeys.w || ovKeys.arrowup ? 1 : 0) : 0, kr = live ? (ovKeys.e ? 1 : 0) - (ovKeys.q ? 1 : 0) : 0;
+      const e = 1 - Math.exp(-dt * 9); ovV.x += (kx - ovV.x) * e; ovV.z += (kz - ovV.z) * e; ovV.r += (kr - ovV.r) * e;
+      if (Math.abs(ovV.x) + Math.abs(ovV.z) + Math.abs(ovV.r) > .002) { if (kx || kz || kr) { follow = null; }
+        const o2 = cam.position.clone().sub(controls.target); if (Math.abs(ovV.r) > .002) o2.applyAxisAngle(THREE.Object3D.DEFAULT_UP, ovV.r * dt * 1.5);
+        const L = o2.length(), a = Math.atan2(o2.x, o2.z), sp = Math.max(4, L * .75) * dt * (ovKeys.shift ? 2 : 1), mx = (Math.cos(a) * ovV.x + Math.sin(a) * ovV.z) * sp, mz = (-Math.sin(a) * ovV.x + Math.cos(a) * ovV.z) * sp;
+        controls.target.x += mx; controls.target.z += mz; cam.position.copy(controls.target).add(o2); } }
     { const t = controls.target, cx = Math.max(HOME.x - 30, Math.min(HOME.x + 30, t.x)), cz = Math.max(HOME.z - 26, Math.min(HOME.z + 30, t.z)), cy = Math.max(0, Math.min(3, t.y)); if (cx !== t.x || cz !== t.z || cy !== t.y) { cam.position.x += cx - t.x; cam.position.z += cz - t.z; cam.position.y += cy - t.y; t.set(cx, cy, cz); } } }
-  const ovKeys = {}; let ovHover = false; stage.addEventListener('pointerenter', () => { ovHover = true; }); stage.addEventListener('pointerleave', () => { ovHover = false; for (const k in ovKeys) ovKeys[k] = false; });
-  addEventListener('keydown', e => { if (viewMode !== 'overview' || intro || !ovHover || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select|button/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { ovKeys[k] = true; e.preventDefault(); } });
+  // arrow keys and WASD move across the floor, Q and E turn: whenever the office fills most of the window, wherever the pointer or the focus is
+  const ovKeys = {}, ovV = { x: 0, z: 0, r: 0 }; let ovT = performance.now();
+  const ovOn = () => { const r = stage.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > innerHeight * .5; };
+  addEventListener('keydown', e => { if (viewMode !== 'overview' || intro || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable || document.querySelector('dialog[open]') || !ovOn()) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { ovKeys[k] = true; if (k !== 'shift') e.preventDefault(); } });
+  addEventListener('blur', () => { for (const k in ovKeys) ovKeys[k] = false; });
   addEventListener('keyup', e => { ovKeys[e.key.toLowerCase()] = false; });
   // walk mode
   const walk = { x: EX, z: 13, yaw: 0, pitch: -.05, target: null, keys: {}, tween: null };
