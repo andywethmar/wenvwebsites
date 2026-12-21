@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { rnd, pick } from './textures.js';
 
 export function props1(k, M) {
-  const { R, paint, shade, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, facet } = k;
+  const { R, paint, shade, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, facet, round } = k;
   const PI = Math.PI;
   const BOOKC = ['#8c2f2a', '#2a5d63', '#d8b25c', '#23384a', '#c7763e', '#4b3b56', '#ece6da', '#20201f', '#3f7d3a', '#b5643a', '#5b7aa6', '#a33b5b'];
   const BINDC = ['#2a5d9f', '#c0392b', '#f1c40f', '#2e8b57', '#34495e', '#e67e22', '#ecf0f1', '#1d1d1f'];
@@ -141,10 +141,10 @@ export function props1(k, M) {
 
   /* ---------- plants ---------- */
   function leafGeo(l, w, bend) {
-    const sp = [[0, 0, .12], [.36 * l, .1 * l * bend, 1], [.72 * l, .34 * l * bend, .78], [l * (1 - .08 * bend), .66 * l * bend, 0]], pos = [], fold = w * .16;
+    const sp = [[0, 0, .1], [.17 * l, .035 * l * bend, .66], [.38 * l, .11 * l * bend, 1], [.6 * l, .24 * l * bend, .9], [.82 * l, .45 * l * bend, .52], [l * (1 - .08 * bend), .66 * l * bend, 0]], pos = [], fold = w * .16; // an ovate leaf in five steps, folded along the midrib
     const L = i => [-w / 2 * sp[i][2], sp[i][0], sp[i][1] + fold * sp[i][2]], Rr = i => [w / 2 * sp[i][2], sp[i][0], sp[i][1] + fold * sp[i][2]], C = i => [0, sp[i][0], sp[i][1]];
-    for (let i = 0; i < 3; i++) pos.push(...C(i), ...L(i + 1), ...C(i + 1), ...C(i), ...L(i), ...L(i + 1), ...C(i), ...C(i + 1), ...Rr(i + 1), ...C(i), ...Rr(i + 1), ...Rr(i));
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+    for (let i = 0; i < 5; i++) pos.push(...C(i), ...L(i + 1), ...C(i + 1), ...C(i), ...L(i), ...L(i + 1), ...C(i), ...C(i + 1), ...Rr(i + 1), ...C(i), ...Rr(i + 1), ...Rr(i));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return round(g, .5);
   }
   function leaf(l, w, bend, m, p, x, y, z, yaw, pitch) { const o = add(G(`lf${l.toFixed(2)},${w.toFixed(2)},${bend}`, () => leafGeo(+l.toFixed(2), +w.toFixed(2), bend)), m, x, y, z, p); o.rotation.order = 'YXZ'; o.rotation.y = yaw; o.rotation.x = pitch; return o; }
   function pot(g, kind, s, y = 0) {
@@ -152,7 +152,7 @@ export function props1(k, M) {
     if (kind === 'tall') { cbox(.36 * s, .7 * s, .36 * s, .02, R('#2b2d31', .6), 0, y, 0, g); box(.3 * s, .02, .3 * s, M.soil, 0, y + .69 * s, 0, g); return y + .7 * s; }
     if (kind === 'stand') { for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2; rod([Math.sin(a) * .17 * s, y, Math.cos(a) * .17 * s], [Math.sin(a) * .1 * s, y + .32 * s, Math.cos(a) * .1 * s], .012, M.woodL, g); } y += .2 * s; kind = 'ceramic'; }
     const c = kind === 'terra' ? R('#b5643a', .8) : kind === 'black' ? R('#1f2023', .5) : kind === 'basket' ? R('#c8a36a', .95) : kind === 'grey' ? R('#9aa0a6', .7) : R('#f1efe9', .3);
-    lathe('pot', [[.13, 0], [.15, .02], [.2, .36], [.21, .4], [.185, .4], [.18, .37], [.01, .37]], c, 0, y, 0, 10, g).scale.setScalar(s); return y + .37 * s;
+    lathe('pot', [[.13, 0], [.15, .02], [.2, .36], [.21, .4], [.185, .4], [.18, .37], [.01, .37]], c, 0, y, 0, 16, g).scale.setScalar(s); return y + .37 * s;
   }
   function plant(x, z, s = 1, kind = 'broad', potK = 'ceramic', y = 0) {
     const g = grp(x, z, rnd() * 6, y), sy = pot(g, potK, s * (kind === 'fig' || kind === 'palm' ? 1.1 : 1)), L = paint(pick(GREENS), 'leaf'), L2 = paint(pick(GREENS), 'leaf');

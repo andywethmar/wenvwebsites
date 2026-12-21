@@ -19,6 +19,7 @@ class MB { // mesh builder: triangles with a colour and a bone each
     this.v(a); this.v(b); this.v(c); return this; }
   quad(a, b, c, d, o) { return this.tri(a, b, c, o).tri(a, c, d, o); }
   loft(rings, capA = true, capB = true, cols = null) { // cols: hex per ring segment, or (segment, side) => hex
+    if (rings[0].length === 8) { rings = rings.map(smO); if (typeof cols === 'function') { const f0 = cols; cols = (i, j) => f0(i, j >> 1); } }
     const cen = rings.map(r => { const s = [0, 0, 0]; for (const q of r) { s[0] += q[0]; s[1] += q[1]; s[2] += q[2]; } return [s[0] / r.length, s[1] / r.length, s[2] / r.length]; });
     const keep = this.col, cf = (i, j) => { if (cols) this.col = lin(typeof cols === 'function' ? cols(i, j) : cols[Math.min(i, cols.length - 1)]); };
     for (let i = 0; i < rings.length - 1; i++) { const A = rings[i], B = rings[i + 1], n = A.length, o = [(cen[i][0] + cen[i + 1][0]) / 2, (cen[i][1] + cen[i + 1][1]) / 2, (cen[i][2] + cen[i + 1][2]) / 2];
@@ -51,9 +52,20 @@ class MB { // mesh builder: triangles with a colour and a bone each
 
 // rings
 const o8 = (w, d, y, k = .68, ox = 0, oz = 0) => { const a = w * k, b = d * k; return [[a, d], [w, b], [w, -b], [a, -d], [-a, -d], [-w, -b], [-w, b], [-a, d]].map(([x, z]) => [x + ox, y, z + oz]); };
-const hring = (y, w, zf, zb, zs) => { const s = zs === undefined ? zf * .3 : zs, c = zf > 0 ? zf * .9 : zf; return [[0, y, zf], [w * .58, y, c], [w, y, s], [w, y, zb * .5], [w * .6, y, zb * .93], [0, y, zb], [-w * .6, y, zb * .93], [-w, y, zb * .5], [-w, y, s], [-w * .58, y, c]]; };
+const hring = (y, w, zf, zb, zs) => { const s = zs === undefined ? zf * .3 : zs, c = zf > 0 ? zf * .9 : zf; return [[0, y, zf], [w * .58, y, c], [w * .985, y, s], [w * .985, y, zb * .46], [w * .6, y, zb * .9], [0, y, zb], [-w * .6, y, zb * .9], [-w * .985, y, zb * .46], [-w * .985, y, s], [-w * .58, y, c]]; };
 const sub = r => { const o = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; o.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); } return o; };
 const lerpRing = (A, B, t) => A.map((p, i) => [p[0] + (B[i][0] - p[0]) * t, p[1] + (B[i][1] - p[1]) * t, p[2] + (B[i][2] - p[2]) * t]);
+
+const cr = (p0, p1, p2, p3, t) => .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+const crv = (a, b, c, d, t) => [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), cr(a[2], b[2], c[2], d[2], t)];
+// spline a closed ring to twice its points, and a stack of rings to k times its rows
+const smU = r => { const n = r.length, o = []; for (let i = 0; i < n; i++) o.push(r[i], crv(r[(i + n - 1) % n], r[i], r[(i + 1) % n], r[(i + 2) % n], .5)); return o; };
+const smV = (R, k) => { const o = []; for (let i = 0; i < R.length - 1; i++) { const A = R[Math.max(0, i - 1)], B = R[i], C = R[i + 1], D = R[Math.min(R.length - 1, i + 2)]; for (let s = 0; s < k; s++) o.push(B.map((_, j) => crv(A[j], B[j], C[j], D[j], s / k))); } o.push(R[R.length - 1]); return o; };
+
+// an octagon becomes sixteen points: the corners round off, the flat sides stay flat (buttons, ties and badges lie on them)
+const smO = r => { const n = r.length, o = []; let cx = 0, cz = 0; for (const p of r) { cx += p[0] / n; cz += p[2] / n; }
+  for (let i = 0; i < n; i++) { const a = r[i], b = r[(i + 1) % n], m = crv(r[(i + n - 1) % n], a, b, r[(i + 2) % n], .5), lx = Math.max(Math.abs(a[0] - cx), Math.abs(b[0] - cx)), lz = Math.max(Math.abs(a[2] - cz), Math.abs(b[2] - cz));
+    m[0] = cx + Math.max(-lx, Math.min(lx, m[0] - cx)); m[2] = cz + Math.max(-lz, Math.min(lz, m[2] - cz)); o.push(a, m); } return o; };
 
 let MAT = null;
 export const ORDER = ['body', 'hl', 'kl', 'hr', 'kr', 'sl', 'el', 'sr', 'er', 'hd', 'eyes', 'cup', 'phone'];
@@ -184,60 +196,90 @@ export function buildCharacter(a) {
   /* head */
   const jw = a.jaw || (f ? .9 : 1.03), e0 = a.cheek || 1;
   const HR = [[0, .042 * jw, .072, -.03], [.03, .075 * jw, .09, -.062], [.075, .09 * e0, .097, -.088], [.125, .097, .095, -.102], [.175, .096, .09, -.104], [.215, .085, .072, -.096], [.243, .055, .04, -.065]];
-  // smoother head: spline extra rows between the profile rows, split every ring segment with a slight outward bulge,
-  // and shade in the vertex colours (darker under the jaw, a touch of warmth on the cheeks, stubble as colour instead of a shell)
-  const cr = (p0, p1, p2, p3, t) => .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
+  // a round head: extra rows splined between the profile rows and every ring splined twice (forty points round),
+  // shaded in the vertex colours by place on the face (under the jaw, cheeks, eye sockets, forehead, stubble)
   const HRs = []; for (let i = 0; i < HR.length - 1; i++) { const A = HR[Math.max(0, i - 1)], B = HR[i], C = HR[i + 1], D = HR[Math.min(HR.length - 1, i + 2)]; for (let k = 0; k < 3; k++) { const t = k / 3; HRs.push(B.map((_, q) => q === 0 ? B[0] + (C[0] - B[0]) * t : cr(A[q], B[q], C[q], D[q], t))); } } HRs.push(HR[HR.length - 1]);
-  const round = r => { const cz = r.reduce((s, p) => s + p[2], 0) / r.length, o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2; o.push(p, [mx * 1.028, p[1], cz + (mz - cz) * 1.028]); } return o; };
-  const stub = a.beard === 'stubble' ? mix(skin, hair, (a.stub || .42) + .12) : null, blush = mix(skin, f ? '#e2646a' : '#cf6a52', f ? .13 : .07), under = mul(skin, .9);
-  on('hd').color(skin).loft(HRs.map(r => round(hring(...r))), true, true, (i, j) => {
-    const y = (HRs[i][0] + HRs[i + 1][0]) / 2, back = j >= 6 && j <= 13, side = j === 4 || j === 5 || j === 14 || j === 15, cheek = j === 2 || j === 3 || j === 16 || j === 17;
-    if (stub && !back && (y < .088 || (side && y < .13))) return y < .02 ? mul(stub, .9) : stub;
-    if (y < .02) return under;
-    if (cheek && y > .055 && y < .1 && a.beard !== 'full') return blush;
-    return skin; });
+  const HH = HRs.map(r => smU(smU(hring(...r))));
+  // depth of the face at x, y: features sit on the skin wherever the head curves
+  const ringZ = (r, x) => { const n = r.length; x = Math.abs(x); for (let j = 0; j < n / 4 + 2; j++) { const p = r[j], q = r[j + 1]; if (x >= p[0] && x <= q[0] && q[0] > p[0]) return p[2] + (q[2] - p[2]) * (x - p[0]) / (q[0] - p[0]); } return r[0][2]; };
+  const surf = (x, y) => { let i = 0; while (i < HH.length - 2 && HH[i + 1][0][1] < y) i++; const y0 = HH[i][0][1], y1 = HH[i + 1][0][1], t = Math.max(0, Math.min(1, (y - y0) / (y1 - y0 || 1))); return ringZ(HH[i], x) * (1 - t) + ringZ(HH[i + 1], x) * t; };
+  const sstep = (lo, hi, v) => { const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
+  const lumK = (() => { const k = new THREE.Color(skin); return Math.min(1, (k.r + k.g + k.b) / 1.5); })();
+  const stub = a.beard === 'stubble' ? mix(skin, hair, (a.stub || .42) + .12) : null, blush = f ? '#e2646a' : '#cf6a52';
+  on('hd').color(skin).loft(HH, true, true, (i, j) => {
+    const n = HH[i].length, p = HH[i][j], q = HH[i + 1][(j + 1) % n], x = Math.abs(p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2, z = (p[2] + q[2]) / 2;
+    let c = skin;
+    if (y < .03) c = mul(c, .88 + .12 * sstep(.0, .03, y));
+    if (z > .0) {
+      const ck = Math.hypot((x - .058) / .034, (y - .084) / .026); if (ck < 1 && a.beard !== 'full') c = mix(c, blush, (1 - ck) * (f ? .26 : .13) * lumK);
+      const so = Math.hypot((x - .04) / .03, (y - .134) / .02); if (so < 1 && z > .05) c = mul(c, 1 - .1 * (1 - so));
+      const fh = Math.hypot(x / .06, (y - .19) / .03); if (fh < 1 && z > .04) c = mix(c, '#ffffff', .05 * (1 - fh));
+      const tp = sstep(.07, .1, x) * sstep(.02, -.02, z - .03); if (tp > 0) c = mul(c, 1 - .05 * tp);
+    }
+    if (stub && z > -.03) { const t = Math.max(sstep(.104, .064, y) * .85, x > .062 ? sstep(.14, .1, y) * sstep(.062, .086, x) * .8 : 0) * (y < .058 && y > .04 && x < .03 ? .75 : 1); if (t > 0) c = mix(c, y < .02 ? mul(stub, .9) : stub, t); }
+    return c; });
   const hs = a.hs || 'short', bald = hs === 'bald';
-  for (const s of [-1, 1]) mb.color(mul(skin, .93)).box(.016, .052, .03, s * .101, .124, -.012, 0, s * .3, 0).color(mul(skin, .78)).box(.006, .028, .014, s * .108, .124, -.006, 0, s * .3, 0);
-  const ns = a.nose || 1, NT = [0, .152, .0925], NP = [0, .092, .094 + .034 * ns], NL = [-.021 * ns, .084, .092], NR = [.021 * ns, .084, .092], NO = [0, .11, .07];
-  mb.color(skin).tri(NT, NL, NP, NO).tri(NT, NP, NR, NO).color(mul(skin, .8)).tri(NL, NR, NP, NO);
-  for (const s of [-1, 1]) { mb.color(brow).box(.041, a.browH || (f ? .008 : .012), .012, s * .041, .1615, .089, 0, s * -.16, s * (a.browTilt ?? -.1));
-    mb.color(a.lid || '#2a1b14').box(.035, f ? .008 : .006, .011, s * EX, EY + .0135, .0885, 0, s * -.14, 0);
-    if (f) mb.box(.012, .005, .011, s * (EX + .02), EY + .017, .086, 0, s * -.3, s * .5); }
-  const bd = a.beard, bE = bd === 'full' ? .012 : 0, mz = .0935 + (bE ? bE + .0035 : 0);
+  // ears: a soft shell with a darker hollow
+  for (const s of [-1, 1]) mb.color(mul(skin, .95)).ico(1, s * .1005, .124, -.012, .0095, .028, .0175, 1).color(mul(skin, .7)).ico(1, s * .1075, .127, -.008, .004, .016, .009, 1).color(mul(skin, .97)).ico(1, s * .101, .101, -.008, .008, .011, .011, 1);
+  // nose: a bridge that widens into a rounded tip with wings, darker underneath
+  { const ns = a.nose || 1, S = [[.157, .009, .0005], [.14, .0092, .007], [.12, .0105, .0145 * ns], [.102, .014, .023 * ns], [.091, .0182 * ns, .0285 * ns], [.084, .0168 * ns, .021 * ns], [.079, .0115, .006]];
+    const sec = S.map(([y, w, p]) => { const zb = surf(0, y) - .003; const e = surf(w, y) - .004; return [[-w, y, e], [-w * .8, y, zb + p * .5], [-w * .42, y, zb + p * .9], [0, y, zb + p + .001], [w * .42, y, zb + p * .9], [w * .8, y, zb + p * .5], [w, y, e]]; });
+    const N = smV(sec, 3); mb.color(skin).loft(N, true, true, (i, j) => { const y = (N[i][0][1] + N[i + 1][0][1]) / 2; return y < .088 ? mul(skin, .8) : j === 0 || j === 5 ? mul(skin, .94) : j === 6 ? skin : j === 2 || j === 3 ? mix(skin, '#ffffff', .05) : skin; });
+    for (const s of [-1, 1]) mb.color(mul(skin, .42)).ico(1, s * .0078 * ns, .0835, surf(0, .0835) + .0135 * ns, .0042, .0022, .0048, 0); }
+  // brows: three tapering pieces along an arch
+  { const bh = a.browH || (f ? .0072 : .0112), bt = a.browTilt ?? -.1;
+    for (const s of [-1, 1]) for (const [x, y, w, hk, rz] of [[.0255, .1592, .019, 1, bt + .2], [.042, .1622, .018, .88, bt + .02], [.0575, .1598, .016, .55, bt - .32]]) mb.color(brow).box(w, bh * hk, .008, s * x, y, surf(x, y) + .001, 0, s * (.1 + x * 5), s * rz); }
+  const bd = a.beard, bE = bd === 'full' ? .012 : 0, mz = surf(0, .05) - .0005 + (bE ? bE + .0035 : 0);
   if (bE) { const bc = bd === 'stubble' ? mix(skin, hair, a.stub || .42) : hair, lo = bd === 'full' ? -.028 : -.005;
-    mb.color(bc).loft([hring(lo, (bd === 'full' ? .05 : .043) * jw + bE, .07 + bE, -.02, .03), hring(.03, .075 * jw + bE, .09 + bE, -.03, .042), hring(.068, .0895 * e0 + bE, .0965 + bE, -.03, .045), hring(.087, .0925 + bE, .055, -.03, .04), hring(.128, .0972 + bE * .6, -.02, -.03, .006)]); }
-  if (bd === 'moustache' || bd === 'full' || a.tache) { const mc = a.tache || hair; mb.color(mc).box(.072, .02, .02, 0, .072, .099 + bE).box(.03, .018, .018, -.04, .062, .094 + bE, 0, 0, .55).box(.03, .018, .018, .04, .062, .094 + bE, 0, 0, -.55); }
+    mb.color(bc).loft(smV([hring(lo, (bd === 'full' ? .05 : .043) * jw + bE, .07 + bE, -.02, .03), hring(.03, .075 * jw + bE, .09 + bE, -.03, .042), hring(.068, .0895 * e0 + bE, .0965 + bE, -.03, .045), hring(.087, .0925 + bE, .055, -.03, .04), hring(.128, .0972 + bE * .6, -.02, -.03, .006)].map(smU), 2)); }
+  if (bd === 'moustache' || bd === 'full' || a.tache) { const mc = a.tache || hair; mb.color(mc).ico(1, 0, .0715, mz + .004, .034, .0095, .008, 1).ico(1, -.034, .064, mz, .014, .0085, .007, 0).ico(1, .034, .064, mz, .014, .0085, .007, 0); }
   if (bd === 'goatee') mb.color(hair).loft([o8(.03, .014, -.012, .6, 0, .07), o8(.04, .016, .035, .6, 0, .087)]).box(.05, .014, .014, 0, .072, .099);
-  mb.color(lip).box(f ? .042 : .05, f ? .011 : .009, .008, 0, .05, mz);
-  for (const s of [-1, 1]) mb.box(.014, .008, .008, s * (f ? .025 : .029), .0545, mz - .0012, 0, 0, s * .55);
-  if (f) mb.color(mix(lip, '#ffffff', .25)).box(.03, .005, .009, 0, .056, mz);
-  on('eyes').color('#f6f3ec').box(.031, .0215, .008, -EX, 0, 0, 0, .14, 0).box(.031, .0215, .008, EX, 0, 0, 0, -.14, 0);
-  mb.color(iris).box(.0155, .0195, .006, -EX + .0015, 0, .0032, 0, .14, 0).box(.0155, .0195, .006, EX - .0015, 0, .0032, 0, -.14, 0);
-  mb.color('#101010').box(.007, .009, .006, -EX + .0015, 0, .0042, 0, .14, 0).box(.007, .009, .006, EX - .0015, 0, .0042, 0, -.14, 0);
-  mb.color('#ffffff').box(.0042, .005, .006, -EX + .0052, .0048, .0049, 0, .14, 0).box(.0042, .005, .006, EX + .0022, .0048, .0049, 0, -.14, 0); // catchlight
+  // mouth: a fuller lower lip under a darker upper lip, a fine line between them that turns up at the corners
+  { const lw = f ? .0225 : .0245; mb.color(mul(lip, .9)).ico(1, 0, .0548, mz - .001, lw, f ? .0052 : .0038, .0062, 1);
+    mb.color(f ? mix(lip, '#ffffff', .1) : lip).ico(1, 0, .0472, mz - .001, lw * .84, f ? .0066 : .005, .0072, 1);
+    mb.color(mul(lip, .42)).box(lw * 1.7, .0016, .004, 0, .0513, mz + .0042); for (const s of [-1, 1]) mb.box(.009, .0016, .004, s * lw * .98, .0528, mz + .002, 0, s * .5, s * .45); }
+  // eyes on their own bone (they blink): an almond white, a ringed iris, pupil and catchlight, a lash line above
+  on('eyes');
+  { const fan = (s, cx, cy, cz, rx, ry, n, sh) => { const c = [s * EX + s * cx, cy, cz - cx * .14], P = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; let px = Math.cos(t) * rx, py = Math.sin(t) * ry; if (sh) [px, py] = sh(px, py, t); P.push([s * EX + s * (cx + px), cy + py, cz - (cx + px) * .14]); } for (let i = 0; i < n; i++) mb.tri(c, P[i], P[(i + 1) % n], [c[0], c[1], c[2] - 1]); };
+    const alm = (px, py, t) => [px, (py > 0 ? 1.12 : .9) * py * (1 - .42 * Math.cos(t) ** 2) + px * .06];
+    const irc = iris, lidc = a.lid || '#2a1b14', z0 = surf(EX, EY) - .089 + .0035;
+    for (const s of [-1, 1]) {
+      mb.color(mul(skin, .8)); fan(s, 0, 0, z0 - .001, .0192, .0122, 14, alm);
+      mb.color('#f4f1ea'); fan(s, 0, 0, z0, .0168, .0102, 14, alm);
+      mb.color(mul(irc, .5)); fan(s, -.0008, .0004, z0 + .001, .0084, .0084, 12);
+      mb.color(irc); fan(s, -.0008, .0004, z0 + .002, .0068, .0068, 12);
+      mb.color(mix(irc, '#ffffff', .22)); fan(s, -.0008, -.0016, z0 + .0025, .0044, .003, 8);
+      mb.color('#0c0c0d'); fan(s, -.0008, .0004, z0 + .003, .0033, .0033, 10);
+      mb.color('#ffffff'); fan(s, .0016 * s, .003, z0 + .004, .0015, .0015, 6);
+      // lash line along the upper lid, thicker and winged for the women
+      mb.color(lidc); const th = f ? .0034 : .0022, seg = 7; for (let i = 0; i < seg; i++) { const P = k => { const t = Math.PI * (k / seg), [px, py] = alm(Math.cos(t) * .0172, Math.sin(t) * .0104, t); return [px, py]; }, A = P(i), B = P(i + 1), zz = x => z0 + .0035 - x * .14, tk = k => th * (.55 + .45 * Math.sin(Math.PI * k / seg));
+        mb.quad([s * (EX + A[0]), A[1] - .0008, zz(A[0])], [s * (EX + B[0]), B[1] - .0008, zz(B[0])], [s * (EX + B[0]), B[1] + tk(i + 1), zz(B[0])], [s * (EX + A[0]), A[1] + tk(i), zz(A[0])], [s * EX, 0, -1]); }
+      if (f) mb.quad([s * (EX + .0165), .0012, z0 + .001], [s * (EX + .0225), .0062, z0 - .0005], [s * (EX + .0205), .0072, z0 - .0005], [s * (EX + .0155), .004, z0 + .001], [s * EX, 0, -1]);
+    } }
   on('hd');
 
   /* hair */
-  const cap = (e = .012, yf = .192, yn = .05, tz = 1) => mb.loft([hring(yn, .09 + e, -.03, -(.092 + e), -.035), hring(.11, .099 + e, 0, -(.104 + e), .012 * tz), hring(.165, .099 + e, .03, -(.106 + e), .05 * tz), hring(yf, .097 + e, .092 + e * .7, -(.106 + e)), hring(.228, .088 + e, .078 + e * .6, -(.1 + e)), hring(.252 + e * .8, .06, .045, -.07)], false, true);
+  const cap = (e = .012, yf = .192, yn = .05, tz = 1) => mb.loft(smV([hring(yn, .09 + e, -.03, -(.092 + e), -.035), hring(.11, .099 + e, 0, -(.104 + e), .012 * tz), hring(.165, .099 + e, .03, -(.106 + e), .05 * tz), hring(yf, .097 + e, .092 + e * .7, -(.106 + e)), hring(.228, .088 + e, .078 + e * .6, -(.1 + e)), hring(.252 + e * .8, .06, .045, -.07)].map(r => smU(smU(r))), 2), false, true);
   const zsec = (z, yb, yt, hw, sx = 0) => [[-hw + sx, yb, z], [hw + sx, yb, z], [hw * 1.06 + sx, (yb + yt) / 2, z], [hw * .7 + sx, yt, z], [-hw * .7 + sx, yt, z], [-hw * 1.06 + sx, (yb + yt) / 2, z]];
+  const zl = secs => mb.loft(smV(secs.map(smU), 2), true, true);
   mb.color(hair);
   if (hs === 'buzz') { mb.color(mix(hair, skin, .25)); cap(.0035, .198, .06, .8); }
-  else if (hs === 'crop') { cap(.007, .2, .055, .55); mb.loft([zsec(.092, .192, .222, .062), zsec(.03, .215, .262, .08), zsec(-.05, .225, .262, .075)], true, true); }
-  else if (hs === 'short') { cap(.012); mb.loft([zsec(.098, .186, .232, .075), zsec(.04, .215, .272, .088), zsec(-.05, .23, .272, .08)], true, true); }
-  else if (hs === 'quiff') { cap(.01, .19, .055, .8); mb.loft([zsec(.104, .184, .268, .07), zsec(.055, .208, .3, .088), zsec(-.025, .23, .292, .086), zsec(-.092, .215, .252, .064)], true, true);
+  else if (hs === 'crop') { cap(.007, .2, .055, .55); zl([zsec(.092, .192, .222, .062), zsec(.03, .215, .262, .08), zsec(-.05, .225, .262, .075)]); }
+  else if (hs === 'short') { cap(.012); zl([zsec(.098, .186, .232, .075), zsec(.04, .215, .272, .088), zsec(-.05, .23, .272, .08)]); }
+  else if (hs === 'quiff') { cap(.01, .19, .055, .8); zl([zsec(.104, .184, .268, .07), zsec(.055, .208, .3, .088), zsec(-.025, .23, .292, .086), zsec(-.092, .215, .252, .064)]);
     mb.color(mul(hair, 1.12)).loft([zsec(.106, .23, .272, .05), zsec(.05, .262, .306, .062), zsec(-.03, .27, .298, .058)], true, true); }
-  else if (hs === 'side') { cap(.012); mb.loft([zsec(.1, .182, .25, .078, .012), zsec(.04, .212, .285, .09, .016), zsec(-.05, .23, .275, .082, .008)], true, true); mb.box(.15, .034, .04, .022, .2, .088, 0, 0, -.22); mb.color(mul(hair, .7)).box(.006, .02, .13, -.052, .262, -.005, 0, 0, 0); }
+  else if (hs === 'side') { cap(.012); zl([zsec(.1, .182, .25, .078, .012), zsec(.04, .212, .285, .09, .016), zsec(-.05, .23, .275, .082, .008)]); mb.box(.15, .034, .04, .022, .2, .088, 0, 0, -.22); mb.color(mul(hair, .7)).box(.006, .02, .13, -.052, .262, -.005, 0, 0, 0); }
   else if (hs === 'long' || hs === 'bob' || hs === 'wavy') { cap(.015, .19, .09); const L = hs === 'bob' ? [[.18, .113, .012, -.12, .042], [.07, .12, .002, -.126, .04], [.005, .115, -.008, -.12, .024]] : [[.18, .112, .012, -.121, .04], [.06, .114, -.008, -.124, .024], [-.05, .108, -.03, -.119, -.004], [-.15, hs === 'wavy' ? .1 : .09, -.046, -.106, -.03]];
-    mb.loft(L.map(r => hring(...r)), false, true); mb.loft([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)], true, true);
+    mb.loft(L.map(r => hring(...r)), false, true); zl([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)]);
     if (a.bangs) mb.box(.15, .034, .022, 0, .178, .096, .1, 0, 0); else mb.color(mul(hair, .72)).box(.006, .02, .12, 0, .268, .0, 0, 0, 0); }
   else if (hs === 'longwavy') { cap(.015, .19, .09); const hl = a.hl || mul(hair, 1.25), wv = [.0, .008, -.004, .01, -.002, .012, .004, -.003];
     const L = [[.18, .113, .014, -.122, .042], [.08, .117, -.004, -.127, .03], [-.02, .118, -.02, -.127, .01], [-.11, .121, -.034, -.124, -.012], [-.2, .118, -.045, -.118, -.03], [-.29, .116, -.055, -.112, -.04], [-.38, .11, -.06, -.104, -.045], [-.45, .094, -.062, -.088, -.05]].map((r, i) => { r[1] += wv[i]; return r; });
     mb.loft(L.map(r => hring(...r)), false, true, (i, j) => i > 2 && (j % 3 === 1 || (i > 5 && j % 2)) ? hl : hair); mb.color(hair).loft([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)], true, true);
     mb.color(mul(hair, .7)).box(.005, .02, .12, 0, .27, .0, 0, 0, 0);
     for (const s of [-1, 1]) mb.color(hair).loft([o8(.016, .022, .1, .7, s * .108, .02), o8(.02, .026, .0, .7, s * (.12 + wv[2]), .03), o8(.022, .028, -.1, .7, s * (.135 - wv[3]), .04), o8(.02, .026, -.19, .7, s * (.142 + wv[4]), .045), o8(.012, .016, -.25, .7, s * .138, .044)], true, true, (i) => i > 1 ? hl : hair); }
-  else if (hs === 'pony') { cap(.012, .19, .07); mb.loft([zsec(.1, .186, .236, .07), zsec(.03, .216, .272, .088), zsec(-.06, .226, .27, .082)], true, true);
+  else if (hs === 'pony') { cap(.012, .19, .07); zl([zsec(.1, .186, .236, .07), zsec(.03, .216, .272, .088), zsec(-.06, .226, .27, .082)]);
     mb.loft([o8(.03, .028, .2, .7, 0, -.118), o8(.042, .036, .13, .7, 0, -.165), o8(.034, .03, .0, .7, 0, -.182), o8(.016, .014, -.1, .7, 0, -.165)]); mb.color(a.tieC || a.color).loft([o8(.034, .03, .192, .7, 0, -.125), o8(.036, .032, .172, .7, 0, -.138)], false, false); }
-  else if (hs === 'bun') { cap(.012, .19, .08); mb.loft([zsec(.1, .186, .234, .07), zsec(.03, .216, .27, .088), zsec(-.06, .226, .268, .082)], true, true); mb.ico(.056, 0, a.topbun ? .3 : .215, a.topbun ? -.03 : -.125, 1, .95, 1, 1); }
+  else if (hs === 'bun') { cap(.012, .19, .08); zl([zsec(.1, .186, .234, .07), zsec(.03, .216, .27, .088), zsec(-.06, .226, .268, .082)]); mb.ico(.056, 0, a.topbun ? .3 : .215, a.topbun ? -.03 : -.125, 1, .95, 1, 1); }
   else if (hs === 'afro') { cap(.045, .205, .06); mb.ico(.118, 0, .255, -.02, 1.12, .82, 1.05, 1).ico(.085, -.1, .19, -.03, 1, 1, 1.1, 1).ico(.085, .1, .19, -.03, 1, 1, 1.1, 1).ico(.095, 0, .16, -.1, 1.2, 1, 1, 1); }
   else if (hs === 'curly') { cap(.02, .198, .06); let q = 7; const r = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
     for (let k = 0; k < 13; k++) { const t = k / 13 * Math.PI * 2, rr = k < 8 ? .085 : .04; mb.ico(.042 + r() * .012, Math.sin(t) * rr, (k < 8 ? .235 : .278) + r() * .012, Math.cos(t) * rr * .95 - .015, 1, 1, 1, 0); } mb.ico(.05, 0, .285, -.01, 1, .8, 1, 0); }

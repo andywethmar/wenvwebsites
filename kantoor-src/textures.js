@@ -157,9 +157,9 @@ export function felt(base, size = .5) {
 }
 export function leather(base, size = .4) {
   const N = 256, c = canvas(N, N), h = canvas(N, N), b = hexRGB(base);
-  noiseFill(c.getContext('2d'), N, N, 24, 4, v => { const s = .85 + v * .3; return [b.r * 255 * s, b.g * 255 * s, b.b * 255 * s]; });
-  noiseFill(h.getContext('2d'), N, N, 48, 2, v => { const g = (v > .5 ? 200 : 60) + v * 40; return [g, g, g]; });
-  return set(c, h, null, 2, size);
+  noiseFill(c.getContext('2d'), N, N, 12, 4, v => { const s = .93 + v * .14; return [b.r * 255 * s, b.g * 255 * s, b.b * 255 * s]; });
+  noiseFill(h.getContext('2d'), N, N, 96, 3, v => { const g = 70 + Math.max(0, Math.min(1, (v - .32) * 2.6)) * 150; return [g, g, g]; }); // a fine pebble grain
+  return set(c, h, null, 1.1, size);
 }
 export function brushed(size = .5) {
   const N = 256, r = canvas(N, N), ctx = r.getContext('2d');

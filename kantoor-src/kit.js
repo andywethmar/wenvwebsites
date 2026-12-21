@@ -2,7 +2,7 @@
 // Plain colours are baked into vertex colours, so hundreds of props end up in a handful of draw calls.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as TX from './textures.js';
 
 export function makeKit(scene) {
@@ -29,6 +29,8 @@ export function makeKit(scene) {
   const BUCKETS = { base: [], upper: [], cap: [], ceil: [] }; const S = { B: 'base', STATIC: true }; const TMPG = [];
   const GC = {}; const G = (k, f) => GC[k] || (GC[k] = f());
   const facet = g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
+  // round things shade round: faces that meet at less than 55 degrees share a normal, rims and caps stay crisp
+  const round = (g, a = .96) => toCreasedNormals(g, a);
   function flip(g) { for (const k of Object.keys(g.attributes)) { const at = g.attributes[k], it = at.itemSize, arr = at.array; for (let i = 0; i + 2 < at.count; i += 3) for (let j = 0; j < it; j++) { const t = arr[(i + 1) * it + j]; arr[(i + 1) * it + j] = arr[(i + 2) * it + j]; arr[(i + 2) * it + j] = t; } } return g; }
   function orient(g) { // radial shapes (lathes): flip everything when most faces look at the axis
     const p = g.attributes.position; let s = 0; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3();
@@ -50,22 +52,22 @@ export function makeKit(scene) {
   const box = (w, h, d, m, x, y, z, p) => add(G(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), m, x, y + h / 2, z, p);
   // a chamfer of 6 mm or less is not worth its 96 extra triangles: those boxes stay sharp
   const cbox = (w, h, d, c, m, x, y, z, p) => c <= .006 ? box(w, h, d, m, x, y, z, p) : add(G(`cb${w},${h},${d},${c}`, () => facet(new RoundedBoxGeometry(w, h, d, 1, Math.max(.001, Math.min(c, w / 2.01, h / 2.01, d / 2.01))))), m, x, y + h / 2, z, p);
-  const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s))), m, x, y + h / 2, z, p);
+  const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => round(new THREE.CylinderGeometry(rt, rb, h, s))), m, x, y + h / 2, z, p);
   const cylS = (rt, rb, h, m, x, y, z, s = 24, p) => add(G(`cs${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
-  const tube = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`tu${rt},${rb},${h},${s}`, () => facet(new THREE.CylinderGeometry(rt, rb, h, s, 1, true))), m, x, y + h / 2, z, p);
+  const tube = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`tu${rt},${rb},${h},${s}`, () => round(new THREE.CylinderGeometry(rt, rb, h, s, 1, true))), m, x, y + h / 2, z, p);
   // one flute of a fluted panel: half an open tube, round side towards local +z (ry turns it), smooth, 8 triangles; y is the underside
   const flute = (r, h, m, x, y, z, p, ry = 0) => { const o = add(G(`fl${r},${h}`, () => new THREE.CylinderGeometry(r, r, h, 4, 1, true, -Math.PI / 2, Math.PI)), m, x, y + h / 2, z, p); o.rotation.y = ry; return o; };
-  const cone = (r, h, m, x, y, z, s = 8, p) => add(G(`co${r},${h},${s}`, () => facet(new THREE.ConeGeometry(r, h, s))), m, x, y + h / 2, z, p);
-  const ico = (r, m, x, y, z, p, d = 1) => add(G(`i${r},${d}`, () => facet(new THREE.IcosahedronGeometry(r, d))), m, x, y, z, p);
-  const tor = (r, t, m, x, y, z, arc = Math.PI * 2, p, rs = 6, ts = 18) => add(G(`t${r},${t},${arc},${rs},${ts}`, () => facet(new THREE.TorusGeometry(r, t, rs, ts, arc))), m, x, y, z, p);
-  const latheGeo = (pts, s) => orient(facet(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, .0001), y)), s)));
+  const cone = (r, h, m, x, y, z, s = 8, p) => add(G(`co${r},${h},${s}`, () => round(new THREE.ConeGeometry(r, h, s))), m, x, y + h / 2, z, p);
+  const ico = (r, m, x, y, z, p, d = 1) => add(G(`i${r},${d}`, () => r < .3 ? round(new THREE.IcosahedronGeometry(r, d)) : facet(new THREE.IcosahedronGeometry(r, d))), m, x, y, z, p);
+  const tor = (r, t, m, x, y, z, arc = Math.PI * 2, p, rs = 6, ts = 18) => add(G(`t${r},${t},${arc},${rs},${ts}`, () => round(new THREE.TorusGeometry(r, t, rs, ts, arc), 1.2)), m, x, y, z, p);
+  const latheGeo = (pts, s) => orient(round(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(r, .0001), y)), s)));
   const lathe = (key, pts, m, x, y, z, s = 10, p) => add(G('la' + key + s, () => latheGeo(pts, s)), m, x, y, z, p);
   const pic = (w, h, m, x, y, z, ry = 0, p) => { const o = add(G(`p${w},${h}`, () => new THREE.PlaneGeometry(w, h)), m, x, y, z, p, false); o.rotation.y = ry; return o; };
   const grp = (x = 0, z = 0, r = 0, y = 0, p) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; (p || scene).add(g); if (S.STATIC) TMPG.push(g); return g; };
   const flat = (w, d, m, x, z, y = 0) => { const o = box(w, .012, d, m, x, y, z); o.castShadow = false; return o; };
   const _y = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function rod(a, b, r, m, p, s = 6, r2 = r) { // cylinder from point a to point b
-    _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = _d.length(); const o = add(G(`c${r2},${r},1,${s}`, () => facet(new THREE.CylinderGeometry(r2, r, 1, s))), m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, p);
+    _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = _d.length(); const o = add(G(`c${r2},${r},1,${s}`, () => round(new THREE.CylinderGeometry(r2, r, 1, s))), m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, p);
     o.scale.y = len; o.quaternion.setFromUnitVectors(_y, _d.normalize()); return o; }
   function beam(a, b, w, h, m, p) { // box from a to b (w across, h up)
     _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = _d.length(); const o = add(G(`b1,1,1`, () => new THREE.BoxGeometry(1, 1, 1)), m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, p);
@@ -123,6 +125,6 @@ export function makeKit(scene) {
     const out = []; for (const list of by.values()) { const mg = mergeMeshes(list, g); const o = new THREE.Mesh(mg, list[0].material); o.castShadow = list[0].castShadow; o.receiveShadow = true; out.push(o); }
     for (const m of ms) m.parent.remove(m); for (const o of out) g.add(o); return g; }
 
-  return { THREE, TX, scene, std, MATS, VCM, paint, R, shade, mixc, BUCKETS, GROUPS, S, G, facet, flip, orient, colorize, add, inBucket, dynamic, drop,
+  return { THREE, TX, scene, std, MATS, VCM, paint, R, shade, mixc, BUCKETS, GROUPS, S, G, facet, round, flip, orient, colorize, add, inBucket, dynamic, drop,
     box, cbox, rbox: cbox, cyl, cylS, tube, flute, cone, ico, sph: ico, tor, latheGeo, lathe, pic, grp, flat, rod, beam, loftGeo, ring8, loft, extrGeo, extr, ctex, ctexMat, ctexAlpha, mergeMeshes, mergeStatics, bake };
 }
