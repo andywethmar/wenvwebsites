@@ -313,14 +313,25 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   const ornM = [0, 1, 2, 3].map(q => std('orn' + q, { physical: true, color: ['#c1121f', '#ffd166', '#e0e0e0', '#2a9d8f'][q], roughness: .1, metalness: .7, clearcoat: 1 }));
   const starM = std('starM', { color: '#ffd166', emissive: '#ffd166', emissiveIntensity: 2.5 }), starG = () => G('star', () => new THREE.OctahedronGeometry(.13));
   const pineC = ['#1f4a2c', '#24553a', '#2c6141', '#1b4127'], roundC = ['#4f7f38', '#5c8c3e', '#6d9a45'];
+  // near the office a fir has four tiers of boughs that hang, darker towards the trunk, lighter (in December: snowed) at the tips; further away three plain cones do
+  const hsT = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, WH = paint('#ffffff', 'matte');
+  const tierG = c => G('tier' + c, () => { let g = new THREE.LatheGeometry([[0, 1], [.3, .52], [1, 0], [.35, .12]].map(([r, y]) => new THREE.Vector2(Math.max(r, .0001), y)), 8).toNonIndexed(); g = k.round(k.orient(g), 1.3);
+    const P = g.attributes.position, col = new Float32Array(P.count * 3), b = new THREE.Color(c), w = new THREE.Color('#f4f7fa'), q = new THREE.Color();
+    for (let i = 0; i < P.count; i += 3) { const under = Math.max(P.getY(i), P.getY(i + 1), P.getY(i + 2)) < .2; for (let j = i; j < i + 3; j++) { const r = Math.hypot(P.getX(j), P.getZ(j)); q.copy(b).multiplyScalar(under ? .5 : .66 + .5 * r); if (XMAS && !under && r > .3) q.lerp(w, Math.min(.34, (r - .3) * .5)); col[j * 3] = q.r; col[j * 3 + 1] = q.g; col[j * 3 + 2] = q.b; } }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; });
+  const blobG = c => G('blob' + c, () => { const g = new THREE.SphereGeometry(1, 10, 7), P = g.attributes.position, col = new Float32Array(P.count * 3), b = new THREE.Color(c), q = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = .86 + .28 * hsT(Math.round(x * 7) * 3.1 + Math.round(y * 7) * 5.7 + Math.round(z * 7) * 9.3); P.setXYZ(i, x * n, y * n * .92, z * n); q.copy(b).multiplyScalar(.74 + .3 * (y * .5 + .5) + (n - 1) * .5); col[i * 3] = q.r; col[i * 3 + 1] = q.g; col[i * 3 + 2] = q.b; }
+    g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }); // a crown with bumps, lighter on top
   function tree(x, z, s, kind = 'pine', lights = false) {
     cyl(.09 * s, .14 * s, 1 * s, R('#5a3d28', .95), x, gY, z, 6);
-    if (kind === 'pine') { const m = R(pick(pineC), .9); for (let q = 0; q < 3; q++) { const c = cone(1.15 - q * .3, 1.5 - q * .15, m, x, gY + (1.5 + q * .8) * s - (1.5 - q * .15) / 2 * s, z, 7); c.scale.setScalar(s); c.position.y = gY + (1.5 + q * .8) * s; }
+    if (kind === 'pine') { const pc = pick(pineC), m = R(pc, .9);
+      if (Math.hypot(x - 2, z + 4) < 36) [[.7, 1.2, 1.25], [1.4, .95, 1.15], [2.1, .7, 1.05], [2.75, .46, 1]].forEach(([y, r, h], q) => { const o = add(tierG(pc), WH, x, gY + y * s, z); o.scale.set(r * s, h * s, r * s); o.rotation.y = q * 1.1 + hsT(x * 3.3 + z); });
+      else for (let q = 0; q < 3; q++) { const c = cone(1.15 - q * .3, 1.5 - q * .15, m, x, gY + (1.5 + q * .8) * s - (1.5 - q * .15) / 2 * s, z, 7); c.scale.setScalar(s); c.position.y = gY + (1.5 + q * .8) * s; }
       if (XMAS && lights) { for (let q = 0; q < 26; q++) { const f = q / 26, y = gY + (.95 + f * 2.5) * s, r = (1.08 - f * .95) * s, t = q * 2.39; ico(.04, fairyM[q % 3], x + Math.cos(t) * r, y, z + Math.sin(t) * r, null, 0).castShadow = false; }
         for (let q = 0; q < 6; q++) { const f = rnd() * .8, t = rnd() * 6.28, r = (1.05 - f * .95) * s; ico(.07 * s, ornM[q % 4], x + Math.cos(t) * r, gY + (1 + f * 2.4) * s, z + Math.sin(t) * r, null, 1); }
         const st = add(starG(), starM, x, gY + 3.65 * s, z); st.castShadow = false; st.scale.setScalar(2 * s); }
       return; }
-    const m = R(pick(roundC), .9); for (let q = 0; q < 3; q++) { const o = ico(1, m, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s, null, 0); o.scale.setScalar((.75 + rnd() * .4) * s); o.rotation.set(rnd() * 3, rnd() * 3, 0); }
+    const rc = pick(roundC); for (let q = 0; q < 3; q++) { const o = add(blobG(rc), WH, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s); o.scale.setScalar((.75 + rnd() * .4) * s); const r1 = rnd(), r2 = rnd(); o.rotation.y = (r1 + r2) * 3; }
   }
   for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35); if (z < -24) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
   for (const [x, z] of [[-22, 12.6], [27, 13], [-30, 12.8], [-12, 20.5], [6, 20.6], [-24, 20.5], [24.6, 7], [24.8, -1]]) tree(x, z, 1.1, 'round');

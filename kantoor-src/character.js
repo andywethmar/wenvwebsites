@@ -4,14 +4,17 @@ import * as THREE from 'three';
 const _c = new THREE.Color(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
 const lin = hex => { _c.set(hex); return [_c.r, _c.g, _c.b]; };
 export const mul = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+const mul0 = mul;
 export const mix = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+const mix0 = mix;
 const ICO = {}; const icoPts = d => ICO[d] || (ICO[d] = (() => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position.array, out = []; for (let i = 0; i < a.length; i += 3) out.push([a[i], a[i + 1], a[i + 2]]); return out; })());
 
 class MB { // mesh builder: triangles with a colour and a bone each
-  constructor() { this.p = []; this.c = []; this.b = []; this.o = [0, 0, 0]; this.bone = 0; this.col = [1, 1, 1]; }
-  at(bone, o) { this.bone = bone; this.o = o; return this; }
-  color(hex) { this.col = lin(hex); return this; }
-  v(q) { this.p.push(q[0] + this.o[0], q[1] + this.o[1], q[2] + this.o[2]); this.c.push(this.col[0], this.col[1], this.col[2]); this.b.push(this.bone); }
+  constructor() { this.p = []; this.c = []; this.b = []; this.b2 = []; this.w2 = []; this.f = []; this.o = [0, 0, 0]; this.bone = 0; this.col = [1, 1, 1]; this.hex = '#ffffff'; this.dfin = [.9, 0]; this.fin = this.dfin; this.FIN = null; this.bl = null; this.vcol = null; }
+  at(bone, o) { this.bone = bone; this.o = o; this.bl = null; return this; }
+  color(hex) { this.hex = hex; this.col = lin(hex); this.fin = (this.FIN && this.FIN.get(hex)) || this.dfin; return this; } // a colour brings its finish: skin, hair, metal and cloth shine differently
+  v(q) { this.p.push(q[0] + this.o[0], q[1] + this.o[1], q[2] + this.o[2]); const c = this.vcol ? lin(this.vcol(q)) : this.col; this.c.push(c[0], c[1], c[2]); this.b.push(this.bone); this.f.push(this.fin[0], this.fin[1]); // vcol: a colour per point, so a face shades without steps
+    const w = this.bl ? this.bl(q) : null; this.b2.push(w ? w[0] : 0); this.w2.push(w ? w[1] : 0); } // near a joint a point also follows the next bone, so elbows and knees bend instead of break
   tri(a, b, c, o) {
     if (o) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       const d = (uy * vz - uz * vy) * ((a[0] + b[0] + c[0]) / 3 - o[0]) + (uz * vx - ux * vz) * ((a[1] + b[1] + c[1]) / 3 - o[1]) + (ux * vy - uy * vx) * ((a[2] + b[2] + c[2]) / 3 - o[2]);
@@ -21,13 +24,13 @@ class MB { // mesh builder: triangles with a colour and a bone each
   loft(rings, capA = true, capB = true, cols = null) { // cols: hex per ring segment, or (segment, side) => hex
     if (rings[0].length === 8) { rings = rings.map(smO); if (typeof cols === 'function') { const f0 = cols; cols = (i, j) => f0(i, j >> 1); } }
     const cen = rings.map(r => { const s = [0, 0, 0]; for (const q of r) { s[0] += q[0]; s[1] += q[1]; s[2] += q[2]; } return [s[0] / r.length, s[1] / r.length, s[2] / r.length]; });
-    const keep = this.col, cf = (i, j) => { if (cols) this.col = lin(typeof cols === 'function' ? cols(i, j) : cols[Math.min(i, cols.length - 1)]); };
+    const keep = this.hex, cf = (i, j) => { if (cols) this.color(typeof cols === 'function' ? cols(i, j) : cols[Math.min(i, cols.length - 1)]); };
     for (let i = 0; i < rings.length - 1; i++) { const A = rings[i], B = rings[i + 1], n = A.length, o = [(cen[i][0] + cen[i + 1][0]) / 2, (cen[i][1] + cen[i + 1][1]) / 2, (cen[i][2] + cen[i + 1][2]) / 2];
       for (let j = 0; j < n; j++) { const k = (j + 1) % n; cf(i, j); this.tri(A[j], A[k], B[j], o); this.tri(A[k], B[k], B[j], o); } }
     const all = [0, 0, 0]; for (const c of cen) { all[0] += c[0] / cen.length; all[1] += c[1] / cen.length; all[2] += c[2] / cen.length; }
     if (capA) { cf(0, 0); const r = rings[0]; for (let j = 0; j < r.length; j++) this.tri(cen[0], r[j], r[(j + 1) % r.length], all); }
     if (capB) { cf(rings.length - 2, 0); const r = rings[rings.length - 1], c = cen[cen.length - 1]; for (let j = 0; j < r.length; j++) this.tri(c, r[j], r[(j + 1) % r.length], all); }
-    this.col = keep; return this; }
+    this.color(keep); return this; }
   box(w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) { // centred on x,y,z
     _m.makeRotationFromEuler(_e.set(rx, ry, rz)); const P = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { _v.set(sx * w / 2, sy * h / 2, sz * d / 2).applyMatrix4(_m); P.push([_v.x + x, _v.y + y, _v.z + z]); }
@@ -37,13 +40,14 @@ class MB { // mesh builder: triangles with a colour and a bone each
   bar(a, b, w, d) { // thin box from a to b in the xy-plane sense (rotated about z), depth along z
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); return this.box(w, len, d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, 0, -Math.atan2(dx, dy)); }
   geo() { const g = new THREE.BufferGeometry(), n = this.b.length; g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = this.b[i]; sw[i * 4] = 1; }
+    const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = this.b[i]; sw[i * 4] = 1 - this.w2[i]; si[i * 4 + 1] = this.b2[i]; sw[i * 4 + 1] = this.w2[i]; }
+    g.setAttribute('fin', new THREE.Float32BufferAttribute(this.f, 2));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-    // soft shading: faces that meet at less than about 50 degrees share a normal, sharper edges (collars, buttons, glasses) stay crisp
-    const P = this.p, fn = new Float32Array(n * 3), map = new Map(), nor = new Float32Array(n * 3), COS = .64;
+    // soft shading: faces that meet at less than about 63 degrees share a normal (also across a joint), sharper edges (buttons, glasses) stay crisp
+    const P = this.p, fn = new Float32Array(n * 3), map = new Map(), nor = new Float32Array(n * 3), COS = .45;
     for (let i = 0; i < n; i += 3) { const ax = P[i * 3], ay = P[i * 3 + 1], az = P[i * 3 + 2], ux = P[i * 3 + 3] - ax, uy = P[i * 3 + 4] - ay, uz = P[i * 3 + 5] - az, vx = P[i * 3 + 6] - ax, vy = P[i * 3 + 7] - ay, vz = P[i * 3 + 8] - az;
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (let k = 0; k < 3; k++) { const o = (i + k) * 3; fn[o] = nx; fn[o + 1] = ny; fn[o + 2] = nz; } }
-    for (let i = 0; i < n; i++) { const key = this.b[i] + '|' + Math.round(P[i * 3] * 4000) + '|' + Math.round(P[i * 3 + 1] * 4000) + '|' + Math.round(P[i * 3 + 2] * 4000); let a = map.get(key); if (!a) map.set(key, a = []); a.push(i); }
+    for (let i = 0; i < n; i++) { const key = Math.round(P[i * 3] * 4000) + '|' + Math.round(P[i * 3 + 1] * 4000) + '|' + Math.round(P[i * 3 + 2] * 4000); let a = map.get(key); if (!a) map.set(key, a = []); a.push(i); }
     for (const a of map.values()) for (const i of a) { const ix = fn[i * 3], iy = fn[i * 3 + 1], iz = fn[i * 3 + 2], il = Math.hypot(ix, iy, iz) || 1; let sx = 0, sy = 0, sz = 0;
       for (const j of a) { const jx = fn[j * 3], jy = fn[j * 3 + 1], jz = fn[j * 3 + 2], jl = Math.hypot(jx, jy, jz) || 1; if ((ix * jx + iy * jy + iz * jz) / (il * jl) > COS) { sx += jx; sy += jy; sz += jz; } }
       const l = Math.hypot(sx, sy, sz) || 1; nor[i * 3] = sx / l; nor[i * 3 + 1] = sy / l; nor[i * 3 + 2] = sz / l; }
@@ -56,10 +60,14 @@ const hring = (y, w, zf, zb, zs) => { const s = zs === undefined ? zf * .3 : zs,
 const sub = r => { const o = []; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; o.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); } return o; };
 const lerpRing = (A, B, t) => A.map((p, i) => [p[0] + (B[i][0] - p[0]) * t, p[1] + (B[i][1] - p[1]) * t, p[2] + (B[i][2] - p[2]) * t]);
 
+const sstep = (lo, hi, v) => { const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
 const cr = (p0, p1, p2, p3, t) => .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
 const crv = (a, b, c, d, t) => [cr(a[0], b[0], c[0], d[0], t), cr(a[1], b[1], c[1], d[1], t), cr(a[2], b[2], c[2], d[2], t)];
 // spline a closed ring to twice its points, and a stack of rings to k times its rows
 const smU = r => { const n = r.length, o = []; for (let i = 0; i < n; i++) o.push(r[i], crv(r[(i + n - 1) % n], r[i], r[(i + 1) % n], r[(i + 2) % n], .5)); return o; };
+const crN = (a, b, c, d, t) => a.map((_, q) => cr(a[q], b[q], c[q], d[q], t));
+// rows of numbers (a profile) splined to k times as many
+const smR = (R, k) => { const o = []; for (let i = 0; i < R.length - 1; i++) { const A = R[Math.max(0, i - 1)], B = R[i], C = R[i + 1], D = R[Math.min(R.length - 1, i + 2)]; for (let s = 0; s < k; s++) o.push(crN(A, B, C, D, s / k)); } o.push(R[R.length - 1]); return o; };
 const smV = (R, k) => { const o = []; for (let i = 0; i < R.length - 1; i++) { const A = R[Math.max(0, i - 1)], B = R[i], C = R[i + 1], D = R[Math.min(R.length - 1, i + 2)]; for (let s = 0; s < k; s++) o.push(B.map((_, j) => crv(A[j], B[j], C[j], D[j], s / k))); } o.push(R[R.length - 1]); return o; };
 
 // an octagon becomes sixteen points: the corners round off, the flat sides stay flat (buttons, ties and badges lie on them)
@@ -77,16 +85,30 @@ export function buildCharacter(a) {
   const OFF = { body: [0, 0, 0], hl: [-HX, HY, 0], kl: [-HX, HY - .42, 0], hr: [HX, HY, 0], kr: [HX, HY - .42, 0], sl: [-SX, SY, 0], el: [-SX, SY - .27, 0], sr: [SX, SY, 0], er: [SX, SY - .27, 0], hd: [0, HDY, 0], eyes: [0, HDY + EY, .089], cup: [SX, SY - .27 - .325, .06], phone: [-SX, SY - .27 - .31, .05] };
   const IDX = {}; ORDER.forEach((k, i) => IDX[k] = i);
   const mb = new MB(), on = k => mb.at(IDX[k], OFF[k]);
+  // finishes [roughness, metalness] by colour; a shade made with mul() or mix() keeps the finish of the colour it came from
+  const FIN = mb.FIN = new Map(), F = { skin: [.5, 0], lip: [.3, 0], hair: [.5, 0], eyeW: [.16, 0], eye: [.04, 0], metal: [.24, 1], leather: [.36, 0], plastic: [.3, 0], glass: [.07, 0], gem: [.03, 0], ceramic: [.2, 0] };
+  const tag = (hex, fi) => { if (fi && !FIN.has(hex)) FIN.set(hex, fi); return hex; }, mul = (h, kk) => tag(mul0(h, kk), FIN.get(h)), mix = (h, h2, t) => tag(mix0(h, h2, t), FIN.get(h));
+  const GEM = '#fcfdff', GLINT = '#fffffe', PUPIL = '#0c0c0d', EYEW = '#f4f1ea';
   const skin = a.skin, hair = a.hair, top = a.top || a.color, wear = a.wear || 'shirt', pants = a.pants || '#2b2f3a';
-  const lip = a.lip || (f ? mix(skin, '#b0403e', .58) : mix(skin, '#6a2f26', .6)), brow = a.brow || mix(hair, '#1a120c', .35), iris = a.eye || '#3a2a1e';
+  FIN.set(skin, F.skin); FIN.set(hair, F.hair); if (a.hl) FIN.set(a.hl, F.hair); FIN.set(PUPIL, F.eye); FIN.set(GLINT, F.eye); FIN.set(EYEW, F.eyeW); FIN.set(GEM, F.gem);
+  for (const c of ['#d4af37', '#c9a646', '#b9bcc2', '#b9bec6', '#d8c27a', '#eef2f7', '#e8e8e8', a.bracelet, a.gold, a.buckle, a.star, a.watch && a.watch.band, a.watch && a.watch.case, a.watch && a.watch.bezel]) if (c) FIN.set(c, F.metal);
+  if (a.watch) FIN.set(a.watch.face, F.glass);
+  for (const c of [a.shoe || '#2a2b30', a.belt || '#1d1e22']) if (c !== top && c !== pants && c !== skin && !FIN.has(c)) FIN.set(c, F.leather);
+  for (const c of ['#1d1e22', '#3a3d44', '#111317', a.frame || '#1b1b1e', '#17181b', '#2c2f36']) if (c !== top && c !== pants && !FIN.has(c)) FIN.set(c, F.plastic);
+  for (const c of ['#0c0d10', '#6fb1ff']) FIN.set(c, F.glass); for (const c of [a.cupc || '#f7f5ef', '#3b2a20']) if (c !== top && !FIN.has(c)) FIN.set(c, F.ceramic);
+  const lip = a.lip || (f ? mix0(skin, '#b0403e', .58) : mix0(skin, '#6a2f26', .6)), brow = a.brow || mix(hair, '#1a120c', .35), iris0 = a.eye || '#3a2a1e', iris = '#' + ((parseInt(iris0.slice(1), 16) ^ 1).toString(16).padStart(6, '0')); FIN.set(lip, F.lip); FIN.set(iris, F.eye);
   const jacket = a.jacket || top, dress = wear === 'dress', swim = wear === 'swim', sw = a.swimC || mul(a.color, .72), armc = dress || swim ? skin : wear === 'blazer' || wear === 'cardigan' ? jacket : top;
 
   /* legs and shoes */
   const foot = (k, y, t = 1) => [[.03, .162 * t], [.052, .09 * t], [.05, -.03], [.03, -.078], [-.03, -.078], [-.05, -.03], [-.052, .09 * t], [-.03, .162 * t]].map(([x, z]) => [x * k, y, z]);
+  // a joint: the last stretch of a limb also follows the next bone (below) or the one before (above), half and half at the joint itself
+  const below = (bone, y0, y1) => q => q[1] < y0 ? [bone, .5 * sstep(y0, y1, q[1])] : null, above = (bone, y0) => q => q[1] > y0 ? [bone, .5 * sstep(y0, 0, Math.min(0, q[1]))] : null;
   for (const s of ['l', 'r']) {
-    if (swim) on('h' + s).color(skin).loft([o8(.082, .094, .03), o8(.078, .088, -.12), o8(.073, .081, -.2), o8(.061, .067, -.42)], true, true, f ? null : [sw, skin, skin]); // swim shorts for the men, bare legs under a swimsuit
-    else on('h' + s).color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.061, .067, -.42)]);
-    on('k' + s).color(dress || swim ? skin : pants).loft(dress ? [o8(.052, .058, 0), o8(.046, .052, -.2), o8(.038, .043, -.372)] : [o8(.061, .067, 0), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, mul(pants, .8)] : null); // under a dress: bare, slimmer legs
+    on('h' + s); mb.bl = below(IDX['k' + s], -.3, -.42);
+    if (swim) mb.color(skin).loft([o8(.082, .094, .03), o8(.078, .088, -.12), o8(.073, .081, -.2), o8(.065, .072, -.34), o8(.061, .067, -.42)], true, true, f ? null : [sw, skin, skin, skin]); // swim shorts for the men, bare legs under a swimsuit
+    else mb.color(pants).loft([o8(.082, .094, .03), o8(.073, .081, -.2), o8(.065, .072, -.34), o8(.061, .067, -.42)]);
+    on('k' + s); mb.bl = above(IDX['h' + s], -.13);
+    mb.color(dress || swim ? skin : pants).loft(dress ? [o8(.052, .058, 0), o8(.05, .056, -.07), o8(.047, .055, -.15, .68, 0, -.005), o8(.042, .047, -.26), o8(.038, .043, -.372)] : swim ? [o8(.061, .067, 0), o8(.058, .064, -.07), o8(.054, .063, -.15, .68, 0, -.006), o8(.048, .054, -.27), o8(.044, .049, -.372)] : [o8(.061, .067, 0), o8(.059, .065, -.075), o8(.053, .059, -.2), o8(.051, .057, -.372)], false, true, a.cuffs ? [pants, pants, mul(pants, .8)] : null); // under a dress or in swimwear: bare legs with a calf
     mb.color(swim ? skin : a.sock || '#23252b').loft([o8(.04, .045, -.36), o8(.038, .042, -.4)], false, false);
     mb.color(swim ? mul(skin, .9) : a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
     mb.color(swim ? skin : a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
@@ -94,9 +116,9 @@ export function buildCharacter(a) {
   }
 
   /* pelvis and torso */
-  const T = f ? [[1.02, .137, .093, 0], [1.15, .131, .094, 0], [1.29, .156, .107, .01], [1.355, .166, .111, .014], [1.41, .176, .1, .006], [1.452, .152, .088, 0], [1.482, .1, .074, 0], [1.502, .064, .062, 0]]
+  const T0 = f ? [[1.02, .137, .093, 0], [1.15, .131, .094, 0], [1.29, .156, .107, .01], [1.355, .166, .111, .014], [1.41, .176, .1, .006], [1.452, .152, .088, 0], [1.482, .1, .074, 0], [1.502, .064, .062, 0]]
     : [[1.02, .15, .1, 0], [1.18, .16, .107, .002], [1.33, .183, .114, .008], [1.41, .196, .106, .003], [1.452, .168, .092, 0], [1.482, .112, .078, 0], [1.502, .07, .066, 0]];
-  const bwk = a.bw || 1; for (const r of T) r[1] *= bwk;
+  const bwk = a.bw || 1; for (const r of T0) r[1] *= bwk; const T = smR(T0, 2); // twice the rows, splined
   const tr = r => o8(r[1], r[2], r[0], .68, 0, r[3]);
   const front = y => { for (let i = 0; i < T.length - 1; i++) if (y <= T[i + 1][0]) { const t = Math.max(0, (y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][2] + T[i][3] + (T[i + 1][2] + T[i + 1][3] - T[i][2] - T[i][3]) * t; } return T[T.length - 1][2]; };
   const halfW = y => { for (let i = 0; i < T.length - 1; i++) if (y <= T[i + 1][0]) { const t = Math.max(0, (y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][1] + (T[i + 1][1] - T[i][1]) * t; } return T[T.length - 1][1]; };
@@ -107,13 +129,22 @@ export function buildCharacter(a) {
   if (wear === 'plaid') { // checked shirt: finer loft with a three-tone check
     const rows = []; for (let i = 0; i < T.length - 1; i++) { const A = sub(tr(T[i])), B = sub(tr(T[i + 1])), n = Math.max(1, Math.round((T[i + 1][0] - T[i][0]) / .045)); for (let k = 0; k < n; k++) rows.push(lerpRing(A, B, k / n)); if (i === T.length - 2) rows.push(B); }
     const c2 = mul(top, .55), c1 = mix(top, c2, .5); mb.loft(rows, false, true, (i, j) => (i % 2 && j % 2) ? c2 : (i % 2 || j % 2) ? c1 : top);
-  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = swim ? (f ? sw : skin) : wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, dress || (swim && f) ? T.map(r => r[0] > 1.36 ? skin : body) : T.map((r, i) => i === 0 && hem !== top ? hem : body)); }
+  } else { const hem = wear === 'hoodie' || wear === 'sweater' ? mul(top, .82) : top, body = swim ? (f ? sw : skin) : wear === 'blazer' || wear === 'cardigan' ? jacket : top; mb.color(body).loft(T.map(tr), false, true, dress || (swim && f) ? T.map(r => r[0] > 1.36 ? skin : body) : T.map((r, i) => i < 2 && hem !== top ? hem : body)); }
   mb.color(mul(skin, .93)).loft([o8(.047, .05, 1.47, .7), o8(.044, .047, 1.575, .7)], false, false);
   const Z = (y, e = .003) => front(y) + e;
   if (swim && f) for (const s of [-1, 1]) mb.color(sw).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .008, .008).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .008, .008); // swimsuit straps
   if (dress) { const g = a.gold || '#d4af37';     for (const s of [-1, 1]) { mb.color(g).bar([s * .072, 1.37, Z(1.37, .006)], [s * .118, 1.462, .02], .006, .006).bar([s * .118, 1.462, -.02], [s * .085, 1.37, -front(1.37) + .01], .006, .006); }
-    mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).color(a.diamonds ? '#ffffff' : g).ico(a.diamonds ? .008 : .006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
-  const collar = c => { for (const s of [-1, 1]) mb.color(c).box(.075, .03, .05, s * .047, 1.487, .058, .25, s * -.35, s * .42); };
+    mb.color(g).bar([-.05, 1.47, Z(1.47, .01)], [0, 1.405, Z(1.405, .012)], .003, .003).bar([0, 1.405, Z(1.405, .012)], [.05, 1.47, Z(1.47, .01)], .003, .003).color(a.diamonds ? GEM : g).ico(a.diamonds ? .008 : .006, 0, 1.4, Z(1.4, .014), 1, 1, 1, 0); }
+  // a shirt collar: a band round the neck, open at the throat, and two wings that fold down and lie on the chest (k: how far they spread)
+  const surfT = (x, y) => { const w = halfW(y), d = front(y), ax = Math.abs(x), a0 = w * .68; return ax <= a0 ? d : ax >= w ? d * .68 : d - (ax - a0) / (w - a0) * d * .32; };
+  const collar = (c, k = 1, lift = .008) => { mb.color(c); const n = 10, P = (i, y, rx, rz) => { const t = .62 + i / n * (Math.PI * 2 - 1.24); return [Math.sin(t) * rx, y, Math.cos(t) * rz]; };
+    for (let i = 0; i < n; i++) mb.quad(P(i, 1.484, .053, .057), P(i + 1, 1.484, .053, .057), P(i + 1, 1.517, .05, .054), P(i, 1.517, .05, .054), [0, 1.5, 0]);
+    for (const s of [-1, 1]) { const A = [s * .043, 1.517, .033], B = [s * .012, 1.512, .058], C = [s * .058 * k, 1.452 - .014 * (k - 1), Z(1.45, .013)], D = [s * .088 * k, 1.489, .068], N = 3, G = [], lp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+      for (let i = 0; i <= N; i++) { G.push([]); for (let j2 = 0; j2 <= N; j2++) { const q = lp(lp(A, B, j2 / N), lp(D, C, j2 / N), i / N); if (q[1] < 1.505) q[2] = Math.max(q[2], surfT(q[0], q[1]) + lift); G[i].push(q); } } // the wing follows the chest
+      const dn = q => [q[0], q[1], q[2] - .006];
+      for (let i = 0; i < N; i++) for (let j2 = 0; j2 < N; j2++) mb.quad(G[i][j2], G[i][j2 + 1], G[i + 1][j2 + 1], G[i + 1][j2], [0, 1.47, -.05]);
+      for (let i = 0; i < N; i++) mb.quad(G[i][N], G[i + 1][N], dn(G[i + 1][N]), dn(G[i][N]), [s * .3, 1.48, .06]);
+      for (let j2 = 0; j2 < N; j2++) mb.quad(G[N][j2], G[N][j2 + 1], dn(G[N][j2 + 1]), dn(G[N][j2]), [0, 1.7, .06]); } };
   if (wear === 'shirt' || wear === 'plaid' || wear === 'uniform') {
     collar(wear === 'plaid' ? mul(top, .7) : top);
     mb.color(skin).tri([-.03, 1.492, Z(1.49, .001)], [.03, 1.492, Z(1.49, .001)], [0, 1.43, Z(1.43, .002)], [0, 1.4, 0]); // open collar
@@ -134,9 +165,9 @@ export function buildCharacter(a) {
     const sh = a.inner || '#ffffff', lap = mul(jacket, a.open ? .72 : .88), ow = a.open ? 1.4 : 1; // a.open: a wide white shirt front between strong lapels
     mb.color(sh).quad([-.062 * ow, 1.487, Z(1.487, .001)], [.062 * ow, 1.487, Z(1.487, .001)], [.03 * ow, 1.17, Z(1.17, .003)], [-.03 * ow, 1.17, Z(1.17, .003)], [0, 1.3, 0]);
     if (a.open) { mb.color(sh); for (let y = 1.17; y < 1.484; y += .026) { const y2 = Math.min(1.487, y + .026), w1 = (.03 + .032 * (y - 1.17) / .317) * ow, w2 = (.03 + .032 * (y2 - 1.17) / .317) * ow; mb.quad([-w1, y, Z(y, .005)], [w1, y, Z(y, .005)], [w2, y2, Z(y2, .005)], [-w2, y2, Z(y2, .005)], [0, 1.3, 0]); } } // the white shirt front in strips that follow the chest, so the jacket never covers it
-    if (a.open) for (const s of [-1, 1]) mb.color(sh).box(.085, .034, .05, s * .05, 1.478, .066, .35, s * -.45, s * .55); // collar points spread over the lapels
     for (const y of [1.4, 1.33, 1.26, 1.2]) mb.color(mul(sh, .78)).box(.009, .009, .003, 0, y, Z(y, a.open ? .0068 : .004)); // shirt buttons under the open jacket
-    for (const s of [-1, 1]) { mb.color(sh).box(.07, .028, .045, s * .043, 1.49, .06, .25, s * -.35, s * .42);
+    collar(sh, a.open ? 1.28 : 1, a.open ? .013 : .01); // collar points spread over the lapels when the jacket is open
+    for (const s of [-1, 1]) {
       if (a.open) for (let y = 1.17; y < 1.49; y += .026) { const y2 = Math.min(1.492, y + .026), t1 = (y - 1.17) / .322, t2 = (y2 - 1.17) / .322, i1 = (.03 + .04 * t1) * ow, i2 = (.03 + .04 * t2) * ow, o1 = i1 + .025 + .045 * Math.sin(Math.min(1, t1 * 1.2) * Math.PI * .9), o2 = i2 + .025 + .045 * Math.sin(Math.min(1, t2 * 1.2) * Math.PI * .9); mb.color(lap).quad([s * i1, y, Z(y, .008)], [s * o1, y, Z(y, .008)], [s * o2, y2, Z(y2, .008)], [s * i2, y2, Z(y2, .008)], [0, 1.3, 0]); } else mb.color(lap).quad([s * .07, 1.492, Z(1.49, .006)], [s * .118, 1.42, Z(1.42, .007)], [s * .066, 1.27, Z(1.27, .008)], [s * .03, 1.17, Z(1.17, .007)], [0, 1.3, 0]);
       }
     if (a.tie) { mb.color(a.tie).box(.03, .028, .012, 0, 1.462, Z(1.462, .004)); mb.quad([-.015, 1.45, Z(1.45, .005)], [.015, 1.45, Z(1.45, .005)], [.022, 1.2, Z(1.2, .006)], [-.022, 1.2, Z(1.2, .006)], [0, 1.3, 0]); }
@@ -175,20 +206,25 @@ export function buildCharacter(a) {
   /* arms and hands */
   const short = wear === 'tee' || a.sleeve === 'short' || dress || swim, rolled = a.sleeve === 'rolled';
   for (const s of ['l', 'r']) {
-    on('s' + s);
-    if (short) { mb.color(armc).loft([o8(.026, .032, .042), o8(.05, .056, .014), o8(.05, .055, -.1), o8(.051, .056, -.125)], true, false); mb.color(skin).loft([o8(.043, .047, -.12), o8(.04, .044, -.27)], false, false); }
-    else mb.color(armc).loft([o8(.026, .032, .042), o8(.05, .056, .014), o8(.047, .052, -.12), o8(.043, .047, -.27)], true, false);
-    on('e' + s);
-    if (short) mb.color(skin).loft([o8(.04, .044, 0), o8(.033, .037, -.24)], false, false);
-    else if (rolled) { mb.color(armc).loft([o8(.043, .047, 0), o8(.044, .048, -.075)], false, false).color(mul(armc, .86)).loft([o8(.046, .05, -.06), o8(.046, .05, -.09)], false, true); mb.color(skin).loft([o8(.037, .041, -.085), o8(.033, .037, -.24)], false, false); }
-    else { mb.color(armc).loft([o8(.043, .047, 0), o8(.036, .04, -.222)], false, true); mb.color(a.cuff || (wear === 'blazer' ? (a.inner || '#ffffff') : mul(armc, .84))).loft([o8(.037, .041, -.214), o8(.035, .039, -.242)], false, true); }
+    on('s' + s); mb.bl = below(IDX['e' + s], -.17, -.27);
+    const dome = [o8(.02, .024, .052), o8(.039, .045, .038), o8(.051, .057, .01)]; // a rounded shoulder
+    if (short && (swim || dress)) mb.color(skin).loft([...dome, o8(.049, .054, -.05), o8(.045, .05, -.14), o8(.0415, .0455, -.2), o8(.04, .044, -.27)], true, false); // a bare arm in one piece
+    else if (short) { mb.color(armc).loft([...dome, o8(.05, .055, -.1), o8(.051, .056, -.125)], true, false); mb.color(skin).loft([o8(.043, .047, -.12), o8(.0415, .0455, -.2), o8(.04, .044, -.27)], false, false); }
+    else mb.color(armc).loft([...dome, o8(.05, .056, -.05), o8(.047, .052, -.14), o8(.0445, .049, -.215), o8(.043, .047, -.27)], true, false);
+    on('e' + s); mb.bl = above(IDX['s' + s], -.1);
+    if (short) mb.color(skin).loft([o8(.04, .044, 0), o8(.039, .043, -.055), o8(.036, .04, -.14), o8(.033, .037, -.24)], false, false);
+    else if (rolled) { mb.color(armc).loft([o8(.043, .047, 0), o8(.0435, .0475, -.04), o8(.044, .048, -.075)], false, false).color(mul(armc, .86)).loft([o8(.046, .05, -.06), o8(.046, .05, -.09)], false, true); mb.color(skin).loft([o8(.037, .041, -.085), o8(.033, .037, -.24)], false, false); }
+    else { mb.color(armc).loft([o8(.043, .047, 0), o8(.0415, .0455, -.055), o8(.036, .04, -.222)], false, true); mb.color(a.cuff || (wear === 'blazer' ? (a.inner || '#ffffff') : mul(armc, .84))).loft([o8(.037, .041, -.214), o8(.035, .039, -.242)], false, true); }
     const sx = s === 'l' ? -1 : 1;
     if (a.bracelet && (s === 'r' || a.bracelets2)) mb.color(a.bracelet).loft([o8(.037, .041, -.205), o8(.037, .041, -.214)], false, false).loft([o8(.036, .04, -.222), o8(.036, .04, -.228)], false, false);
-    if (a.tennis && s === 'l') { mb.color('#eef2f7').loft([o8(.037, .041, -.209), o8(.037, .041, -.217)], false, false); for (let q = 0; q < 8; q++) { const t = q / 8 * Math.PI * 2; mb.color('#ffffff').ico(.0048, Math.sin(t) * .039, -.213, Math.cos(t) * .043, 1, 1, 1, 0); } } // a tennis bracelet of small diamonds
+    if (a.tennis && s === 'l') { mb.color('#eef2f7').loft([o8(.037, .041, -.209), o8(.037, .041, -.217)], false, false); for (let q = 0; q < 8; q++) { const t = q / 8 * Math.PI * 2; mb.color(GEM).ico(.0048, Math.sin(t) * .039, -.213, Math.cos(t) * .043, 1, 1, 1, 0); } } // a tennis bracelet of small diamonds
     if (a.watch && s === 'l') { const wt = a.watch; mb.color(wt.band).loft([o8(.04, .044, -.192), o8(.04, .044, -.224)], false, false); mb.color(wt.case).box(.02, .05, .05, -.047, -.208, 0).color(wt.bezel || wt.case).box(.006, .046, .046, -.058, -.208, 0).color(wt.face).box(.004, .034, .034, -.0615, -.208, 0).color('#e8e8e8').box(.003, .014, .002, -.064, -.202, 0).box(.003, .002, .012, -.064, -.208, .005); } // a chunky watch: steel bracelet, gold bezel, dark dial
-    if (a.rings) for (const [y, z, big] of (s === 'r' ? [[-.318, .012, 1], [-.322, -.008, 0]] : [[-.316, .014, 1], [-.326, -.004, 0], [-.33, -.02, 0]])) { mb.color(a.bracelet || '#d4af37').box(.006, .008, .014, sx * .024, y, z); mb.color('#ffffff').ico(big ? .0075 : .0052, sx * .029, y + .002, z, 1, 1, 1, 0); } // rings with diamonds
-    mb.color(skin).loft([o8(.021, .034, -.236, .6), o8(.025, .043, -.285, .6), o8(.022, .037, -.335, .55), o8(.013, .021, -.357, .5)]);
-    mb.box(.02, .05, .022, 0, -.285, .045, .35, 0, 0);
+    if (a.rings) for (const [y, z, big] of (s === 'r' ? [[-.318, .012, 1], [-.322, -.008, 0]] : [[-.316, .014, 1], [-.326, -.004, 0], [-.33, -.02, 0]])) { mb.color(a.bracelet || '#d4af37').box(.006, .008, .014, sx * .024, y, z); mb.color(GEM).ico(big ? .0075 : .0052, sx * .029, y + .002, z, 1, 1, 1, 0); } // rings with diamonds
+    // a hand: the palm, four fingers that curl a little towards the body, the thumb in front
+    { const pm = -sx, ring = (cx, cy, cz, r) => { const o = []; for (let i = 0; i < 7; i++) { const t = i / 7 * Math.PI * 2; o.push([cx + Math.cos(t) * r * .86, cy, cz + Math.sin(t) * r]); } return o; };
+      mb.color(skin).loft([o8(.02, .033, -.236, .6), o8(.022, .04, -.262, .6), o8(.021, .042, -.292, .6), o8(.017, .039, -.311, .55)]);
+      [[.0275, .05, .0083], [.0095, .058, .0086], [-.0085, .053, .0082], [-.025, .041, .0072]].forEach(([fz, L, r]) => mb.loft([ring(0, -.303, fz, r), ring(pm * .004, -.303 - L * .5, fz, r * .95), ring(pm * .013, -.303 - L * .86, fz, r * .86), ring(pm * .019, -.303 - L, fz, r * .45)], false, true));
+      mb.loft([ring(pm * .004, -.258, .032, .0125), ring(pm * .008, -.286, .05, .0108), ring(pm * .013, -.311, .061, .0088), ring(pm * .016, -.325, .064, .004)], true, true); }
   }
   on('cup'); mb.color(a.cupc || '#f7f5ef').loft([o8(.03, .03, -.05, .72), o8(.037, .037, .05, .72)]).color('#3b2a20').loft([o8(.031, .031, .046, .72), o8(.031, .031, .052, .72)]).color(a.color).loft([o8(.0345, .0345, -.02, .72), o8(.036, .036, .02, .72)], false, false);
   on('phone'); mb.color('#111317').box(.066, .135, .01, 0, 0, 0).color('#6fb1ff').box(.056, .118, .004, 0, 0, .006);
@@ -198,26 +234,31 @@ export function buildCharacter(a) {
   const HR = [[0, .042 * jw, .072, -.03], [.03, .075 * jw, .09, -.062], [.075, .09 * e0, .097, -.088], [.125, .097, .095, -.102], [.175, .096, .09, -.104], [.215, .085, .072, -.096], [.243, .055, .04, -.065]];
   // a round head: extra rows splined between the profile rows and every ring splined twice (forty points round),
   // shaded in the vertex colours by place on the face (under the jaw, cheeks, eye sockets, forehead, stubble)
-  const HRs = []; for (let i = 0; i < HR.length - 1; i++) { const A = HR[Math.max(0, i - 1)], B = HR[i], C = HR[i + 1], D = HR[Math.min(HR.length - 1, i + 2)]; for (let k = 0; k < 3; k++) { const t = k / 3; HRs.push(B.map((_, q) => q === 0 ? B[0] + (C[0] - B[0]) * t : cr(A[q], B[q], C[q], D[q], t))); } } HRs.push(HR[HR.length - 1]);
+  const HRs = []; for (let i = 0; i < HR.length - 1; i++) { const A = HR[Math.max(0, i - 1)], B = HR[i], C = HR[i + 1], D = HR[Math.min(HR.length - 1, i + 2)]; for (let k = 0; k < 4; k++) { const t = k / 4; HRs.push(B.map((_, q) => q === 0 ? B[0] + (C[0] - B[0]) * t : cr(A[q], B[q], C[q], D[q], t))); } } HRs.push(HR[HR.length - 1]);
   const HH = HRs.map(r => smU(smU(hring(...r))));
+  // the face is modelled on that egg: a brow ridge, eye sockets, cheekbones, the mound of the mouth, a chin, hollow temples
+  { const bump = (x, y, cx, cy, rx, ry) => Math.exp(-(((Math.abs(x) - cx) / rx) ** 2) - (((y - cy) / ry) ** 2)), sc = a.sculpt ?? 1;
+    for (const ring of HH) for (const p of ring) { if (p[2] < -.005) continue; const x = p[0], y = p[1], kk = sstep(-.005, .03, p[2]) * sc;
+      const d = (f ? .002 : .0042) * bump(x, y, .03, .161, .042, .011) - (f ? .0046 : .0056) * bump(x, y, .041, .132, .021, .0135) + (f ? .0036 : .0028) * bump(x, y, .061, .103, .024, .02)
+        - (f ? .0008 : .0026) * bump(x, y, .064, .058, .02, .022) + .0032 * bump(x, y, 0, .056, .03, .02) + (f ? .0028 : .0048) * bump(x, y, 0, .015, .027, .016) - .002 * bump(x, y, .087, .165, .014, .03);
+      const L = Math.hypot(x, p[2] + .01) || 1; p[0] += x / L * d * kk; p[2] += (p[2] + .01) / L * d * kk; } }
   // depth of the face at x, y: features sit on the skin wherever the head curves
   const ringZ = (r, x) => { const n = r.length; x = Math.abs(x); for (let j = 0; j < n / 4 + 2; j++) { const p = r[j], q = r[j + 1]; if (x >= p[0] && x <= q[0] && q[0] > p[0]) return p[2] + (q[2] - p[2]) * (x - p[0]) / (q[0] - p[0]); } return r[0][2]; };
   const surf = (x, y) => { let i = 0; while (i < HH.length - 2 && HH[i + 1][0][1] < y) i++; const y0 = HH[i][0][1], y1 = HH[i + 1][0][1], t = Math.max(0, Math.min(1, (y - y0) / (y1 - y0 || 1))); return ringZ(HH[i], x) * (1 - t) + ringZ(HH[i + 1], x) * t; };
-  const sstep = (lo, hi, v) => { const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
   const lumK = (() => { const k = new THREE.Color(skin); return Math.min(1, (k.r + k.g + k.b) / 1.5); })();
   const stub = a.beard === 'stubble' ? mix(skin, hair, (a.stub || .42) + .12) : null, blush = f ? '#e2646a' : '#cf6a52';
-  on('hd').color(skin).loft(HH, true, true, (i, j) => {
-    const n = HH[i].length, p = HH[i][j], q = HH[i + 1][(j + 1) % n], x = Math.abs(p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2, z = (p[2] + q[2]) / 2;
+  on('hd').color(skin); mb.vcol = p => { const x = Math.abs(p[0]), y = p[1], z = p[2];
     let c = skin;
-    if (y < .03) c = mul(c, .88 + .12 * sstep(.0, .03, y));
+    if (y < .03) c = mul0(c, .88 + .12 * sstep(.0, .03, y));
     if (z > .0) {
-      const ck = Math.hypot((x - .058) / .034, (y - .084) / .026); if (ck < 1 && a.beard !== 'full') c = mix(c, blush, (1 - ck) * (f ? .26 : .13) * lumK);
-      const so = Math.hypot((x - .04) / .03, (y - .134) / .02); if (so < 1 && z > .05) c = mul(c, 1 - .1 * (1 - so));
-      const fh = Math.hypot(x / .06, (y - .19) / .03); if (fh < 1 && z > .04) c = mix(c, '#ffffff', .05 * (1 - fh));
-      const tp = sstep(.07, .1, x) * sstep(.02, -.02, z - .03); if (tp > 0) c = mul(c, 1 - .05 * tp);
+      const ck = Math.hypot((x - .058) / .034, (y - .084) / .026); if (ck < 1 && a.beard !== 'full') c = mix0(c, blush, (1 - ck) * (f ? .26 : .13) * lumK);
+      const so = Math.hypot((x - .04) / .03, (y - .134) / .02); if (so < 1 && z > .05) c = mul0(c, 1 - .1 * (1 - so));
+      const fh = Math.hypot(x / .06, (y - .19) / .03); if (fh < 1 && z > .04) c = mix0(c, '#ffffff', .05 * (1 - fh));
+      const tp = sstep(.07, .1, x) * sstep(.02, -.02, z - .03); if (tp > 0) c = mul0(c, 1 - .05 * tp);
     }
-    if (stub && z > -.03) { const t = Math.max(sstep(.104, .064, y) * .85, x > .062 ? sstep(.14, .1, y) * sstep(.062, .086, x) * .8 : 0) * (y < .058 && y > .04 && x < .03 ? .75 : 1); if (t > 0) c = mix(c, y < .02 ? mul(stub, .9) : stub, t); }
-    return c; });
+    if (stub && z > -.03) { const t = Math.max(sstep(.108, .06, y) * .95, x > .06 ? sstep(.145, .095, y) * sstep(.06, .088, x) * .9 : 0) * (1 - .3 * sstep(.03, .0, x) * sstep(.036, .05, y) * sstep(.064, .05, y)) * sstep(-.03, .01, z); if (t > 0) c = mix0(c, stub, t); }
+    return c; };
+  mb.loft(HH, true, true); mb.vcol = null;
   const hs = a.hs || 'short', bald = hs === 'bald';
   // ears: a soft shell with a darker hollow
   for (const s of [-1, 1]) mb.color(mul(skin, .95)).ico(1, s * .1005, .124, -.012, .0095, .028, .0175, 1).color(mul(skin, .7)).ico(1, s * .1075, .127, -.008, .004, .016, .009, 1).color(mul(skin, .97)).ico(1, s * .101, .101, -.008, .008, .011, .011, 1);
@@ -242,26 +283,31 @@ export function buildCharacter(a) {
   on('eyes');
   { const fan = (s, cx, cy, cz, rx, ry, n, sh) => { const c = [s * EX + s * cx, cy, cz - cx * .14], P = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; let px = Math.cos(t) * rx, py = Math.sin(t) * ry; if (sh) [px, py] = sh(px, py, t); P.push([s * EX + s * (cx + px), cy + py, cz - (cx + px) * .14]); } for (let i = 0; i < n; i++) mb.tri(c, P[i], P[(i + 1) % n], [c[0], c[1], c[2] - 1]); };
     const alm = (px, py, t) => [px, (py > 0 ? 1.12 : .9) * py * (1 - .42 * Math.cos(t) ** 2) + px * .06];
-    const irc = iris, lidc = a.lid || '#2a1b14', z0 = surf(EX, EY) - .089 + .0035;
+    const irc = iris, lidc = a.lid || '#2a1b14', z0 = surf(EX, EY) - .089 + .0042;
     for (const s of [-1, 1]) {
       mb.color(mul(skin, .8)); fan(s, 0, 0, z0 - .001, .0192, .0122, 14, alm);
-      mb.color('#f4f1ea'); fan(s, 0, 0, z0, .0168, .0102, 14, alm);
+      mb.color(EYEW); fan(s, 0, 0, z0, .0168, .0102, 14, alm);
       mb.color(mul(irc, .5)); fan(s, -.0008, .0004, z0 + .001, .0084, .0084, 12);
       mb.color(irc); fan(s, -.0008, .0004, z0 + .002, .0068, .0068, 12);
       mb.color(mix(irc, '#ffffff', .22)); fan(s, -.0008, -.0016, z0 + .0025, .0044, .003, 8);
-      mb.color('#0c0c0d'); fan(s, -.0008, .0004, z0 + .003, .0033, .0033, 10);
-      mb.color('#ffffff'); fan(s, .0016 * s, .003, z0 + .004, .0015, .0015, 6);
+      mb.color(PUPIL); fan(s, -.0008, .0004, z0 + .003, .0033, .0033, 10);
+      mb.color(GLINT); fan(s, .0016 * s, .003, z0 + .004, .0016, .0016, 6);
       // lash line along the upper lid, thicker and winged for the women
       mb.color(lidc); const th = f ? .0034 : .0022, seg = 7; for (let i = 0; i < seg; i++) { const P = k => { const t = Math.PI * (k / seg), [px, py] = alm(Math.cos(t) * .0172, Math.sin(t) * .0104, t); return [px, py]; }, A = P(i), B = P(i + 1), zz = x => z0 + .0035 - x * .14, tk = k => th * (.55 + .45 * Math.sin(Math.PI * k / seg));
         mb.quad([s * (EX + A[0]), A[1] - .0008, zz(A[0])], [s * (EX + B[0]), B[1] - .0008, zz(B[0])], [s * (EX + B[0]), B[1] + tk(i + 1), zz(B[0])], [s * (EX + A[0]), A[1] + tk(i), zz(A[0])], [s * EX, 0, -1]); }
-      if (f) mb.quad([s * (EX + .0165), .0012, z0 + .001], [s * (EX + .0225), .0062, z0 - .0005], [s * (EX + .0205), .0072, z0 - .0005], [s * (EX + .0155), .004, z0 + .001], [s * EX, 0, -1]);
+      // the upper lid: a fold of skin over the lash line, proud of the eye, so the eye lies in the face instead of on it
+      mb.color(mul(skin, .9)); for (let i = 0; i < seg; i++) { const P = k2 => { const t = Math.PI * (k2 / seg), q = alm(Math.cos(t) * .0185, Math.sin(t) * .0108, t); return q; }, A = P(i), B = P(i + 1), zz = x => z0 + .0032 - x * .14, up = k2 => .0052 * (.35 + .65 * Math.sin(Math.PI * k2 / seg));
+        mb.quad([s * (EX + A[0]), A[1] + .0012, zz(A[0])], [s * (EX + B[0]), B[1] + .0012, zz(B[0])], [s * (EX + B[0] * 1.04), B[1] + .0012 + up(i + 1), zz(B[0]) - .0035], [s * (EX + A[0] * 1.04), A[1] + .0012 + up(i), zz(A[0]) - .0035], [s * EX, 0, -1]); }
+      if (f) mb.color(lidc).quad([s * (EX + .0165), .0012, z0 + .001], [s * (EX + .0225), .0062, z0 - .0005], [s * (EX + .0205), .0072, z0 - .0005], [s * (EX + .0155), .004, z0 + .001], [s * EX, 0, -1]);
     } }
   on('hd');
 
   /* hair */
-  const cap = (e = .012, yf = .192, yn = .05, tz = 1) => mb.loft(smV([hring(yn, .09 + e, -.03, -(.092 + e), -.035), hring(.11, .099 + e, 0, -(.104 + e), .012 * tz), hring(.165, .099 + e, .03, -(.106 + e), .05 * tz), hring(yf, .097 + e, .092 + e * .7, -(.106 + e)), hring(.228, .088 + e, .078 + e * .6, -(.1 + e)), hring(.252 + e * .8, .06, .045, -.07)].map(r => smU(smU(r))), 2), false, true);
-  const zsec = (z, yb, yt, hw, sx = 0) => [[-hw + sx, yb, z], [hw + sx, yb, z], [hw * 1.06 + sx, (yb + yt) / 2, z], [hw * .7 + sx, yt, z], [-hw * .7 + sx, yt, z], [-hw * 1.06 + sx, (yb + yt) / 2, z]];
-  const zl = secs => mb.loft(smV(secs.map(smU), 2), true, true);
+  const cap = (e = .012, yf = .192, yn = .05, tz = 1) => mb.loft(smV([hring(yn, .09 + e, -.03, -(.092 + e), -.035), hring(.11, .099 + e, 0, -(.104 + e), .012 * tz), hring(.165, .099 + e, .03, -(.106 + e), .05 * tz), hring(yf, .097 + e, .092 + e * .7, -(.106 + e)), hring(.228, .088 + e, .078 + e * .6, -(.1 + e)), hring(.252 + e * .8, .06, .045, -.07)].map(r => smU(smU(r))), 2), false, true, streak(mb.hex));
+  const zsec = (z, yb, yt, hw, sx = 0) => [[-hw + sx, yb, z], [hw + sx, yb, z], [hw * 1.06 + sx, (yb + yt) / 2, z], [hw * .66 + sx, yt - (yt - yb) * .06, z], [sx, yt + (yt - yb) * .1, z], [-hw * .66 + sx, yt - (yt - yb) * .06, z], [-hw * 1.06 + sx, (yb + yt) / 2, z]]; // crowned, not flat on top
+  // strands: lighter and darker lines run through the hair, from the crown down and from front to back
+  const streak = h0 => { const A = mul(h0, 1.16), B = mul(h0, .84), C = mul(h0, 1.07); return (i, j) => { const q = (j * 7 + ((j / 3) | 0) * 5) % 13; return q === 0 || q === 7 ? A : q === 3 || q === 9 ? B : q === 5 ? C : h0; }; };
+  const zl = secs => mb.loft(smV(secs.map(r => smU(smU(r))), 2), true, true, streak(mb.hex));
   mb.color(hair);
   if (hs === 'buzz') { mb.color(mix(hair, skin, .25)); cap(.0035, .198, .06, .8); }
   else if (hs === 'crop') { cap(.007, .2, .055, .55); zl([zsec(.092, .192, .222, .062), zsec(.03, .215, .262, .08), zsec(-.05, .225, .262, .075)]); }
@@ -274,9 +320,9 @@ export function buildCharacter(a) {
     if (a.bangs) mb.box(.15, .034, .022, 0, .178, .096, .1, 0, 0); else mb.color(mul(hair, .72)).box(.006, .02, .12, 0, .268, .0, 0, 0, 0); }
   else if (hs === 'longwavy') { cap(.015, .19, .09); const hl = a.hl || mul(hair, 1.25), wv = [.0, .008, -.004, .01, -.002, .012, .004, -.003];
     const L = [[.18, .113, .014, -.122, .042], [.08, .117, -.004, -.127, .03], [-.02, .118, -.02, -.127, .01], [-.11, .121, -.034, -.124, -.012], [-.2, .118, -.045, -.118, -.03], [-.29, .116, -.055, -.112, -.04], [-.38, .11, -.06, -.104, -.045], [-.45, .094, -.062, -.088, -.05]].map((r, i) => { r[1] += wv[i]; return r; });
-    mb.loft(L.map(r => hring(...r)), false, true, (i, j) => i > 2 && (j % 3 === 1 || (i > 5 && j % 2)) ? hl : hair); mb.color(hair).loft([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)], true, true);
+    mb.loft(smV(L.map(r => smU(smU(hring(...r)))), 2), false, true, (i, j) => (i >> 1) > 2 && ((j >> 1) % 5 === 1 || (j >> 1) % 7 === 4 || ((i >> 1) > 5 && (j >> 2) % 2)) ? hl : hair); mb.color(hair); zl([zsec(.1, .186, .238, .07), zsec(.03, .218, .278, .09), zsec(-.06, .228, .276, .084)]);
     mb.color(mul(hair, .7)).box(.005, .02, .12, 0, .27, .0, 0, 0, 0);
-    for (const s of [-1, 1]) mb.color(hair).loft([o8(.016, .022, .1, .7, s * .108, .02), o8(.02, .026, .0, .7, s * (.12 + wv[2]), .03), o8(.022, .028, -.1, .7, s * (.135 - wv[3]), .04), o8(.02, .026, -.19, .7, s * (.142 + wv[4]), .045), o8(.012, .016, -.25, .7, s * .138, .044)], true, true, (i) => i > 1 ? hl : hair); }
+    for (const s of [-1, 1]) mb.color(hair).loft(smV([o8(.015, .024, .1, .62, s * .104, .016), o8(.018, .027, .03, .62, s * .115, .028), o8(.02, .028, -.04, .62, s * .111, .038), o8(.02, .027, -.11, .62, s * .123, .044), o8(.017, .024, -.18, .62, s * .118, .048), o8(.009, .013, -.255, .62, s * .127, .05)].map(smO), 2), true, true, (i, j) => i > 3 && j % 4 < 2 ? hl : hair); } // a lock in a slow wave beside the face
   else if (hs === 'pony') { cap(.012, .19, .07); zl([zsec(.1, .186, .236, .07), zsec(.03, .216, .272, .088), zsec(-.06, .226, .27, .082)]);
     mb.loft([o8(.03, .028, .2, .7, 0, -.118), o8(.042, .036, .13, .7, 0, -.165), o8(.034, .03, .0, .7, 0, -.182), o8(.016, .014, -.1, .7, 0, -.165)]); mb.color(a.tieC || a.color).loft([o8(.034, .03, .192, .7, 0, -.125), o8(.036, .032, .172, .7, 0, -.138)], false, false); }
   else if (hs === 'bun') { cap(.012, .19, .08); zl([zsec(.1, .186, .234, .07), zsec(.03, .216, .27, .088), zsec(-.06, .226, .268, .082)]); mb.ico(.056, 0, a.topbun ? .3 : .215, a.topbun ? -.03 : -.125, 1, .95, 1, 1); }
@@ -301,7 +347,10 @@ export function buildCharacter(a) {
   /* skeleton */
   const bones = {}; for (const k of ORDER) { const b = new THREE.Bone(); b.name = k; bones[k] = b; }
   for (const k of ORDER) { const p = PARENT[k], o = OFF[k], po = p ? OFF[p] : [0, 0, 0]; bones[k].position.set(o[0] - po[0], o[1] - po[1], o[2] - po[2]); if (p) bones[p].add(bones[k]); }
-  if (!MAT) MAT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: .78, metalness: 0 });
+  if (!MAT) { MAT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: .78, metalness: 0, envMapIntensity: 1.1 });
+    // roughness and metalness come per vertex (attribute 'fin'): wet eyes, soft skin, glossy hair, gold that is metal, matt cloth, all in one draw call
+    MAT.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec2 fin;\nvarying vec2 vFin;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFin = fin;');
+      sh.fragmentShader = 'varying vec2 vFin;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFin.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;'); }; }
   const mesh = new THREE.SkinnedMesh(mb.geo(), MAT); mesh.add(bones.body); mesh.bind(new THREE.Skeleton(ORDER.map(k => bones[k])));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   bones.cup.scale.setScalar(0); bones.phone.scale.setScalar(0); bones.hd.scale.setScalar(a.head || 1.07);

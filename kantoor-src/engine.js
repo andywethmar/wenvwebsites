@@ -228,7 +228,7 @@ export function start(opts) {
       const e = 1 - Math.exp(-dt * 9); ovV.x += (kx - ovV.x) * e; ovV.z += (kz - ovV.z) * e; ovV.r += (kr - ovV.r) * e;
       if (Math.abs(ovV.x) + Math.abs(ovV.z) + Math.abs(ovV.r) > .002) { if (kx || kz || kr) { follow = null; }
         const o2 = cam.position.clone().sub(controls.target); if (Math.abs(ovV.r) > .002) o2.applyAxisAngle(THREE.Object3D.DEFAULT_UP, ovV.r * dt * 1.5);
-        const L = o2.length(), a = Math.atan2(o2.x, o2.z), sp = Math.max(4, L * .75) * dt * (ovKeys.shift ? 2 : 1), mx = (Math.cos(a) * ovV.x + Math.sin(a) * ovV.z) * sp, mz = (-Math.sin(a) * ovV.x + Math.cos(a) * ovV.z) * sp;
+        const L = o2.length(), a = Math.atan2(o2.x, o2.z), sp = Math.max(3, L * .5) * dt * (ovKeys.shift ? 2 : 1), mx = (Math.cos(a) * ovV.x + Math.sin(a) * ovV.z) * sp, mz = (-Math.sin(a) * ovV.x + Math.cos(a) * ovV.z) * sp;
         controls.target.x += mx; controls.target.z += mz; cam.position.copy(controls.target).add(o2); } }
     { const t = controls.target, cx = Math.max(HOME.x - 30, Math.min(HOME.x + 30, t.x)), cz = Math.max(HOME.z - 26, Math.min(HOME.z + 30, t.z)), cy = Math.max(0, Math.min(3, t.y)); if (cx !== t.x || cz !== t.z || cy !== t.y) { cam.position.x += cx - t.x; cam.position.z += cz - t.z; cam.position.y += cy - t.y; t.set(cx, cy, cz); } } }
   // arrow keys and WASD move across the floor, Q and E turn: whenever the office fills most of the window, wherever the pointer or the focus is
@@ -365,6 +365,6 @@ export function start(opts) {
     advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); doorStep(step); } },
     renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
     stats: () => ({ tris: TRIS, calls: renderer.info.render.calls, drawn: renderer.info.render.triangles, lights: lamps.length, screens: SC.SCREENS.length }),
-    cam, controls, scene, renderer, walk, world: W,
+    cam, controls, scene, renderer, walk, world: W, ctx,
   };
 }

@@ -51,7 +51,7 @@ export function makeKit(scene) {
   /* ---------- primitives (y is always the underside, except ico/tor/pic: centre) ---------- */
   const box = (w, h, d, m, x, y, z, p) => add(G(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), m, x, y + h / 2, z, p);
   // a chamfer of 6 mm or less is not worth its 96 extra triangles: those boxes stay sharp
-  const cbox = (w, h, d, c, m, x, y, z, p) => c <= .006 ? box(w, h, d, m, x, y, z, p) : add(G(`cb${w},${h},${d},${c}`, () => facet(new RoundedBoxGeometry(w, h, d, 1, Math.max(.001, Math.min(c, w / 2.01, h / 2.01, d / 2.01))))), m, x, y + h / 2, z, p);
+  const cbox = (w, h, d, c, m, x, y, z, p) => c <= .006 ? box(w, h, d, m, x, y, z, p) : add(G(`cb${w},${h},${d},${c}`, () => new RoundedBoxGeometry(w, h, d, 1, Math.max(.001, Math.min(c, w / 2.01, h / 2.01, d / 2.01)))), m, x, y + h / 2, z, p);
   const cyl = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`c${rt},${rb},${h},${s}`, () => round(new THREE.CylinderGeometry(rt, rb, h, s))), m, x, y + h / 2, z, p);
   const cylS = (rt, rb, h, m, x, y, z, s = 24, p) => add(G(`cs${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s)), m, x, y + h / 2, z, p);
   const tube = (rt, rb, h, m, x, y, z, s = 10, p) => add(G(`tu${rt},${rb},${h},${s}`, () => round(new THREE.CylinderGeometry(rt, rb, h, s, 1, true))), m, x, y + h / 2, z, p);
@@ -107,8 +107,9 @@ export function makeKit(scene) {
       const n = g.attributes.position.count; if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
       if (vc) { if (!g.attributes.color) colorize(g, m.userData.col || WHITE); } else if (g.attributes.color) g.deleteAttribute('color');
-      if (wuv) { const p = g.attributes.position, nn = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i)), az = Math.abs(nn.getZ(i));
-        if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i) / wuv, p.getZ(i) / wuv); else if (ax >= az) uv.setXY(i, p.getZ(i) / wuv, p.getY(i) / wuv); else uv.setXY(i, p.getX(i) / wuv, p.getY(i) / wuv); } }
+      if (wuv) { const p = g.attributes.position, uv = g.attributes.uv, P = p.array; for (let t = 0; t + 2 < p.count; t += 3) { const a = t * 3, ux = P[a + 3] - P[a], uy = P[a + 4] - P[a + 1], uz = P[a + 5] - P[a + 2], vx = P[a + 6] - P[a], vy = P[a + 7] - P[a + 1], vz = P[a + 8] - P[a + 2];
+        const ax = Math.abs(uy * vz - uz * vy), ay = Math.abs(uz * vx - ux * vz), az = Math.abs(ux * vy - uy * vx); // the face decides the projection, the same for its three corners
+        for (let i = t; i < t + 3; i++) { if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i) / wuv, p.getZ(i) / wuv); else if (ax >= az) uv.setXY(i, p.getZ(i) / wuv, p.getY(i) / wuv); else uv.setXY(i, p.getX(i) / wuv, p.getY(i) / wuv); } } }
       return g; });
     const mg = mergeGeometries(geos, false); geos.forEach(g => g.dispose()); return mg; }
   const keyOf = m => m.material.uuid + '|' + (m.castShadow ? 1 : 0);
