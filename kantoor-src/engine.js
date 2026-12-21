@@ -47,7 +47,13 @@ export function start(opts) {
   controls.target.copy(HOME); controls.enableDamping = true; controls.dampingFactor = .07; controls.maxPolarAngle = 1.32; controls.minPolarAngle = .15;
   controls.minDistance = 2.2; controls.maxDistance = 120; controls.screenSpacePanning = true;
   // on a page that scrolls, the wheel belongs to the page: zooming takes Ctrl/Cmd or a pinch, like an embedded map
-  if (opts.wheel === 'ctrl') stage.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) return; e.stopPropagation(); opts.onWheelBlocked && opts.onWheelBlocked(); }, { capture: true, passive: true });
+  // with a mouse or trackpad: drag moves across the floor like a map, Shift-drag or right-drag turns the view
+  controls.screenSpacePanning = false; controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  // on a page that scrolls: scrolling up at the top of the page zooms in, scrolling down zooms back out and then hands the wheel back to the page
+  if (opts.wheel === 'ctrl') stage.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey || viewMode === 'walk') return; e.stopPropagation(); if (viewMode !== 'overview' || intro) return;
+    const L = distTo || cam.position.distanceTo(controls.target), max = homeD, dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1); if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+    if (dy < 0 ? scrollY > 4 || L <= 6.05 : L >= max * .97) return;
+    e.preventDefault(); distTo = Math.max(6, Math.min(max, L * Math.exp(Math.max(-120, Math.min(120, dy)) * .0022))); }, { capture: true, passive: false });
 
   let composer = null, gtao = null, bloom = null;
   function setupPost() {
@@ -216,7 +222,13 @@ export function start(opts) {
   function camStep() { if (viewMode !== 'overview') return; const off = cam.position.clone().sub(controls.target);
     if (follow) { const p = follow.g.position; tmp.set(p.x, .6, p.z); controls.target.lerp(tmp, .08); }
     if (distTo) { const L = off.length(); off.setLength(L + (distTo - L) * .08); if (Math.abs(distTo - L) < .05) distTo = null; }
-    if (follow || distTo) cam.position.copy(controls.target).add(off); }
+    if (follow || distTo) cam.position.copy(controls.target).add(off);
+    const kx = (ovKeys.d || ovKeys.arrowright ? 1 : 0) - (ovKeys.a || ovKeys.arrowleft ? 1 : 0), kz = (ovKeys.s || ovKeys.arrowdown ? 1 : 0) - (ovKeys.w || ovKeys.arrowup ? 1 : 0);
+    if (kx || kz) { follow = null; const L = cam.position.distanceTo(controls.target), a = Math.atan2(cam.position.x - controls.target.x, cam.position.z - controls.target.z), sp = L * .016, mx = (Math.cos(a) * kx + Math.sin(a) * kz) * sp, mz = (-Math.sin(a) * kx + Math.cos(a) * kz) * sp; controls.target.x += mx; controls.target.z += mz; cam.position.x += mx; cam.position.z += mz; }
+    { const t = controls.target, cx = Math.max(HOME.x - 30, Math.min(HOME.x + 30, t.x)), cz = Math.max(HOME.z - 26, Math.min(HOME.z + 30, t.z)), cy = Math.max(0, Math.min(3, t.y)); if (cx !== t.x || cz !== t.z || cy !== t.y) { cam.position.x += cx - t.x; cam.position.z += cz - t.z; cam.position.y += cy - t.y; t.set(cx, cy, cz); } } }
+  const ovKeys = {}; let ovHover = false; stage.addEventListener('pointerenter', () => { ovHover = true; }); stage.addEventListener('pointerleave', () => { ovHover = false; for (const k in ovKeys) ovKeys[k] = false; });
+  addEventListener('keydown', e => { if (viewMode !== 'overview' || intro || !ovHover || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select|button/i.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { ovKeys[k] = true; e.preventDefault(); } });
+  addEventListener('keyup', e => { ovKeys[e.key.toLowerCase()] = false; });
   // walk mode
   const walk = { x: EX, z: 13, yaw: 0, pitch: -.05, target: null, keys: {}, tween: null };
   const EYE = 1.62, floorAt = (x, z) => z > 9.3 && x > -14 ? Math.max(OUT.gY + .025, (z - 9.3) / 1.2 * (OUT.gY + .025)) : 0;
