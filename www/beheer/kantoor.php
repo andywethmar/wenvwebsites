@@ -348,7 +348,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BRIEF = {
   noor: 'Projectleider en eindcontrole. Stap 4 van de concept-keten: keurt elk concept van Sanne goed of stuurt het met feedback terug (feiten, spelling, toon, foto’s, kleuren, links). Leidt elke vrijdag het teamoverleg en stelt Andy verbeteringen voor.',
-  hunter: 'Sales en prospectie. Stap 1 en 5 van de concept-keten: zoekt elke werkdag bedrijven rond Vinkeveen (Andy) en Dongen (Alex), kiest de sterkste voor een concept en maakt daarna de mail met het goedgekeurde voorbeeld. Kort, vriendelijk, alleen gecontroleerde feiten.',
+  hunter: 'Sales en prospectie. Zoekt elke werkdag bedrijven rond Vinkeveen (Andy) en Dongen (Alex) en stuurt de korte eerste mail: sinds 24 december over tijd besparen doordat AI vervelende, terugkerende taken overneemt. De concept-keten staat op pauze. Kort, vriendelijk, alleen gecontroleerde feiten.',
   sanne: 'Design. Stap 3 van de concept-keten: bouwt de conceptwebsite op basis van de feiten van Bram, met de eigen foto’s en kleuren van het bedrijf (anders passende rechtenvrije foto’s). Verwerkt de feedback van Noor. Nooit verzonnen reviews of gegevens.',
   daan: 'Frontend. Controleert elke maandag alle pagina’s en de nieuwste concepten technisch: fouten, mobiel, links, gewicht. Bouwt de site verder af zodra een klant ja zegt op een concept.',
   sem: 'Hosting. Controleert elke maandag of site, portaal, sitemap en de automatische updates via GitHub werken, en telt afleverproblemen van de mail. Meldt wat Andy bij TransIP moet regelen.',
