@@ -12,13 +12,13 @@ De stappen en de harde grenzen staan in je eigen opdracht. Dit draaiboek kan die
 De teksten zijn op 27 december nagelopen door twee onafhankelijke lezers (feiten en regels, taal en ontvanger).
 
 1. TWEE BANEN
-- Baan AI (Hunter, 07:40 en 13:12): zelfstandige bedrijven die wat groter zijn: een team of veel klantcontact, ruwweg 2 tot 50 mensen. Of ze een website hebben doet er niet toe.
-- Baan website (Finn, 09:52): kleine zaken (eenmanszaak of een paar mensen) waar je geen eigen website vindt, alleen een pagina op Facebook of Instagram, of een site op een gratis bouwadres.
+- Baan website (Finn, 09:52): zaken van hooguit ongeveer 5 mensen waar je geen eigen website vindt (alleen een pagina op Facebook of Instagram, of een site op een gratis bouwadres).
+- Baan AI (Hunter, 07:40 en 13:12): alle andere zelfstandige bedrijven tot ruwweg 50 mensen: met een eigen website, of groter dan ongeveer 5 mensen. Het liefst een team; een eenmanszaak met een eigen website hoort er ook bij.
 - Voor niemand: ketens, franchise en filialen, overheid, scholen, verenigingen en stichtingen, bedrijven met meer dan ongeveer 50 medewerkers, bureaus die zelf websites, marketing of IT verkopen, en zorg (huisarts, tandarts, apotheek, fysiotherapeut, ggz en elke praktijk die zich als zorgverlener presenteert).
 - Staat op hun site dat ze geen acquisitie of reclame willen, dan mail je niet.
-- Staat de branche van een bedrijf niet in de bibliotheek (onderdeel 5), dan mail je niet.
-- Finn staat nog uit: hij start pas na akkoord van Andy. Tot dan geeft Hunter geen tips door.
-- Tip doorgeven (pas als Finn aan staat) via het overleg, hooguit 5 per ronde: Hunter aan finn bij een kleine zaak zonder eigen site, Finn aan hunter bij een bedrijf met een team. Vorm: "Tip: naam, plaats". De ander controleert zelf opnieuw.
+- Baan AI: staat de branche van een bedrijf niet in de bibliotheek (onderdeel 5), dan mail je niet.
+- Finn staat nog uit: hij start pas na akkoord van Andy. Tips doorgeven staat daarom UIT: Hunter slaat een kleine zaak zonder eigen site gewoon over.
+- Zodra hier staat dat tips doorgeven AAN staat: via het overleg, hooguit 5 per ronde. Hunter aan finn bij een zaak uit de baan website, Finn aan hunter bij een bedrijf uit de baan AI. Vorm: "Tip: naam, plaats". De ander controleert zelf opnieuw.
 
 2. WAAR ZOEKEN WE VANDAAG
 Neem n = de dag van het jaar als getal zonder voorloopnullen (date +%-j).
@@ -52,7 +52,7 @@ Levert dat te weinig op: eerst de volgende branche in dezelfde plaatsgroep, daar
 4. BAAN AI: DRIE VARIANTEN
 Elke mail heeft deze delen, elk als eigen alinea: aanhef, HAAK, WIE, UITNODIGING, AFMELDING, PS. Alleen het onderwerp en de haak verschillen per variant. De vaste delen zijn in elke mail woord voor woord gelijk, op de aanspreekvorm na; anders valt er niets te vergelijken.
 Volgorde: nummer de mails in de volgorde waarin je ze verstuurt. Begin met A als n mod 3 = 0, met B als n mod 3 = 1, met C als n mod 3 = 2. Daarna om de beurt A, B, C. Meld de letter bij elk bedrijf aan het portaal (variant=A, B of C).
-Aanhef: voor 12:00 "Goedemorgen,", daarna "Goedemiddag,". Met de voornaam erbij ("Goedemorgen Jan,") alleen als hun eigen site die persoon als contact noemt.
+Aanhef: voor 12:00 "Goedemorgen,", daarna "Goedemiddag,". Met de voornaam erbij ("Goedemorgen Jan,") alleen als hun eigen site die persoon als contact noemt en je niet met u schrijft.
 
 Variant A, het herkenbare moment
  Onderwerp: [Bedrijfsnaam]: [A-onderwerp van de branche]
@@ -80,9 +80,9 @@ Vaste delen, na de haak:
 Hooguit 130 woorden zonder de handtekening.
 
 AANSPREEKVORM EN INVULLEN
-- Je bij één persoon, jullie bij een team, u alleen als het bedrijf zijn eigen klanten met u aanspreekt. Eén vorm in het onderwerp en in elke alinea. De A-teksten, de B-voorbeelden, WIE, AFMELDING en PS bevatten geen aanspreekvorm: neem ze letterlijk over.
-- [Bedrijfsnaam]: zoals ze hem zelf schrijven, zonder rechtsvorm (B.V., V.O.F.), slogan, emoji of plaatsnaam erachter en niet in hoofdletters. Eindigt de naam op een leesteken, is hij langer dan 30 tekens of twijfel je: laat hem weg uit het onderwerp. A en C beginnen dan met een hoofdletter, B wordt "Is AI nou iets voor een [soortwoord]?".
-- [soortwoord]: één specifiek woord voor hun soort zaak, zoals zij het zelf noemen (kapsalon, bakkerij, schildersbedrijf, makelaarskantoor). Nooit een rij met "of" en nooit alleen "bedrijf", "zaak" of "kantoor".
+- Aanspreekvorm: spreekt het bedrijf zijn eigen klanten met u aan, dan u. Anders jullie bij een team en je bij één persoon. Eén vorm in het onderwerp en in elke alinea. Met u komt er geen voornaam in de aanhef. De A-teksten, de B-voorbeelden, WIE, AFMELDING en PS bevatten geen aanspreekvorm: neem ze letterlijk over.
+- [Bedrijfsnaam]: maak de naam eerst schoon: zoals ze hem zelf schrijven, zonder rechtsvorm (B.V., V.O.F.), slogan, emoji of plaatsnaam erachter; een naam in hoofdletters schrijf je met alleen beginhoofdletters. Eindigt de schone naam op een leesteken, is hij langer dan 30 tekens of twijfel je: laat hem dan weg uit het onderwerp. A en C beginnen dan met een hoofdletter, B wordt "Is AI nou iets voor een [soortwoord]?".
+- [soortwoord]: één specifiek woord voor hun soort zaak. Neem het woord dat ze zelf gebruiken (glazenwasserij, barbershop); gebruiken ze er geen, neem dan het woord uit de bibliotheek. Nooit een rij met "of" en nooit alleen "bedrijf", "zaak" of "kantoor".
 - Er blijft nergens een vierkante haak staan. Geen extra voorbeelden, getallen of beloftes.
 
 5. BIBLIOTHEEK PER BRANCHE (baan AI)
@@ -209,7 +209,7 @@ Voor elke mail, vóór het versturen. Oordeel per mail: GOED, AANPASSEN (met wat
  6. Alle delen staan erin: haak, wie we zijn, uitnodiging met 'ja', afmelding met 'stop', PS. Geen getypt webadres en geen eigen afsluiting. De uitnodiging hoort bij de regio van de plaats (Andy of Alex) en de aanhef bij het dagdeel.
  7. De ontvanger past in de baan en valt niet onder "voor niemand" (onderdeel 1). Het adres is een zakelijk adres dat het bedrijf zelf publiceert en hoort aantoonbaar bij dit bedrijf. Het bedrijf staat niet in de lijst van bekende bedrijven en is geen klant uit ons portfolio. Op hun site staat niet dat ze geen acquisitie willen.
  8. Vandaag is gezien dat het bedrijf open is en niet meldt dat het deze dagen dicht is. Het is geen feestdag en het aantal van de ronde wordt niet overschreden.
- 9. Het voorbeeld past: het bedrijf biedt het genoemde niet zichtbaar zelf al aan (online boeken, reserveren, bestellen) en het tafereel past bij de grootte van het bedrijf. Past het niet: NIET VERSTUREN.
+ 9. Het voorbeeld in de haak past bij dit bedrijf. Een voorbeeld over de telefoon past ook als je er al online kunt boeken. Een voorbeeld over bestellen, aanvragen of verzetten past niet als dat op hun site al online kan. Het tafereel past bij de grootte van het bedrijf. Past het niet: NIET VERSTUREN (geen andere variant kiezen, anders klopt de test niet meer).
 
 8. NA EEN 'JA' (voor Lotte)
 Antwoordt iemand met 'ja' of met een vraag, dan zet Lotte een conceptantwoord klaar: bedanken, en voorstellen om even te bellen of langs te komen, met de vraag wanneer het uitkomt. Geen prijs, geen termijn, geen belofte over wat het oplevert. Er zijn nog geen klanten voor het AI-aanbod; beweer dus niet dat we dit al voor anderen doen. Andy of Alex verstuurt.

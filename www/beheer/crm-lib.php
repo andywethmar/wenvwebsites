@@ -57,7 +57,10 @@ function wv_door_schoon($d): string { $d = strtolower(trim((string)$d)); return 
 function wv_variant_van(array $p): string
 {
     if (!empty($p['variant']) && isset(WV_VARIANT[$p['variant']])) return $p['variant'];
-    if (empty($p['gemaild'])) return '';
+    // Een reactie op een mail uit de begintijd, waarvan het versturen zelf niet is gemeld, telt mee bij de oude mail.
+    $oudeReactie = empty($p['gemaild']) && ($p['bron'] ?? '') === 'hunter' && empty($p['gesloten']) && (int)($p['tijd'] ?? 0) < strtotime('2026-12-28')
+        && in_array((string)($p['status'] ?? ''), ['geantwoord', 'gesprek', 'klant', 'geen'], true);
+    if (empty($p['gemaild']) && !$oudeReactie) return '';
     $o = (string)($p['berichten'][0]['onderwerp'] ?? '');
     return stripos($o, 'Benieuwd hoe') === 0 ? 'T0' : 'W0';
 }
@@ -72,8 +75,8 @@ function wv_variant_stand(): array
         $st = (string)($p['status'] ?? '');
         if (in_array($st, ['geantwoord', 'gesprek', 'klant'], true)) $uit[$v]['antwoord']++;
         if ($st === 'geen') $uit[$v]['geen']++;
-        $t = (int)$p['gemaild'];
-        if (!$uit[$v]['eerste'] || $t < $uit[$v]['eerste']) $uit[$v]['eerste'] = $t;
+        $t = (int)($p['gemaild'] ?? 0);
+        if ($t && (!$uit[$v]['eerste'] || $t < $uit[$v]['eerste'])) $uit[$v]['eerste'] = $t;
         if ($t > $uit[$v]['laatste']) $uit[$v]['laatste'] = $t;
     }
     $volg = array_flip(array_keys(WV_VARIANT));
@@ -89,6 +92,27 @@ function wv_prospect_zoek(array $alle, string $bedrijf, string $url = ''): ?int
         if ($u !== '' && strtolower(preg_replace('#^https?://(www\.)?#', '', rtrim((string)($p['url'] ?? ''), '/'))) === $u) return $i;
     }
     return null;
+}
+// Hetzelfde mailadres is hetzelfde bedrijf: zo komt een antwoord bij het bedrijf terecht dat is gemaild, ook als de naam anders is gespeld.
+function wv_prospect_zoek_mail(array $alle, string $mail): ?int
+{
+    $m = strtolower(trim($mail)); if ($m === '' || strpos($m, '@') === false) return null;
+    foreach ($alle as $i => $p) if (strtolower(trim((string)($p['mail'] ?? ''))) === $m) return $i;
+    return null;
+}
+// Namen die erop lijken (voor als een statusmelding een bedrijf niet precies vindt).
+function wv_prospect_lijkt_op(array $alle, string $bedrijf, int $max = 5): array
+{
+    $k = wv_crm_sleutel_naam($bedrijf); if (strlen($k) < 4) return [];
+    $uit = [];
+    foreach ($alle as $p) {
+        $n = wv_crm_sleutel_naam((string)($p['bedrijf'] ?? '')); if (strlen($n) < 4) continue;
+        $pct = 0.0; similar_text($k, $n, $pct);
+        $bevat = (strlen($n) >= 6 && strpos($k, $n) !== false) || (strlen($k) >= 6 && strpos($n, $k) !== false);
+        if ($bevat || $pct >= 72) $uit[] = [$bevat ? 100.0 : $pct, (string)$p['bedrijf'] . (!empty($p['plaats']) ? ' (' . $p['plaats'] . ')' : '')];
+    }
+    usort($uit, fn($a, $b) => $b[0] <=> $a[0]);
+    return array_column(array_slice($uit, 0, $max), 1);
 }
 function wv_prospect_opslaan(array $in, string $wie): array
 {

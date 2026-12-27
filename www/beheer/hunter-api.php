@@ -2,7 +2,8 @@
 // Koppeling voor de hunter-agent. Alleen met de juiste sleutel (zie hunter-config.php).
 //   ?k=SLEUTEL&a=lijst                         -> alle bekende bedrijven (om dubbel benaderen te voorkomen)
 //   ?k=SLEUTEL&a=nieuw&bedrijf=..&plaats=..&branche=..&url=..&mail=..&kanaal=..&status=gemaild|klaar|bellen&notitie=..
-//   ?k=SLEUTEL&a=status&bedrijf=..&status=geen|geantwoord&notitie=..
+//   ?k=SLEUTEL&a=status&bedrijf=..&status=geen|geantwoord&notitie=..[&mail=..]
+//       (status zoekt het bedrijf op naam en anders op mailadres; lijkt de naam op een bekend bedrijf, dan slaat hij niets op en noemt hij de kandidaten)
 //   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail),
 //       variant (A, B, C, W1 of W2: welke mail van de A/B-test) en door (hunter of finn)
 //   ?k=SLEUTEL&a=draaiboek                     -> doelgroep, branches, plaatsen en de mailteksten per variant (zie draaiboek.php)
@@ -62,6 +63,20 @@ if ($a === 'check') {
     echo "OK $ok gecontroleerd" . ($mis ? ' | onbekend: ' . implode(', ', $mis) : '') . "\n"; exit;
 }
 if ($a === 'nieuw' || $a === 'status') {
+    // Een statusmelding hoort bij het bedrijf dat is gemaild. Vindt de naam niets, dan zoeken we op het mailadres;
+    // lijkt de naam op een bekend bedrijf, dan maken we geen los tweede bedrijf aan maar vragen we om de exacte naam.
+    if ($a === 'status') {
+        $alle = wv_prospects(); $naam = wv_crm_schoon($in['bedrijf'] ?? '', 120);
+        if ($naam !== '' && wv_prospect_zoek($alle, $naam, (string)($in['url'] ?? '')) === null) {
+            $j = wv_prospect_zoek_mail($alle, (string)($in['mail'] ?? ''));
+            if ($j !== null) { echo 'Gevonden op mailadres: ' . $alle[$j]['bedrijf'] . "\n"; $in['bedrijf'] = $alle[$j]['bedrijf']; }
+            else {
+                $lijkt = wv_prospect_lijkt_op($alle, $naam);
+                if ($lijkt) { echo "FOUT: geen bedrijf met precies deze naam. Niets opgeslagen. Bedoel je: " . implode(' | ', $lijkt) . "? Herhaal met de exacte naam uit a=lijst, of geef &mail=<het adres waarnaar is gemaild> mee.\n"; exit; }
+                echo "LET OP: dit bedrijf stond nog niet in het portaal. Het is nieuw aangemaakt, zonder variant.\n";
+            }
+        }
+    }
     $r = wv_prospect_opslaan($in, 'hunter');
     if ($a === 'nieuw' && !empty($r['nieuw'])) {
         $alle = wv_prospects(); $i = wv_prospect_zoek($alle, wv_crm_schoon($in['bedrijf'] ?? '', 120));
