@@ -10,10 +10,10 @@ const mix0 = mix;
 const ICO = {}; const icoPts = d => ICO[d] || (ICO[d] = (() => { const a = new THREE.IcosahedronGeometry(1, d).attributes.position.array, out = []; for (let i = 0; i < a.length; i += 3) out.push([a[i], a[i + 1], a[i + 2]]); return out; })());
 
 class MB { // mesh builder: triangles with a colour and a bone each
-  constructor() { this.p = []; this.c = []; this.b = []; this.b2 = []; this.w2 = []; this.f = []; this.o = [0, 0, 0]; this.bone = 0; this.col = [1, 1, 1]; this.hex = '#ffffff'; this.dfin = [.9, 0]; this.fin = this.dfin; this.FIN = null; this.bl = null; this.vcol = null; }
+  constructor() { this.p = []; this.c = []; this.b = []; this.b2 = []; this.w2 = []; this.f = []; this.o = [0, 0, 0]; this.bone = 0; this.col = [1, 1, 1]; this.hex = '#ffffff'; this.dfin = [.9, 0, 0]; this.fin = this.dfin; this.FIN = null; this.bl = null; this.vcol = null; }
   at(bone, o) { this.bone = bone; this.o = o; this.bl = null; return this; }
   color(hex) { this.hex = hex; this.col = lin(hex); this.fin = (this.FIN && this.FIN.get(hex)) || this.dfin; return this; } // a colour brings its finish: skin, hair, metal and cloth shine differently
-  v(q) { this.p.push(q[0] + this.o[0], q[1] + this.o[1], q[2] + this.o[2]); const c = this.vcol ? lin(this.vcol(q)) : this.col; this.c.push(c[0], c[1], c[2]); this.b.push(this.bone); this.f.push(this.fin[0], this.fin[1]); // vcol: a colour per point, so a face shades without steps
+  v(q) { this.p.push(q[0] + this.o[0], q[1] + this.o[1], q[2] + this.o[2]); const c = this.vcol ? lin(this.vcol(q)) : this.col; this.c.push(c[0], c[1], c[2]); this.b.push(this.bone); this.f.push(this.fin[0], this.fin[1], this.fin[2] || 0); // vcol: a colour per point, so a face shades without steps
     const w = this.bl ? this.bl(q) : null; this.b2.push(w ? w[0] : 0); this.w2.push(w ? w[1] : 0); } // near a joint a point also follows the next bone, so elbows and knees bend instead of break
   tri(a, b, c, o) {
     if (o) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -41,7 +41,7 @@ class MB { // mesh builder: triangles with a colour and a bone each
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); return this.box(w, len, d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, 0, -Math.atan2(dx, dy)); }
   geo() { const g = new THREE.BufferGeometry(), n = this.b.length; g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = this.b[i]; sw[i * 4] = 1 - this.w2[i]; si[i * 4 + 1] = this.b2[i]; sw[i * 4 + 1] = this.w2[i]; }
-    g.setAttribute('fin', new THREE.Float32BufferAttribute(this.f, 2));
+    g.setAttribute('fin', new THREE.Float32BufferAttribute(this.f, 3));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
     // soft shading: faces that meet at less than about 63 degrees share a normal (also across a joint), sharper edges (buttons, glasses) stay crisp
     const P = this.p, fn = new Float32Array(n * 3), map = new Map(), nor = new Float32Array(n * 3), COS = .45;
@@ -85,8 +85,8 @@ export function buildCharacter(a) {
   const OFF = { body: [0, 0, 0], hl: [-HX, HY, 0], kl: [-HX, HY - .42, 0], hr: [HX, HY, 0], kr: [HX, HY - .42, 0], sl: [-SX, SY, 0], el: [-SX, SY - .27, 0], sr: [SX, SY, 0], er: [SX, SY - .27, 0], hd: [0, HDY, 0], eyes: [0, HDY + EY, .089], cup: [SX, SY - .27 - .325, .06], phone: [-SX, SY - .27 - .31, .05] };
   const IDX = {}; ORDER.forEach((k, i) => IDX[k] = i);
   const mb = new MB(), on = k => mb.at(IDX[k], OFF[k]);
-  // finishes [roughness, metalness] by colour; a shade made with mul() or mix() keeps the finish of the colour it came from
-  const FIN = mb.FIN = new Map(), F = { skin: [.5, 0], lip: [.3, 0], hair: [.5, 0], eyeW: [.16, 0], eye: [.04, 0], metal: [.24, 1], leather: [.36, 0], plastic: [.3, 0], glass: [.07, 0], gem: [.03, 0], ceramic: [.2, 0] };
+  // finishes [roughness, metalness, kind] by colour (kind: 0 cloth, 1 skin, 2 hair, 3 the rest; the shader treats them differently); a shade made with mul() or mix() keeps the finish of the colour it came from
+  const FIN = mb.FIN = new Map(), F = { skin: [.48, 0, 1], lip: [.3, 0, 1], hair: [.5, 0, 2], eyeW: [.16, 0, 3], eye: [.04, 0, 3], metal: [.24, 1, 3], leather: [.36, 0, 3], plastic: [.3, 0, 3], glass: [.07, 0, 3], gem: [.03, 0, 3], ceramic: [.2, 0, 3] };
   const tag = (hex, fi) => { if (fi && !FIN.has(hex)) FIN.set(hex, fi); return hex; }, mul = (h, kk) => tag(mul0(h, kk), FIN.get(h)), mix = (h, h2, t) => tag(mix0(h, h2, t), FIN.get(h));
   const GEM = '#fcfdff', GLINT = '#fffffe', PUPIL = '#0c0c0d', EYEW = '#f4f1ea';
   const skin = a.skin, hair = a.hair, top = a.top || a.color, wear = a.wear || 'shirt', pants = a.pants || '#2b2f3a';
@@ -113,11 +113,15 @@ export function buildCharacter(a) {
     mb.color(swim ? mul(skin, .9) : a.sole || '#efede6').loft([foot(1.06, -.48), foot(1.06, -.457)]);
     mb.color(swim ? skin : a.shoe || '#2a2b30').loft([foot(1, -.457), foot(.97, -.426, .84), o8(.045, .052, -.386, .68, 0, -.012)]);
     if (a.laces) mb.color(a.laces).box(.05, .006, .05, 0, -.415, .06, -.5, 0, 0);
+    if (a.loafer && !swim) { const sc = a.shoe || '#2a2b30'; // a loafer: a low stacked heel, a strap over the instep with its slot, a rolled collar round the ankle
+      mb.color(mul(sc, .6)).box(.088, .027, .054, 0, -.4665, -.047);
+      mb.color(mul(sc, .78)).box(.094, .0075, .024, 0, -.3975, .073, .39, 0, 0).color(mul(sc, .45)).box(.03, .008, .009, 0, -.3968, .073, .39, 0, 0);
+      mb.color(mul(sc, .8)).loft([o8(.0475, .0545, -.392, .68, 0, -.012), o8(.0475, .0545, -.3835, .68, 0, -.012)], false, false); }
   }
 
   /* pelvis and torso */
-  const T0 = f ? [[1.02, .137, .093, 0], [1.15, .131, .094, 0], [1.29, .156, .107, .01], [1.355, .166, .111, .014], [1.41, .176, .1, .006], [1.452, .152, .088, 0], [1.482, .1, .074, 0], [1.502, .064, .062, 0]]
-    : [[1.02, .15, .1, 0], [1.18, .16, .107, .002], [1.33, .183, .114, .008], [1.41, .196, .106, .003], [1.452, .168, .092, 0], [1.482, .112, .078, 0], [1.502, .07, .066, 0]];
+  const T0 = f ? [[1.02, .137, .093, 0], [1.15, .131, .094, 0], [1.29, .156, .107, .01], [1.355, .166, .111, .014], [1.41, .176, .1, .006], [1.452, .158, .088, 0], [1.482, .1, .074, 0], [1.502, .064, .062, 0]]
+    : [[1.02, .15, .1, 0], [1.18, .16, .107, .002], [1.33, .183, .114, .008], [1.41, .196, .106, .003], [1.452, .177, .092, 0], [1.482, .112, .078, 0], [1.502, .07, .066, 0]];
   const bwk = a.bw || 1; for (const r of T0) r[1] *= bwk; const T = smR(T0, 2); // twice the rows, splined
   const tr = r => o8(r[1], r[2], r[0], .68, 0, r[3]);
   const front = y => { for (let i = 0; i < T.length - 1; i++) if (y <= T[i + 1][0]) { const t = Math.max(0, (y - T[i][0]) / (T[i + 1][0] - T[i][0])); return T[i][2] + T[i][3] + (T[i + 1][2] + T[i + 1][3] - T[i][2] - T[i][3]) * t; } return T[T.length - 1][2]; };
@@ -207,7 +211,7 @@ export function buildCharacter(a) {
   const short = wear === 'tee' || a.sleeve === 'short' || dress || swim, rolled = a.sleeve === 'rolled';
   for (const s of ['l', 'r']) {
     on('s' + s); mb.bl = below(IDX['e' + s], -.17, -.27);
-    const dome = [o8(.02, .024, .052), o8(.039, .045, .038), o8(.051, .057, .01)]; // a rounded shoulder
+    const dome = [o8(.022, .026, .043), o8(.04, .046, .031), o8(.051, .057, .008)]; // a rounded shoulder that carries on the line from the neck (no step up at the arm)
     if (short && (swim || dress)) mb.color(skin).loft([...dome, o8(.049, .054, -.05), o8(.045, .05, -.14), o8(.0415, .0455, -.2), o8(.04, .044, -.27)], true, false); // a bare arm in one piece
     else if (short) { mb.color(armc).loft([...dome, o8(.05, .055, -.1), o8(.051, .056, -.125)], true, false); mb.color(skin).loft([o8(.043, .047, -.12), o8(.0415, .0455, -.2), o8(.04, .044, -.27)], false, false); }
     else mb.color(armc).loft([...dome, o8(.05, .056, -.05), o8(.047, .052, -.14), o8(.0445, .049, -.215), o8(.043, .047, -.27)], true, false);
@@ -249,10 +253,10 @@ export function buildCharacter(a) {
   const stub = a.beard === 'stubble' ? mix(skin, hair, (a.stub || .42) + .12) : null, blush = f ? '#e2646a' : '#cf6a52';
   on('hd').color(skin); mb.vcol = p => { const x = Math.abs(p[0]), y = p[1], z = p[2];
     let c = skin;
-    if (y < .03) c = mul0(c, .88 + .12 * sstep(.0, .03, y));
+    if (y < .03) c = mul0(c, .84 + .16 * sstep(.0, .03, y));
     if (z > .0) {
-      const ck = Math.hypot((x - .058) / .034, (y - .084) / .026); if (ck < 1 && a.beard !== 'full') c = mix0(c, blush, (1 - ck) * (f ? .26 : .13) * lumK);
-      const so = Math.hypot((x - .04) / .03, (y - .134) / .02); if (so < 1 && z > .05) c = mul0(c, 1 - .1 * (1 - so));
+      const ck = Math.hypot((x - .058) / .034, (y - .084) / .026); if (ck < 1 && a.beard !== 'full') c = mix0(c, blush, (1 - ck) * (f ? .3 : .19) * lumK);
+      const so = Math.hypot((x - .04) / .03, (y - .134) / .02); if (so < 1 && z > .05) c = mul0(c, 1 - .17 * (1 - so));
       const fh = Math.hypot(x / .06, (y - .19) / .03); if (fh < 1 && z > .04) c = mix0(c, '#ffffff', .05 * (1 - fh));
       const tp = sstep(.07, .1, x) * sstep(.02, -.02, z - .03); if (tp > 0) c = mul0(c, 1 - .05 * tp);
     }
@@ -266,10 +270,13 @@ export function buildCharacter(a) {
   { const ns = a.nose || 1, S = [[.157, .009, .0005], [.14, .0092, .007], [.12, .0105, .0145 * ns], [.102, .014, .023 * ns], [.091, .0182 * ns, .0285 * ns], [.084, .0168 * ns, .021 * ns], [.079, .0115, .006]];
     const sec = S.map(([y, w, p]) => { const zb = surf(0, y) - .003; const e = surf(w, y) - .004; return [[-w, y, e], [-w * .8, y, zb + p * .5], [-w * .42, y, zb + p * .9], [0, y, zb + p + .001], [w * .42, y, zb + p * .9], [w * .8, y, zb + p * .5], [w, y, e]]; });
     const N = smV(sec, 3); mb.color(skin).loft(N, true, true, (i, j) => { const y = (N[i][0][1] + N[i + 1][0][1]) / 2; return y < .088 ? mul(skin, .8) : j === 0 || j === 5 ? mul(skin, .94) : j === 6 ? skin : j === 2 || j === 3 ? mix(skin, '#ffffff', .05) : skin; });
-    for (const s of [-1, 1]) mb.color(mul(skin, .42)).ico(1, s * .0078 * ns, .0835, surf(0, .0835) + .0135 * ns, .0042, .0022, .0048, 0); }
+    for (const s of [-1, 1]) mb.color(mul(skin, .56)).ico(1, s * .0076 * ns, .0832, surf(0, .0832) + .0128 * ns, .0034, .0017, .0042, 0); }
   // brows: three tapering pieces along an arch
   { const bh = a.browH || (f ? .0072 : .0112), bt = a.browTilt ?? -.1;
-    for (const s of [-1, 1]) for (const [x, y, w, hk, rz] of [[.0255, .1592, .019, 1, bt + .2], [.042, .1622, .018, .88, bt + .02], [.0575, .1598, .016, .55, bt - .32]]) mb.color(brow).box(w, bh * hk, .008, s * x, y, surf(x, y) + .001, 0, s * (.1 + x * 5), s * rz); }
+    // one band that follows the brow ridge: full at the nose side, a fine point at the temple, just off the skin
+    const NB = 7, bp = k => { const u = k / NB, x = .0165 + u * .052; return [x, .1582 + .0034 * Math.sin(Math.PI * Math.pow(u, .8)) + (bt - .03) * (x - .0425), bh * (f ? .39 : .3) * (1 - .8 * u) * (u < .12 ? .7 + 2.5 * u : 1)]; };
+    mb.color(brow); for (const s of [-1, 1]) for (let k = 0; k < NB; k++) { const A = bp(k), B = bp(k + 1), Q = (q, sg) => [s * q[0], q[1] + sg * q[2], surf(q[0], q[1] + sg * q[2]) + .0022];
+      mb.quad(Q(A, -1), Q(B, -1), Q(B, 1), Q(A, 1), [s * A[0], A[1], -1]); } }
   const bd = a.beard, bE = bd === 'full' ? .012 : 0, mz = surf(0, .05) - .0005 + (bE ? bE + .0035 : 0);
   if (bE) { const bc = bd === 'stubble' ? mix(skin, hair, a.stub || .42) : hair, lo = bd === 'full' ? -.028 : -.005;
     mb.color(bc).loft(smV([hring(lo, (bd === 'full' ? .05 : .043) * jw + bE, .07 + bE, -.02, .03), hring(.03, .075 * jw + bE, .09 + bE, -.03, .042), hring(.068, .0895 * e0 + bE, .0965 + bE, -.03, .045), hring(.087, .0925 + bE, .055, -.03, .04), hring(.128, .0972 + bE * .6, -.02, -.03, .006)].map(smU), 2)); }
@@ -283,21 +290,27 @@ export function buildCharacter(a) {
   on('eyes');
   { const fan = (s, cx, cy, cz, rx, ry, n, sh) => { const c = [s * EX + s * cx, cy, cz - cx * .14], P = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; let px = Math.cos(t) * rx, py = Math.sin(t) * ry; if (sh) [px, py] = sh(px, py, t); P.push([s * EX + s * (cx + px), cy + py, cz - (cx + px) * .14]); } for (let i = 0; i < n; i++) mb.tri(c, P[i], P[(i + 1) % n], [c[0], c[1], c[2] - 1]); };
     const alm = (px, py, t) => [px, (py > 0 ? 1.12 : .9) * py * (1 - .42 * Math.cos(t) ** 2) + px * .06];
-    const irc = iris, lidc = a.lid || '#2a1b14', z0 = surf(EX, EY) - .089 + .0042;
+    const irc = iris, lidc = a.lid || '#2a1b14', z0 = surf(EX, EY) - .089 + .0042, LID = a.lidK ?? (f ? .6 : .56), seg = 8;
+    // the edge of the upper lid: the upper outline of the eye, lowered, so it lies over the top of the iris (a calm look instead of a stare)
+    const top = k => { const t = Math.PI * (k / seg); return alm(Math.cos(t) * .0185, Math.sin(t) * .0108, t); }, edge = k => { const q = top(k), tl = q[0] * .06; return [q[0], tl + (q[1] - tl) * LID - .0006 * Math.sin(Math.PI * (k / seg))]; };
     for (const s of [-1, 1]) {
       mb.color(mul(skin, .8)); fan(s, 0, 0, z0 - .001, .0192, .0122, 14, alm);
       mb.color(EYEW); fan(s, 0, 0, z0, .0168, .0102, 14, alm);
-      mb.color(mul(irc, .5)); fan(s, -.0008, .0004, z0 + .001, .0084, .0084, 12);
-      mb.color(irc); fan(s, -.0008, .0004, z0 + .002, .0068, .0068, 12);
-      mb.color(mix(irc, '#ffffff', .22)); fan(s, -.0008, -.0016, z0 + .0025, .0044, .003, 8);
-      mb.color(PUPIL); fan(s, -.0008, .0004, z0 + .003, .0033, .0033, 10);
-      mb.color(GLINT); fan(s, .0016 * s, .003, z0 + .004, .0016, .0016, 6);
-      // lash line along the upper lid, thicker and winged for the women
-      mb.color(lidc); const th = f ? .0034 : .0022, seg = 7; for (let i = 0; i < seg; i++) { const P = k => { const t = Math.PI * (k / seg), [px, py] = alm(Math.cos(t) * .0172, Math.sin(t) * .0104, t); return [px, py]; }, A = P(i), B = P(i + 1), zz = x => z0 + .0035 - x * .14, tk = k => th * (.55 + .45 * Math.sin(Math.PI * k / seg));
-        mb.quad([s * (EX + A[0]), A[1] - .0008, zz(A[0])], [s * (EX + B[0]), B[1] - .0008, zz(B[0])], [s * (EX + B[0]), B[1] + tk(i + 1), zz(B[0])], [s * (EX + A[0]), A[1] + tk(i), zz(A[0])], [s * EX, 0, -1]); }
-      // the upper lid: a fold of skin over the lash line, proud of the eye, so the eye lies in the face instead of on it
-      mb.color(mul(skin, .9)); for (let i = 0; i < seg; i++) { const P = k2 => { const t = Math.PI * (k2 / seg), q = alm(Math.cos(t) * .0185, Math.sin(t) * .0108, t); return q; }, A = P(i), B = P(i + 1), zz = x => z0 + .0032 - x * .14, up = k2 => .0052 * (.35 + .65 * Math.sin(Math.PI * k2 / seg));
-        mb.quad([s * (EX + A[0]), A[1] + .0012, zz(A[0])], [s * (EX + B[0]), B[1] + .0012, zz(B[0])], [s * (EX + B[0] * 1.04), B[1] + .0012 + up(i + 1), zz(B[0]) - .0035], [s * (EX + A[0] * 1.04), A[1] + .0012 + up(i), zz(A[0]) - .0035], [s * EX, 0, -1]); }
+      mb.color(mul(irc, .5)); fan(s, -.0008, .0006, z0 + .001, .0093, .0093, 14);
+      mb.color(irc); fan(s, -.0008, .0006, z0 + .002, .0077, .0077, 14);
+      mb.color(mix(irc, '#ffffff', .22)); fan(s, -.0008, -.0018, z0 + .0025, .005, .0034, 8);
+      mb.color(PUPIL); fan(s, -.0008, .0006, z0 + .003, .0036, .0036, 10);
+      mb.color(GLINT); fan(s, .002 * s, .003, z0 + .004, .0017, .0017, 6);
+      const zz = (x, e) => z0 + e - x * .14, X = q => s * (EX + q[0]);
+      // the lid itself: skin over the top of the eye
+      mb.color(mul(skin, .9)); for (let i = 0; i < seg; i++) { const A = top(i), B = top(i + 1), C = edge(i + 1), D = edge(i);
+        mb.quad([X(D), D[1], zz(D[0], .0046)], [X(C), C[1], zz(C[0], .0046)], [X(B), B[1] + .0012, zz(B[0], .0036)], [X(A), A[1] + .0012, zz(A[0], .0036)], [s * EX, 0, -1]); }
+      // lash line along that edge, thicker and winged for the women
+      mb.color(lidc); const th = f ? .0027 : .0015, tk = k => th * (.5 + .5 * Math.sin(Math.PI * k / seg)); for (let i = 0; i < seg; i++) { const A = edge(i), B = edge(i + 1);
+        mb.quad([X(A), A[1] - tk(i) * .7, zz(A[0], .0052)], [X(B), B[1] - tk(i + 1) * .7, zz(B[0], .0052)], [X(B), B[1] + tk(i + 1) * .3, zz(B[0], .0052)], [X(A), A[1] + tk(i) * .3, zz(A[0], .0052)], [s * EX, 0, -1]); }
+      // the fold above the lid, proud of the eye, so the eye lies in the face instead of on it
+      mb.color(mul(skin, .88)); for (let i = 0; i < seg; i++) { const A = top(i), B = top(i + 1), up = k2 => .0052 * (.35 + .65 * Math.sin(Math.PI * k2 / seg));
+        mb.quad([X(A), A[1] + .0012, zz(A[0], .0036)], [X(B), B[1] + .0012, zz(B[0], .0036)], [s * (EX + B[0] * 1.04), B[1] + .0012 + up(i + 1), zz(B[0], .0036) - .0035], [s * (EX + A[0] * 1.04), A[1] + .0012 + up(i), zz(A[0], .0036) - .0035], [s * EX, 0, -1]); }
       if (f) mb.color(lidc).quad([s * (EX + .0165), .0012, z0 + .001], [s * (EX + .0225), .0062, z0 - .0005], [s * (EX + .0205), .0072, z0 - .0005], [s * (EX + .0155), .004, z0 + .001], [s * EX, 0, -1]);
     } }
   on('hd');
@@ -348,9 +361,20 @@ export function buildCharacter(a) {
   const bones = {}; for (const k of ORDER) { const b = new THREE.Bone(); b.name = k; bones[k] = b; }
   for (const k of ORDER) { const p = PARENT[k], o = OFF[k], po = p ? OFF[p] : [0, 0, 0]; bones[k].position.set(o[0] - po[0], o[1] - po[1], o[2] - po[2]); if (p) bones[p].add(bones[k]); }
   if (!MAT) { MAT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: .78, metalness: 0, envMapIntensity: 1.1 });
-    // roughness and metalness come per vertex (attribute 'fin'): wet eyes, soft skin, glossy hair, gold that is metal, matt cloth, all in one draw call
-    MAT.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec2 fin;\nvarying vec2 vFin;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFin = fin;');
-      sh.fragmentShader = 'varying vec2 vFin;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFin.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;'); }; }
+    // per vertex (attribute 'fin'): roughness, metalness and what the surface is, all in one draw call.
+    // Skin lets light through at its edges, cloth has a weave and a soft fuzz, hair has strands, and whites keep their form in full sun
+    MAT.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 fin;\nvarying vec3 vFin;\nvarying vec3 vP0;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFin = fin; vP0 = position;');
+      sh.fragmentShader = 'varying vec3 vFin;\nvarying vec3 vP0;\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>
+float cKind = vFin.z, cSt = 0.;
+{ float lum = dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) ), knee = cKind > .5 && cKind < 1.5 ? .36 : .3, slope = cKind > .5 && cKind < 1.5 ? .5 : .45; if ( lum > knee && vFin.y < .5 ) diffuseColor.rgb *= ( knee + ( lum - knee ) * slope ) / lum; }
+if ( cKind > 1.5 && cKind < 2.5 ) { vec3 hp = vP0 - vec3( 0., 1.66, -.01 ); float ang = atan( hp.x, hp.z ); cSt = sin( ang * 64. + sin( hp.y * 37. ) * 1.7 ) * .55 + sin( ang * 151. + hp.y * 60. ) * .45; diffuseColor.rgb *= 1. + cSt * .14; }
+else if ( cKind < .5 ) { vec2 wv = vec2( vP0.x + vP0.z * .5, vP0.y ) * 1250.; float fw = max( fwidth( wv.x ), fwidth( wv.y ) ); diffuseColor.rgb *= 1. + sin( wv.x ) * sin( wv.y ) * .07 * clamp( 1.3 - fw * .55, 0., 1. ); }`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( vFin.x - cSt * .1, .04, 1. );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;')
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ float fr = 1. - clamp( dot( normal, normalize( vViewPosition ) ), 0., 1. );
+  if ( cKind > .5 && cKind < 1.5 ) { float f3 = fr * fr * fr; reflectedLight.directDiffuse *= 1. + f3 * vec3( .75, .22, .12 ); reflectedLight.indirectDiffuse *= vec3( 1.05, 1., .97 ) * ( 1. + f3 * .45 ); }
+  else if ( cKind < .5 ) { float f4 = fr * fr * fr * fr; reflectedLight.directDiffuse *= 1. + f4 * .8; reflectedLight.indirectDiffuse *= 1. + f4 * .8; } }`); }; }
   const mesh = new THREE.SkinnedMesh(mb.geo(), MAT); mesh.add(bones.body); mesh.bind(new THREE.Skeleton(ORDER.map(k => bones[k])));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   bones.cup.scale.setScalar(0); bones.phone.scale.setScalar(0); bones.hd.scale.setScalar(a.head || 1.07);

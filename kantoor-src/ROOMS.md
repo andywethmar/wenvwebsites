@@ -73,13 +73,19 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
     - Robot vacuum: hall, north strip (z -10.75), dock at the west end; waits for people and for the visitor in walk mode. Every other run it calls Carly (`rider: 1` in `fun.js`): her route ends in `'R'`, `fun.js` sets `mode = 'ride'` and leaves her alone, `extras.js` puts her sitting model on the vacuum and sends her home after the round. Checked with `K.advance()` over 11 minutes.
   - Statics 496,590, lights 24 (unchanged).
 
+- [x] 27 Dec, people (Andy: 'Rendering van de personen'):
+  - Shader (`character.js`, `MAT`): the attribute `fin` has a third number, the kind of surface (0 cloth, 1 skin, 2 hair, 3 the rest; set in the table `F`). Bright colours are bent down per kind: white shirts and light skin blew out in the sun and bloomed, now they keep their form. Skin gets a warm edge, cloth a weave (fades with distance through `fwidth`) and a soft fuzz at grazing angles, hair has strands (a pattern round the head axis, also in the roughness).
+  - Face: upper lids that lie over the top of the iris (`LID`, per person `lidK`), a larger iris, the lash line on the edge of the lid; brows are one tapering band along the ridge (`bp`) instead of three boxes; smaller nostrils; a little more depth in the painted shading. Blinking still scales the `eyes` bone.
+  - Body: the shoulder dome is lower and the torso ring under it wider, so the line from the neck runs on into the arm (no step). `loafer: 1` in the roster (Andy, Alex): heel, strap with its slot, rolled collar.
+  - 136k triangles for 17 people (+340). For portraits in a test: `K.P.send('andy', 'outside', 0, 900)` puts someone on the terrace, clear of desks and monitors.
+
 ## Open work (handover, 13 December 2026)
 
 Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.
 
 1. ~~Changing room~~ done 13 December (see Status).
 2. **Life in the new rooms.** ~~Pets~~ and ~~wellness~~ done 13 December (see Status). Still open: the cold plunge: add spots (swim, whirlpool, sauna, daybed, plunge) and route nodes from the gym door (x = 4, z -18.75..-17.65) and the east door (x = 14, z -21.15..-20.05).
-3. **Clothing**: clearer jackets (Andy: a jacket with a shirt under it should read well) and loafers, more detail in the figures (`character.js`).
+3. ~~Clothing~~: jacket over shirt and loafers read now (27 December, see Status). Still open in the figures (`character.js`): hands are mittens, trousers have no folds.
 4. **Dogs**: more detail in coat and head; Andy finds them too simple. The cats were redone with painted coats and were accepted.
 
 Smaller points:
