@@ -3,28 +3,34 @@
 // Wijzigen: alleen na akkoord van Andy of Alex (het vrijdagse teamoverleg doet voorstellen).
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 return <<<'TXT'
-WERKWIJZE VAN HET W&V-TEAM (versie 24 december 2026)
+WERKWIJZE VAN HET W&V-TEAM (versie 27 december 2026)
 
 DOEL
 Samen W&V Websites laten groeien: meer goede gesprekken met lokale ondernemers rond Vinkeveen (Andy) en Dongen (Alex).
 Het verhaal op de site: een website op maat, binnen dagen live, de klant ziet eerst het resultaat en bepaalt daarna zelf de prijs.
-Het verhaal in de eerste mail (sinds 24 december): tijd besparen doordat AI vervelende, terugkerende taken overneemt. Zie het blok hieronder.
+Het verhaal in de eerste mail: wat AI een ondernemer uit handen kan nemen (baan AI), en voor kleine zaken zonder site een eigen website (baan website). Zie het blok hieronder.
 
-NIEUW SINDS 24 DECEMBER: DE EERSTE MAIL GAAT OVER TIJD BESPAREN MET AI
-Andy, 24 december: "Verander hunter maar, laten we ze triggeren met AI: 'benieuwd hoe je tijd kan besparen?' Processen automatiseren, vervelende taken niet meer hoeft te doen, dit soort boodschappen."
-- Hunter stuurt vanaf nu een eerste mail met een korte vraag over tijd besparen, wie Andy en Alex zijn, en de uitnodiging om te antwoorden. De mail over beter gevonden worden met een website is gestopt. De exacte regels staan in Hunters eigen opdracht en gaan voor.
-- Wat vaststaat over dit aanbod (meer beweert niemand): W&V is nieuw. Andy en Alex helpen ondernemers om vervelende, terugkerende taken met AI te automatiseren. Hun eigen bedrijf draait zelf op een team van AI-assistenten; dat team is te zien in het Live office op wenvwebsites.nl. Ze denken vrijblijvend mee over welke taak als eerste kan en komen graag langs.
-- Wat niet vaststaat en dus nergens beloofd wordt: prijs, doorlooptijd, hoeveel tijd het scheelt, met welke programma's het werkt, en of "eerst zien, dan zelf de prijs bepalen" ook hiervoor geldt. Geen uren, percentages, bedragen of klantvoorbeelden.
-- Schrijf nooit iets over hoe een bedrijf nu werkt, hoe druk het is of waar het tijd aan kwijt is: dat weten we niet. Stel het als vraag.
-- Keuze van bedrijven: voor deze mail doet het er niet toe of een bedrijf een website heeft of hoe die eruitziet. Hunter kiest zelfstandige bedrijven waar terugkerend werk aannemelijk is (een team, veel afspraken, offertes, bestellingen of reserveringen). Alle regels over gesloten bedrijven, "geen interesse" en nooit twee keer mailen blijven gelden: wie de websitemail al kreeg, krijgt deze mail niet.
-- Een antwoord op deze mail gaat niet de concept-keten in: het gaat hier niet om een website.
-- Lotte: antwoordt iemand op deze mail, gebruik dan alleen wat hierboven vaststaat en stel een stap voor: even bellen of langskomen om te horen welk werk de meeste tijd kost. Bij een vraag over prijs, termijn of een bepaald programma schrijf je "[Andy: aanvullen: ...]". Vraagt iemand naar een website, dan gelden de bekende feiten over websites.
-- Iris: vergelijk vanaf 25 december deze mail met de websitemail van daarvoor: verstuurd, antwoorden en afmeldingen per onderwerpregel. Hunter gebruikt twee onderwerpen: op even dagen van het jaar "Benieuwd hoe je tijd kan besparen?", op oneven dagen "Benieuwd hoe AI je tijd kan besparen?". Meld welke meer antwoorden oplevert zodra elk minstens 50 mails heeft. Beginstand in het portaal op 24 december: 143 gemaild, 1 geantwoord, 5 geen interesse, 86 te bellen.
-- Bram: de dagelijkse controle (bestaat het bedrijf, klopt de website in de lijst) blijft nodig voor de bellijst. De sitecheck-signalen bepalen niet meer wie de eerste mail krijgt.
-- Mila, Jesse en de anderen: de site, de video's en de advertenties blijven over websites gaan tot Andy iets anders vraagt.
+DE EERSTE MAIL: TWEE BANEN EN EEN A/B-TEST (sinds 27 december, op verzoek van Andy)
+Andy, 27 december: de boodschap interessanter en persoonlijker, met herkenbare voorbeelden per branche en de vraag "is AI iets voor mij?"; meer volume; een grotere A/B-test; een collega naast Hunter voor de kleine zaken; en elke mail laten nalopen door een andere agent.
+- Baan AI (Hunter, 07:40 en 13:12): bedrijven met een team of veel klantcontact. Drie varianten: A het herkenbare moment, B "is AI iets voor mij?", C tijd besparen.
+- Baan website (Finn, 09:52, start pas na akkoord van Andy): kleine zaken zonder eigen website. Twee varianten: W1 eerst zien en zelf de prijs bepalen, W2 de open vraag of het klopt dat we geen site vonden.
+- Alle teksten, branches, plaatsen en aantallen staan in het draaiboek (a=draaiboek). Niemand wijkt daarvan af; een wijziging gaat via Andy.
+- Tweede lezer: voor het versturen loopt een aparte agent elke mail na met de controlelijst uit het draaiboek. Wat hij tegenhoudt gaat niet weg. De teksten zelf zijn op 27 december nagelopen door twee onafhankelijke lezers.
+- Wat vaststaat over het AI-aanbod (meer beweert niemand): W&V is nieuw en heeft voor dit aanbod nog geen klanten; Andy en Alex zoeken hun eerste. Ze willen ondernemers helpen om terugkerend werk met AI te regelen, zoals de voorbeelden in het draaiboek. Hun eigen bedrijf draait op een team van AI-assistenten, te zien op de site onder Live office. Ze bellen of komen langs om te laten zien wat er kan.
+- Wat niet vaststaat en dus nergens beloofd wordt: prijs, doorlooptijd, hoeveel tijd het scheelt, met welke programma's het werkt, en of "eerst zien, dan zelf de prijs bepalen" ook voor AI-werk geldt.
+- Nooit schrijven hoe een bedrijf nu werkt of wat er aan zijn site mankeert. Niemand krijgt een tweede mail. Wie 'stop' of geen interesse antwoordt krijgt status geen: daarna neemt niemand nog contact op, ook niet telefonisch.
+- Een antwoord op de AI-mail gaat niet de concept-keten in.
+- Lotte: op een 'ja' of een vraag zet je een conceptantwoord klaar: bedanken en voorstellen om even te bellen of langs te komen, met de vraag wanneer het uitkomt. Gebruik alleen wat hierboven vaststaat. Bij een vraag over prijs, termijn of een bepaald programma schrijf je "[Andy: aanvullen: ...]". Automatische antwoorden (afwezig, ontvangstbevestiging) zijn geen reacties.
+- Iris: de stand per variant staat in a=stats onder "varianten" (verstuurd, antwoord, geen interesse) en in het portaal op de pagina Hunter. Meld hem elke dag in een regel. Trek pas een conclusie bij minstens 100 mails per variant en zeg er steeds bij dat kleinere aantallen een richting zijn, geen bewijs. W0 is de websitemail t/m 24 december, T0 de AI-mail van 25 december.
+- Mila: tekstadvies over de eerste mail gaat naar Andy (aan: andy), niet naar hunter of finn; zij mogen de teksten niet zelf aanpassen. Lees eens per week de verstuurde mails terug in Gmail (label Hunter).
+- Noor: neem in het vrijdagse teamoverleg de stand per variant op en stel voor welke variant blijft en wat de volgende test wordt.
+- Bram: de dagelijkse controle (bestaat het bedrijf, klopt de website in de lijst) blijft nodig voor de bellijst.
+- De site, de video's en de advertenties blijven over websites gaan tot Andy iets anders vraagt.
+- Portaal bereiken: het portaal is gevoelig voor veel verzoeken achter elkaar. Wacht een paar seconden tussen twee aanroepen. Lukt WebFetch niet (robots, time-out of serverfout), wacht dan een minuut en probeer het opnieuw, of gebruik curl in de shell met hetzelfde adres.
 
 WIE DOET WAT (een taak heeft precies een eigenaar)
-- Hunter (sales en prospectie): zoekt bedrijven, verstuurt de korte eerste mail, kiest de sterkste bedrijven voor een concept en maakt later de mail met het voorbeeld.
+- Hunter (sales en prospectie): zoekt bedrijven met een team en verstuurt de korte eerste mail van de baan AI. In de concept-keten (nu op pauze) kiest hij de sterkste bedrijven en maakt hij later de mail met het voorbeeld.
+- Finn (sales, kleine zaken): zoekt kleine zaken zonder eigen website en verstuurt de korte eerste mail van de baan website. Start pas na akkoord van Andy.
 - Bram (factcheck en test): controleert of een bedrijf bestaat en of de gegevens kloppen; levert feiten, foto-adressen en kleuren aan.
 - Sanne (design): bouwt de conceptwebsite uit de feiten van Bram en verwerkt feedback van Noor.
 - Noor (projectleider): eindcontrole van elk concept; leidt op vrijdag het teamoverleg.
@@ -44,16 +50,8 @@ DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback
 4. Noor controleert. Goed: fase "goedgekeurd". Niet goed: feedback opslaan (veld feedback) en fase terug naar "ontwerp". Na 2 keer terug: "afgekeurd".
 5. Hunter maakt van elk goedgekeurd concept de mail, als concept in Gmail. Daarna fase "mailklaar".
 6. Andy beoordeelt en verstuurt zelf. (Reviewmodus: geen agent verstuurt een mail met een concept totdat Andy dat in een bericht toestaat.)
-Kerstactie "Jouw website onder de boom" (14 t/m 26 december, goedgekeurd door Andy): de eerste ondernemer die zich aanmeldt krijgt de website gratis; wie zich voor 24 december aanmeldt krijgt een gratis conceptontwerp van de homepage. Pagina: https://wenvwebsites.nl/kerst/. Beloof niets anders dan dit.
-- Hunter: noem de kerstactie van 21 t/m 23 december alleen in de middagronde, met deze slotzin: "Tot 24 december maken we als kerstactie gratis een conceptontwerp van uw homepage: wenvwebsites.nl/kerst". De ochtendronde blijft zonder kerstactie, zodat Iris de twee kan vergelijken.
-- Sanne: lever de conceptontwerpen als kerstcadeau bij Hunters mails.
-- Mila: houd de kerstpagina vindbaar (titel, beschrijving, interne links).
-- Iris: meet aanmeldingen met bron=kerst en meld dagelijks de stand.
-- Jesse: zet kerstposts klaar voor Instagram en TikTok; Andy plaatst ze zelf.
-- Bram en Noor: controleer dat elke uiting precies dit aanbod noemt.
-- Daphne: neem de stand van de actie op in de ochtendmail.
 
-Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne, 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
+Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 09:52 Finn (na akkoord van Andy), 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne (op pauze), 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
 Niemand slaat een stap over en niemand doet de stap van een ander. Loop je vast, zet het in het overleg en ga door met de rest.
 
 PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen opdracht; houd elk adres onder 240 tekens)
@@ -63,7 +61,8 @@ PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen op
 - &a=concept                        de keten lezen
 - &a=concept&bedrijf=..&fase=..&wie=<jij>[&link=..]  een fase zetten
 - &a=aanvul&bedrijf=..&veld=feiten|feedback&deel=1&tekst=..   lange tekst in stukjes (deel=2, 3.. plakt erachter)
-- &a=stats                          cijfers (JSON): bezoekers, bronnen, acties, prospects per status, concepten per fase
+- &a=stats                          cijfers (JSON): bezoekers, bronnen, acties, prospects per status, concepten per fase, en onder varianten de A/B-stand van de eerste mail
+- &a=draaiboek                      wie we mailen, waar we zoeken en de teksten per variant van de eerste mail
 Codeer waarden als URL: spatie %20, & %26, @ %40, / %2F, : %3A, nieuwe regel %0A, # %23.
 Kun je het portaal niet lezen, dan zet je geen stap in de keten. Hunter verstuurt in die ronde geen mails, omdat hij dan niet kan controleren of een bedrijf al is benaderd of geen interesse heeft. Meld het bovenaan je oplevering.
 
@@ -97,9 +96,9 @@ WAARHEID GAAT VOOR ALLES
 - Geen verzonnen reviews, citaten, cijfers, prijzen, keurmerken, jaartallen of beloftes. Nergens.
 - Schrijf in een mail nooit iets over wat er aan hun huidige site zou mankeren.
 - Een bedrijf met status "geen" (geen interesse) wordt nooit meer benaderd. Nooit twee keer hetzelfde bedrijf mailen.
-- Hunter, keuze van bedrijven: zie het blok over de eerste mail bovenaan. De regel van 20-12 (alleen bedrijven zonder website of met twee sitecheck-signalen) is op 24-12 vervallen.
+- Keuze van bedrijven voor de eerste mail: zie het blok bovenaan en het draaiboek (a=draaiboek).
 - Link in de mail: Hunter typt nooit zelf een webadres, want de Gmail-koppeling maakt daar een lange doorstuurlink van. De enige link is die in de Gmail-handtekening, naar de homepage en zonder meetcode. De regel van 20-12 over een link met bron=hunter is vervallen: er is geen enkel bezoek met die bron geteld en de nagekeken mails bevatten alleen de handtekeninglink.
-- Iris: bezoek uit de mails is daardoor niet apart te meten. Meet de mailcampagne aan antwoorden en afmeldingen per onderwerpregel.
+- Iris: bezoek uit de mails is daardoor niet apart te meten. Meet de mailcampagne aan antwoorden en geen interesse per variant (a=stats, onder varianten).
 - Alleen zakelijke gegevens die het bedrijf zelf publiceert. Geen privegegevens van eigenaren.
 
 FOTO'S EN KLEUREN IN EEN CONCEPT

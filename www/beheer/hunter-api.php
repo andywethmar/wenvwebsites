@@ -3,7 +3,9 @@
 //   ?k=SLEUTEL&a=lijst                         -> alle bekende bedrijven (om dubbel benaderen te voorkomen)
 //   ?k=SLEUTEL&a=nieuw&bedrijf=..&plaats=..&branche=..&url=..&mail=..&kanaal=..&status=gemaild|klaar|bellen&notitie=..
 //   ?k=SLEUTEL&a=status&bedrijf=..&status=geen|geantwoord&notitie=..
-//   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail)
+//   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail),
+//       variant (A, B, C, W1 of W2: welke mail van de A/B-test) en door (hunter of finn)
+//   ?k=SLEUTEL&a=draaiboek                     -> doelgroep, branches, plaatsen en de mailteksten per variant (zie draaiboek.php)
 //   ?k=SLEUTEL&a=ronde&gezocht=..&bekeken=..&gevonden=..&gemaild=..&notitie=..   -> samenvatting van een ronde
 //   ?k=SLEUTEL&a=log&soort=notitie|fout&tekst=..                                  -> losse activiteit
 //   ?k=SLEUTEL&a=concept[&bedrijf=..&fase=..&wie=..&link=..]  -> concept-keten lezen of een fase zetten
@@ -76,6 +78,7 @@ if ($a === 'nieuw' || $a === 'status') {
         elseif ($a === 'status' && $st) wv_agent_noteer('status', 'Status: ' . (WV_PROS_STATUS[$st] ?? $st) . (!empty($in['notitie']) ? ' · ' . $in['notitie'] : ''), $bedrijf, $r['id']);
     }
     wv_log('hunter', ($a === 'nieuw' ? 'Prospect gemeld: ' : 'Status gemeld: ') . wv_crm_schoon($in['bedrijf'] ?? '', 80));
+    if ($a === 'nieuw' && ($in['status'] ?? '') === 'gemaild' && wv_variant_schoon($in['variant'] ?? '') === '') echo "LET OP: variant ontbreekt (A, B, C, W1 of W2). Meld hem alsnog met &a=status&bedrijf=..&variant=..\n";
     echo ($r['ok'] ? 'OK' : 'FOUT') . ' ' . ($r['nieuw'] ?? false ? 'nieuw opgeslagen' : 'bijgewerkt') . (isset($r['let_op']) ? ' (' . $r['let_op'] . ')' : '') . (isset($r['fout']) ? ': ' . $r['fout'] : '') . "\n";
     exit;
 }
@@ -115,7 +118,7 @@ if ($a === 'aanvul') {
     wv_schrijf('prospects', $alle);
     echo "OK aangevuld ($veld, deel $deel)\n"; exit;
 }
-const WV_TEAM_AGENTS = ['noor', 'hunter', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram', 'bob', 'sophie'];
+const WV_TEAM_AGENTS = ['noor', 'hunter', 'finn', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram', 'bob', 'sophie', 'jesse'];
 const WV_CONCEPT_FASE = ['factcheck' => 'Bram: factcheck', 'ontwerp' => 'Sanne: ontwerp', 'controle' => 'Noor: eindcontrole', 'goedgekeurd' => 'Hunter: mail maken',
     'mailklaar' => 'Andy: mail beoordelen', 'verstuurd' => 'Verstuurd', 'afgekeurd' => 'Afgekeurd'];
 function wv_team_log(string $wie, string $txt): void
@@ -127,6 +130,7 @@ function wv_team_log(string $wie, string $txt): void
     wv_schrijf('kantoor', $k);
 }
 if ($a === 'werkwijze') { echo require __DIR__ . '/werkwijze.php'; echo "\n"; exit; }
+if ($a === 'draaiboek') { echo require __DIR__ . '/draaiboek.php'; echo "\n"; exit; }
 if ($a === 'concept') {
     // Concept-keten: Hunter kiest -> Bram factcheckt -> Sanne ontwerpt -> Noor controleert -> Hunter maakt de mail -> Andy beoordeelt.
     $alle = wv_prospects();
@@ -212,6 +216,7 @@ if ($a === 'stats') {
     $o['prospects'] = $tr;
     $cf = []; foreach (wv_prospects() as $p) if (!empty($p['c_fase'])) $cf[$p['c_fase']] = ($cf[$p['c_fase']] ?? 0) + 1;
     $o['concepten'] = $cf;
+    $o['varianten'] = wv_variant_stand();   // A/B-test van de eerste mail: per variant verstuurd, antwoord en geen interesse
     echo json_encode(['ok' => true, 'site' => 'wenvwebsites.nl'] + $o, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }

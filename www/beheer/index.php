@@ -353,6 +353,12 @@ a.kpi:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
 .groot{font-size:2.2rem;font-weight:650;letter-spacing:-.03em;line-height:1}
 /* lijsten */
 .lijst{overflow:hidden}
+.ab-r{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;padding:.7rem 0;border-top:1px solid var(--line)}.ab-r:first-child{border-top:0;padding-top:.2rem}
+.ab-k{flex:0 0 2.3rem;height:2.3rem;border-radius:.7rem;display:grid;place-items:center;font-weight:700;font-size:.82rem;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.ab-n{flex:1 1 11rem;display:flex;flex-direction:column;min-width:0}.ab-c{flex:0 0 5.4rem;display:flex;flex-direction:column;align-items:flex-end}.ab-c b{font-size:1.05rem}
+.draai{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.86rem;line-height:1.6;margin:0}
+.ab-kort{display:none}
+@media(max-width:640px){.ab-n{flex-basis:calc(100% - 3.4rem)}.ab-c{flex:1 1 0;align-items:flex-start}.ab-lang{display:none}.ab-kort{display:inline}}
 .lijst>div,.lijst>a{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.85rem 1.1rem;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .lijst>:first-child{border-top:0}.lijst>a:hover{background:var(--s2)}
 .lijst form{margin:0}.lijst button{padding:.45rem .85rem;font-size:.8rem}
@@ -914,7 +920,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       <div class="ah-l">
         <div class="avatar" aria-hidden="true"><span>H</span><i class="<?= $actief ? 'aan' : '' ?>"></i></div>
         <div><p class="oog">Agent · prospectie</p><h1>Hunter</h1>
-          <p class="klein" style="max-width:34rem;margin:0">Zoekt elke werkdag lokale bedrijven zonder website of met een verouderde site, stuurt ze een persoonlijke mail vanaf info@ en meldt alles hier.</p></div>
+          <p class="klein" style="max-width:34rem;margin:0">Zoekt elke werkdag lokale bedrijven rond Vinkeveen en Dongen en stuurt ze een persoonlijke eerste mail vanaf info@ over tijd besparen met AI, in drie varianten die tegen elkaar worden getest. Alles wordt hier gemeld.</p></div>
       </div>
       <dl class="ah-r">
         <div><dt>Status</dt><dd><span class="pil <?= $actief ? 'ok' : '' ?>"><i></i><?= $actief ? 'Actief' : ($laatst ? 'Stil sinds ' . $wanneer($laatst) : 'Wacht op eerste ronde') ?></span></dd></div>
@@ -927,6 +933,28 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
     <div class="paneel kpi w3"><span class="lb"><i style="background:var(--blauw)"></i>Mails verstuurd · 30 d</span><span class="wd"><b class="num"><?= $mail30 ?></b><?= wv_g_delta($mail30, $mail30v) ?></span><?= wv_g_spark(wv_g_perdag($mailT, 30), 'var(--blauw)') ?></div>
     <div class="paneel kpi w3"><span class="lb"><i style="background:var(--ok)"></i>Reactiepercentage</span><span class="wd"><b class="num"><?= $mailT ? round($reactie / count($mailT) * 100) : 0 ?>%</b></span><span class="vt"><?= $reactie ?> reactie<?= $reactie === 1 ? '' : 's' ?> op <?= count($mailT) ?> mails</span></div>
     <a class="paneel kpi w3" href="./?p=prospects&amp;f=opvolgen"><span class="lb"><i style="background:var(--fout)"></i>Op de bellijst</span><span class="wd"><b class="num"><?= $bellen ?></b></span><span class="vt">Geen reactie na <?= WV_OPVOLG_DAGEN ?> dagen of heeft geantwoord · <?= $r30 ?> rondes in 30 d</span></a>
+
+    <section class="paneel w12" id="abtest">
+      <div class="pkp"><h2>A/B-test eerste mail</h2><a href="./?p=agent&amp;t=draaiboek#draaiboek">Bekijk de mailteksten <?= ico('pijl') ?></a></div>
+      <?php $ab = wv_variant_stand(); if (!$ab): ?><p class="leeg">Nog geen mails verstuurd.</p><?php else: ?>
+      <div class="ab">
+      <?php foreach ($ab as $abk => $abr): $abp = $abr['verstuurd'] ? round($abr['antwoord'] / $abr['verstuurd'] * 100, 1) : 0; ?>
+        <div class="ab-r"><span class="ab-k"><?= wv_e($abk) ?></span><span class="ab-n"><b><?= wv_e($abr['naam']) ?></b><span class="klein">sinds <?= wv_e(wv_g_dag($abr['eerste'])) ?></span></span>
+          <span class="ab-c"><b class="num"><?= (int)$abr['verstuurd'] ?></b><span class="klein">verstuurd</span></span>
+          <span class="ab-c"><b class="num"><?= (int)$abr['antwoord'] ?></b><span class="klein">antwoord</span></span>
+          <span class="ab-c"><b class="num"><?= (int)$abr['geen'] ?></b><span class="klein"><span class="ab-lang">geen interesse</span><span class="ab-kort">nee</span></span></span>
+          <span class="ab-c"><b class="num"><?= str_replace('.', ',', (string)$abp) ?>%</b><span class="klein">reactie</span></span></div>
+      <?php endforeach; ?>
+      </div>
+      <p class="klein" style="margin:.8rem 0 0">Onder de 100 mails per variant zegt een verschil nog weinig. A, B en C zijn de drie invalshoeken van de AI-mail; W1 en W2 die van de websitemail.</p>
+      <?php endif; ?>
+    </section>
+<?php if (($_GET['t'] ?? '') === 'draaiboek'): ?>
+    <section class="paneel w12" id="draaiboek">
+      <div class="pkp"><h2>Draaiboek eerste mail</h2><a href="./?p=agent">Sluiten</a></div>
+      <pre class="draai"><?= wv_e((string)(require __DIR__ . '/draaiboek.php')) ?></pre>
+    </section>
+<?php endif; ?>
 
     <section class="paneel w7">
       <div class="pkp"><h2>Activiteit</h2><span class="klein"><?= count($log) ?> acties</span></div>
@@ -945,15 +973,15 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       <ul class="integ">
         <li><span class="ig" style="--k:var(--fout)">M</span><span><b>Gmail</b><span class="klein">Verstuurt als info@wenvwebsites.nl via wenvwebsites@gmail.com</span></span><span class="pil <?= $laatsteMail > $nu - 7 * 86400 ? 'ok' : '' ?>"><i></i><?= $laatsteMail ? wv_e($wanneer($laatsteMail)) : 'Ingesteld' ?></span></li>
         <li><span class="ig" style="--k:var(--acc)">W&amp;V</span><span><b>Beheerportaal</b><span class="klein">Meldt bedrijven, berichten en status hier</span></span><span class="pil <?= $actief ? 'ok' : '' ?>"><i></i><?= $laatst ? wv_e($wanneer($laatst)) : 'Wacht' ?></span></li>
-        <li><span class="ig" style="--k:var(--paars)">D</span><span><b>Claude Docs · Hunter-log</b><span class="klein">Logboek met een verslag per ronde</span></span><span class="pil"><i></i>Ingesteld</span></li>
+        <li><span class="ig" style="--k:var(--paars)">2</span><span><b>Tweede lezer</b><span class="klein">Een aparte agent loopt elke mail na voor hij weggaat</span></span><span class="pil"><i></i>Ingesteld</span></li>
         <li><span class="ig" style="--k:var(--blauw)">Z</span><span><b>Zoeken op het web</b><span class="klein">Vindt bedrijven en bekijkt hun huidige website</span></span><span class="pil"><i></i>Ingesteld</span></li>
-        <li><span class="ig" style="--k:var(--mint)"><?= ico('clock') ?></span><span><b>Planning</b><span class="klein">Elke werkdag om 07:40, in de cloud</span></span><span class="pil ok"><i></i>Aan</span></li>
+        <li><span class="ig" style="--k:var(--mint)"><?= ico('clock') ?></span><span><b>Planning</b><span class="klein">Elke werkdag om 07:40 en 13:12, in de cloud</span></span><span class="pil ok"><i></i>Aan</span></li>
       </ul>
       <h2 style="margin:1.4rem 0 .7rem">Spelregels</h2>
       <ul class="regels">
         <li>Mailt alleen algemene adressen zoals info@, nooit privéadressen.</li>
         <li>Bedrijven met "Geen interesse" worden nooit opnieuw benaderd.</li>
-        <li>Elke mail is persoonlijk geschreven. Niets verzonnen: geen nepreviews of beloftes.</li>
+        <li>Elke mail komt uit het draaiboek, met de naam en het vak van het bedrijf erin. Niets verzonnen: geen nepreviews of beloftes.</li>
         <li>Geen reactie na <?= WV_OPVOLG_DAGEN ?> dagen? Dan komt het bedrijf op jullie bellijst.</li>
       </ul>
     </section>

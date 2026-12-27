@@ -231,7 +231,7 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const stage = $('#stage'), T0 = Date.now();
   // the site's own visitor counter: no cookies, only counts per day
-  const signaal = ev => { try { if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return; const d = { p: 'live-office', l: 'nl', w: innerWidth }; if (ev) d.e = ev; else if (document.referrer) d.r = document.referrer; navigator.sendBeacon('stats.php', new Blob([JSON.stringify(d)], { type: 'text/plain' })); } catch (e) {} };
+  const signaal = ev => { try { if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return; const d = { p: 'live-office', l: 'nl', w: innerWidth }; if (ev) d.e = ev; else { if (document.referrer) d.r = document.referrer; const u = new URLSearchParams(location.search); const b = u.get('utm_source') || u.get('bron'); if (b) d.u = b; } navigator.sendBeacon('stats.php', new Blob([JSON.stringify(d)], { type: 'text/plain' })); } catch (e) {} };
   const onthoud = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   signaal();
 
