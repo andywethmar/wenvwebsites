@@ -166,6 +166,8 @@ function wv_crm_bericht_erbij(array &$p, array $in): void
     $tekst = wv_crm_schoon($in['bericht'] ?? '', 4000);
     if ($tekst === '') return;
     $p['berichten'] = $p['berichten'] ?? [];
+    $laatste = end($p['berichten']);
+    if (is_array($laatste) && ($laatste['tekst'] ?? '') === $tekst) return;   // dezelfde mail nog eens gemeld (herhaalde aanroep): niet dubbel bewaren
     $p['berichten'][] = ['t' => time(), 'onderwerp' => wv_crm_schoon($in['onderwerp'] ?? '', 160), 'tekst' => $tekst, 'aan' => wv_crm_schoon($in['mail'] ?? ($p['mail'] ?? ''), 160)];
     $p['berichten'] = array_slice($p['berichten'], -10);
 }

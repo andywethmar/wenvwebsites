@@ -27,7 +27,7 @@ Andy, 27 december: de boodschap interessanter en persoonlijker, met herkenbare v
 - Noor: neem in het vrijdagse teamoverleg de stand per variant op en stel voor welke variant blijft en wat de volgende test wordt.
 - Bram: de dagelijkse controle (bestaat het bedrijf, klopt de website in de lijst) blijft nodig voor de bellijst.
 - De site, de video's en de advertenties blijven over websites gaan tot Andy iets anders vraagt.
-- Portaal bereiken: het portaal is gevoelig voor veel verzoeken achter elkaar. Wacht een paar seconden tussen twee aanroepen. Lukt WebFetch niet (robots, time-out of serverfout), wacht dan een minuut en probeer het opnieuw, of gebruik curl in de shell met hetzelfde adres.
+- Portaal bereiken: het portaal is voor agents traag en wisselend bereikbaar, vooral bij veel verzoeken kort na elkaar. Doe zo weinig mogelijk aanroepen (a=start leest alles in een keer), laat er minstens anderhalve minuut tussen na een mislukte poging, en probeer het dan opnieuw. Voor bezoekers is de site gewoon snel.
 
 WIE DOET WAT (een taak heeft precies een eigenaar)
 - Hunter (sales en prospectie): zoekt bedrijven met een team en verstuurt de korte eerste mail van de baan AI. In de concept-keten (nu op pauze) kiest hij de sterkste bedrijven en maakt hij later de mail met het voorbeeld.
@@ -64,6 +64,8 @@ PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen op
 - &a=aanvul&bedrijf=..&veld=feiten|feedback&deel=1&tekst=..   lange tekst in stukjes (deel=2, 3.. plakt erachter)
 - &a=stats                          cijfers (JSON): bezoekers, bronnen, acties, prospects per status, concepten per fase, en onder varianten de A/B-stand van de eerste mail
 - &a=draaiboek                      wie we mailen, waar we zoeken en de teksten per variant van de eerste mail
+- &a=start                          werkwijze, draaiboek, overleg en lijst in een antwoord (eindigt op "== EINDE =="); handig omdat het portaal voor agents traag bereikbaar is
+- a=reeks (POST, met curl)          meerdere meldingen in een aanroep: reeks=[{"a":"nieuw",..},{"a":"ronde",..}] en id=.. (zelfde id wordt niet herhaald)
 Codeer waarden als URL: spatie %20, & %26, @ %40, / %2F, : %3A, nieuwe regel %0A, # %23.
 Kun je het portaal niet lezen, dan zet je geen stap in de keten. Hunter verstuurt in die ronde geen mails, omdat hij dan niet kan controleren of een bedrijf al is benaderd of geen interesse heeft. Meld het bovenaan je oplevering.
 
