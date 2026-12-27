@@ -79,7 +79,7 @@ export function buildExtras(k, M, ctx, env) {
   /* ---------- geese: nine in a V, low over the office and out across the lake, every minute or two by day ---------- */
   { const P3 = [], C3 = [], FL = [], PH = [], B = 9, uT = { value: 0 };
     const tri = (a, b, c, col, fa, fb, fc, ph) => { P3.push(...a, ...b, ...c); for (let q = 0; q < 3; q++) { C3.push(...col); PH.push(ph); } FL.push(fa, fb, fc); };
-    const bodyC = [.24, .22, .2], bellyC = [.5, .47, .42], headC = [.06, .06, .07], wingC = [.17, .16, .15], tipC = [.09, .09, .09];
+    const bodyC = [.13, .12, .11], bellyC = [.3, .28, .25], headC = [.03, .03, .035], wingC = [.09, .085, .08], tipC = [.05, .05, .05];
     for (let i = 0; i < B; i++) { const side = i === 0 ? 0 : (i % 2 ? 1 : -1), rank = Math.ceil(i / 2), ox = -rank * 1.5, oz = side * rank * 1.25, oy = ((i * 37) % 5) * .08, ph = i * 1.7, Q = (x, y, z) => [ox + x, oy + y, oz + z];
       const nose = Q(.7, .05, 0), neck = Q(.34, .03, 0), tail = Q(-.44, .02, 0), top = Q(0, .11, 0), bot = Q(0, -.1, 0), L = Q(0, 0, .12), Rr = Q(0, 0, -.12);
       // a long neck stretched out ahead, a body like a spindle
@@ -92,9 +92,9 @@ export function buildExtras(k, M, ctx, env) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); g.setAttribute('flap', new THREE.Float32BufferAttribute(FL, 1)); g.setAttribute('ph', new THREE.Float32BufferAttribute(PH, 1)); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, flatShading: true });
     m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flap;\nattribute float ph;\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin( uT * 8.2 + ph ) * flap * .44 - flap * flap * .06;'); };
-    const flock = new THREE.Mesh(g, m); flock.frustumCulled = false; flock.visible = false; flock.castShadow = true; flock.scale.setScalar(.8); scene.add(flock);
+    const flock = new THREE.Mesh(g, m); flock.frustumCulled = false; flock.visible = false; flock.castShadow = true; flock.scale.setScalar(1.15); scene.add(flock);
     // two lines across the plot, flown in turn: in from the south-west and out over the water, and back from the north-east
-    const LINES = [[[-62, 9.5, 16], [66, 12, -46]], [[70, 11, -40], [-64, 8.5, 6]]];
+    const LINES = [[[-62, 5.5, 20], [66, 9, -42]], [[70, 8, -38], [-64, 5.5, 10]]];
     let wait = 11, n = 0, u = 0, A = LINES[0][0], Bq = LINES[0][1], len = 1, v = 10;
     TICK.push((dt, T) => { uT.value = T;
       if (!flock.visible) { wait -= dt; if (wait > 0 || env.night() > .55 || env.wet()) return; [A, Bq] = LINES[n++ % 2]; len = Math.hypot(Bq[0] - A[0], Bq[2] - A[2]); v = 9.5 + rn() * 2; u = 0; flock.rotation.y = Math.atan2(-(Bq[2] - A[2]), Bq[0] - A[0]); flock.visible = true; }
