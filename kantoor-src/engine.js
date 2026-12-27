@@ -193,12 +193,13 @@ export function start(opts) {
   const skyC = document.createElement('canvas'); skyC.width = 1536; skyC.height = 768; const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyT;
   scene.fog = new THREE.Fog(0x9aa3a8, 90, 220);
   const lerp = (a, b, t) => a + (b - a) * t; const cA = new THREE.Color(), mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-  let curKind = 'cloudy', dayF = 1, scrK = 1, state = {}, envBase = .45, showNight = false, hemiI = .5; const hemiC = new THREE.Color();
+  let curKind = 'cloudy', dayF = 1, scrK = 1, state = {}, envBase = .45, showNight = false, showSky = false, hemiI = .5; const hemiC = new THREE.Color();
   function weatherNow() { if (wxPick !== 'live') return { kind: wxPick, wet: ['drizzle', 'rain', 'storm'].includes(wxPick) }; const k = KINDW(WX.code); return { kind: k, wet: WX.wet || ['drizzle', 'rain', 'storm'].includes(k) }; }
   function applyLight() {
     const tod = showNight ? 'night' : todPick, sp = sunPos(new Date()); const el = tod === 'day' ? 32 : tod === 'dusk' ? 1 : tod === 'night' ? -20 : sp.el;
     dayF = Math.min(1, Math.max(0, (el + 6) / 14));
-    const w = weatherNow(); curKind = w.kind;
+    // a fireworks show gets a sky to match: the clouds part (whatever the weather, for as long as it lasts)
+    const w0 = weatherNow(), w = showSky && !['clear', 'partly'].includes(w0.kind) ? { kind: 'partly', wet: w0.wet } : w0; curKind = w.kind;
     const cl = { clear: 0, partly: .35, cloudy: .85, fog: .8, drizzle: .85, rain: .95, snow: .8, storm: 1 }[w.kind];
     const dusk = Math.max(0, 1 - Math.abs(el - 2) / 9) * (1 - cl * .7);
     // sky gradient
@@ -317,7 +318,7 @@ export function start(opts) {
     intro = { t: 0, dur: 20, pos: new THREE.CatmullRomCurve3(P_, false, 'centripetal'), look: new THREE.CatmullRomCurve3(L_, false, 'centripetal'), onDone, fov0: cam.fov, warp };
     viewMode = 'intro'; introInside = false; controls.enabled = false; follow = null; distTo = null; applyBuckets(); applyLight(); opts.onView && opts.onView('intro');
   }
-  function endIntro() { if (!intro) return; const d = intro.onDone; if (intro.shot) { showNight = false; showT = 0; EXTRA.stopFireworks(); } intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
+  function endIntro() { if (!intro) return; const d = intro.onDone; if (intro.shot) { showNight = showSky = false; showT = 0; EXTRA.stopFireworks(); } intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
     controls.target.copy(HOME); cam.position.copy(HOME).addScaledVector(VIEW, homeD); controls.enabled = true; controls.update(); opts.onView && opts.onView('overview'); d && d(); }
   function introStep(dt) {
     intro.t += dt; const kk = Math.max(0, Math.min(1, intro.t / intro.dur)) || 0;
@@ -365,10 +366,10 @@ export function start(opts) {
   // a burst lights the sky for a moment: the sky light takes its colour and falls back
   function fxStep(dt) { if (fx.flash > 0) { fx.flash *= Math.exp(-dt * 2.8); if (fx.flash < .004) fx.flash = 0; hemi.intensity = hemiI + fx.flash * .16; hemi.color.copy(hemiC).lerp(fx.col, Math.min(.75, fx.flash)); }
     if (showT > 0) { showT -= dt; if (showT <= 0 && !(intro && intro.shot)) showEnd(); } }
-  function showEnd() { showT = 0; EXTRA.stopFireworks(); if (showNight) { showNight = false; applyLight(); } }
+  function showEnd() { showT = 0; EXTRA.stopFireworks(); if (showNight || showSky) { showNight = showSky = false; applyLight(); } }
   // a show on request: night falls for as long as it lasts, and from the overview the camera goes to the street side to watch it over the lake
   function fireworks(sec, o = {}) { if (intro) endIntro(); sec = Math.max(8, Math.min(180, +sec || 40)); EXTRA.fireworks(sec); showT = sec + 3.5;
-    if (o.night !== false && dayF > .2) { showNight = true; applyLight(); }
+    showSky = true; if (o.night !== false && dayF > .2) showNight = true; applyLight();
     if (o.shot !== false && viewMode !== 'walk') startShot(sec); }
 
   /* ---------- loop ---------- */
