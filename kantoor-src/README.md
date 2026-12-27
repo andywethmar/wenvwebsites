@@ -13,6 +13,8 @@ Bron van `www/kantoor/kantoor.js`, gebruikt door `www/live-office.html` (website
 | `character.js`, `roster.js` | De poppetjes (één mesh met botten) en wie er werken |
 | `people.js` | Gedrag: werken, lopen, pauzes, overleg, lunch, de ronde van de beveiliging |
 | `screens.js` | Alles wat oplicht: monitoren, projectbord, dashboard van de directie, scherm in de boardroom |
+| `rooms.js`, `gym.js`, `fun.js` | Inrichting per kamer, de gym, en de grappen en huisdieren (regels en stand: `ROOMS.md`) |
+| `extras.js` | Leven eromheen, gebouwd na het samenvoegen: vuurwerk boven de plas, ganzen, zwanen, de robotstofzuiger, stoom |
 
 De foto's van Andy en Alex staan als `www/kantoor/andy.jpg` en `alex.jpg` naast het script.
 

@@ -61,6 +61,18 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
   - Outside: firs within 36 m have four hanging tiers with a colour gradient and a dusting of snow in December (`tierG`), round trees are bumpy crowns (`blobG`). Statics 494k.
   - Lesson, again: a `//` comment put behind a statement in the middle of a line switches off the rest of that line. It emptied the bone list of every person (nobody was drawn, no error) and it took Carly's height off the sofa. After every edit, look at people and pets in a render.
 
+- [x] 27 Dec, render pass and life around the office (Andy: 'optimalisatie slag qua renders, upgrades in details, leuke toevoegingen'):
+  - Lake (`outdoor.js`): mirrors the sky of the moment instead of the studio light (`mirrorSky()` in `engine.js` feeds it a PMREM of the sky canvas), ripples from one tileable normal map read at three sizes that drift apart (`onBeforeCompile`). Roughness .27: lower gives blocky patches from the sky lookup.
+  - Night: the sun light becomes the moon (north-west, soft shadows, a path on the lake, a disc in the sky). Street and parking lamps light the ground (`STREET`) and come on at dusk. Dusk preview has the sun low in the west.
+  - Finish: a mild sharpen in the last pass (`shp`, clamped), mowing stripes in the lawn, round soft snowflakes (the dot texture `dotT`, also used by sparks and steam).
+  - Pool and whirlpool (`rooms.js`): a net of light that drifts (cells whose borders light up, two sizes) and a surface normal that never lies still, in the shader of the `water` material; the painted lines are gone.
+  - `extras.js` (new, built after the static merge, no `rnd()`): fireworks, geese, swans, the robot vacuum, steam.
+    - Fireworks: `K.fireworks(sec, { shot, night })` turns night on for the show and, from the overview, plays the lake shot (an `intro` with `shot: true`: from the lawn across the street, over the office to the sky above the lake; pointer or Esc ends it). By themselves on 31 December from 18:00 to 01:30 when it is dark (Amsterdam time), busiest around midnight. From the overview the sky is out of frame: only the flashes and some reflections show, so the page plays the shot once that night (`K.fireworksAuto`). Button 'Vuurwerk' on the website in the festive weeks (`K.festive`), 'Vuurwerk boven de plas' in the portal menu.
+    - The glows of a burst are a sprite and a flat mesh. GTAO draws every mesh and sprite with its own material and turned them into black squares: anything that is light and no surface goes in `ctx.noAO` (hidden while GTAO renders). Points and lines are skipped by GTAO itself.
+    - Geese: nine in one mesh, wings beat in the vertex shader; two lines over the plot, by day and dry only. Swans: a slow round east of the jetty.
+    - Robot vacuum: hall, north strip (z -10.75), dock at the west end; waits for people and for the visitor in walk mode. Every other run it calls Carly (`rider: 1` in `fun.js`): her route ends in `'R'`, `fun.js` sets `mode = 'ride'` and leaves her alone, `extras.js` puts her sitting model on the vacuum and sends her home after the round. Checked with `K.advance()` over 11 minutes.
+  - Statics 496,590, lights 24 (unchanged).
+
 ## Open work (handover, 13 December 2026)
 
 Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.

@@ -127,7 +127,8 @@ export function asphalt(size = 3) {
 }
 export function grass(size = 4) {
   const N = 512, c = canvas(N, N), h = canvas(N, N);
-  noiseFill(c.getContext('2d'), N, N, 32, 5, (v, x, y) => { const n = hash(x, y, 7777) * .25; return [38 + v * 34 + n * 16, 72 + v * 46 + n * 22, 30 + v * 22]; });
+  // freshly mown: bands of a mower's width that lie the other way and catch the light differently
+  noiseFill(c.getContext('2d'), N, N, 32, 5, (v, x, y) => { const n = hash(x, y, 7777) * .25, st = 1 + .05 * Math.max(-1, Math.min(1, Math.sin(y / N * Math.PI * 4) * 6)); return [(38 + v * 34 + n * 16) * st, (72 + v * 46 + n * 22) * st, (30 + v * 22) * st]; });
   noiseFill(h.getContext('2d'), N, N, 128, 2, v => { const g = v * 255; return [g, g, g]; });
   return set(c, h, null, 2, size);
 }

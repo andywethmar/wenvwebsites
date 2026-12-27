@@ -18,6 +18,7 @@ import { props2 } from './props2.js';
 import { buildOutdoor } from './outdoor.js';
 import { buildWorld } from './world.js';
 import { makeScreens } from './screens.js';
+import { buildExtras } from './extras.js';
 import { buildPeople } from './people.js';
 
 // where this script lives: the directors' photos sit next to it
@@ -55,9 +56,9 @@ export function start(opts) {
     if (dy < 0 ? scrollY > 4 || L <= 6.05 : L >= max * .97) return;
     e.preventDefault(); distTo = Math.max(6, Math.min(max, L * Math.exp(Math.max(-120, Math.min(120, dy)) * .0022))); }, { capture: true, passive: false });
 
-  let composer = null, gtao = null, bloom = null;
+  let composer = null, gtao = null, bloom = null, grade = null;
   function setupPost() {
-    composer = null; gtao = null; bloom = null;
+    composer = null; gtao = null; bloom = null; grade = null;
     if (quality === 'low') return;
     const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt);
@@ -67,13 +68,17 @@ export function start(opts) {
       gtao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
       gtao.blendIntensity = .9; composer.addPass(gtao);
+      // glows of light are no surfaces: they stay out of the picture the shading is worked out from
+      { const run = gtao.render.bind(gtao); gtao.render = (...a) => { const hid = (ctx.noAO || []).filter(o => o.visible); for (const o of hid) o.visible = false; run(...a); for (const o of hid) o.visible = true; }; }
     }
     bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .32, .55, .88); composer.addPass(bloom);
     composer.addPass(new OutputPass());
     // the last touch, on the finished picture: a little more colour and contrast, edges that fall away softly
-    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, vig: { value: .2 }, con: { value: 1.05 }, sat: { value: 1.08 } },
+    // and a little crisper: each pixel is set off against its four neighbours (never by more than a few steps, so edges do not ring)
+    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, vig: { value: .2 }, con: { value: 1.05 }, sat: { value: 1.08 }, shp: { value: .15 }, px: { value: new THREE.Vector2(1 / 1600, 1 / 1000) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, con, sat; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.2126, .7152, .0722)); vec3 k = mix(vec3(l), c.rgb, sat); k = (k - .5) * con + .5; vec2 d = (vUv - .5) * vec2(1., .9); k *= 1. - vig * smoothstep(.38, .8, length(d)); gl_FragColor = vec4(clamp(k, 0., 1.), c.a); }' }));
+      fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, con, sat, shp; uniform vec2 px; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 nb = texture2D(tDiffuse, vUv + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv + vec2(0., px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0., px.y)).rgb; c.rgb += clamp((c.rgb * 4. - nb) * shp, -.07, .07); float l = dot(c.rgb, vec3(.2126, .7152, .0722)); vec3 k = mix(vec3(l), c.rgb, sat); k = (k - .5) * con + .5; vec2 d = (vUv - .5) * vec2(1., .9); k *= 1. - vig * smoothstep(.38, .8, length(d)); gl_FragColor = vec4(clamp(k, 0., 1.), c.a); }' });
+    composer.addPass(grade);
   }
   setupPost();
   let homeD = 50, placed = false;
@@ -83,6 +88,7 @@ export function start(opts) {
     if (!placed) { cam.position.copy(HOME).addScaledVector(VIEW, homeD); placed = true; }
     cam.updateProjectionMatrix(); renderer.setSize(w, h, false);
     if (composer) { composer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio()); }
+    if (grade) grade.uniforms.px.value.set(1 / (w * renderer.getPixelRatio()), 1 / (h * renderer.getPixelRatio()));
   }
   new ResizeObserver(size).observe(stage); size(); controls.update();
 
@@ -136,7 +142,7 @@ export function start(opts) {
   function kpiNow() { SC.drawKpi({ time: nlClock(), weather: (state.weather && state.weather.label) || 'Vinkeveen', people: people.map(a => ({ n: a.name, c: a.color, t: short(a), s: a.state === 'work' ? 'w' : (a.act || '').startsWith('meet') ? 'm' : a.state === 'idle' ? 'i' : 'a' })) }); }
 
   /* ---------- daylight and weather (Vinkeveen) ---------- */
-  const LAT = 52.21, LON = 4.93;
+  const LAT = 52.21, LON = 4.93, MOON_AZ = -.62, MOON_EL = .68, STREET = 19;
   function sunPos(d) { const rad = Math.PI / 180, day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), decl = -23.44 * Math.cos(2 * Math.PI / 365 * (day + 10)) * rad;
     const ha = ((d.getUTCHours() + d.getUTCMinutes() / 60 + LON / 15) - 12) * 15 * rad;
     const el = Math.asin(Math.sin(LAT * rad) * Math.sin(decl) + Math.cos(LAT * rad) * Math.cos(decl) * Math.cos(ha));
@@ -155,17 +161,27 @@ export function start(opts) {
   const rain = new THREE.LineSegments(dropGeo, new THREE.LineBasicMaterial({ color: 0xb9c6d4, transparent: true, opacity: .35 })); rain.frustumCulled = false; scene.add(rain);
   const FLAKES = 3000, flakePos = new Float32Array(FLAKES * 3); for (let k = 0; k < FLAKES; k++) { const [x, z] = outside(); flakePos.set([x, rnd() * 30, z], k * 3); }
   const flakeGeo = new THREE.BufferGeometry(); flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
-  const snow = new THREE.Points(flakeGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .14, transparent: true, opacity: .95 })); snow.frustumCulled = false; scene.add(snow);
+  // one soft round dot: a snowflake, a spark, a puff of steam
+  const dotT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.22, 'rgba(255,255,255,.85)'); r.addColorStop(.5, 'rgba(255,255,255,.28)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const snow = new THREE.Points(flakeGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .24, map: dotT, transparent: true, opacity: .95, depthWrite: false })); snow.frustumCulled = false; scene.add(snow);
   // sky: gradient background
   // clouds and stars keep their place; only their light changes with the hour and the weather
   const CLOUDS = Array.from({ length: 30 }, () => ({ u: rnd(), v: .3 + rnd() * .17, s: .55 + rnd() * .9, b: Array.from({ length: 4 + Math.floor(rnd() * 5) }, () => [(rnd() - .5) * 170, (rnd() - .5) * 20, 34 + rnd() * 44]) })), STARS = Array.from({ length: 240 }, () => [rnd(), rnd() * .46, .35 + rnd() * .65]);
-  let skyKey = '';
+  let skyKey = '', skyEnvDue = false, skyEnv = null;
+  // the water mirrors this sky, not the studio light the furniture is lit with
+  function mirrorSky() { if (!skyEnvDue || !MATS.lake) return; skyEnvDue = false; try { const rt = pmrem.fromEquirectangular(skyT); if (skyEnv) skyEnv.dispose(); skyEnv = rt; const first = !MATS.lake.envMap; MATS.lake.envMap = rt.texture; if (first) MATS.lake.needsUpdate = true; } catch (e) { } }
   function drawSky(top, hor, cover, dusk, az, elv) {
     const q = (v, st) => Math.round(v / st); const key = [cover, q(dusk, .05), q(az, .05), q(elv, .03), q(dayF, .04)].join(); if (key === skyKey) return; skyKey = key;
     const W = skyC.width, H = skyC.height, g = skyC.getContext('2d'), hx = c => '#' + c.getHexString(), gr = g.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, hx(top)); gr.addColorStop(.34, hx(top.clone().lerp(hor, .28))); gr.addColorStop(.455, hx(top.clone().lerp(hor, .7))); gr.addColorStop(.5, hx(hor)); gr.addColorStop(1, hx(hor.clone().multiplyScalar(.6))); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const blob = (x, y, r, col, a, sy = 1) => { for (const dx of [0, -W, W]) { if (x + dx + r < 0 || x + dx - r > W) continue; g.save(); g.translate(x + dx, y); g.scale(1, sy); const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(.5, `rgba(${col},${a * .8})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
     const night = 1 - dayF; if (night > .3) { g.fillStyle = '#fff'; for (const [u, v, a] of STARS) { g.globalAlpha = a * (night - .3) * (1 - cover) * 1.3; g.fillRect(u * W, v * H, 1.6, 1.6); } g.globalAlpha = 1; }
+    // the moon, where its light comes from: a pale disc in a wide halo (clouds leave only the halo)
+    if (night > .5) { const mu = (Math.atan2(-Math.cos(MOON_AZ), Math.sin(MOON_AZ)) / (2 * Math.PI) + .5) * W, mv = (.5 - MOON_EL / Math.PI) * H, ma = (night - .5) * 2;
+      blob(mu, mv, 170, '150,175,235', .2 * ma * (1 - cover * .5)); blob(mu, mv, 44, '205,218,255', .32 * ma * (1 - cover * .6));
+      g.globalAlpha = ma * (1 - cover * .9); g.fillStyle = '#f3f5ff'; g.beginPath(); g.arc(mu, mv, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(170,180,205,.5)'; for (const [dx, dy, r] of [[-3, -2, 2.6], [2.5, 1.5, 2], [-1, 3.5, 1.5], [3.5, -3.5, 1.2]]) { g.beginPath(); g.arc(mu + dx, mv + dy, r, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
     // the glow around the sun (the texture runs east to west like the scene: u from the direction, v from the height)
     const su = (Math.atan2(-Math.cos(az), Math.sin(az)) / (2 * Math.PI) + .5) * W, sv = (.5 - elv / Math.PI) * H, warm = dusk > .05 ? '255,190,130' : '255,246,224';
     if (dayF > .05) { blob(su, sv, 230, warm, .5 * dayF * (1 - cover * .8)); blob(su, sv, 60, '255,252,240', .95 * dayF * (1 - cover)); }
@@ -173,14 +189,14 @@ export function start(opts) {
     if (cover > .6) for (let i = 0; i < 14; i++) blob((i + .5) / 14 * W, H * (.33 + (i % 3) * .05), 260, col, .5 * cover, .5);
     CLOUDS.slice(0, n).forEach(c => { for (const [dx, dy, r] of c.b) blob(c.u * W + dx * c.s, c.v * H + (dy + 9) * c.s, r * c.s, under, ca * .8, .4); for (const [dx, dy, r] of c.b) blob(c.u * W + dx * c.s, c.v * H + dy * c.s, r * c.s * .92, col, ca, .4); });
     // three keeps a converted copy of a panorama; letting go of the texture makes it take the new picture
-    skyT.dispose(); skyT.needsUpdate = true; }
+    skyT.dispose(); skyT.needsUpdate = true; skyEnvDue = true; }
   const skyC = document.createElement('canvas'); skyC.width = 1536; skyC.height = 768; const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping; scene.background = skyT;
   scene.fog = new THREE.Fog(0x9aa3a8, 90, 220);
   const lerp = (a, b, t) => a + (b - a) * t; const cA = new THREE.Color(), mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-  let curKind = 'cloudy', dayF = 1, scrK = 1, state = {}, envBase = .45;
+  let curKind = 'cloudy', dayF = 1, scrK = 1, state = {}, envBase = .45, showNight = false, hemiI = .5; const hemiC = new THREE.Color();
   function weatherNow() { if (wxPick !== 'live') return { kind: wxPick, wet: ['drizzle', 'rain', 'storm'].includes(wxPick) }; const k = KINDW(WX.code); return { kind: k, wet: WX.wet || ['drizzle', 'rain', 'storm'].includes(k) }; }
   function applyLight() {
-    const sp = sunPos(new Date()); const el = todPick === 'day' ? 32 : todPick === 'dusk' ? 1 : todPick === 'night' ? -20 : sp.el;
+    const tod = showNight ? 'night' : todPick, sp = sunPos(new Date()); const el = tod === 'day' ? 32 : tod === 'dusk' ? 1 : tod === 'night' ? -20 : sp.el;
     dayF = Math.min(1, Math.max(0, (el + 6) / 14));
     const w = weatherNow(); curKind = w.kind;
     const cl = { clear: 0, partly: .35, cloudy: .85, fog: .8, drizzle: .85, rain: .95, snow: .8, storm: 1 }[w.kind];
@@ -190,12 +206,17 @@ export function start(opts) {
     scene.fog.color.copy(hor); const fogF = w.kind === 'fog' ? 1 : w.kind === 'rain' || w.kind === 'storm' ? .45 : w.kind === 'drizzle' ? .25 : 0; scene.fog.near = lerp(Math.max(90, homeD * 1.3), 18, fogF); scene.fog.far = lerp(Math.max(220, homeD * 2.8), 80, fogF);
     stage.style.background = '#' + hor.getHexString();
     // sun direction: real azimuth, but never lower than 8 degrees so the office stays readable
-    const az = todPick === 'live' ? sp.az : 2.4, elv = Math.max(8, el) * Math.PI / 180; drawSky(top, hor, cl, dusk, az, Math.max(-.2, el * Math.PI / 180)); sun.position.set(Math.sin(az) * Math.cos(elv) * 60, Math.sin(elv) * 60, -Math.cos(az) * Math.cos(elv) * 60).add(sun.target.position);
-    sun.intensity = lerp(.18, 3.4, dayF) * (1 - .62 * cl); sun.color.copy(mix('#7d8fc9', '#fff1d8', dayF)); if (dusk > 0) sun.color.lerp(new THREE.Color('#ffa060'), dusk * .8);
-    sun.castShadow = dayF > .05;
-    hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF));
+    const az = tod === 'live' ? sp.az : tod === 'dusk' ? 3.98 : 2.4, elv = Math.max(lerp(8, 13, dusk), el) * Math.PI / 180; drawSky(top, hor, cl, dusk, az, Math.max(-.2, el * Math.PI / 180));
+    // by night the same light is the moon: high in the north-west, so it lays a path on the lake towards the overview and gives soft shadows.
+    // In the twilight between them the sun fades out before the moon fades in: a shadow never swings across the floor
+    const moon = dayF < .08, la = moon ? MOON_AZ : az, le = moon ? MOON_EL : elv;
+    sun.position.set(Math.sin(la) * Math.cos(le) * 60, Math.sin(le) * 60, -Math.cos(la) * Math.cos(le) * 60).add(sun.target.position);
+    if (moon) { sun.intensity = .38 * (1 - dayF / .08) * (1 - .55 * cl); sun.color.set('#b1c1ea'); }
+    else { sun.intensity = lerp(.18, 3.4, dayF) * (1 - .62 * cl) * Math.min(1, (dayF - .08) / .08) * (1 + .55 * dusk); sun.color.copy(mix('#7d8fc9', '#fff1d8', dayF)); if (dusk > 0) sun.color.lerp(new THREE.Color('#ff9a55'), dusk * .85); }
+    sun.castShadow = sun.intensity > .02; mirrorSky(); if (MATS.lake) MATS.lake.envMapIntensity = lerp(2.4, 1.1, dayF);
+    hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF)); hemiI = hemi.intensity; hemiC.copy(hemi.color);
     scene.environmentIntensity = lerp(.15, 1, dayF) * envBase;
-    const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .5 || (cl > .9 && dayF < .7) ? l.userData.i * 6 : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
+    const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .62 || (cl > .9 && dayF < .75) ? l.userData.i * STREET : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
     renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
@@ -284,6 +305,7 @@ export function start(opts) {
   /* ---------- intro: from the street, past security, through the door to the reception, then up to the overview ---------- */
   let intro = null;
   function startIntro(onDone) {
+    if (intro && intro.shot) endIntro();
     if (viewMode === 'walk') exitWalk();
     const endPos = HOME.clone().addScaledVector(VIEW, homeD);
     const P_ = [[EX + 3, 9, 25], [EX + .6, 3.8, 18.5], [EX, 1.75, 13.8], [EX, 1.42, 10.9], [EX, 1.62, 8.5], [EX - .2, 1.66, 6.9], [.4, 2.1, 6.6], [-1.2, 5.5, 9.5], [-2.2, 14, 16.5], [endPos.x, endPos.y, endPos.z]].map(p => new THREE.Vector3(...p));
@@ -295,17 +317,27 @@ export function start(opts) {
     intro = { t: 0, dur: 20, pos: new THREE.CatmullRomCurve3(P_, false, 'centripetal'), look: new THREE.CatmullRomCurve3(L_, false, 'centripetal'), onDone, fov0: cam.fov, warp };
     viewMode = 'intro'; introInside = false; controls.enabled = false; follow = null; distTo = null; applyBuckets(); applyLight(); opts.onView && opts.onView('intro');
   }
-  function endIntro() { if (!intro) return; const d = intro.onDone; intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
+  function endIntro() { if (!intro) return; const d = intro.onDone; if (intro.shot) { showNight = false; showT = 0; EXTRA.stopFireworks(); } intro = null; viewMode = 'overview'; introInside = false; applyBuckets(); applyLight(); cam.fov = 32; cam.updateProjectionMatrix();
     controls.target.copy(HOME); cam.position.copy(HOME).addScaledVector(VIEW, homeD); controls.enabled = true; controls.update(); opts.onView && opts.onView('overview'); d && d(); }
   function introStep(dt) {
     intro.t += dt; const kk = Math.max(0, Math.min(1, intro.t / intro.dur)) || 0;
     const wp = intro.warp, N = wp.length - 1; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (wp[m] <= kk) lo = m; else hi = m; }
     const u = Math.max(0, Math.min(1, (lo + (wp[hi] > wp[lo] ? (kk - wp[lo]) / (wp[hi] - wp[lo]) : 0)) / N)) || 0;
+    if (intro.shot) { shotStep(kk); return; }
     cam.position.copy(intro.pos.getPointAt(u)); cam.lookAt(intro.look.getPointAt(u));
     const fov = u < .72 ? 50 : lerp(50, 32, Math.min(1, (u - .72) / .28)); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const inside = u < .78 && cam.position.y < 2.6 && cam.position.z < 11.4; if (inside !== introInside) { introInside = inside; applyBuckets(); }
     if (kk >= 1) endIntro();
   }
+  // the lake shot, for the fireworks: from the lawn across the street (clear of its trees), over the office to the water and the sky above it. A slow glide for as long as the show lasts, then up to the overview
+  function startShot(show) { const endPos = HOME.clone().addScaledVector(VIEW, homeD), up = 4.5;
+    const P_ = [[14.5, 6.2, 32], [12, 7.4, 28.5], [9.5, 8.6, 25], [endPos.x, endPos.y, endPos.z]].map(p => new THREE.Vector3(...p)), L_ = [[2, 8.5, -30], [1, 10.5, -36], [0, 12.5, -42], [HOME.x, HOME.y, HOME.z]].map(p => new THREE.Vector3(...p));
+    intro = { t: 0, dur: show + 2 + up, glide: (show + 2) / (show + 2 + up), pos: new THREE.CatmullRomCurve3(P_, false, 'centripetal'), look: new THREE.CatmullRomCurve3(L_, false, 'centripetal'), onDone: null, shot: true, warp: new Float32Array([0, 1]) };
+    viewMode = 'intro'; introInside = false; controls.enabled = false; follow = null; distTo = null; applyBuckets(); applyLight(); opts.onView && opts.onView('intro'); }
+  function shotStep(kk) { const gl = intro.glide, s = kk <= gl ? 0 : (kk - gl) / (1 - gl), e = .21 * s + .79 * s * s * (3 - 2 * s), u = kk <= gl ? kk / gl * 2 / 3 : 2 / 3 + e / 3;
+    cam.position.copy(intro.pos.getPoint(u)); cam.lookAt(intro.look.getPoint(u));
+    const fov = lerp(cam.aspect < 1 ? 66 : 50, 32, e); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (kk >= 1) endIntro(); }
   for (const ev of ['pointerdown', 'wheel', 'touchstart']) renderer.domElement.addEventListener(ev, () => { if (intro) endIntro(); }, { passive: true });
   addEventListener('keydown', e => { if (intro && (e.key === 'Escape' || e.key === ' ')) endIntro(); });
 
@@ -327,6 +359,18 @@ export function start(opts) {
     for (const a of shown) { if (viewMode !== 'overview') a.off = 0;
       a.tag.style.transform = `translate(${a.sx.toFixed(1)}px,${(a.sy + (a.off || 0)).toFixed(1)}px) translate(-50%,-100%)` + (viewMode === 'walk' ? ` scale(${Math.max(.6, Math.min(1, 5 / a.sd)).toFixed(3)})` : ''); } }
 
+  /* ---------- life around the office (extras.js): fireworks, birds, the robot vacuum, steam ---------- */
+  const fx = ctx.fx = { flash: 0, col: new THREE.Color(1, 1, 1) }; let showT = 0;
+  const EXTRA = buildExtras(k, M, ctx, { cam, renderer, dot: dotT, night: () => 1 - dayF, wet: () => weatherNow().wet || ['snow', 'fog', 'storm'].includes(curKind), people: () => P.all, walker: () => viewMode === 'walk' && !walk.tween ? walk : null });
+  // a burst lights the sky for a moment: the sky light takes its colour and falls back
+  function fxStep(dt) { if (fx.flash > 0) { fx.flash *= Math.exp(-dt * 2.8); if (fx.flash < .004) fx.flash = 0; hemi.intensity = hemiI + fx.flash * .16; hemi.color.copy(hemiC).lerp(fx.col, Math.min(.75, fx.flash)); }
+    if (showT > 0) { showT -= dt; if (showT <= 0 && !(intro && intro.shot)) showEnd(); } }
+  function showEnd() { showT = 0; EXTRA.stopFireworks(); if (showNight) { showNight = false; applyLight(); } }
+  // a show on request: night falls for as long as it lasts, and from the overview the camera goes to the street side to watch it over the lake
+  function fireworks(sec, o = {}) { if (intro) endIntro(); sec = Math.max(8, Math.min(180, +sec || 40)); EXTRA.fireworks(sec); showT = sec + 3.5;
+    if (o.night !== false && dayF > .2) { showNight = true; applyLight(); }
+    if (o.shot !== false && viewMode !== 'walk') startShot(sec); }
+
   /* ---------- loop ---------- */
   let T = 0, last = performance.now(), scrI = 0, fpsN = 0, fpsT = 0, running = true;
   function screensStep(dt) { // one monitor per frame gets fresh pixels, so there is never a hitch
@@ -342,7 +386,7 @@ export function start(opts) {
     const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
     if (document.hidden || paused) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background or the page says the office is out of sight
     try {
-      weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
+      weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); fxStep(dt); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
       screensStep(dt);
       if (composer) composer.render(dt); else renderer.render(scene, cam);
       tags();
@@ -361,9 +405,10 @@ export function start(opts) {
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },
+    fireworks, stopFireworks: showEnd, get shot() { return !!(intro && intro.shot); }, get fireworksOn() { return EXTRA.fireworksOn; }, get fireworksAuto() { return EXTRA.fireworksAuto; },
     // for tests and stills: run the office forward without drawing, then draw one frame
-    advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); doorStep(step); } },
-    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
+    advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); fxStep(step); doorStep(step); } },
+    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); fxStep(.016); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
     stats: () => ({ tris: TRIS, calls: renderer.info.render.calls, drawn: renderer.info.render.triangles, lights: lamps.length, screens: SC.SCREENS.length }),
     cam, controls, scene, renderer, walk, world: W, ctx,
   };

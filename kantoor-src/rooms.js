@@ -387,9 +387,25 @@ export function buildRooms(k, M, P1, P2, ctx) {
   }
 
   { /* ---------- wellness: a pool with a dark stone edge, a round whirlpool, a sauna cabin in the far corner, daybeds along the wall ---------- */
-    const water = ctexMat(512, 512, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#39c3d2'); g.addColorStop(1, '#1b93ad'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(214,250,252,.5)'; c.lineWidth = 2.2;
-      for (let r = 0; r < 14; r++) { c.beginPath(); for (let x = 0; x <= W; x += 12) { const y = r * H / 14 + Math.sin(x * .035 + r * 1.9) * 9 + Math.sin(x * .011 + r) * 14; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-      for (let r = 0; r < 9; r++) { c.beginPath(); for (let y = 0; y <= H; y += 12) { const x = r * W / 9 + Math.sin(y * .03 + r * 2.3) * 12; y ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } }, .3, .08);
+    const water = ctexMat(512, 512, (c, W, H) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#39c3d2'); g.addColorStop(1, '#1b93ad'); c.fillStyle = g; c.fillRect(0, 0, W, H); }, .3, .08);
+    // the water lives: a net of light that drifts over the bottom (cells whose borders light up, two sizes over each other) and a surface that never lies quite still
+    { const wU = { value: 0 }; water.roughness = .16;
+      water.onBeforeCompile = sh => { sh.uniforms.uT = wU;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uT; varying vec3 vWp;
+vec2 wH2( vec2 p ) { return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
+float wCell( vec2 p, float t ) { vec2 i = floor( p ), f = fract( p ); float d1 = 8., d2 = 8.;
+  for ( int y = -1; y <= 1; y++ ) for ( int x = -1; x <= 1; x++ ) { vec2 g = vec2( float( x ), float( y ) ), o = .5 + .42 * sin( t + 6.2831 * wH2( i + g ) ); float d = length( g + o - f ); if ( d < d1 ) { d2 = d1; d1 = d; } else if ( d < d2 ) { d2 = d; } }
+  return d2 - d1; }`)
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{ vec2 wp = vWp.xz + .05 * vec2( sin( vWp.z * 3.1 + uT * .9 ), cos( vWp.x * 2.7 - uT * .8 ) );
+  float l1 = pow( 1. - min( 1., wCell( wp * 2.3, uT * .85 ) * 2.4 ), 4. ), l2 = pow( 1. - min( 1., wCell( wp * 3.9 + 7.3, uT * 1.2 + 2. ) * 2.4 ), 4. );
+  totalEmissiveRadiance = totalEmissiveRadiance * .86 + vec3( .5, .86, .92 ) * ( l1 * .2 + l2 * .1 + l1 * l2 * .5 ); }`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec2 ws = vec2( sin( vWp.x * 5.1 + uT * 1.6 ) + sin( vWp.z * 3.3 - uT * 1.1 + vWp.x * 1.7 ), cos( vWp.z * 4.7 + uT * 1.3 ) + sin( vWp.x * 2.9 + uT * .9 - vWp.z * 2.1 ) ) * .035;
+  normal = normalize( normal + ( viewMatrix * vec4( ws.x, 0., ws.y, 0. ) ).xyz ); }`); };
+      (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { wU.value = T; }); }
     const dk = M.marbleDT, cream = R('#ece3d2', .95), cog = R('#8a5230', .45), glowW = std('wellGlow', { color: '#04181c', emissive: '#bff6ff', emissiveIntensity: 1.6 });
     // the pool: 6 by 2.6 m, flush with the floor; steps at the west end, lights under water, a brass handrail
     { const x = 7.8, z = -21.6, w = 6, d = 2.6; noSh(box(w, .006, d, water, x, .013, z)); for (const sz of [-1, 1]) cbox(w + .56, .05, .28, .01, dk, x, .012, z + sz * (d / 2 + .14)); for (const sx of [-1, 1]) cbox(.28, .05, d, .01, dk, x + sx * (w / 2 + .14), .012, z);

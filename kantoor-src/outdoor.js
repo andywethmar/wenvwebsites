@@ -73,15 +73,20 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
 
   { /* ---------- the Vinkeveense Plassen behind the office: open water to the horizon, legakkers with reed and willows, boats under way ---------- */
     const LZ = -24.4, hs = (i, j) => { const q = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return q - Math.floor(q); }; // no random numbers: the seeded stream stays as it was
-    // ripples: a tileable normal map from a few crossing waves (no random numbers), drifting slowly
-    const rip = (() => { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), TAU = PI * 2;
-      const hgt = (u, v) => Math.sin(TAU * (3 * u + 1 * v)) * .5 + Math.sin(TAU * (-2 * u + 5 * v) + 1.3) * .35 + Math.sin(TAU * (7 * u - 3 * v) + .4) * .18 + Math.sin(TAU * (11 * u + 9 * v) + 2.1) * .08;
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N, e = 1 / N, dx = (hgt(u + e, v) - hgt(u - e, v)) * 2.2, dy = (hgt(u, v + e) - hgt(u, v - e)) * 2.2, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    // ripples: a tileable normal map from crossing waves, each bent a little by another (no random numbers)
+    const rip = (() => { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), TAU = PI * 2, H = new Float32Array(N * N);
+      const WV = [[3, 1, 0, .3], [-2, 5, 1.3, .27], [7, -3, .4, .2], [-6, -7, 2.7, .17], [11, 9, 2.1, .11], [-13, 6, 3.3, .08], [5, 17, .9, .055], [-19, -11, 4.4, .04], [23, -7, 5.1, .03]];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N; let h = 0; for (const [a, b, ph, am] of WV) h += Math.sin(TAU * (a * u + b * v) + ph + .7 * Math.sin(TAU * (b * u - a * v) + ph * 2)) * am; H[y * N + x] = h; }
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const xa = (x + 1) % N, xb = (x + N - 1) % N, ya = (y + 1) % N, yb = (y + N - 1) % N, dx = (H[y * N + xa] - H[y * N + xb]) * 4.4, dy = (H[ya * N + x] - H[yb * N + x]) * 4.4, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
         im.data[i] = (-dx / l * .5 + .5) * 255; im.data[i + 1] = (-dy / l * .5 + .5) * 255; im.data[i + 2] = (1 / l * .5 + .5) * 255; im.data[i + 3] = 255; }
-      g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(100, 49); return t; })();
-    const lakeM = std('lake', { physical: true, color: '#27434f', roughness: .1, metalness: .1, envMapIntensity: 1.4, clearcoat: 1, clearcoatRoughness: .05 }); lakeM.normalMap = rip; lakeM.normalScale.set(.32, .32);
+      g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(100, 49); t.anisotropy = 8; return t; })();
+    // the water reads those ripples at three sizes that drift apart, so the eye never finds the repeat; it mirrors the sky of the moment (engine.js gives it that picture)
+    const lakeU = { value: 0 };
+    const lakeM = std('lake', { physical: true, color: '#265468', roughness: .27, metalness: .1, envMapIntensity: 1.1, ior: 1.33 }); lakeM.normalMap = rip; lakeM.normalScale.set(.24, .24);
+    lakeM.onBeforeCompile = sh => { sh.uniforms.uT = lakeU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <normal_fragment_maps>',
+      'mat2 rA = mat2( .8, .6, -.6, .8 ), rB = mat2( .6, -.8, .8, .6 );\nvec3 rp1 = texture2D( normalMap, vNormalMapUv + vec2( uT * .006, uT * .0035 ) ).xyz * 2.0 - 1.0;\nvec3 rp2 = texture2D( normalMap, rA * vNormalMapUv * .29 + vec2( -uT * .0031, uT * .0022 ) ).xyz * 2.0 - 1.0;\nvec3 rp3 = texture2D( normalMap, rB * vNormalMapUv * 2.7 + vec2( uT * .011, -uT * .017 ) ).xyz * 2.0 - 1.0;\nvec3 mapN = vec3( rp1.xy * .6 + ( rp2.xy * rA ) * .6 + ( rp3.xy * rB ) * .45, 1.0 );\nmapN.xy *= normalScale;\nnormal = normalize( tbn * mapN );'); };
     add(G('lake', () => { const g = new THREE.PlaneGeometry(900, 440); g.rotateX(-PI / 2); return g; }), lakeM, 0, gY + .02, LZ - 220).castShadow = false;
-    (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { rip.offset.set(T * .006, T * .0035); });
+    (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { lakeU.value = T; });
     const reedM = R('#8c8a4e', .95), reedD = R('#6f7a3c', .95), bankM = R('#4e5a2e', .95), willowM = [R('#5f8a45', .9), R('#71964c', .9), R('#55803f', .9)], trunkM = R('#5a4632', .95);
     const reed = (x, z, s) => { const c = cone(.22 * s, 1.1 * s, s > 1 ? reedD : reedM, x, gY, z, 5); c.castShadow = false; };
     // reed along the banks beside the quay
