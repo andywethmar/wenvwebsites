@@ -920,7 +920,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       <div class="ah-l">
         <div class="avatar" aria-hidden="true"><span>H</span><i class="<?= $actief ? 'aan' : '' ?>"></i></div>
         <div><p class="oog">Agent · prospectie</p><h1>Hunter</h1>
-          <p class="klein" style="max-width:34rem;margin:0">Zoekt elke werkdag lokale bedrijven rond Vinkeveen en Dongen en stuurt ze een persoonlijke eerste mail vanaf info@ over tijd besparen met AI, in drie varianten die tegen elkaar worden getest. Alles wordt hier gemeld.</p></div>
+          <p class="klein" style="max-width:34rem;margin:0">Zoekt elke werkdag lokale bedrijven rond Vinkeveen en Dongen en stuurt ze een persoonlijke eerste mail vanaf info@ over AI of over een website, in vier varianten die tegen elkaar worden getest. Alles wordt hier gemeld.</p></div>
       </div>
       <dl class="ah-r">
         <div><dt>Status</dt><dd><span class="pil <?= $actief ? 'ok' : '' ?>"><i></i><?= $actief ? 'Actief' : ($laatst ? 'Stil sinds ' . $wanneer($laatst) : 'Wacht op eerste ronde') ?></span></dd></div>
@@ -946,7 +946,13 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
           <span class="ab-c"><b class="num"><?= str_replace('.', ',', (string)$abp) ?>%</b><span class="klein">reactie</span></span></div>
       <?php endforeach; ?>
       </div>
-      <p class="klein" style="margin:.8rem 0 0">Onder de 100 mails per variant zegt een verschil nog weinig. A, B en C zijn de drie invalshoeken van de AI-mail; W1 en W2 die van de websitemail.</p>
+      <p class="klein" style="margin:.8rem 0 0">Vanaf 4 januari lopen vier mails: AI of website, met een vraag of met iets laten zien. Onder de 60 mails per variant zegt een verschil nog weinig. (Oud) is afgesloten.</p>
+      <?php $vg = wv_variant_vergelijk(); if ($vg['AI']['verstuurd'] + $vg['Website']['verstuurd']): ?>
+      <div class="ab" style="margin-top:1rem">
+      <?php foreach ([['AI', 'Website'], ['Vraag', 'Laten zien']] as $vp): ?>
+        <p style="margin:.35rem 0"><?php foreach ($vp as $vi => $vn): ?><?= $vi ? ' tegenover ' : '' ?><b><?= wv_e($vn) ?></b> <span class="num"><?= (int)$vg[$vn]['antwoord'] ?></span> van <span class="num"><?= (int)$vg[$vn]['verstuurd'] ?></span><?php endforeach; ?> <span class="klein">antwoorden</span></p>
+      <?php endforeach; ?>
+      </div><?php endif; ?>
       <?php endif; ?>
     </section>
 <?php if (($_GET['t'] ?? '') === 'draaiboek'): ?>

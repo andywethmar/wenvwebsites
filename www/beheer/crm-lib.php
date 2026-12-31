@@ -48,15 +48,16 @@ function wv_lead_bijwerken(string $id, array $velden, string $wie): bool
 
 // ---------- prospects ----------
 function wv_prospects(): array { return wv_lees('prospects', []); }
-// A/B-test van de eerste mail. Variant per bedrijf (A, B, C = baan AI; W1, W2 = baan website), gemeld door de agent.
-const WV_VARIANT = ['A' => 'AI · herkenbaar moment', 'B' => 'AI · iets voor mij?', 'C' => 'AI · tijd', 'W1' => 'Website · zelf de prijs', 'W2' => 'Website · open vraag',
+// A/B-test van de eerste mail, sinds 31 december 2x2: AI of website, vraag of laten zien. De rest is afgesloten.
+const WV_VARIANT_NU = ['AV' => 'AI · vraag', 'AL' => 'AI · laten zien', 'WV' => 'Website · vraag', 'WL' => 'Website · laten zien'];
+const WV_VARIANT = WV_VARIANT_NU + ['A' => 'AI · herkenbaar moment (oud)', 'B' => 'AI · iets voor mij? (oud)', 'C' => 'AI · tijd (oud)',
     'T0' => 'AI-mail van 25 dec', 'W0' => 'Websitemail t/m 24 dec'];
-function wv_variant_schoon($v): string { $v = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)$v) ?? ''); return isset(WV_VARIANT[$v]) && !in_array($v, ['T0', 'W0'], true) ? $v : ''; }
+function wv_variant_schoon($v): string { $v = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)$v) ?? ''); return isset(WV_VARIANT_NU[$v]) ? $v : ''; }
 function wv_door_schoon($d): string { $d = strtolower(trim((string)$d)); return in_array($d, ['hunter', 'finn'], true) ? $d : 'hunter'; }
 // Welke variant kreeg dit bedrijf? Zonder melding: afgeleid uit het onderwerp van de eerste mail (oude mails).
 function wv_variant_van(array $p): string
 {
-    if (!empty($p['variant']) && isset(WV_VARIANT[$p['variant']])) return $p['variant'];
+    if (!empty($p['variant']) && isset(WV_VARIANT[$p['variant']]) && !empty($p['gemaild'])) return $p['variant'];   // op de bellijst gezet is niet gemaild
     // Een reactie op een mail uit de begintijd, waarvan het versturen zelf niet is gemeld, telt mee bij de oude mail.
     $oudeReactie = empty($p['gemaild']) && ($p['bron'] ?? '') === 'hunter' && empty($p['gesloten']) && (int)($p['tijd'] ?? 0) < strtotime('2026-12-28')
         && in_array((string)($p['status'] ?? ''), ['geantwoord', 'gesprek', 'klant', 'geen'], true);
@@ -82,6 +83,16 @@ function wv_variant_stand(): array
     $volg = array_flip(array_keys(WV_VARIANT));
     uksort($uit, fn($a, $b) => $volg[$a] <=> $volg[$b]);
     foreach ($uit as &$r) { $r['eerste'] = $r['eerste'] ? date('Y-m-d', $r['eerste']) : ''; $r['laatste'] = $r['laatste'] ? date('Y-m-d', $r['laatste']) : ''; }
+    return $uit;
+}
+// De twee vragen van de test: AI of website, en vraag of laten zien. Elke mail telt bij beide mee.
+function wv_variant_vergelijk(): array
+{
+    $st = wv_variant_stand(); $uit = [];
+    foreach (['AI' => ['AV', 'AL'], 'Website' => ['WV', 'WL'], 'Vraag' => ['AV', 'WV'], 'Laten zien' => ['AL', 'WL']] as $naam => $codes) {
+        $uit[$naam] = ['verstuurd' => 0, 'antwoord' => 0, 'geen' => 0];
+        foreach ($codes as $c) foreach (['verstuurd', 'antwoord', 'geen'] as $k) $uit[$naam][$k] += (int)($st[$c][$k] ?? 0);
+    }
     return $uit;
 }
 function wv_prospect_zoek(array $alle, string $bedrijf, string $url = ''): ?int

@@ -5,7 +5,7 @@
 //   ?k=SLEUTEL&a=status&bedrijf=..&status=geen|geantwoord&notitie=..[&mail=..]
 //       (status zoekt het bedrijf op naam en anders op mailadres; lijkt de naam op een bekend bedrijf, dan slaat hij niets op en noemt hij de kandidaten)
 //   Extra velden bij nieuw/status: contact, rol, telefoon, reden (waarom gekozen), onderwerp + bericht (de verstuurde mail),
-//       variant (A, B, C, W1 of W2: welke mail van de A/B-test) en door (hunter of finn)
+//       variant (AV, AL, WV of WL: welke mail van de A/B-test) en door (hunter)
 //   ?k=SLEUTEL&a=draaiboek                     -> doelgroep, branches, plaatsen en de mailteksten per variant (zie draaiboek.php)
 //   ?k=SLEUTEL&a=start                         -> werkwijze, draaiboek, overleg en lijst in een antwoord (eindigt op "== EINDE ==")
 //   k=SLEUTEL&a=reeks&id=..&reeks=[{..},{..}]  -> meerdere meldingen (nieuw, status, check, overleg, ronde, log) in een POST; zelfde id wordt niet herhaald
@@ -111,7 +111,7 @@ function wv_api_actie(array $in): void
             elseif ($a === 'status' && $st) wv_agent_noteer('status', 'Status: ' . (WV_PROS_STATUS[$st] ?? $st) . (!empty($in['notitie']) ? ' · ' . $in['notitie'] : ''), $bedrijf, $r['id']);
         }
         wv_log('hunter', ($a === 'nieuw' ? 'Prospect gemeld: ' : 'Status gemeld: ') . wv_crm_schoon($in['bedrijf'] ?? '', 80));
-        if ($a === 'nieuw' && ($in['status'] ?? '') === 'gemaild' && wv_variant_schoon($in['variant'] ?? '') === '') echo "LET OP: variant ontbreekt (A, B, C, W1 of W2). Meld hem alsnog met &a=status&bedrijf=..&variant=..\n";
+        if ($a === 'nieuw' && ($in['status'] ?? '') === 'gemaild' && wv_variant_schoon($in['variant'] ?? '') === '') echo "LET OP: variant ontbreekt (AV, AL, WV of WL). Meld hem alsnog met &a=status&bedrijf=..&variant=..\n";
         echo ($r['ok'] ? 'OK' : 'FOUT') . ' ' . ($r['nieuw'] ?? false ? 'nieuw opgeslagen' : 'bijgewerkt') . (isset($r['let_op']) ? ' (' . $r['let_op'] . ')' : '') . (isset($r['fout']) ? ': ' . $r['fout'] : '') . "\n";
         return;
     }
@@ -239,6 +239,7 @@ function wv_api_actie(array $in): void
         $cf = []; foreach (wv_prospects() as $p) if (!empty($p['c_fase'])) $cf[$p['c_fase']] = ($cf[$p['c_fase']] ?? 0) + 1;
         $o['concepten'] = $cf;
         $o['varianten'] = wv_variant_stand();   // A/B-test van de eerste mail: per variant verstuurd, antwoord en geen interesse
+        $o['vergelijking'] = wv_variant_vergelijk();   // AI tegenover website, en vraag tegenover laten zien
         echo json_encode(['ok' => true, 'site' => 'wenvwebsites.nl'] + $o, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         return;
     }
