@@ -1,6 +1,7 @@
 // Everything outside: street, canal, parking with the directors' cars, trees, terrace and the entrance front.
 import * as THREE from 'three';
 import { rnd, pick } from './textures.js';
+import { treeFree } from './tuin.js';
 
 export function buildOutdoor(k, M, P1, P2, ctx) {
   const { scene, R, paint, std, box, cbox, cyl, cylS, cone, ico, tor, lathe, pic, grp, rod, beam, add, G, flat, ctexMat, inBucket, loft, ring8, extr } = k;
@@ -340,9 +341,9 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
       return; }
     const rc = pick(roundC), balls = []; TREES.push({ kind, x, z, s, c: rc, balls }); for (let q = 0; q < 3; q++) { const o = add(blobG(rc), WH, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s); o.scale.setScalar((.75 + rnd() * .4) * s); const r1 = rnd(), r2 = rnd(); o.rotation.y = (r1 + r2) * 3; balls.push([o.position.x, o.position.y, o.position.z, o.scale.x]); gone(o); }
   }
-  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35, z < -24); if (z < -24) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
-  for (const [x, z] of [[-22, 12.6], [27, 13], [-30, 12.8], [-12, 20.5], [6, 20.6], [-24, 20.5], [24.6, 7], [24.8, -1]]) tree(x, z, 1.1, 'round');
-  for (const [x, z] of [[-20, 6], [-19.5, -12], [-20.5, 2], [17, -15], [16, -19], [20, -8], [25, -6]]) tree(x, z, 1.2, 'pine', true);
+  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length, weg = z < -24 || treeFree(x, z); tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35, weg); if (weg) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
+  for (const [x, z] of [[-22, 12.6], [27, 13], [-30, 12.8], [-12, 20.5], [6, 20.6], [-24, 20.5], [25.4, 7.4], [25.9, -.2]]) tree(x, z, 1.1, 'round');
+  for (const [x, z] of [[-21.9, 7.6], [-22.3, -10.6], [-22.3, 1.3], [17, -15], [16, -19], [20, -8], [25, -6]]) { const n0 = scene.children.length, weg = treeFree(x, z); tree(x, z, 1.2, 'pine', true, weg); if (weg) scene.children.slice(n0).forEach(k.drop); } // the last four made way for the padel court (tuin.js)
   const hedge = (x1, x2, z, d = .7) => { HEDGES.push([x1, x2, gY + .04, gY + .75, z - d / 2, z + d / 2]); return cbox(x2 - x1, .75, d, .2, M.foliage, (x1 + x2) / 2, gY, z); };
   hedge(-13.8, -1.6, 9.95); hedge(5.6, 13.8, 9.95); for (let i = 0; i < 46; i++) ico(.05, R(pick(['#ff6b9a', '#ffd166', '#f8f9fa', '#c77dff']), .6), (rnd() > .5 ? -13.4 + rnd() * 11.4 : 5.9 + rnd() * 7.6), gY + .76, 9.7 + rnd() * .5, null, 0);
   { const h = cbox(.6, .75, 13.5, .2, M.foliage, 14.6, gY, 2.2); HEDGES.push([14.3, 14.9, gY + .04, gY + .75, 2.2 - 6.75, 2.2 + 6.75]); }

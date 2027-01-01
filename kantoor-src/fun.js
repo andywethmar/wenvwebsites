@@ -1,4 +1,5 @@
 // Kleine, grappige details op de werkvloer. Gebruikt geen rnd(), zodat de rest van het kantoor er niet door verschuift.
+import { vlam } from './tuin.js';
 export function buildFun(k, M, ctx) {
   const { R, std, box, cbox, cyl, cone, ico, tor, lathe, pic, grp, rod, ctexMat } = k, PI = Math.PI;
   const lay = (r, len, m, x, yc, z, ax, p, seg = 10) => { const o = cyl(r, r, len, m, x, yc - len / 2, z, seg, p); if (ax === 'x') o.rotation.z = PI / 2; else o.rotation.x = PI / 2; return o; }; // a cylinder on its side, centred on (x, yc, z)
@@ -241,7 +242,7 @@ export function buildFun(k, M, ctx) {
     const alu = R('#2a2c30', .4, .7), glas = M.glass || std('terrasglas', { physical: true, color: '#cfe3ea', roughness: .05, metalness: 0, transparent: true, opacity: .28 }), warm = std('terraswarm', { color: '#1a0c00', emissive: '#ffb45a', emissiveIntensity: 2.2 });
     const g = grp(0, 0, 0, 0);
     // windscherm langs de buitenrand (west) en de achterkant (noord)
-    for (let z = -8.0; z < -1.6; z += 1.6) { const p = box(.02, .95, 1.5, glas, -18.78, .05, z + .75, g); p.castShadow = false; box(.05, 1.05, .05, alu, -18.78, 0, z, g); }
+    for (let z = -8.0; z < -1.7; z += 1.6) { const p = box(.02, .95, 1.5, glas, -18.78, .05, z + .75, g); p.castShadow = false; box(.05, 1.05, .05, alu, -18.78, 0, z, g); }
     box(.05, 1.05, .05, alu, -18.78, 0, -1.6, g); box(.06, .03, 6.45, alu, -18.78, 1.02, -4.8, g);
     for (let x = -18.7; x < -15.2; x += 1.7) { const p = box(1.6, .95, .02, glas, x + .85, .05, -8.33, g); p.castShadow = false; box(.05, 1.05, .05, alu, x, 0, -8.33, g); }
     box(.05, 1.05, .05, alu, -15.3, 0, -8.33, g); box(3.45, .03, .06, alu, -17.02, 1.02, -8.33, g);
@@ -250,7 +251,7 @@ export function buildFun(k, M, ctx) {
     // vuurschaal
     { const f = grp(-17.05, -4.75, 0, 0, g); cyl(.34, .2, .22, R('#3a3330', .6, .6), 0, .12, 0, 20, f); cyl(.1, .16, .12, R('#2a2523', .7, .5), 0, 0, 0, 12, f); cyl(.31, .31, .02, R('#1a1614', .9), 0, .33, 0, 20, f);
       for (const [x, z, r] of [[0, 0, .5], [.12, .06, -.4], [-.1, .08, .3], [.03, -.12, .1]]) { const l = cyl(.035, .04, .3, R('#4a3323', .9), x, .36, z, 6, f); l.rotation.z = PI / 2 + r; l.rotation.y = r * 3; }
-      for (const [x, z, h] of [[0, 0, .26], [.08, .04, .18], [-.07, .05, .2], [.02, -.08, .15]]) cone(.06, h, warm, x, .4, z, 6, f).castShadow = false;
+      vlam(k, ctx, -17.05, .36, -4.75, .62, .82);
       if (ctx.plight) ctx.plight(-17.05, .8, -4.75, 5, 1.6, true); }
     // glazen en een kan op de salontafel
     for (const [x, z] of [[-16.75, -6.15], [-16.5, -6.45]]) { cyl(.028, .02, .09, glas, x, .43, z, 10, g).castShadow = false; cyl(.024, .018, .05, R('#f2c14e', .3), x, .432, z, 10, g); }

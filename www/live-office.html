@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/jost.css">
-<link rel="preload" href="kantoor/kantoor.js?v=2027010103" as="script"><link rel="preload" href="kantoor/licht.jpg?v=2027010103" as="image"><link rel="preload" href="kantoor/licht-vloer.jpg?v=2027010103" as="image">
+<link rel="preload" href="kantoor/kantoor.js?v=2027010104" as="script"><link rel="preload" href="kantoor/licht.jpg?v=2027010104" as="image"><link rel="preload" href="kantoor/licht-vloer.jpg?v=2027010104" as="image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live office","url":"https://wenvwebsites.nl/live-office.html","inLanguage":"nl","description":"Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.","primaryImageOfPage":"https://wenvwebsites.nl/kantoor/og-live-office.jpg?v=2027","isPartOf":{"@type":"WebSite","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"about":{"@type":"ProfessionalService","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://wenvwebsites.nl/"},{"@type":"ListItem","position":2,"name":"Live office","item":"https://wenvwebsites.nl/live-office.html"}]}}</script>
 <link rel="stylesheet" href="kantoor/kantoor.css?v=2026121317">
 <style>
@@ -224,7 +224,7 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   <div id="aiklaar" hidden><h2>Bedankt, je bericht is verstuurd</h2><p>Andy of Alex neemt contact met je op.</p><button type="button" class="knop" id="aiterug">Terug naar het kantoor</button></div>
 </div></dialog>
 
-<script src="kantoor/kantoor.js?v=2027010103"></script>
+<script src="kantoor/kantoor.js?v=2027010104"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -280,10 +280,10 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   $('#overzicht').onclick = () => { gevolgd = null; K.resetView(); teken(); };
   $('#intro').onclick = () => { gevolgd = null; K.startIntro(); naar(); };
   $('#skip').onclick = () => K.endIntro();
-  // fireworks over the lake: a button in the festive weeks, and once by itself on New Year's Eve for a visitor who is just watching
+  // fireworks over the lake: a button in December and the first days of January, and once by itself on New Year's Eve for a visitor who is just watching
   if (K.fireworks) { const vuur = $('#vuurwerk'); let aangeraakt = false;
     for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { aangeraakt = true; }, { passive: true, capture: true });
-    if (K.festive) { vuur.hidden = false; vuur.onclick = () => { gevolgd = null; K.fireworks(40); naar(); signaal('lo-vuurwerk'); }; }
+    if (K.festive || K.nieuwjaar) { vuur.hidden = false; vuur.onclick = () => { gevolgd = null; K.fireworks(40); naar(); signaal('lo-vuurwerk'); }; }
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => { if (K.fireworksAuto && !aangeraakt && !K.paused && !document.hidden && K.view === 'overview') K.fireworks(30); }, 27000); }
   $('#zoomin').onclick = () => K.zoom(.72); $('#zoomuit').onclick = () => K.zoom(1.38);
   $('#tijd').onchange = e => K.setTime(e.target.value);

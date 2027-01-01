@@ -18,6 +18,7 @@ Bron van `www/kantoor/kantoor.js`, gebruikt door `www/live-office.html` (website
 | `groen.js` | Sparren met takken en naalden, loofbomen en hagen met blad, en gras en asfalt dat zich niet herhaalt |
 | `bake/` | Rekent het licht in de kamers uit (zie hieronder) |
 | `gezichten/` | Maakt de beeldjes van iedereen voor het portaal (`www/kantoor/gezichten/`): `python3 gezichten/beeld.py`. Opnieuw draaien als iemand er anders uitziet of als er een gezicht bij komt in `roster.js` (`faces`) |
+| `tuin.js`, `padel.js` | De tuin: padelbaan, pad, putting green, jeu de boules, lichtjes en de ballonnen van de eerste dagen van januari; en het spel zelf (bal, rackets, wie waarheen loopt, de stand op het bord) |
 | `extras.js` | Leven eromheen, gebouwd na het samenvoegen: vuurwerk boven de plas, ganzen, zwanen, de robotstofzuiger, stoom |
 
 De foto's van Andy en Alex staan als `www/kantoor/andy.jpg` en `alex.jpg` naast het script.

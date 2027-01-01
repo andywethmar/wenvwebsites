@@ -3,16 +3,19 @@ import * as THREE from 'three';
 import * as TX from './textures.js';
 let PB = null, PBt = 0; // the ping-pong ball: made the first time somebody plays
 import { buildCharacter } from './character.js';
+import { makePadel } from './padel.js';
+import { COURT, inCourt } from './tuin.js';
 import { team as TEAM, dirs as DIRS, staff as STAFF, faces as FACES } from './roster.js';
 
-export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base, isWet, hooks = {}, EX, outY = -.275, autoLunch = true }) {
+export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base, isWet, hooks = {}, EX, outY = -.275, autoLunch = true, ctx = {} }) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const team = TEAM.map(a => ({ ...a })), dirs = DIRS.map(a => ({ ...a })), guards = STAFF.map(a => ({ ...a }));
   const people = [...dirs, ...team], all = [...people, ...guards];
   const isDir = a => !!a.dir, byId = id => all.find(a => a.id === id);
   if (base) for (const d of dirs) d.photo = base + d.id + '.jpg';
-  // the floor is one level; only the ramp in front of the door goes down to the pavement
-  const groundY = (x, z) => z > 9.3 && x > -14 ? Math.max(outY, (z - 9.3) / 1.2 * outY) : 0;
+  // the floor is one level; the ramp in front of the door goes down to the pavement, a step leads from the plunge deck to the garden and from the terrace to the lawn
+  const groundY = (x, z) => x > 14.05 && z < -3 ? (inCourt(x, z, .1) ? COURT.y + .005 : x < 17.05 && z < -20.2 ? .012 : Math.max(outY, (z + 20.2) / .55 * outY)) : x < -14.3 && z > -1.2 ? Math.max(outY, (z + 1.2) / .5 * outY) : z > 9.3 && x > -14 ? Math.max(outY, (z - 9.3) / 1.2 * outY) : 0;
+  const PAD = makePadel(scene, ctx);
 
   /* ---------- build ---------- */
   const blobM = new THREE.MeshBasicMaterial({ map: TX.draw(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false }), blobG = new THREE.PlaneGeometry(1, 1);
@@ -58,22 +61,30 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   function pickDir() { const free = dirs.filter(d => d.state === 'idle' && !d.queue.length); const d = free.length === 1 ? free[0] : dirs[dirTurn % 2]; dirTurn = dirs.indexOf(d) + 1; return d; }
 
   /* ---------- breaks and gatherings ---------- */
-  const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455, drinksit: .48, interview: .46, tub: .22, sauna: .53, lounge: .4 };
-  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar', sing: 'Karaoke!', dance: 'Meezingen', drinksit: 'Borrel', interview: 'Interview in de studio', film: 'Camera bij de opname', swim: 'Baantjes zwemmen', tub: 'In de jacuzzi', sauna: 'Even in de sauna', lounge: 'Relaxen in de wellness' };
+  const SP = W.SPOTS, SEATED = { meet: .47, sitplay: .48, sofa: .48, lunch: .455, drinksit: .48, interview: .46, tub: .22, sauna: .53, lounge: .4, kijk: .175 };
+  const LABEL = { coffee: 'Koffie halen', hide: 'Toilet', play: 'Gamepauze', pong: 'Potje pingpong', sitplay: 'Gamepauze', meet: 'In overleg', meetstand: 'In overleg', pool: 'Potje pool', sofa: 'Even pauze', outside: 'Even naar buiten', water: 'Water halen', print: 'Even printen', bar: 'Drankje aan de bar', lunch: 'Lunchen met het team', rack: 'Servers nalopen', run: 'Hardlopen op de loopband', cycle: 'Spinning in de gym', lift: 'Krachttraining', squat: 'Squats op het kunstgras', boxing: 'Boksen in de gym', smoothie: 'Smoothie aan de gymbar', sing: 'Karaoke!', dance: 'Meezingen', drinksit: 'Borrel', interview: 'Interview in de studio', film: 'Camera bij de opname', swim: 'Baantjes zwemmen', tub: 'In de jacuzzi', sauna: 'Even in de sauna', lounge: 'Relaxen in de wellness', padel: 'Potje padel', kijk: 'Kijken bij padel', putt: 'Even putten' };
   function outing(a, spot, dur) { spot.busy = a; const path = pathTo(a, spot); a.note = spot.note || LABEL[spot.act]; a.away = { spot, path };
     walk(a, path, () => { a.state = 'away'; a.act = spot.act; a.g.rotation.y = spot.r; a.awayT = dur;
       if (spot.act.startsWith('meet') && !meeting) { comeBack(a); return; } if (spot.act === 'lunch' && !lunch) { comeBack(a); return; } if (spot.borrel && !borrel) { comeBack(a); return; }
       if (SEATED[spot.act]) seatAt(a, spot.x, spot.z, spot.r, spot.head ? .48 : SEATED[spot.act]);
       if (spot.prop) spot.prop.visible = true; if (spot.y) a.g.position.y = spot.y;
       if (spot.act === 'hide') { a.g.position.z = spot.hz; a.g.visible = false; }
+      if (spot.act === 'padel') { PAD.erbij(a, SP.padel.indexOf(spot)); a.alleen = 0; }
       if (a.meshes && WET[spot.act]) { a.meshes[0].visible = false; a.meshes[1].visible = true; } }); }
   const WET = { swim: 1, tub: 1, sauna: 1, lounge: 1 }; // in the wellness they wear swimwear
-  function comeBack(a) { if (!a.away) return; const pm = a.pongMate; if (pm) { a.pongMate = null; if (pm.pongMate === a) { pm.pongMate = null; comeBack(pm); } } const { spot, path } = a.away; spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; if (a.meshes) { a.meshes[0].visible = true; a.meshes[1].visible = false; } a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); }
+  function comeBack(a) { if (!a.away) return; const pm = a.pongMate; if (pm) { a.pongMate = null; if (pm.pongMate === a) { pm.pongMate = null; comeBack(pm); } } const { spot, path } = a.away, maats = a.pd ? PAD.list.filter(b => b !== a) : []; if (a.pd) PAD.eraf(a); spot.busy = null; if (spot.prop) spot.prop.visible = false; a.g.visible = true; if (a.meshes) { a.meshes[0].visible = true; a.meshes[1].visible = false; } if (spot.act !== 'padel') a.g.position.set(spot.x, 0, spot.z); a.carry = a.act === 'coffee' || a.act === 'water'; a.act = ''; a.away = null; a.note = 'Terug naar de plek'; walk(a, backOf(a, path), () => sit(a)); for (const b of maats) if (b.pd) comeBack(b); } // a game of padel ends for everybody at once
   const free = l => l.filter(s => !s.busy);
+  // padel: two or four colleagues; whoever is asked walks along
+  const kanMee = b => (!b.guard || b.recep) && b.id !== 'eva' && (b.state === 'idle' || b.state === 'work') && !b.queue.length && !(openOf(b).length && !isDir(b) && !SHOW);
+  function startPadel(a, dur) { if (!SP.padel || SP.padel.some(s => s.busy) || (isWet && isWet())) return false; const rest = all.filter(b => b !== a && kanMee(b)); if (!rest.length) return false; const wie = [a]; let want = rest.length > 5 && rnd() < .45 ? 3 : 1; while (want-- > 0 && rest.length) wie.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]); if (wie.length === 3) wie.pop();
+    wie.forEach((b, i) => outing(b, SP.padel[i], dur || 90 + rnd() * 60)); return true; }
+  // at the start somebody can already be somewhere, without the walk
+  function alvast(a, spot, dur) { if (!a || !spot || spot.busy) return; outing(a, spot, dur); const cb = a.cb; a.path = []; a.g.position.set(spot.x, groundY(spot.x, spot.z), spot.z); a.state = 'stand'; cb(); }
   function takeBreak(a) { if (borrel || rec) return; const r = rnd(), busy = !isDir(a) && !a.guard && openOf(a).length && !SHOW; let kd;
     if (a.id === 'bob' && r < .55) kd = 'rack'; else if (a.recep) kd = r < .65 ? 'coffee' : 'toilet'; else if (r < .3) kd = 'coffee'; else if (r < .44) kd = 'toilet'; else if (r < .52) kd = 'water'; else if (r < .58 && !isDir(a)) kd = 'print';
-    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym', 'wellness', 'wellness']);
-    if (kd === 'outside' && isWet && isWet()) kd = 'sofa';
+    else kd = busy ? 'coffee' : pick(['game', 'pool', 'sofa', 'outside', 'bar', 'gym', 'gym', 'pool', 'outside', 'gym', 'wellness', 'wellness', 'padel', 'padel', 'padel', 'putt']);
+    if ((kd === 'outside' || kd === 'putt') && isWet && isWet()) kd = 'sofa'; if (kd === 'putt' && !SP.putt) kd = 'outside';
+    if (kd === 'padel') { if (startPadel(a)) return; kd = PAD.bezig && free(SP.tribune).length ? 'tribune' : 'coffee'; } // the court is taken: have a look from the stand
     const f = free(SP[kd]); if (!f.length) return; let sp = pick(f);
     if (sp.act === 'pong') { // ping-pong takes two: bring a free colleague to the other end, or play something else
       const other = SP.game.find(s => s.act === 'pong' && s !== sp && !s.busy), mate = other && all.find(b => b !== a && (!b.guard || b.recep) && (b.state === 'idle' || b.state === 'work') && !b.queue.length && !(openOf(b).length && !isDir(b) && !SHOW));
@@ -115,8 +126,9 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   const openOf = a => SHOW ? (isDir(a) || a.guard ? [] : [{ txt: '' }]) : (TASKS[a.id] || []);
   function deliver(agentId, text, onArrive) { const A = byId(agentId), d = pickDir(); errand(d, A, 1.8, `Taak voor ${A.name}`, () => { d.done++; onArrive && onArrive(d); }); return d; }
   function brief(agentId, onArrive) { const A = byId(agentId), d = pickDir(); errand(d, A, 3, `Overleg met ${A.name}`, () => { onArrive && onArrive(d); }); return d; }
-  const showT = { dir: 22, meet: 60, n: 0, bor: 240 }; let clockT = 0;
-  function showcaseTick(dt) { showT.dir -= dt; showT.meet -= dt; showT.bor -= dt;
+  const showT = { dir: 22, meet: 60, n: 0, bor: 240, pad: 120 }; let clockT = 0;
+  function showcaseTick(dt) { showT.dir -= dt; showT.meet -= dt; showT.bor -= dt; if (!PAD.list.length) showT.pad -= dt;
+    if (showT.pad <= 0) { showT.pad = 25 + rnd() * 30; const vrij = team.filter(kanMee); if (vrij.length > 3 && !lunch && !borrel && !rec) startPadel(vrij[Math.floor(rnd() * vrij.length)]); } // on the website the court is seldom empty
     if (showT.bor <= 0) { if (borrel) { endBorrel(); showT.bor = 300 + rnd() * 160; } else if (!meeting && !lunch && !rec) { startBorrel(); showT.bor = 85; } else showT.bor = 20; }
     if (showT.dir <= 0) { showT.dir = 45 + rnd() * 60; const a = pick(team); if ((a.state === 'work' || a.state === 'idle') && !meeting && !lunch) { const d = pickDir(); errand(d, a, 2.5, `Overleg met ${a.name}`); } }
     if (showT.meet <= 0 && !lunch && !borrel) { if (meeting) { endMeeting(); showT.meet = 150 + rnd() * 120; } else { const allHands = showT.n++ % 3 === 2, ids = allHands ? people.map(a => a.id) : [...team].sort(() => rnd() - .5).slice(0, 3 + Math.floor(rnd() * 3)).map(a => a.id).concat([pick(dirs).id]); startMeeting(ids, allHands ? 'Weekstart' : pick(['Planning', 'Nieuwe websites', 'Design review', 'Livegang'])); showT.meet = (allHands ? 70 : 50) + rnd() * 30; } } }
@@ -145,6 +157,8 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       const { cb, ob } = SP.poolBalls, on = SP.pool.some(s => s.prop && s.prop.visible), u = on ? (T % 7) / 7 : 0, e = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) * (1 - t), k = e((u - .12) / .1), m = e((u - .215) / .22), back = e((u - .86) / .12);
       cb.position.x = -10.65 + (k - back) * .84 + (m - back) * .12; cb.position.z = -6.55 - (k - back) * .16 + (m - back) * .1;
       ob.position.x = -9.75 + m * 1.0; ob.position.z = -6.72 - m * .46; ob.visible = !(u > .44 && u < .86); ob.position.y = .863 - (m > .98 ? .05 : 0); }
+    if (PAD.list.length) { PAD.step(dt); const nat = isWet && isWet(); for (const a of PAD.list.slice()) { if (!a.pd) continue; const samen = PAD.list.length > 1 || all.some(b => b !== a && b.away && b.away.spot.act === 'padel'); a.alleen = samen ? 0 : (a.alleen || 0) + dt; if (nat || a.alleen > 4) comeBack(a); } }
+    if (SP.putt) for (const s of SP.putt) if (s.prop.visible) { const u = (T + s.ver * 3) % 7.5, e = (a, b) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); }; s.zw = e(1.3, 2.1) * .36 - e(2.1, 2.42) * .72 + e(2.8, 3.6) * .36; s.club.rotation.x = s.zw; const r = u < 2.27 ? 0 : 1 - Math.pow(1 - Math.min(1, (u - 2.27) / 1.9), 2.2), mis = Math.floor((T + s.ver * 3) / 7.5) % 4 === 3; s.rol = r; s.bal.position.z = .05 + (s.ver - .05) * r * (mis ? 1.13 : 1); s.bal.position.x = mis ? r * .09 : 0; s.bal.visible = mis ? u < 6.6 : u < 4.2 || u > 6.4; if (!mis && u > 6.4) s.bal.position.set(0, .027, .05); } // putting: draw back, tap, and the ball rolls into the cup, three times out of four
     for (const a of all) pose(a, T, dt);
   }
   function pose(a, T, dt = .016) {
@@ -158,6 +172,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
         if (a.seat.top > .55) el = er = -.72; // on the high chair the keyboard is further down
         if (m === 3) { srz = .3; sr = -.45; er = -.95 + Math.sin(T * 2) * .03; look = .1; } if (m === 4 && a.i % 3 === 0) { sl = -.25; el = -2.2; slz = .12; nod = .05; lean = 0; } }
       else if (act === 'lounge') { hl = hr = -1.45; kl = kr = .06; lean = -.6; sl = -.95; el = -1.3; sr = -.15; er = -.35; phone = 1; nod = .3; look = 0; }
+      else if (act === 'kijk') { const b = PAD.bezig && PAD.ball, d = b ? Math.atan2(b.position.x - a.g.position.x, b.position.z - a.g.position.z) - a.g.rotation.y : 0, klap = PAD.fase === 'dood'; hl = hr = -1.42; kl = kr = 1.42; lean = .2; look = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(d), Math.cos(d)) * .9)); sl = sr = klap ? -.95 : -.62; el = er = klap ? -1.35 : -1.0; const q = klap ? Math.abs(Math.sin(T * 10 + a.i)) * .3 : .12; slz = .38 - q; srz = -.38 + q; }
       else if (act === 'tub') { sl = sr = -.25; slz = -1.05; srz = 1.05; el = er = -.25; lean = -.25; look = Math.sin(T * .3 + a.i) * .5; nod = -.05; }
       else if (act === 'sauna') { sl = sr = -.4; el = er = -.55; lean = .18; nod = .22 + Math.sin(T * .4 + a.i) * .05; look = Math.sin(T * .2 + a.i) * .2; }
       else if (act === 'drinksit') { const e = Math.max(0, Math.sin(T * .7 + a.i * 1.3)); sl = -.4; el = -.7; sr = -.5 - e * .2; er = -1.3 - e * .5; cup = 1; nod = .05; look = Math.sin(T * .5 + a.i) * .3; lean = -.04; }
@@ -176,6 +191,8 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
       if (sp) a.g.position.z = sp.z + bz * .75;
       if (!PB && a.g.parent) { PB = new THREE.Mesh(new THREE.SphereGeometry(.021, 10, 8), new THREE.MeshStandardMaterial({ color: '#ff8a1f', emissive: '#ff6a00', emissiveIntensity: .7, roughness: .4 })); a.g.parent.add(PB); }
       if (PB) { PB.visible = true; PBt = T; PB.position.set(-2.4 - Math.cos(T * 3.4) * 1.32, .8 + Math.abs(Math.sin(T * 3.4)) * .26, -13.7 + bz * .8); } }
+    else if (st === 'away' && act === 'padel' && a.pd) { const o = PAD.pose(a, T); ({ sl, slz, el, sr, srz, er, hl, hr, kl, kr, lean, bob, look, nod } = o); }
+    else if (st === 'away' && act === 'putt') { const s = a.away.spot, z = s.zw || 0; lean = .5; bob = -.045; hl = hr = -.2; kl = kr = .36; sl = sr = -.66; slz = .27 + z * .42; srz = -.27 + z * .42; el = er = -.14; nod = .32 - (s.rol || 0) * .3; look = -(s.rol || 0) * .75; }
     else if (st === 'away' && act === 'pool') { const q = Math.sin(T * 1.3 + a.g.position.x); lean = .72; bob = -.07; hl = hr = -.4; kl = kr = .8; sl = -2.05; el = -.15; slz = .25; sr = .85; er = -2.0 + q * .22; srz = -.2; look = 0; nod = -.55; }
     else if (st === 'away' && act === 'rack') { sl = -.7; el = -1.25; phone = 1; sr = -1.15 + Math.sin(T * 1.7) * .12; er = -.45; nod = .12 + Math.sin(T * .6) * .1; look = Math.sin(T * .5) * .2; }
     else if (st === 'away' && act === 'print') { sl = sr = -.6; el = er = -.8 + Math.sin(T * 2) * .1; nod = .25; look = 0; }
@@ -207,5 +224,5 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   const status = a => ({ work: 'Aan het werk: ' + a.task, walk: a.note || 'Onderweg', talk: a.note || 'In gesprek', stand: a.note || 'In gesprek', away: a.note || 'Even weg', idle: a.recep ? 'Aan de balie' : a.guard ? 'Op post' : isDir(a) ? 'Op kantoor' : 'Beschikbaar' })[a.state] + (a.queue.length ? ` · ${a.queue.length} wachtend` : '');
   // send someone to a spot by hand (used to stage stills and to test)
   const send = (id, kind, i = 0, dur = 60) => { const a = byId(id), sp = SP[kind] && SP[kind][i]; if (!a || !sp || sp.busy || (a.state !== 'idle' && a.state !== 'work')) return false; outing(a, sp, dur); return true; };
-  return { people, all, guards, team, dirs, byId, hire, sim, pose, tagUpdate, status, deliver, brief, startMeeting, endMeeting, startLunch, endLunch, startBorrel, endBorrel, record, patrol, send, get meeting() { return meeting; }, get lunch() { return !!lunch; }, get borrel() { return !!borrel; }, get recording() { return !!rec; }, setTasks(t) { TASKS = t || {}; }, openOf };
+  return { people, all, guards, team, dirs, byId, hire, sim, pose, tagUpdate, status, deliver, brief, startMeeting, endMeeting, startLunch, endLunch, startBorrel, endBorrel, record, patrol, send, startPadel, alvast, PAD, get meeting() { return meeting; }, get lunch() { return !!lunch; }, get borrel() { return !!borrel; }, get recording() { return !!rec; }, setTasks(t) { TASKS = t || {}; }, openOf };
 }

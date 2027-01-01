@@ -19,6 +19,7 @@ import { buildOutdoor } from './outdoor.js';
 import { buildWorld } from './world.js';
 import { makeScreens } from './screens.js';
 import { buildExtras } from './extras.js';
+import { buildTuin } from './tuin.js';
 import { buildGreen, wild } from './groen.js';
 import { buildPeople } from './people.js';
 import { makeLicht, makeMirror, softSun } from './licht.js';
@@ -98,17 +99,18 @@ export function start(opts) {
 
   /* ---------- the office: materials, props, outside, building ---------- */
   const k = makeKit(scene), M = makeMaterials(k), MATS = k.MATS;
-  const NOW = new Date(), XMAS = NOW.getMonth() === 11 || (NOW.getMonth() === 0 && NOW.getDate() <= 6), EX = 2.0;
+  const NOW = new Date(), XMAS = NOW.getMonth() === 11, NY = NOW.getMonth() === 0 && NOW.getDate() <= 10, EX = 2.0; // Christmas all December; the first days of January the gold balloons
   const lamps = [];
   function plight(x, y, z, d, i = 1, street = false) { const l = new THREE.PointLight(0xffc98a, i, d, street ? 2 : 1.5); l.position.set(x, y, z); l.userData = { i, street }; scene.add(l); lamps.push(l); return l; }
   const SC = makeScreens({ SHOW });
   // the directors' own photos (from the website) hang on the wall and stand on their desks
   const photoM = {}; for (const id of ['andy', 'alex']) { const m = new THREE.MeshStandardMaterial({ color: '#d9d2c7', roughness: .6 }); photoM[id] = m;
     if (BASE) new THREE.TextureLoader().load(BASE + id + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; }, undefined, () => { }); }
-  const ctx = { TICK: [], GREEN: quality === 'high' ? 2 : quality === 'mid' ? 1 : 0, EX, XMAS, SHOW, screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
-    plight: (x, y, z, d, i, street) => street || (quality === 'high' && (!licht.can || z > 9.5 || x < -15)) ? plight(x, y, z, d, i, street) : null }; // decorative lights only on fast devices; those indoors are part of the worked-out light
+  const ctx = { TICK: [], GREEN: quality === 'high' ? 2 : quality === 'mid' ? 1 : 0, EX, XMAS, NY, SHOW, NIGHT: [], SOLID: [], screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
+    plight: (x, y, z, d, i, street) => street || (quality === 'high' && (!licht.can || z > 9.5 || x < -15 || x > 14.5)) ? plight(x, y, z, d, i, street) : null }; // decorative lights only on fast devices; those indoors are part of the worked-out light
   const P1 = props1(k, M), P2 = props2(k, M, P1, ctx);
   const OUT = buildOutdoor(k, M, P1, P2, ctx), W = buildWorld(k, M, P1, P2, ctx);
+  buildTuin(k, M, P1, ctx, W);
   const { WALLS, DESKS, DOORS } = W, roadM = OUT.roadM, puddles = OUT.puddles;
 
   /* ---------- lights ---------- */
@@ -126,6 +128,7 @@ export function start(opts) {
   /* ---------- merge everything that never moves ---------- */
   const TRIS = k.mergeStatics(); k.S.STATIC = false; const GROUPS = k.GROUPS;
   for (const D of DOORS) k.bake(D.g);
+  WALLS.push(...ctx.SOLID); // what you cannot walk through outside
   const GREENERY = ctx.GREEN ? buildGreen(k, ctx) : null;
   wild(M.lawn, .75, .2, .5); wild(M.grass, .75, .2, .5); wild(roadM, .5, .14, 0); wild(M.klinker, 0, .13, .25);
   let viewMode = 'overview', introInside = false;
@@ -134,7 +137,7 @@ export function start(opts) {
   applyBuckets();
 
   /* ---------- people ---------- */
-  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), isWet: () => weatherNow().wet,
+  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), ctx, isWet: () => weatherNow().wet,
     hooks: { onMeeting: m => meetChanged(m), onLunch: on => { if (!P.meeting) SC.drawMeet(on ? { lunch: 1 } : null); } } });
   const { people, team, dirs } = P;
   // colleagues hired in the portal, each at the flex table with a laptop of their own (the table seats four)
@@ -225,9 +228,10 @@ export function start(opts) {
     sun.castShadow = sun.intensity > .02; mirrorSky(); if (MATS.lake) MATS.lake.envMapIntensity = lerp(2.4, 1.1, dayF);
     hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF)); hemiI = hemi.intensity; hemiC.copy(hemi.color);
     scene.environmentIntensity = lerp(.15, 1, dayF) * envBase;
-    const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .62 || (cl > .9 && dayF < .75) ? l.userData.i * STREET : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
+    const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.nacht ? l.userData.i * 2.6 * Math.max(0, night - .2) / .8 : l.userData.street ? (dayF < .62 || (cl > .9 && dayF < .75) ? l.userData.i * STREET : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
     licht.U.gLamp.value = lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1);
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
+    for (const f of ctx.NIGHT) f(night);
     renderer.toneMappingExposure = lerp(1.22, .965, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;
@@ -243,6 +247,7 @@ export function start(opts) {
     if (snow.visible) { for (let k = 0; k < FLAKES; k++) { const o = k * 3; let y = flakePos[o + 1] - 1.2 * dt; flakePos[o] += Math.sin(T + k) * .3 * dt; if (y < -.3) { y = 28; const q = outside(); flakePos[o] = q[0]; flakePos[o + 2] = q[1]; } flakePos[o + 1] = y; } flakeGeo.attributes.position.needsUpdate = true; }
   }
   (opts.extra || []).forEach(d => hire(d, d.id === opts.welcome));
+  if (SHOW && !opts.capture) { P.alvast(P.byId('daan'), W.SPOTS.padel[0], 85); P.alvast(P.byId('bram'), W.SPOTS.padel[1], 85); } // whoever opens the page finds two colleagues on the court
   applyLight(); setInterval(applyLight, 30000);
 
   /* ---------- camera: overview, follow, walk ---------- */
@@ -424,7 +429,7 @@ export function start(opts) {
 
   return {
     people, team, dirs, P, hire, focus, licht, lichtKlaar, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
-    setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
+    setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, nieuwjaar: NY, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },
     fireworks, stopFireworks: showEnd, get shot() { return !!(intro && intro.shot); }, get fireworksOn() { return EXTRA.fireworksOn; }, get fireworksAuto() { return EXTRA.fireworksAuto; },

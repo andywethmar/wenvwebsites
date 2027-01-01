@@ -97,7 +97,7 @@ Smaller points:
 - The daybeds in the wellness stand against the wall on the office side and were never checked in a render.
 - Triangles are at 495k after the changing room (was 511k before it): the furniture kept only for the seeded stream is now taken out with `k.drop()` instead of being shrunk (it no longer gets merged and drawn), `cbox` with a chamfer of 6 mm or less is a plain box, and the wellness got a plaster ceiling for walk mode (the sky showed there). Speed was measured on Andy's PC at 466k (112 fps), not since, and never on phone or iPad.
 - The executive assistant is called Daphne now; her id is still `sophie` everywhere (seats, API, roster). The scheduled task is still named "Sophie ochtendmail" and its mail text was not checked.
-- Christmas campaign is live (`www/kerst/`, bar on the homepage, tasks per agent in `www/beheer/werkwijze.php`). Ads and Instagram are Andy's; remove the bar and the campaign paragraph after 26 December.
+- The Christmas campaign is over: `www/kerst/` sends visitors on to the homepage (1 Jan 2027).
 
 Lessons from this session:
 - Route node names must be unique: a second `wC` in the node list silently replaced the toilets' node and sent people through walls. The wellness nodes are `wl*`. Before pushing, check every edge, seat link and spot path against `K.world.WALLS` (segment intersection) and draw them on a top-down render; both found nothing after the fix (13 Dec). Lunch now walks into the aisles at the head of the tables (x = 7.0) instead of cutting through the chairs
@@ -109,3 +109,11 @@ Lessons from this session:
 - `ctexMat(w, h, draw, emissive, rough)`: `emissive` is a number. A colour string there makes the whole frame black.
 - Never `open(path, 'w')` in the same expression that can still fail: it empties the file first. Compute the new text, then write.
 - A group made with `grp()` is added to the scene; to put it inside another group, keep the returned group and `add` it yourself.
+
+Status 1 January 2027 (garden):
+- Christmas (trees, snow, sleigh, snowmen, hats) is only there in December now (`XMAS` in `engine.js`); the first ten days of January have gold balloons over the entrance (`NY`) and keep the fireworks button (`K.nieuwjaar`).
+- `tuin.js`: the padel court on the east lawn (`COURT`, 8 x 16 m, turf at y = -.225), the path from the wellness door, a stand, a putting green in the west (not in December: the sleigh stands there), a boules lane. Firs that stood on the court are still built for the seeded stream and then dropped (`treeFree`).
+- `padel.js`: rallies without `rnd()`. Somebody on the court has `a.pd`; the game moves them itself (`PAD.step`), so nothing else may set their position. When one leaves, all leave. Two people are on the court when the website opens (`P.alvast`), and the showcase starts a new game soon after one ends.
+- Things that change with the hour outside: push a function on `ctx.NIGHT` (gets 0 by day, 1 by night). Lamps that only burn at night: `plight(...).userData.nacht = 1`. What you cannot walk through outside: `ctx.SOLID`.
+- The shower of the wellness stood in the doorway to the garden; it is against the south wall now.
+- Ground outside changed (trees gone, court added): `bake/` again for `licht-vloer.jpg` (ground only takes seconds: `./bake scene.bin open 2 480`, then put `open.grond` next to the other results and run `pack.py`).
