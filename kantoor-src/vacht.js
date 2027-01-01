@@ -33,7 +33,7 @@ vec3 recht( vec3 c ) { return c * ( c * ( c * .305306011 + .682171111 ) + .01252
   bool vy = an.y > an.x && an.y > an.z, vx = an.x > an.z; vec2 pv = ( vy ? pu.xz : vx ? pu.zy : pu.xy ) * uK.y + .010 * ( hr.g - .5 ), pk = ( vy ? vKa.xz : vx ? vKa.zy : vKa.xy ); pk *= .034 / max( length( pk ), .05 ); vec4 hp = ( texture2D( tVacht, pv ) * 1.2 + texture2D( tVacht, pv + pk ) + texture2D( tVacht, pv - pk ) + texture2D( tVacht, pv + pk * 2. ) * .6 ) / 3.8; hp = clamp( ( hp - .5 ) * 1.5 + .5, 0., 1. ); float tuf = mix( 1., .42 + .85 * hp.r, uK.x );
   float dek = clamp( ( hr.r * tuf - vH * .92 ) / max( fwidth( hr.r ), .07 ) + .5, 0., 1. ) * clamp( ( vKl.a * 1.25 - .10 - hr.g ) * 7., 0., 1. ) * mix( .5, 1., smoothstep( .15, .85, vKl.a ) ); if ( dek < .05 ) discard; diffuseColor.a = dek;
   #ifdef USE_MAP
-    vec3 vk = texture2D( map, vMapUv ).rgb;
+    vec3 vk = diffuse * texture2D( map, vMapUv ).rgb;
   #else
     vec3 vk = recht( vKl.rgb );
   #endif

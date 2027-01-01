@@ -19,6 +19,7 @@ import { buildOutdoor } from './outdoor.js';
 import { buildWorld } from './world.js';
 import { makeScreens } from './screens.js';
 import { buildExtras } from './extras.js';
+import { makeHuisdieren } from './huisdieren.js';
 import { buildTuin } from './tuin.js';
 import { buildGreen, wild } from './groen.js';
 import { buildPeople } from './people.js';
@@ -380,6 +381,7 @@ export function start(opts) {
 
   /* ---------- life around the office (extras.js): fireworks, birds, the robot vacuum, steam ---------- */
   const fx = ctx.fx = { flash: 0, col: new THREE.Color(1, 1, 1) }; let showT = 0;
+  const DIEREN = BASE ? makeHuisdieren(ctx, scene, { people: () => P.all, walker: () => viewMode === 'walk' && !walk.tween ? walk : null, cam, renderer }, { base: BASE, ver: VER, klein: quality !== 'high' && !tablet, aniso: quality === 'high' ? 8 : 4, hoog: quality === 'high' }) : null;
   const EXTRA = buildExtras(k, M, ctx, { cam, renderer, dot: dotT, night: () => 1 - dayF, wet: () => weatherNow().wet || ['snow', 'fog', 'storm'].includes(curKind), people: () => P.all, walker: () => viewMode === 'walk' && !walk.tween ? walk : null });
   // a burst lights the sky for a moment: the sky light takes its colour and falls back
   function fxStep(dt) { if (fx.flash > 0) { fx.flash *= Math.exp(-dt * 2.8); if (fx.flash < .004) fx.flash = 0; hemi.intensity = hemiI + fx.flash * .16; hemi.color.copy(hemiC).lerp(fx.col, Math.min(.75, fx.flash)); }
@@ -393,7 +395,7 @@ export function start(opts) {
   /* ---------- loop ---------- */
   // one picture: indoors the floor first gets its reflection of the room (only on fast devices); the sun's shadows are then already there
   const mirror = licht.can ? makeMirror(renderer, scene) : null; let mirrorOK = true;
-  function draw(dt) { P.detail(cam, stage.clientHeight * renderer.getPixelRatio(), quality === 'high' ? 1 : .6); const m = mirror && mirrorOK && quality === 'high' && GROUPS.ceil.visible && licht.U.gOn.value > 0; if (m) { mirror.draw(cam); renderer.shadowMap.autoUpdate = false; } else if (mirror) mirror.off();
+  function draw(dt) { P.detail(cam, stage.clientHeight * renderer.getPixelRatio(), quality === 'high' ? 1 : .6); const m = mirror && mirrorOK && quality === 'high' && GROUPS.ceil.visible && licht.U.gOn.value > 0; if (m) { mirror.draw(cam, ctx.noMirror); renderer.shadowMap.autoUpdate = false; } else if (mirror) mirror.off();
     if (composer) composer.render(dt); else renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true; }
   let T = 0, last = performance.now(), scrI = 0, fpsN = 0, fpsT = 0, running = true;
   function screensStep(dt) { // one monitor per frame gets fresh pixels, so there is never a hitch

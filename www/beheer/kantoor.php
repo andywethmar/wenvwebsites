@@ -17,7 +17,7 @@ header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
-$v = max(@filemtime(__DIR__ . '/../kantoor/kantoor.js') ?: 1, @filemtime(__DIR__ . '/../kantoor/mens.bin') ?: 1);
+$v = max(@filemtime(__DIR__ . '/../kantoor/kantoor.js') ?: 1, @filemtime(__DIR__ . '/../kantoor/mens.bin') ?: 1, @filemtime(__DIR__ . '/../kantoor/dieren.bin') ?: 1);
 $ic = fn(string $p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
 $balk = wv_team_balk();
 $roster = [];

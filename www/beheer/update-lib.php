@@ -11,7 +11,7 @@ function wv_update_instelling(): array { return wv_lees('update', []) + ['repo' 
 
 function wv_update_repo_ok(string $r): bool { return (bool)preg_match('#^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$#', $r); }
 
-function wv_update_haal(string $url, int $max = 20_000_000): ?string
+function wv_update_haal(string $url, int $max = 45_000_000): ?string
 {
     $h = ['User-Agent: WV-Beheer', 'Accept: */*'];
     if (function_exists('curl_init')) {

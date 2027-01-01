@@ -86,6 +86,8 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 
 - 1 January 2027, evening: Andy from his own photos (face from three photos at once, glasses, fade, stubble, black suit) and a new outfit for Daphne. New modules: `vacht.js` (fur and short hair in shells), `montuur.js` (glasses you look through). A hand has a second shape for a glass or a mug. See `mensen/README.md`.
 
+- 1 January 2027, evening: the animals are new (`dieren/README.md`): real bodies on bones with a coat, their own behaviour in `huisdieren.js`. The old `kat()` and `hond()` in `fun.js` are gone, only the cushion, the name plates and the beds are still there. Carly rides the robot vacuum through `roep`, `op` and `klaar` (`extras.js`).
+
 ## Open work (handover, 13 December 2026)
 
 Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.

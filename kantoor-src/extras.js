@@ -133,31 +133,28 @@ export function buildExtras(k, M, ctx, env) {
     const ledM = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x3ddc84, emissiveIntensity: 2.2 }), led = new THREE.Mesh(new THREE.BoxGeometry(.012, .006, .07), ledM); led.position.set(.1, .092, 0); g.add(led);
     // its dock against the wall at the west end
     { const d = grp(X0 - .3, LZ, 0, 0); cbox(.07, .13, .2, .012, dark, 0, 0, 0, d); box(.16, .008, .2, ring, .1, 0, 0, d); bake(d); }
-    const HOMEWARD = [[X0 + .6, -10.05], [-7.6, -10.05], [-7.6, -9], [-7.6, -4.8], [-4.0, -5.5], [-4.85, -7.4]], OUT = [[-4.85, -7.4], [-4.0, -5.5], [-7.6, -4.8], [-7.6, -9], [-7.6, -10.05], [X0 + .6, -10.05], [X0 + .12, LZ + .34], 'R'];
+    const HOMEWARD = [[X0 + .6, -10.05], [-7.6, -10.05], [-7.6, -9], [-7.6, -4.8], [-5.05, -6.3]], OUT = [[-5.05, -6.3], [-7.6, -4.8], [-7.6, -9], [-7.6, -10.05], [X0 + .6, -10.05], [X0 + .12, LZ + .34]];
     const rider = () => (ctx.pets || []).find(p => p.rider);
-    const head = (c, a) => { const h = c.rest.userData.parts && c.rest.userData.parts[0]; if (h) h.rotation.y = a; };
-    function goHome(c, rode) { head(c, 0); c.rest.visible = false; c.rest.position.set(c.base[0], c.base[3], c.base[1]); c.rest.rotation.y = c.base[2]; if (rode) { c.walk.position.set(x + .12, 0, LZ + .34); c.walk.rotation.y = 0; } c.walk.visible = true; c.path = [...HOMEWARD, [c.base[0], c.base[1]]]; c.mode = 'go'; }
     let st = 'dock', t = 4, x = X0, yaw = 0, turn = 0, to = X1, runs = 0, riding = null;
     const blocked = () => { const dx = Math.cos(yaw), near = (px, pz) => Math.abs(pz - LZ) < .6 && (px - x) * dx > -.2 && (px - x) * dx < .95;
       for (const a of env.people()) if (a.g && a.g.visible && Math.abs(a.g.position.y) < .5 && near(a.g.position.x, a.g.position.z)) return true;
       const w = env.walker(); return !!w && near(w.x, w.z); };
     TICK.push((dt, T) => { const c = rider();
-      // a cat that reaches the dock after the vacuum has left goes back to her sofa
-      if (c && c.mode === 'ride' && riding !== c && st !== 'call') goHome(c);
+      // (a cat that reaches the dock after the vacuum has left waits a moment and goes back to her sofa by herself: huisdieren.js)
       if (st === 'dock') { t -= dt; ledM.emissive.setHex(0xfff4d6); ledM.emissiveIntensity = 1 + Math.sin(T * 2.2) * .8;
         if (t <= 0) { runs++; to = X1;
-          if (c && runs % 2 === 1 && c.mode === 'rest' && c.base[3] > .2) { c.path = OUT.slice(); const q0 = c.path.shift(); c.rest.visible = false; c.walk.visible = true; c.walk.position.set(q0[0], 0, q0[1]); c.walk.rotation.y = c.base[2]; c.mode = 'go'; st = 'call'; t = 75; }
+          if (c && runs % 2 === 1 && c.mode === 'rust' && !c.roep) { c.roep = OUT; st = 'call'; t = 80; }
           else st = 'go'; } }
       else if (st === 'call') { t -= dt; ledM.emissive.setHex(0x6aa8ff); ledM.emissiveIntensity = 1.4 + Math.sin(T * 5) * 1.2;
-        if (c && c.mode === 'ride') { riding = c; c.walk.visible = false; c.rest.visible = true; st = 'go'; } else if (t <= 0) st = 'go'; }
+        if (c && c.mode === 'rit') { riding = c; st = 'go'; } else if (t <= 0) st = 'go'; }
       else if (st === 'turn') { turn += dt; yaw = PI * Math.min(1, turn / 1.6); if (turn >= 1.6) st = 'go'; }
-      else if (st === 'turn2') { turn += dt; yaw = PI * Math.max(0, 1 - turn / 1.6); if (turn >= 1.6) { st = 'dock'; yaw = 0; t = 40 + rn() * 30; if (riding) { goHome(riding, true); riding = null; } } }
+      else if (st === 'turn2') { turn += dt; yaw = PI * Math.max(0, 1 - turn / 1.6); if (turn >= 1.6) { st = 'dock'; yaw = 0; t = 40 + rn() * 30; if (riding) { riding.klaar = [x + .12, LZ + .40, HOMEWARD]; riding = null; } } }
       else { const far = Math.abs(to - x);
         if (blocked()) { ledM.emissive.setHex(0xffa62b); ledM.emissiveIntensity = Math.sin(T * 9) > 0 ? 2.6 : .4; }
         else { ledM.emissive.setHex(0x3ddc84); ledM.emissiveIntensity = 2.2; x += Math.sign(to - x) * Math.min(far, .36 * Math.min(1, .25 + far * 1.5) * dt); }
         if (Math.abs(to - x) < .004) { turn = 0; if (to === X1) { st = 'turn'; to = X0; } else st = 'turn2'; } }
       g.position.x = x; g.rotation.y = -yaw + (st === 'go' ? Math.sin(T * 1.7) * .03 : 0);
-      if (riding) { riding.rest.position.set(x - Math.cos(yaw) * .015, .088, LZ - Math.sin(yaw) * .015); riding.rest.rotation.y = PI / 2 - yaw; head(riding, Math.sin(T * .55) * .7); }
+      if (riding) riding.op = [x + Math.cos(yaw) * .02, .088, LZ - Math.sin(yaw) * .02, PI / 2 + yaw];
     });
     ctx.vacuum = g;
   }

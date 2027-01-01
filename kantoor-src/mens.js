@@ -21,10 +21,10 @@ const SCHIJN = `#include <lights_fragment_end>
   if ( soort > .5 && soort < 1.5 ) { reflectedLight.directDiffuse *= 1. + f3 * vec3( .55, .18, .1 ); reflectedLight.indirectDiffuse *= vec3( 1.06, .995, .96 ) * ( 1. + f3 * .3 ); }
   else if ( soort < .5 ) { reflectedLight.directDiffuse *= 1. + f3 * fr * .7; reflectedLight.indirectDiffuse *= 1. + f3 * fr * .6; } }`;
 
-function uitpakken(b) { if (b[0] !== 0x1f || b[1] !== 0x8b) return Promise.resolve(b);
+export function uitpakken(b) { if (b[0] !== 0x1f || b[1] !== 0x8b) return Promise.resolve(b);
   if (typeof DecompressionStream !== 'undefined') return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(x => new Uint8Array(x)).catch(() => gunzipSync(b));
   return Promise.resolve(gunzipSync(b)); }
-class Pak { // the packed file: a header and rows of numbers (bytes of a number lie in planes, points as steps from the one before)
+export class Pak { // the packed file: a header and rows of numbers (bytes of a number lie in planes, points as steps from the one before)
   constructor(b) { const n = b[4] | b[5] << 8 | b[6] << 16 | b[7] << 24; this.H = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + n))); this.b = b; this.o = 8 + n; }
   rij([o, n, t]) { const b = this.b, s = this.o + o; if (t === 'u1') return b.subarray(s, s + n); if (t === 'i1') return new Int8Array(b.buffer, b.byteOffset + s, n); const r = t === '<u2' ? new Uint16Array(n) : new Int16Array(n); for (let i = 0; i < n; i++) r[i] = b[s + i] | b[s + n + i] << 8; return r; }
   som(d, k) { const r = this.rij(d), n = r.length / k; for (let c = 0; c < k; c++) for (let i = 1; i < n; i++) r[c * n + i] += r[c * n + i - 1]; return r; } // undo the steps, per component
@@ -32,7 +32,7 @@ class Pak { // the packed file: a header and rows of numbers (bytes of a number 
 
 export { rand } from './vacht.js';
 
-const oct = (x, y, o, i) => { let z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a >= 0 ? 1 : -1); y = (1 - Math.abs(a)) * (y >= 0 ? 1 : -1); } const l = 127 / (Math.hypot(x, y, z) || 1); o[i] = Math.round(x * l); o[i + 1] = Math.round(y * l); o[i + 2] = Math.round(z * l); };
+export const oct = (x, y, o, i) => { let z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a >= 0 ? 1 : -1); y = (1 - Math.abs(a)) * (y >= 0 ? 1 : -1); } const l = 127 / (Math.hypot(x, y, z) || 1); o[i] = Math.round(x * l); o[i + 1] = Math.round(y * l); o[i + 2] = Math.round(z * l); };
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht = true } = {}) {
