@@ -1,5 +1,6 @@
 // Low-poly people with real faces: one rigid-skinned mesh per person (one draw call), faceted and vertex-coloured.
 import * as THREE from 'three';
+import { lit } from './licht.js';
 
 const _c = new THREE.Color(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
 const lin = hex => { _c.set(hex); return [_c.r, _c.g, _c.b]; };
@@ -374,7 +375,7 @@ else if ( cKind < .5 ) { vec2 wv = vec2( vP0.x + vP0.z * .5, vP0.y ) * 1250.; fl
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 { float fr = 1. - clamp( dot( normal, normalize( vViewPosition ) ), 0., 1. );
   if ( cKind > .5 && cKind < 1.5 ) { float f3 = fr * fr * fr; reflectedLight.directDiffuse *= 1. + f3 * vec3( .75, .22, .12 ); reflectedLight.indirectDiffuse *= vec3( 1.05, 1., .97 ) * ( 1. + f3 * .45 ); }
-  else if ( cKind < .5 ) { float f4 = fr * fr * fr * fr; reflectedLight.directDiffuse *= 1. + f4 * .8; reflectedLight.indirectDiffuse *= 1. + f4 * .8; } }`); }; }
+  else if ( cKind < .5 ) { float f4 = fr * fr * fr * fr; reflectedLight.directDiffuse *= 1. + f4 * .8; reflectedLight.indirectDiffuse *= 1. + f4 * .8; } }`); lit(sh); }; }
   const mesh = new THREE.SkinnedMesh(mb.geo(), MAT); mesh.add(bones.body); mesh.bind(new THREE.Skeleton(ORDER.map(k => bones[k])));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   bones.cup.scale.setScalar(0); bones.phone.scale.setScalar(0); bones.hd.scale.setScalar(a.head || 1.07);

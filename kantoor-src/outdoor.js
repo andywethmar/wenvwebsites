@@ -327,23 +327,25 @@ export function buildOutdoor(k, M, P1, P2, ctx) {
   const blobG = c => G('blob' + c, () => { const g = new THREE.SphereGeometry(1, 10, 7), P = g.attributes.position, col = new Float32Array(P.count * 3), b = new THREE.Color(c), q = new THREE.Color();
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = .86 + .28 * hsT(Math.round(x * 7) * 3.1 + Math.round(y * 7) * 5.7 + Math.round(z * 7) * 9.3); P.setXYZ(i, x * n, y * n * .92, z * n); q.copy(b).multiplyScalar(.74 + .3 * (y * .5 + .5) + (n - 1) * .5); col[i * 3] = q.r; col[i * 3 + 1] = q.g; col[i * 3 + 2] = q.b; }
     g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }); // a crown with bumps, lighter on top
-  function tree(x, z, s, kind = 'pine', lights = false) {
+  // where leaves and needles go (groen.js); on a slow device, and for what is built here only for the seeded stream, the plain shapes do
+  const GREEN = ctx.GREEN, TREES = ctx.TREES = [], HEDGES = ctx.HEDGES = [], gone = (o, keep) => { if (GREEN && !keep) k.drop(o); return o; };
+  function tree(x, z, s, kind = 'pine', lights = false, skip = false) {
     cyl(.09 * s, .14 * s, 1 * s, R('#5a3d28', .95), x, gY, z, 6);
-    if (kind === 'pine') { const pc = pick(pineC), m = R(pc, .9);
-      if (Math.hypot(x - 2, z + 4) < 36) [[.7, 1.2, 1.25], [1.4, .95, 1.15], [2.1, .7, 1.05], [2.75, .46, 1]].forEach(([y, r, h], q) => { const o = add(tierG(pc), WH, x, gY + y * s, z); o.scale.set(r * s, h * s, r * s); o.rotation.y = q * 1.1 + hsT(x * 3.3 + z); });
-      else for (let q = 0; q < 3; q++) { const c = cone(1.15 - q * .3, 1.5 - q * .15, m, x, gY + (1.5 + q * .8) * s - (1.5 - q * .15) / 2 * s, z, 7); c.scale.setScalar(s); c.position.y = gY + (1.5 + q * .8) * s; }
+    if (kind === 'pine') { const pc = pick(pineC), m = R(pc, .9), near = Math.hypot(x - 2, z + 4) < 36; if (!skip) TREES.push({ kind, x, y: gY, z, s, c: pc, near });
+      if (near) [[.7, 1.2, 1.25], [1.4, .95, 1.15], [2.1, .7, 1.05], [2.75, .46, 1]].forEach(([y, r, h], q) => { const o = add(tierG(pc), WH, x, gY + y * s, z); o.scale.set(r * s, h * s, r * s); o.rotation.y = q * 1.1 + hsT(x * 3.3 + z); gone(o); });
+      else for (let q = 0; q < 3; q++) { const c = cone(1.15 - q * .3, 1.5 - q * .15, m, x, gY + (1.5 + q * .8) * s - (1.5 - q * .15) / 2 * s, z, 7); c.scale.setScalar(s); c.position.y = gY + (1.5 + q * .8) * s; gone(c); }
       if (XMAS && lights) { for (let q = 0; q < 26; q++) { const f = q / 26, y = gY + (.95 + f * 2.5) * s, r = (1.08 - f * .95) * s, t = q * 2.39; ico(.04, fairyM[q % 3], x + Math.cos(t) * r, y, z + Math.sin(t) * r, null, 0).castShadow = false; }
         for (let q = 0; q < 6; q++) { const f = rnd() * .8, t = rnd() * 6.28, r = (1.05 - f * .95) * s; ico(.07 * s, ornM[q % 4], x + Math.cos(t) * r, gY + (1 + f * 2.4) * s, z + Math.sin(t) * r, null, 1); }
         const st = add(starG(), starM, x, gY + 3.65 * s, z); st.castShadow = false; st.scale.setScalar(2 * s); }
       return; }
-    const rc = pick(roundC); for (let q = 0; q < 3; q++) { const o = add(blobG(rc), WH, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s); o.scale.setScalar((.75 + rnd() * .4) * s); const r1 = rnd(), r2 = rnd(); o.rotation.y = (r1 + r2) * 3; }
+    const rc = pick(roundC), balls = []; TREES.push({ kind, x, z, s, c: rc, balls }); for (let q = 0; q < 3; q++) { const o = add(blobG(rc), WH, x + (rnd() - .5) * .8 * s, gY + (1.6 + rnd() * .7) * s, z + (rnd() - .5) * .8 * s); o.scale.setScalar((.75 + rnd() * .4) * s); const r1 = rnd(), r2 = rnd(); o.rotation.y = (r1 + r2) * 3; balls.push([o.position.x, o.position.y, o.position.z, o.scale.x]); gone(o); }
   }
-  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35); if (z < -24) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
+  for (let i = 0; i < 210; i++) { const x = rnd() * 116 - 58, z = rnd() * 84 - 52; if (x > -21 && x < 25 && z > -24 && z < 11.5) continue; if (z > 10.5 && z < 22) continue; if (z < -24 && z > -34) continue; const n0 = scene.children.length; tree(x, z, .9 + rnd() * .8, 'pine', Math.hypot(x, z + 4) < 32 && rnd() > .35, z < -24); if (z < -24) scene.children.slice(n0).forEach(k.drop); } // across the water is the lake now: those trees are built for the seeded stream, then taken out
   for (const [x, z] of [[-22, 12.6], [27, 13], [-30, 12.8], [-12, 20.5], [6, 20.6], [-24, 20.5], [24.6, 7], [24.8, -1]]) tree(x, z, 1.1, 'round');
   for (const [x, z] of [[-20, 6], [-19.5, -12], [-20.5, 2], [17, -15], [16, -19], [20, -8], [25, -6]]) tree(x, z, 1.2, 'pine', true);
-  const hedge = (x1, x2, z, d = .7) => cbox(x2 - x1, .75, d, .2, M.foliage, (x1 + x2) / 2, gY, z);
+  const hedge = (x1, x2, z, d = .7) => { HEDGES.push([x1, x2, gY + .04, gY + .75, z - d / 2, z + d / 2]); return cbox(x2 - x1, .75, d, .2, M.foliage, (x1 + x2) / 2, gY, z); };
   hedge(-13.8, -1.6, 9.95); hedge(5.6, 13.8, 9.95); for (let i = 0; i < 46; i++) ico(.05, R(pick(['#ff6b9a', '#ffd166', '#f8f9fa', '#c77dff']), .6), (rnd() > .5 ? -13.4 + rnd() * 11.4 : 5.9 + rnd() * 7.6), gY + .76, 9.7 + rnd() * .5, null, 0);
-  { const h = cbox(.6, .75, 13.5, .2, M.foliage, 14.6, gY, 2.2); }
+  { const h = cbox(.6, .75, 13.5, .2, M.foliage, 14.6, gY, 2.2); HEDGES.push([14.3, 14.9, gY + .04, gY + .75, 2.2 - 6.75, 2.2 + 6.75]); }
   function house(x, w, hgt, c) { box(w, hgt, 7, M.brick, x, gY, 26); add(G(`roof${w}`, () => { const gg = new THREE.CylinderGeometry(.01, 4.4, 2.6, 4, 1); gg.rotateY(PI / 4); gg.scale(w / 6.2, 1, 7.4 / 6.2); return gg; }), R(c, .8), x, gY + hgt + 1.3, 26);
     for (let q = 0; q < Math.floor(w / 2.2); q++) for (let f = 0; f < 2; f++) box(1, 1.2, .05, std('hwin', { color: '#22303a', roughness: .1, emissive: '#ffcf8a', emissiveIntensity: 0 }), x - w / 2 + 1.2 + q * 2.2, gY + .9 + f * 2.6, 22.47); }
   // the old row of brick houses across the road made way for villas (in the lake block)

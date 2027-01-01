@@ -2,6 +2,7 @@
 // No rnd() or pick() in here, so the seeded office keeps its exact look.
 
 import { drawWcFloor, drawMirror, drawMedallion, hsh } from './stone.js';
+import { lit } from './licht.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // Toilet floor: slabs in half bond around a dark inlaid panel, drawn as a map of the room (see stone.js).
@@ -404,7 +405,7 @@ float wCell( vec2 p, float t ) { vec2 i = floor( p ), f = fract( p ); float d1 =
   totalEmissiveRadiance = totalEmissiveRadiance * .86 + vec3( .5, .86, .92 ) * ( l1 * .2 + l2 * .1 + l1 * l2 * .5 ); }`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec2 ws = vec2( sin( vWp.x * 5.1 + uT * 1.6 ) + sin( vWp.z * 3.3 - uT * 1.1 + vWp.x * 1.7 ), cos( vWp.z * 4.7 + uT * 1.3 ) + sin( vWp.x * 2.9 + uT * .9 - vWp.z * 2.1 ) ) * .035;
-  normal = normalize( normal + ( viewMatrix * vec4( ws.x, 0., ws.y, 0. ) ).xyz ); }`); };
+  normal = normalize( normal + ( viewMatrix * vec4( ws.x, 0., ws.y, 0. ) ).xyz ); }`); lit(sh); };
       (ctx.TICK || (ctx.TICK = [])).push((dt, T) => { wU.value = T; }); }
     const dk = M.marbleDT, cream = R('#ece3d2', .95), cog = R('#8a5230', .45), glowW = std('wellGlow', { color: '#04181c', emissive: '#bff6ff', emissiveIntensity: 1.6 });
     // the pool: 6 by 2.6 m, flush with the floor; steps at the west end, lights under water, a brass handrail

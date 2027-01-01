@@ -14,6 +14,9 @@ Bron van `www/kantoor/kantoor.js`, gebruikt door `www/live-office.html` (website
 | `people.js` | Gedrag: werken, lopen, pauzes, overleg, lunch, de ronde van de beveiliging |
 | `screens.js` | Alles wat oplicht: monitoren, projectbord, dashboard van de directie, scherm in de boardroom |
 | `rooms.js`, `gym.js`, `fun.js` | Inrichting per kamer, de gym, en de grappen en huisdieren (regels en stand: `ROOMS.md`) |
+| `licht.js` | Het licht: vooraf uitgerekend licht in de kamers lezen, zachte zonneschaduw, de vloer als zachte spiegel in de loopmodus |
+| `groen.js` | Sparren met takken en naalden, loofbomen en hagen met blad, en gras en asfalt dat zich niet herhaalt |
+| `bake/` | Rekent het licht in de kamers uit (zie hieronder) |
 | `gezichten/` | Maakt de beeldjes van iedereen voor het portaal (`www/kantoor/gezichten/`): `python3 gezichten/beeld.py`. Opnieuw draaien als iemand er anders uitziet of als er een gezicht bij komt in `roster.js` (`faces`) |
 | `extras.js` | Leven eromheen, gebouwd na het samenvoegen: vuurwerk boven de plas, ganzen, zwanen, de robotstofzuiger, stoom |
 
@@ -25,3 +28,15 @@ Bouwen:
 npm i
 npx esbuild entry.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../www/kantoor/kantoor.js
 ```
+
+Het licht opnieuw uitrekenen (nodig als muren, grote meubels of lampen binnen zijn verplaatst; duurt ongeveer 25 minuten op twee kernen). Nodig: een pagina die het kantoor start met `capture: true` en het in `window.K` zet.
+
+```bash
+cd bake
+python3 export.py '<adres van die pagina>' scene.bin
+gcc -O3 -march=native -ffast-math -pthread bake.c -o bake -lm
+./bake scene.bin open 1280 480 open && ./bake scene.bin dicht 1280 480 dicht
+python3 pack.py . ../../www/kantoor        # maakt licht.jpg en licht-vloer.jpg
+```
+
+`open` is het overzicht (dak eraf, muren laag), `dicht` is de loopmodus (muren en plafonds). De getallen van het raster staan in `bake.c`, `pack.py` en `licht.js`: verander ze op alle drie de plekken.

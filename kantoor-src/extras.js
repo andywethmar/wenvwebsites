@@ -3,6 +3,7 @@
 // Nothing here draws from the seeded stream (rnd, pick): Math.random is fine for things that never have to repeat.
 // Everything is built after the static merge, so it all moves freely and costs a handful of draw calls.
 import * as THREE from 'three';
+import { lit } from './licht.js';
 
 export function buildExtras(k, M, ctx, env) {
   const { scene, R, cyl, cbox, box, ico, cone, rod, tor, grp, bake } = k, { cam, renderer, dot } = env;
@@ -91,7 +92,7 @@ export function buildExtras(k, M, ctx, env) {
         tri(rf, rb, mf, wingC, 0, 0, .46, ph); tri(rb, mb, mf, wingC, 0, .46, .46, ph); tri(mf, mb, tip, tipC, .46, .46, 1, ph); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); g.setAttribute('flap', new THREE.Float32BufferAttribute(FL, 1)); g.setAttribute('ph', new THREE.Float32BufferAttribute(PH, 1)); g.computeVertexNormals();
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, flatShading: true });
-    m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flap;\nattribute float ph;\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin( uT * 8.2 + ph ) * flap * .44 - flap * flap * .06;'); };
+    m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flap;\nattribute float ph;\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin( uT * 8.2 + ph ) * flap * .44 - flap * flap * .06;'); lit(sh); };
     const flock = new THREE.Mesh(g, m); flock.frustumCulled = false; flock.visible = false; flock.castShadow = true; flock.scale.setScalar(1.15); scene.add(flock);
     // two lines across the plot, flown in turn: in from the south-west and out over the water, and back from the north-east
     const LINES = [[[-62, 5.5, 20], [66, 9, -42]], [[70, 8, -38], [-64, 5.5, 10]]];

@@ -19,10 +19,12 @@ import { buildOutdoor } from './outdoor.js';
 import { buildWorld } from './world.js';
 import { makeScreens } from './screens.js';
 import { buildExtras } from './extras.js';
+import { buildGreen, wild } from './groen.js';
 import { buildPeople } from './people.js';
+import { makeLicht, makeMirror, softSun } from './licht.js';
 
 // where this script lives: the directors' photos sit next to it
-const BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })();
+const BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })(), VER = (() => { try { return new URL(document.currentScript.src).search; } catch (e) { return ''; } })();
 
 export function start(opts) {
   const SHOW = opts.mode === 'show';
@@ -39,6 +41,8 @@ export function start(opts) {
   stage.prepend(renderer.domElement);
   TX.setAniso(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new THREE.Scene();
+  // the light in the rooms is worked out beforehand (licht.js); only a device that cannot read it gets lamps without shadows instead
+  const licht = makeLicht(renderer, BASE, VER); if (quality === 'high') softSun();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = .45;
@@ -67,7 +71,7 @@ export function start(opts) {
       gtao = new GTAOPass(scene, cam, 2, 2);
       gtao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-      gtao.blendIntensity = .9; composer.addPass(gtao);
+      gtao.blendIntensity = licht.can ? .6 : .9; composer.addPass(gtao);
       // glows of light are no surfaces: they stay out of the picture the shading is worked out from
       { const run = gtao.render.bind(gtao); gtao.render = (...a) => { const hid = (ctx.noAO || []).filter(o => o.visible); for (const o of hid) o.visible = false; run(...a); for (const o of hid) o.visible = true; }; }
     }
@@ -101,8 +105,8 @@ export function start(opts) {
   // the directors' own photos (from the website) hang on the wall and stand on their desks
   const photoM = {}; for (const id of ['andy', 'alex']) { const m = new THREE.MeshStandardMaterial({ color: '#d9d2c7', roughness: .6 }); photoM[id] = m;
     if (BASE) new THREE.TextureLoader().load(BASE + id + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; }, undefined, () => { }); }
-  const ctx = { TICK: [], EX, XMAS, SHOW, screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
-    plight: (x, y, z, d, i, street) => street || quality === 'high' ? plight(x, y, z, d, i, street) : null }; // decorative lights only on fast devices
+  const ctx = { TICK: [], GREEN: quality === 'high' ? 2 : quality === 'mid' ? 1 : 0, EX, XMAS, SHOW, screen: SC.makeScreen, boardM: SC.board.m, kpiM: SC.kpi.m, meetM: SC.meet.m, photoM,
+    plight: (x, y, z, d, i, street) => street || (quality === 'high' && (!licht.can || z > 9.5 || x < -15)) ? plight(x, y, z, d, i, street) : null }; // decorative lights only on fast devices; those indoors are part of the worked-out light
   const P1 = props1(k, M), P2 = props2(k, M, P1, ctx);
   const OUT = buildOutdoor(k, M, P1, P2, ctx), W = buildWorld(k, M, P1, P2, ctx);
   const { WALLS, DESKS, DOORS } = W, roadM = OUT.roadM, puddles = OUT.puddles;
@@ -112,7 +116,7 @@ export function start(opts) {
   const interior = quality === 'high'
     ? [[-10.5, 2.6, 4.5, 13, 1.5], [-4.5, 2.6, 4.5, 13, 1.5], [2, 2.6, 4.8, 10, 1.3], [7.8, 2.6, 4.2, 11, 1.4], [11.8, 2.6, 5.2, 11, 1.4], [-10, 2.6, -4.6, 12, 1.3], [-4.2, 2.6, -4.8, 11, 1.2], [1.15, 2.6, -5, 8, 1.2], [9.6, 2.6, -4.6, 12, 1.5], [-10.5, 2.6, -14, 8, 1], [-2, 2.6, -14, 11, 1.3], [5.5, 2.6, -14, 7, .9], [11, 2.6, -14, 9, 1.2]]
     : [[-7.6, 2.6, 4.5, 15, 1.9], [2, 2.6, 4.6, 10, 1.4], [9.6, 2.6, 4.5, 13, 1.8], [-7.6, 2.6, -4.6, 15, 1.8], [2.4, 2.6, -4.8, 9, 1.3], [9.6, 2.6, -4.6, 12, 1.6], [-4, 2.6, -13.5, 14, 1.6], [8, 2.6, -13.5, 12, 1.4]];
-  interior.forEach(p => plight(...p));
+  if (!licht.can) interior.forEach(p => plight(...p));
   const hemi = new THREE.HemisphereLight(0xffffff, 0x4a4036, .5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true;
   const SM = quality === 'high' ? 4096 : 2048; sun.shadow.mapSize.set(SM, SM);
@@ -122,9 +126,11 @@ export function start(opts) {
   /* ---------- merge everything that never moves ---------- */
   const TRIS = k.mergeStatics(); k.S.STATIC = false; const GROUPS = k.GROUPS;
   for (const D of DOORS) k.bake(D.g);
+  const GREENERY = ctx.GREEN ? buildGreen(k, ctx) : null;
+  wild(M.lawn, .75, .2, .5); wild(M.grass, .75, .2, .5); wild(roadM, .5, .14, 0); wild(M.klinker, 0, .13, .25);
   let viewMode = 'overview', introInside = false;
   let walkHigh = false;
-  function applyBuckets() { const w = (viewMode === 'walk' && !walkHigh) || (viewMode === 'intro' && introInside); GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; }
+  function applyBuckets() { const w = (viewMode === 'walk' && !walkHigh) || (viewMode === 'intro' && introInside); GROUPS.upper.visible = w; GROUPS.ceil.visible = w; GROUPS.cap.visible = !w; licht.house(w ? 'walk' : 'open'); }
   applyBuckets();
 
   /* ---------- people ---------- */
@@ -220,6 +226,7 @@ export function start(opts) {
     hemi.intensity = lerp(.12, .5, dayF) * (1 - .15 * cl); hemi.color.copy(mix('#4a5a8a', cl > .5 ? '#dfe5ea' : '#cfe3ff', dayF)); hemi.groundColor.copy(mix('#141210', '#5f5546', dayF)); hemiI = hemi.intensity; hemiC.copy(hemi.color);
     scene.environmentIntensity = lerp(.15, 1, dayF) * envBase;
     const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .62 || (cl > .9 && dayF < .75) ? l.userData.i * STREET : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
+    licht.U.gLamp.value = lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1);
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
     renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
@@ -376,6 +383,10 @@ export function start(opts) {
     if (o.shot !== false && viewMode !== 'walk') startShot(sec); }
 
   /* ---------- loop ---------- */
+  // one picture: indoors the floor first gets its reflection of the room (only on fast devices); the sun's shadows are then already there
+  const mirror = licht.can ? makeMirror(renderer, scene) : null; let mirrorOK = true;
+  function draw(dt) { const m = mirror && mirrorOK && quality === 'high' && GROUPS.ceil.visible && licht.U.gOn.value > 0; if (m) { mirror.draw(cam); renderer.shadowMap.autoUpdate = false; } else if (mirror) mirror.off();
+    if (composer) composer.render(dt); else renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true; }
   let T = 0, last = performance.now(), scrI = 0, fpsN = 0, fpsT = 0, running = true;
   function screensStep(dt) { // one monitor per frame gets fresh pixels, so there is never a hitch
     for (const a of P.all) for (const s of (DESKS[a.id] || [])) { const on = a.screenOn(); s.on = on; s.text = SHOW ? '' : (a.state === 'work' ? a.task : ''); }
@@ -384,35 +395,38 @@ export function start(opts) {
     kpiT -= dt; if (kpiT <= 0) { kpiT = 2; kpiNow(); }
     if (P.meeting) { meetT += dt; if (meetT > 7) { meetT = 0; SC.drawMeet(undefined, ++meetSlide); } }
   }
+  // a tablet starts careful; if it keeps up with ease it gets the full picture, and goes back once if that turns out too much
+  let tried = 0; const toHigh = () => { quality = 'high'; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); setupPost(); size(); }, toMid = () => { quality = 'mid'; sun.shadow.radius = 1; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); setupPost(); size(); };
   let frameErr = 0, paused = false;
   function frame(now) {
     // the first timestamp after a long start-up can lie before 'last'; never let time run backwards
     const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
     if (document.hidden || paused) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background or the page says the office is out of sight
     try {
-      weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); fxStep(dt); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
+      licht.step(dt); weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); fxStep(dt); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
       screensStep(dt);
-      if (composer) composer.render(dt); else renderer.render(scene, cam);
+      draw(dt);
       tags();
     } catch (e) { // one bad frame must not freeze the office: note it once, drop out of the film if that is where it happened, carry on
       if (frameErr++ < 3 && typeof console !== 'undefined') console.error('[kantoor]', e);
       if (intro) { try { endIntro(); } catch (e2) { intro = null; viewMode = 'overview'; controls.enabled = true; } }
     }
     // adaptive quality: drop post effects when the device can't keep up (measured in real time)
-    fpsN++; fpsT += Math.min(raw, 1); if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (fps < 26 && quality === 'high') { quality = 'mid'; setupPost(); size(); } else if (fps < 22 && quality === 'mid') { quality = 'low'; setupPost(); renderer.setPixelRatio(1); size(); } }
+    fpsN++; fpsT += Math.min(raw, 1); if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (fps < 38 && mirrorOK && mirror && GROUPS.ceil.visible && quality === 'high') mirrorOK = false; else if (fps < 32 && sun.shadow.radius > 2 && quality === 'high') sun.shadow.radius = 1; else if (tried && fps < 40 && quality === 'high') { toMid(); } else if (!tried && coarse && quality === 'mid' && fps > 52 && Math.min(screen.width, screen.height) >= 700 && T > 8) { tried = 1; toHigh(); } else if (fps < 26 && quality === 'high') { quality = 'mid'; setupPost(); size(); } else if (fps < 22 && quality === 'mid') { quality = 'low'; setupPost(); renderer.setPixelRatio(1); size(); } }
     if (running) requestAnimationFrame(frame);
   }
+  const lichtKlaar = licht.start().then(ok => { if (!ok && licht.can) { interior.forEach(p => plight(...p)); if (gtao) gtao.blendIntensity = .9; applyLight(); } return ok; });
   if (opts.capture) running = false; else requestAnimationFrame(frame);
 
   return {
-    people, team, dirs, P, hire, focus, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
+    people, team, dirs, P, hire, focus, licht, lichtKlaar, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },
     fireworks, stopFireworks: showEnd, get shot() { return !!(intro && intro.shot); }, get fireworksOn() { return EXTRA.fireworksOn; }, get fireworksAuto() { return EXTRA.fireworksAuto; },
     // for tests and stills: run the office forward without drawing, then draw one frame
     advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); fxStep(step); doorStep(step); } },
-    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); fxStep(.016); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); if (composer) composer.render(.016); else renderer.render(scene, cam); tags(); },
+    renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); fxStep(.016); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); draw(.016); tags(); },
     stats: () => ({ tris: TRIS, calls: renderer.info.render.calls, drawn: renderer.info.render.triangles, lights: lamps.length, screens: SC.SCREENS.length }),
     cam, controls, scene, renderer, walk, world: W, ctx,
   };
