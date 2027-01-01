@@ -56,6 +56,29 @@ def bril(L,K,kl,zon=False,dicht=False):  # K: eye centre, half distance, front o
         if dicht: ar=[a,a+[s*.005,.001,-.006],(a*.6+b*.4)+[s*.001,0,0],(a*.25+b*.75)+[-s*.010,0,0]]   # into the hair
         L.add(*buis(ar,[.002,.0021,.002,.002,.002,.0016][:len(ar)],6,plat=([1,0,0],.7)),kl,'leer','hd')
     L.add(*buis([[-(ex-w+.001),ey+.001,z-.002],[-.005,ey+.0045,z+.001],[.005,ey+.0045,z+.001],[ex-w+.001,ey+.001,z-.002]],.0018,6),kl,'leer','hd')
+def boordje(L,kp,kt,jp,jt,hp,ht,kl,zc=.034,uit=.0042):  # the fold of an open shirt collar, all the way round the neck, over the cut edge of the shirt; at the back and the sides it goes on under the jacket
+    N=Vlak(kp,kt); J=Vlak(jp,jt); S_=Vlak(hp,ht); th=np.radians(np.concatenate([np.linspace(17,64,17)[:-1],np.linspace(64,296,45),np.linspace(296,343,17)[1:]])); n=len(th); d=np.stack([np.sin(th),0*th,np.cos(th)],1); af=np.abs((np.degrees(th)+180)%360-180)
+    top=np.interp(af,[17,25,35,45,55,65,80,120,180],[1.468,1.491,1.503,1.515,1.5235,1.5305,1.5385,1.5490,1.5620]); diep=np.interp(af,[17,24,34,52,70,84],[.009,.020,.027,.036,.085,.110]); ry=np.linspace(0,1,15); m=len(ry); R_=np.zeros((m,n)); H_=np.zeros((m,n)); JJ=np.zeros((m,n))
+    def straal(V,y): o=d*.45+np.stack([0*th,y,np.full(n,zc)],1); q=V.tref(o,-d); return np.hypot(q[:,0],q[:,2]-zc)
+    for i,u in enumerate(ry):
+        y=top-u*diep; r=straal(N,y); bad=np.isnan(r); r[bad]=np.interp(np.flatnonzero(bad),np.flatnonzero(~bad),r[~bad]) if (~bad).sum()>2 else .06
+        h=np.nanmax([np.nan_to_num(straal(S_,y+e),nan=0) for e in(-.004,0,.004)],0); h[h>r+.040]=0; R_[i]=np.maximum(r+uit,h+.0016); H_[i]=r; rj=np.nanmin([np.nan_to_num(straal(J,y+e),nan=9) for e in(-.006,0,.006)],0); JJ[i]=rj
+    R_[0]=np.maximum(R_[0]-.0012,R_[1]-.004); R_[1:]=np.maximum.accumulate(R_[1:]-np.arange(m-1)[:,None]*.0006,0)+np.arange(m-1)[:,None]*.0006
+    g=np.array([.25,.5,.25]); 
+    for _ in range(4): R_=np.maximum(np.apply_along_axis(lambda a:np.convolve(np.pad(a,1,'edge'),g,'valid'),1,R_),R_-.0016)
+    R_=np.where(JJ<1,np.minimum(R_,np.maximum(JJ-.0035,H_+.0015)),R_)   # never through the jacket
+    P=np.zeros((m+3,n,3)); pl=lambda r,y:d*r[:,None]+np.stack([0*th,y,np.full(n,zc)],1)
+    for i,u in enumerate(ry): P[i+3]=pl(R_[i],top-u*diep)
+    P[2]=pl(R_[0]-.0010,top+.0012); P[1]=pl(R_[0]-.0030,top+.0006); P[0]=pl(R_[0]-.0042,top-.0075)   # the fold, and a little way down on the inside
+    dek=np.array([np.nan_to_num(straal(J,top-u*diep),nan=0)>R_[i]+.003 for i,u in enumerate(ry)]); weg=np.zeros((m,n),bool)
+    for i in range(3,m): weg[i]=(dek[i-2]&dek[i-1]&dek[i]&(af>70))|(weg[i-1]&(af>70))
+    F=[]
+    for i in range(m+2):
+        r_=max(i-3,0)
+        for j in range(n-1):
+            if weg[r_,j] and weg[r_,j+1]: continue
+            a,b,c,e=i*n+j,i*n+j+1,(i+1)*n+j,(i+1)*n+j+1; F+=[[a,c,b],[b,c,e]]
+    L.add(P.reshape(-1,3),F,kl,'stof','body'); return P
 def koptelefoon(L,top,ox,oy,oz,kl='#1d1e22',kl2='#3a3d44',mic=False,grijs='#b9bec6'):
     r=ox+.014; t=np.linspace(-.08,np.pi+.08,23); cy=oy+.02; h=top+.012-cy; q=np.stack([np.cos(t)*r,cy+np.sin(t)*h,np.full_like(t,oz-.004)],1); L.add(*buis(q,[.0075]*len(t),8,plat=([0,0,1.],1.5)),kl,'leer','hd')
     for s in(-1,1): L.add(*schijf([s*(ox+.006),oy,oz],.036,.022,'x',20,.35),kl2,'stof','hd'); L.add(*schijf([s*(ox+.020),oy,oz],.033,.016,'x',20,.3),kl,'leer','hd'); L.add(*schijf([s*(ox+.0285),oy,oz],.020,.003,'x',18,.3),grijs,'metaal','hd')

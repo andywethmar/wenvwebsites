@@ -126,7 +126,8 @@ def maak(id_,q,nr,tegels):
                 _,w_=np.unique(np.round(pos/.0001).astype('i8'),axis=0,return_inverse=True); w_=w_.ravel(); t=w_[u['lod'][0]]; e=np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1); ue,ct=np.unique(e,axis=0,return_counts=True); rd=ue[ct==1]; m_=w_.max()+1; Q=np.zeros((m_,3)); Q[w_]=pos; n_=np.zeros(m_); np.add.at(n_,rd.ravel(),1); ok=n_==2
                 for k_ in range(14): S_=np.zeros((m_,3)); np.add.at(S_,rd[:,0],Q[rd[:,1]]); np.add.at(S_,rd[:,1],Q[rd[:,0]]); Q[ok]+=(S_[ok]/2-Q[ok])*(.55 if k_%2==0 else -.40)
                 pos=Q[w_]
-            if s=='blousekort': k=(st(TAILLE+.030,TAILLE-.010,pos[:,1])*~u['mouw'])[:,None]; c_=np.array([0,0,pos[(np.abs(pos[:,1]-TAILLE)<.03)&~u['mouw']][:,2].mean()]); pos+=(c_-pos)*[1,0,1]*.13*k
+            if s=='blousekort': k=(st(TAILLE+.030,TAILLE-.010,pos[:,1])*~u['mouw'])[:,None]; c_=np.array([0,0,pos[(np.abs(pos[:,1]-TAILLE)<.03)&~u['mouw']][:,2].mean()]); pos+=(c_-pos)*[1,0,1]*.15*k
+            if s=='rok': k=st(TAILLE-.13,TAILLE,pos[:,1])[:,None]; c_=np.array([0,0,pos[np.abs(pos[:,1]-TAILLE)<.03][:,2].mean()]); pos+=(c_-pos)*[1,0,1]*.085*k
             if s=='been' and 'zwembroek' in lijst: k=st(.66,.74,pos[:,1])[:,None]; pos-=fn[u['v']]*.011*k   # hips stay inside the shorts, also when somebody runs
             r.append(dict(n=s+'_'+g,u=u,pos=pos,s=s))
         return r
@@ -174,6 +175,13 @@ def maak(id_,q,nr,tegels):
     L.k=0; nek=R['hd'][1]-.075 if g=='m' else R['hd'][1]-.085
     L.k=1
     dicht=q.get('haar') in OORDICHT
+    montuur=None
+    if q.get('montuur'):  # its own glasses (montuur.js): the middle of a lens, and the way of the arm close over the head to the ear
+        Sk=SP.Vlak(rp,tris(FV,FU)[:,:,0]); bx=lambda y,z:np.nanmax([abs(Sk.tref([[sg*.3,y,z]],[-sg,0,0])[0][0]) for sg in(-1,1)]); mm=q['montuur']; yb=EL[1]; xm=EL[0]+.0058; z0=voorz+.0125+2.1*xm**2
+        hx_=xm+.0240+.0078; yh=yb-.0060+.0105; arm=[[hx_,yh,z0-2.1*hx_**2-.0032]]; oz_=oz+.006
+        for zz in np.linspace(arm[0][2]-.014,oz_+.012,5): y=yh+(yb+.0120-yh)*(arm[0][2]-zz)/(arm[0][2]-oz_); arm.append([max(hx_-.0005,bx(y,zz)+.0026),y,zz])
+        sk=bx(yb+.0155,oz_); arm+=[[sk+.0026,yb+.0125,oz_],[sk+.0030,yb+.0095,oz_-.010],[bx(yb+.004,oz_-.024)+.0022,yb-.0015,oz_-.0195],[bx(yb-.014,oz_-.030)+.0020,yb-.0150,oz_-.0255],[bx(yb-.026,oz_-.030)+.0020,yb-.0270,oz_-.0265]]
+        montuur=dict(x=round(float(xm),5),y=round(float(yb-.0060),5),z=round(float(z0),5),arm=[[round(float(v),5) for v in r_] for r_ in arm],**mm)
     if q.get('bril'): SP.bril(L,(EL[0],EL[1],voorz,ox-.006,oy+.008,oz+.012),q['bril'],bool(q.get('zon')),dicht)
     L.k=0
     top=max(kop[:,1].max(),*(HA[0]['pos'][:,1].max(),) if HA else (0,))
@@ -193,6 +201,13 @@ def maak(id_,q,nr,tegels):
     for sx,yk in {'jasje':((.004,1.118),(.002,.995)),'vest':((-.006,1.135),(-.006,1.03)),'blazer':((.0,1.115),(.0,1.02))}.get(next((x for x in q['kl'] if x in('jasje','vest','blazer')),''),()):
         c=V.voor([sx],[yk],.0018)[0]
         if not np.isnan(c).any(): L.add(*SP.schijf(c,.0088,.0036,'z',12,.3),slotk['knoop'],'leer','body')
+    if 'hemdv' in q['kl'] and 'jasje' in q['kl']: a_,b_,c_=[next(o for o in uit if o['s']==s_) for s_ in('kop','jasje','hemdv')]; SP.boordje(L,a_['pos'],a_['u']['lod'][0],b_['pos'],b_['u']['lod'][0],c_['pos'],c_['u']['lod'][0],slotk['binnen'])
+    if q.get('pareltjes'):  # the small buttons of the shirt, as far down as the jacket leaves open
+        hv_=next(o['pos'] for o in uit if o['s']=='hemdv'); jv_=SP.Vlak(next(o['pos'] for o in uit if o['s']=='jasje'),next(o['u']['lod'][0] for o in uit if o['s']=='jasje')); hh_=SP.Vlak(hv_,next(o['u']['lod'][0] for o in uit if o['s']=='hemdv'))
+        for y_ in np.arange(1.400,1.10,-.066):
+            c=hh_.voor([.0],[y_],.0012)[0]; j_=jv_.voor([.0],[y_],0)[0]
+            if np.isnan(c).any() or (not np.isnan(j_).any() and j_[2]>c[2]-.002): print('knoopje',round(y_,3),'niet',c,j_); continue
+            L.add(*SP.schijf(c,.0052,.0026,'z',14,.35),q['pareltjes'],'leer','body')
     if g=='m' and 'hemd' in q['kl']: SP.riem(L,[o for o in uit if o['s']=='broek'][0],q.get('riem','#1d1e22'))
     if q.get('pochet'): 
         c=V.voor([.085],[1.335],.003)[0]; L.add([[c[0]-.022,c[1]-.008,c[2]],[c[0]+.022,c[1]-.006,c[2]-.001],[c[0]+.019,c[1]+.012,c[2]-.001],[c[0]+.006,c[1]+.006,c[2]+.002],[c[0]-.004,c[1]+.019,c[2]],[c[0]-.014,c[1]+.007,c[2]+.002],[c[0]-.021,c[1]+.012,c[2]]],[[0,1,3],[1,2,3],[0,3,5],[3,4,5],[0,5,6]],q['pochet'],'stof','body')
@@ -209,14 +224,13 @@ def maak(id_,q,nr,tegels):
             x0=.098*sx; an=np.radians(np.linspace(-28,208,40)); c_=np.array([x0,R['hd'][1]-.235,R['hd'][2]-.005]); dr=np.stack([np.zeros_like(an),np.sin(an),np.cos(an)],1); h_=V.tref(c_+dr*.42,-dr); ok=~np.isnan(h_).any(1); h_=h_[ok]; ok=h_[:,1]>JURKLIJN-.012; h_=h_[ok]; h_[:,0]+=sx*.012*st(JURKLIJN,R['hd'][1]-.11,h_[:,1])
             if len(h_)>4: SP.koord_(L,V,h_,q.get('goud','#d4af37'),.0021)
     if 'rok' in q['kl']:  # a thin gold belt on the edge of the skirt
-        an=np.linspace(0,2*np.pi,65); dr=np.stack([np.cos(an),np.zeros_like(an),np.sin(an)],1); h_=V.tref(np.array([0,TAILLE-.004,.0])+dr*.6,-dr)
-        if not np.isnan(h_).any():
-            r_=np.stack([np.cos(an),np.zeros_like(an),np.sin(an)],1); h_=h_+r_*.0018
-            for _ in range(6): h_[:-1]=h_[:-1]*.5+(np.roll(h_[:-1],1,0)+np.roll(h_[:-1],-1,0))*.25; h_[-1]=h_[0]
-            for dy in(-.0038,0,.0038): L.add(*SP.buis(h_[:-1]+[0,dy,.0],.0032,5,True),q.get('goud','#d4af37'),'metaal','body')
+        ro=next(o for o in uit if o['s']=='rok'); ub=np.unique(ro['u']['lod'][0]); rp_=ro['pos'][ub]; rp_=rp_[rp_[:,1]>TAILLE-.022]; c_=np.array([0,TAILLE-.007,(rp_[:,2].min()+rp_[:,2].max())/2]); hk=np.arctan2(rp_[:,2]-c_[2],rp_[:,0]); ra=np.hypot(rp_[:,2]-c_[2],rp_[:,0]); an=np.linspace(-np.pi,np.pi,65)[:-1]; af_=np.abs(np.angle(np.exp(1j*(hk[None]-an[:,None])))); rr=np.array([np.average(ra,weights=np.exp(-(a_/.22)**2)+1e-9) for a_ in af_])+.0016
+        for _ in range(4): rr=rr*.5+(np.roll(rr,1)+np.roll(rr,-1))*.25
+        h_=c_+np.stack([np.cos(an)*(rr+.0016),0*an,np.sin(an)*(rr+.0016)],1)
+        for dy in(-.0038,0,.0038): L.add(*SP.buis(h_+[0,dy,.0],.0032,5,True),q.get('goud','#d4af37'),'metaal','body')
     if q.get('sieraad'):
         gk=q['goud']; 
-        for dy in(.018,.027,.036): SP.armband(L,armp,R['wr'][0],'er',R['wr'][1]+dy,gk,.0015)
+        for dy in(.020,.031): SP.armband(L,armp,R['wr'][0],'er',R['wr'][1]+dy,gk,.0015)
         for dy in(.016,.026): SP.armband(L,armp,R['wl'][0],'el',R['wl'][1]+dy,gk if dy<.02 else '#eef2f7',.0016)
         yk=R['hd'][1]-.062; SP.ketting(L,V,gk,[(-.058,yk+.006),(-.045,yk-.022),(-.028,yk-.044),(-.012,yk-.058),(0,yk-.063),(.012,yk-.058),(.028,yk-.044),(.045,yk-.022),(.058,yk+.006)],steen=(0,yk-.070,'#fcfdff'))
         if not dicht: SP.oorbel(L,ox,oy+.004,oz,gk)
@@ -259,7 +273,7 @@ def maak(id_,q,nr,tegels):
         for d_ in DL: tr.append(d_[1]+n); n+=len(d_[0]); blok.append([w,d_[4],d_[5]]); w+=d_[4]*d_[5]
         HA.append(dict(n='schil',u=None,pos=np.concatenate([d_[0] for d_ in DL]),tri=np.concatenate(tr),al=np.concatenate([d_[2] for d_ in DL]),uv=np.concatenate([d_[3] for d_ in DL]),blok=blok))
     kort=korthaar(id_,q,g,K,uit,fn,R,EIGENG.get(id_) if q.get('haarfoto') else None) if q.get('korthaar') else None
-    return dict(id=id_,ander=ander,q=q,R=R,BP=BP,uit=uit,haar=HA,los=L.uit(),slot=slotk,fn=fn,rp=rp,oog=EL,kort=kort)
+    return dict(id=id_,ander=ander,q=q,R=R,BP=BP,uit=uit,haar=HA,los=L.uit(),slot=slotk,fn=fn,rp=rp,oog=EL,kort=kort,montuur=montuur)
 def haarmasker(q,K):  # where short hair grows on a tile: a round hairline over the forehead, the temples, a sideburn, round the ear, the nape. a: height (eyes 1, mouth 0), x: sideways, z: to the back
     if q.get('haarfoto'): m=np.zeros((TH,TW)); m[:575]=np.load('/tmp/mh/w/'+q['haarfoto'])['m']/255.; return m
     a,x,z=K.a,K.x,K.z; kh=q['korthaar']; aL=kh.get('lijn',2.30)-kh.get('boog',.28)*(x/.9)**2.5; zL=kh.get('slaap',-1.04)-.10*st(1.9,1.0,a); s1=st(aL-.05,aL+.05,a)*st(-.2,.0,-z+.9); s2=st(zL+.06,zL-.06,z)*st(1.10,1.22,a); s3=st(zL+.05,zL-.05,z)*st(-1.42,-1.30,z)*st(.52,.74,a); s4=st(-1.96,-2.12,z)*st(-.22,.04,a)
@@ -269,10 +283,20 @@ def fijner(t,*V):  # every triangle in four
 def korthaar(id_,q,g,K,uit,fn,R,plaat=None):  # hair of a few centimetres: shells over the scalp (vacht.js); how long it is and which way it lies, per point
     kh=q['korthaar']; u=U['kop_'+g]; kp=next(o for o in uit if o['n'].startswith('kop')); xy=np.stack([u['uv'][:,0]*2048,(1-u['uv'][:,1])*2048],1); mk=haarmasker(q,K); sm=lambda m,xy:cv2.remap(m.astype('f4'),(xy[:,0]-.5).astype('f4').reshape(1,-1),(xy[:,1]-.5).astype('f4').reshape(1,-1),cv2.INTER_LINEAR)[0]
     hl=xy[:,1]<575; M=sm(cv2.dilate(mk.astype('f4'),np.ones((7,7))),xy)*hl; t=u['lod'][0]; t=t[(M[t]>.05).any(1)&hl[t].all(1)]; use=np.unique(t); mp=-np.ones(len(M),int); mp[use]=np.arange(len(use)); t,P0,N0,xy=fijner(mp[t],kp['pos'][use],fn[u['v']][use],xy[use]); N0/=np.linalg.norm(N0,axis=1,keepdims=True)
+    if q.get('haarfoto'):
+        for rand2 in range(2): m0,a0,z0=sm(mk,xy),sm(K.a,xy),sm(K.z,xy); se=(m0[t].min(1)<.93)&(m0[t].max(1)>.02)&(a0[t].max(1)>1.45)&(z0[t].max(1)>-1.5); t2,P0,N0,xy=fijner(t[se],P0,N0,xy); t=np.concatenate([t[~se],t2])
+        N0/=np.linalg.norm(N0,axis=1,keepdims=True)
     M2=None if plaat is None else sm(cv2.GaussianBlur(mk.astype('f4'),(0,0),5.5),xy); M=sm(mk,xy); M=M if plaat is None else st(.36,.96,M); a,x,z=sm(K.a,xy),sm(K.x,xy),sm(K.z,xy); top=st(*kh.get('hoog',(1.45,2.55)),a)**1.25; laag=.34+.66*st(1.05,1.7,a); laag=np.where(z<-2.,.34+.66*st(-.1,1.3,a),laag); lang=(kh['zij']*laag*(1-top)+kh['top']*top)*((.35+.65*st(.1,1.,M)) if plaat is None else (.10+.90*st(.42,.97,M2))); mx=max(kh['top'],kh['zij'])
-    voor=st(-1.1,.0,z)*top; C=np.zeros_like(P0); C[:,2]=kh.get('voor',.55)*top; C[:,1]+=kh.get('op',.25)*voor-.55*(1-top); C[:,0]+=kh.get('zijwaarts',.18)*top; C-=N0*(C*N0).sum(1,keepdims=True); C*=(.45+.55*top)[:,None]; C=np.clip(C,-1,1)
+    vol=None
+    if q.get('haarfoto'):
+        dz=np.load('/tmp/mh/w/'+q['haarfoto']); 
+        if 'd' in dz: vm=np.zeros((TH,TW),'f4'); vm[:575]=dz['d']/255.; vol=np.clip((sm(vm,xy)-.20)/.80,0,1); Mr=sm(mk,xy); lang=(kh['zij']*(.22+.78*vol)*(1-top)+kh['top']*top)*(.12+.88*st(.10,.62,M2/np.maximum(.20+.80*vol,.3))); M=np.clip(st(.05,.60,Mr/np.maximum(.20+.80*vol,.3)),0,1)*(.16+.84*st(.0,.72,vol)); wf_=st(1.50,1.75,a)*st(-1.45,-1.15,z); mb=sm(cv2.GaussianBlur((mk/np.maximum(vm,.2)).clip(0,1).astype('f4'),(0,0),7.5),xy); Mv=st(.26,1.0,mb); M=M*(1-wf_)+np.minimum(M,.10+.90*Mv)*wf_; lang=lang*(1-wf_*(1-(.30+.70*st(.35,1.0,mb)))); rz=wf_*(1-st(.45,1.0,mb))
+    voor=st(-1.1,.0,z)*top; C=np.zeros_like(P0); C[:,2]=kh.get('voor',.55)*top; C[:,1]+=kh.get('op',.25)*voor-.55*(1-top); C[:,0]+=kh.get('zijwaarts',.18)*top
+    if vol is not None: C*=(1-.72*rz)[:,None]
+    C-=N0*(C*N0).sum(1,keepdims=True); C*=(.45+.55*top)[:,None]; C=np.clip(C,-1,1)
     rg=np.random.default_rng(3); hc=srgb(hx(q['hair'])); kl=np.clip(hc[None]*(1+.10*(rg.random((len(M),1))-.5)),0,1)
     if kh.get('licht'): kl=kl*(1-top[:,None]*.5)+srgb(hx(kh['licht']))*top[:,None]*.5
     if plaat is not None: pk=cv2.GaussianBlur(plaat,(0,0),2.2); f=(xy*3).astype('f4'); kp_=np.stack([cv2.remap(pk[...,i],(f[:,0]-.5).reshape(1,-1),(f[:,1]-.5).reshape(1,-1),cv2.INTER_LINEAR)[0] for i in range(3)],1)/255.; w_=st(.55,.95,M)[:,None]; kl=kl*(1-w_)+np.minimum(kp_*kh.get('plaat',1.),hc*2.2)*w_
+    if vol is not None: dn=(1-st(.0,.85,vol))[:,None]*.62; dn=np.clip(dn*1.6,0,1); kl=np.minimum(kl,hc*1.35)*(1-dn)+np.minimum(kp_*.80,hc*2.6)*dn
     t=t[(M[t]>.02).any(1)]; use=np.unique(t); mp=-np.ones(len(M),int); mp[use]=np.arange(len(use)); print(id_,'kort haar: driehoeken',len(t),'punten',len(use))
     return dict(pos=P0[use],nor=N0[use],kam=C[use],lang=np.clip(lang[use]/mx,0,1),kl=np.c_[kl[use],np.clip(M[use],0,1)],ix=mp[t],max=mx,haar=kh.get('haar',.0010),lagen=kh.get('lagen',16),pluk=kh.get('pluk',0))

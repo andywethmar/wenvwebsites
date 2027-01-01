@@ -42,6 +42,10 @@ Andy's head follows his own photos (1 January 2027: 'ik kijk er niet echt meer o
 4. `andy3_vorm.py` puts the head on his own body and writes `andy-vorm.npz` (the difference with a plain body, and the teeth). `andy-tegel.jpg` is the face picture, three times the size of a normal tile; `andy-haar.npz` says how thick the hair stands.
 5. In `mensen.py`: `eigen=1` uses these files, `haarfoto` the map of the hair, `lach=0` because the laugh is in the shape already, `mimiek` how strong blinking, talking and laughing still are. `scherp=1` paints a normal face three times as sharp. Such a person gets a picture of their own (`mens-<id>.jpg`, `d.eigen` in `mens.js`); without it the small tile does.
 
+His glasses are a thing of their own (`../montuur.js`, `montuur=dict(kl, dek, glas)` in `mensen.py`): a clear beige frame cut from a sheet, arms with a wire inside, and light blue lenses in two passes (first the tint, then the shine). `persoon.py` measures on his own head where the lenses and the arms go. He always wears them, also in the gym. His suit follows a photo too: black, black shirt, small white buttons (`pareltjes`); `boordje` in `spullen.py` is the shirt collar round the neck.
+
+`portret/stoppel.py` draws the stubble, the sideburns and the fade: thousands of hairs of 2 to 3 mm, each one a short line. How full the hair of the head is stands in `andy-haar.npz` (`d`), and the shells follow it: length, number and colour go down together, so there is no edge. Near the hairline the scalp has finer triangles.
+
 Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals); `pluk` makes it stand in tufts. Long loose hair (`lokken`) is made lock by lock in `kapsel.py`: from the parting, along the head, over the shoulders.
 
 A hand has two shapes: closed (`greep`) and round a glass or a mug (`glas`, `glasgreep` in `inpak.py`). The glass stands in the closed hand, along its axis, and tilts with the arm when somebody drinks.

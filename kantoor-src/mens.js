@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { lit } from './licht.js';
 import { rand, vachtStof, schillen, lagen } from './vacht.js';
+import { bril } from './montuur.js';
 
 export const BOT = ['body', 'hl', 'kl', 'hr', 'kr', 'sl', 'el', 'sr', 'er', 'hd', 'ol', 'or'];
 const PAR = { hl: 'body', kl: 'hl', hr: 'body', kr: 'hr', sl: 'body', el: 'sl', sr: 'body', er: 'sr', hd: 'body', ol: 'hd', or: 'hd', eyes: 'hd', cup: 'er', phone: 'el' };
@@ -118,8 +119,9 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
       for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = p[c * n + i] * STAP - h[c]; kam[i * 4 + c] = K[c * n + i]; kl[i * 4 + c] = C[c * n + i]; } kl[i * 4 + 3] = C[3 * n + i]; kam[i * 4 + 3] = L[i] >> 1; oct(N[i] / 127, N[n + i] / 127, nor, i * 4); }
       const x = P.som(k.ix, 1); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('kam', new THREE.BufferAttribute(kam, 4, true)); g.setAttribute('kl', new THREE.BufferAttribute(kl, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(x.buffer, x.byteOffset, x.length), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .08, 0), .3);
       const st = vachtStof({ lagen: k.lagen, lang: k.max, haar: k.haar, donker: .42, glans: .6, pluk: k.pluk || 0 }); kort = new THREE.Mesh(schillen(g, st), st); kort.receiveShadow = true; kort.frustumCulled = false; B.hd.add(kort); }
+    let glazen = null; if (D.d.montuur) B.hd.add(glazen = bril(D.d.montuur, D.d.bot.hd)); // glasses of their own: you look through them
     const lod = l => { nu = l; for (const m of ms) m.geometry.setDrawRange(...m.geometry.userData.lod[l]); if (kort) lagen(kort, D.d.kort.lagen * [1, .5, .25][l]); };
-    return { grp, ms, sk, haar: ms[1] || null, kort, lod, get niveau() { return nu; }, tris: l => ms.reduce((s, m) => s + m.geometry.userData.lod[l][1] / 3, 0),
+    return { grp, ms, sk, haar: ms[1] || null, kort, glazen, lod, get niveau() { return nu; }, tris: l => ms.reduce((s, m) => s + m.geometry.userData.lod[l][1] / 3, 0),
       kleed(pak = '') { if (!D.d.ander || !D.d.ander[pak]) pak = ''; if (!kast[pak]) kast[pak] = lijf(D, 'lijf', pak); if (ms[0].geometry !== kast[pak]) { ms[0].geometry = kast[pak]; lod(nu); } } }; } // change clothes: made the first time somebody goes there
   return { laad, skelet, bouw };
 }

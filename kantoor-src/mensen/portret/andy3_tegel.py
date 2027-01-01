@@ -2,7 +2,7 @@
 # Also: where his hair grows (read from the photo), and a row of teeth to go behind the lips
 import sys; sys.path[:0]=['/tmp/gz','/tmp/mh/w']
 from persoon import *
-import persoon, pickle
+import persoon, pickle, stoppel
 from tegel import sh
 from lus import lippenrand
 from fit import rotv
@@ -26,14 +26,14 @@ rm,wm=R_[::-1],w[::-1]; t=wm**2.2*np.where(w<.6,1.8,.10); t=t/(w**2.2+t+1e-6); t
 # hair. Over the forehead its edge is read from the photo; the sides are clipped short: thin above the ear, full on top; round the ear and down to the neck the edge is drawn
 L2=r2@[.2126,.7152,.0722]; rij,kol=np.mgrid[0:H,0:W_]; xi=H-1-rij; oorz=np.maximum(st(1.12,.94,np.hypot((xi-1342)/80,(kol-492)/104)),st(1.12,.94,np.hypot((xi-(H-1342))/80,(kol-492)/104))); sm_=lambda p,q_,v:st(p,q_,v)
 aL=2.36-.30*(x/.9)**2.5; zL=-1.02-.12*sm_(1.9,1.0,a); rg1=sm_(aL-.05,aL+.05,a)*sm_(-.2,.0,-z+.9); rg2=sm_(zL+.05,zL-.05,z)*sm_(1.00,1.10,a); rg3=sm_(zL+.04,zL-.04,z)*sm_(-1.46,-1.36,z)*sm_(.55,.80,a)*(a<1.3); rg4=sm_(-1.92,-2.06,z)*sm_(-.20,.05,a); gebied=np.maximum.reduce([rg1,rg2,rg3,rg4])*(1-oorz)
-dik=np.where(z>-2.,.30+.70*sm_(1.20,1.86,a),.34+.66*sm_(.25,1.15,a)); dik=G(dik,4); foto_=sm_(.30,.65,ws)*sm_(1.66,1.80,a)*sm_(-1.30,-1.12,z); Mf=sm_(.86,.36,G(L2,1.5)); Mg=gebied*dik; M=Mf*foto_+Mg*(1-foto_); M=G(M,1.3); zw=sm_(.25,.7,ws)
+dik=stoppel.vol(S,H,W_).astype('f8'); foto_=sm_(.30,.65,ws)*sm_(1.66,1.80,a)*sm_(-1.30,-1.12,z)*sm_(250,215,np.abs(rij+.5-H/2)/S*stoppel.BX); Mf=sm_(.86,.36,G(L2,1.5)); Mg=gebied*dik; M=Mf*foto_+Mg*(1-foto_); M=G(M,1.3); zw=sm_(.25,.7,ws)
 hc=r2[(M>.9)&(ws>.6)&(L2<.25)]; hk=np.median(hc,0); print('haarkleur',srgb(hk*doel)*255,'licht',srgb(np.percentile(hc,92,axis=0)*doel)*255)
 g=np.random.default_rng(4); ko=cv2.GaussianBlur(g.random((H,W_)).astype('f4'),(0,0),sigmaX=1.1,sigmaY=3.2); ko=(ko-ko.mean())/ko.std(); hz=np.minimum(hk*doel,hx('#4a3a31'))[None,None]*np.exp(.30*ko)[...,None]
-lg_=np.log(np.maximum(r2,1e-3)); laag_=np.stack([G(lg_[...,i],9) for i in range(3)],-1); r2=np.exp(laag_*1.10+(lg_-laag_)*1.22); bd=np.clip(G(up(K.bm),2.)*1.2,0,1)[...,None]; r2=r2*(1-bd*np.array([.10,.13,.15])); lg_=np.log(np.maximum(r2,1e-3)); br_=np.stack([G(lg_[...,i],13) for i in range(3)],-1); pm=(np.exp(-((x-.56)/.34)**4-((a-.33)/.34)**4)*st(-1.3,-.9,z))[...,None]; lg_=np.where(lg_<br_,br_+(lg_-br_)*(1-.5*pm),lg_); 
+lg_=np.log(np.maximum(r2,1e-3)); laag_=np.stack([G(lg_[...,i],9) for i in range(3)],-1); r2=np.exp(laag_*1.10+(lg_-laag_)*1.22); bd=np.clip(G(up(K.bm),2.)*1.2,0,1)[...,None]; r2=r2*(1-bd*np.array([.25,.30,.35])); lg_=np.log(np.maximum(r2,1e-3)); br_=np.stack([G(lg_[...,i],13) for i in range(3)],-1); pm=(np.exp(-((x-.56)/.34)**4-((a-.33)/.34)**4)*st(-1.3,-.9,z))[...,None]; lg_=np.where(lg_<br_,br_+(lg_-br_)*(1-.5*pm),lg_); 
 bb_=np.clip(G(up(K.bm),3)*1.3,0,1); lp_=np.exp(-(x/.52)**4-((a-.02)/.30)**4); eg_=np.exp(-((x-K.ox/K.E)/.46)**4-((a-1.10)/.30)**4); glad_=(1-bb_)*(1-lp_)*(1-eg_)*(1-st(.02,.2,G(M,5)))*(1-oorz)*st(-1.35,-1.0,z); ll_=np.log(np.maximum(np.exp(lg_)@[.2126,.7152,.0722],1e-3)); gm=G(ll_*glad_,15)/np.maximum(G(glad_,15),1e-3); lg_=lg_-(.62*np.clip(gm,-.5,.5)*G(glad_,3))[...,None]   # patches of studio light on forehead and cheeks: evened out
 vk_=st(1222,1236,np.maximum(xi,H-xi))*st(1300,1286,np.maximum(xi,H-xi))*st(360,380,kol)*st(500,480,kol); gs_=np.stack([G(lg_[...,i],4) for i in range(3)],-1); lg_=lg_+(gs_-lg_)*(.7*G(vk_,2))[...,None]   # the edge of the sideburn
 lg_=lg_+np.array([-.10,-.03,-.05])*(np.clip(G(up(K.lip),.8)*1.3,0,1))[...,None]
-r2=np.exp(lg_); c=doel*r2; bas=lin(cv2.resize(basis.astype('f4'),(W_,640*S),interpolation=cv2.INTER_CUBIC)); ww=(st(.15,.75,ws)*(1-gebied*st(-1.25,-1.55,z)))[...,None]; uit=bas.copy(); kd=(np.clip(M*.92+.10*ko*st(1.,.65,M)*st(.03,.3,M),0,1)*.98)[...,None]; b0=bas[:H]*(1-kd)+hz*kd; 
+r2=np.exp(lg_); c=doel*r2; bas=lin(cv2.resize(basis.astype('f4'),(W_,640*S),interpolation=cv2.INTER_CUBIC)); ww=(st(.15,.75,ws)*(1-gebied*st(-1.25,-1.55,z)))[...,None]; uit=bas.copy(); kd=(np.clip(M*1.03+.10*ko*st(1.,.65,M)*st(.03,.3,M),0,1)*.98)[...,None]; hr_=(st(-1.62,-1.85,z)*st(-.42,-.12,a)*(1-oorz))[...,None]; sk_=np.median(bas[:H][(z<-1.25)&(z>-1.6)&(a>1.15)&(a<1.6)&(oorz<.1)],0); fijn=np.exp(.05*G(g.normal(size=(H,W_)),.5)*S*1.2)[...,None]; b0=(bas[:H]*(1-hr_)+sk_*fijn*hr_)*(1-kd)+hz*kd; 
 lg=np.log(np.maximum(c,1e-3)/np.maximum(bas[:H],1e-3)); wv=(ws>.75)&(M<.15)&(af0()>6*S)&(oor<.1); wf=wv.astype('f4'); gr=np.stack([G(lg[...,i]*wf,14)/np.maximum(G(wf,14),1e-4) for i in range(3)],-1); na=st(.0,.06,G(wf,14))[...,None]; gem=lg[wv&(a<.35)].mean(0); print('verschil met de geschilderde huid',gem.round(3)); gain=np.exp(np.clip(gr*na+gem*(1-na),-.5,.5)); b0=b0*np.where(M[...,None]>.5,1,gain); uit[:H]=b0*(1-ww)+c*ww; uit[H:]=bas[H:]*np.exp(gem*.7)
 # the edge of the mouth: teeth seen on the lip, or the side of the lip the photo does not show, take the colour of the lip beside it
 Fh=tris(FV,FU); lus,_=lippenrand(); fl=eilanden(FU,len(UV)); hf=[i for i in range(9) if UV[FU[fl==i]].reshape(-1,2).min(0)[0]>.63 and (fl==i).sum()>3000][0]; VU=np.zeros((NV,2)); VU[FV[fl==hf].ravel()]=UV[FU[fl==hf].ravel()]; lp=hoofdxy(VU[lus])*S; gat=np.zeros((H,W_),'u1'); cv2.fillPoly(gat,[np.round(lp*16).astype('i4').reshape(-1,1,2)],1,cv2.LINE_8,4); af=cv2.distanceTransform(1-gat,cv2.DIST_L2,5)/S
@@ -42,10 +42,11 @@ u8=(np.clip(srgb(uit[:H]),0,1)*255).astype('u1'); hsv=cv2.cvtColor(u8,cv2.COLOR_
 keep=np.zeros((H,W_),'u1')
 for xy,an,dd in RAND[K.g]: pp=np.round(xy*S*16).astype('i4').reshape(-1,1,2); cv2.fillPoly(keep,[pp],1,cv2.LINE_8,4); cv2.polylines(keep,[pp],True,1,2*S-1,cv2.LINE_8,4)
 g8=(np.clip(srgb(uit[:H]),0,1)*255).astype('u1'); vul=cv2.inpaint(g8,keep,3*S,cv2.INPAINT_TELEA); sm=cv2.GaussianBlur(keep.astype('f4'),(0,0),1.2)[...,None]; uit[:H]=uit[:H]*(1-sm)+lin(vul/255.)*sm
+uit[:H],_b=stoppel.coat(uit[:H],doel,K,S,M,dik,z,H,W_); cv2.imwrite('/tmp/gz/_b.jpg',cv2.resize(cv2.rotate((np.clip(_b,0,1)*255).astype('u1'),cv2.ROTATE_90_CLOCKWISE),None,fx=.6,fy=.6))
 # the ears: no background of the photo on the edge, no red spots
 oz_=np.maximum(st(1.45,1.20,np.hypot((xi-1342)/80,(kol-492)/112)),st(1.45,1.20,np.hypot((xi-(H-1342))/80,(kol-492)/112))); kl3=hx(SKIN)*np.array([1.02,.96,.94]); le=np.log(np.maximum(uit[:H],1e-3)/kl3); lum_=le.mean(-1,keepdims=True); chr_=le-lum_; lum_=np.clip(lum_,-1.1,.16); chr_=np.clip(chr_,-.12,.12); e_=kl3*np.exp(lum_*.85+chr_); e_=np.stack([G(e_[...,i],.5) for i in range(3)],-1); uit[:H]=uit[:H]*(1-oz_[...,None])+e_*oz_[...,None]
 cv2.imwrite('/tmp/mh/w/andy-tegel.jpg',(np.clip(srgb(uit),0,1)[...,::-1]*255+.5).astype('u1'),[1,95])
-np.savez_compressed('/tmp/mh/w/andy-haar.npz',m=(cv2.resize(M.astype('f4'),(341,575),interpolation=cv2.INTER_AREA)*255+.5).astype('u1'))
+np.savez_compressed('/tmp/mh/w/andy-haar.npz',m=(cv2.resize(M.astype('f4'),(341,575),interpolation=cv2.INTER_AREA)*255+.5).astype('u1'),d=(cv2.resize(dik.astype('f4'),(341,575),interpolation=cv2.INTER_AREA)*255+.5).astype('u1'))
 o=np.concatenate([srgb(uit[:H]),np.repeat(M[...,None],3,-1)],0); cv2.imwrite('/tmp/gz/b5.jpg',cv2.rotate((np.clip(o[:H],0,1)*255).astype('u1')[...,::-1],cv2.ROTATE_90_CLOCKWISE),[1,90]); cv2.imwrite('/tmp/gz/b5m.jpg',cv2.resize(cv2.rotate((M*255).astype('u1'),cv2.ROTATE_90_CLOCKWISE),None,fx=.5,fy=.5),[1,90])
 # ---- teeth: a sheet between the two lips, a little behind them, with the picture of the photo
 Pe=r['Pe']; L=Pe[lus]; boven=L[:19]; i0=int(np.argmin(L[:,0])); i1=int(np.argmax(L[:,0])); ring=np.roll(L,-i0,0); m=(i1-i0)%len(L); A_,B_=ring[:m+1],np.concatenate([ring[m:],ring[:1]])[::-1]; 

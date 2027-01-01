@@ -104,7 +104,7 @@ def pak(namen,BRON,uitnaam,groot=2048):
             if 'afro' in h['n']: hh=h['pos']; rr=np.linalg.norm(hh-np.array([0,R['oog'][1]+.02,R['hd'][2]+.03]),axis=1); ao[o0:o0+len(hh)]=np.clip(.45+.5*(rr-np.percentile(rr,8))/(np.percentile(rr,92)-np.percentile(rr,8)),.35,.95)   # layers over each other: no dark squares
             o0+=len(h['pos'])
         ao8=np.round(ao*255).astype('u1')
-        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),**({'eigen':1} if r['id'] in persoon.EIGENG else {}),**({'haarecht':1} if q.get('lokken') else {}),**({'mimiek':q['mimiek']} if q.get('mimiek') else {}),'ao':X.zet(ao8,'u1')}
+        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),**({'eigen':1} if r['id'] in persoon.EIGENG else {}),**({'haarecht':1} if q.get('lokken') else {}),**({'mimiek':q['mimiek']} if q.get('mimiek') else {}),**({'montuur':r['montuur']} if r.get('montuur') else {}),'ao':X.zet(ao8,'u1')}
         d['bot']={k:[round(float(v),4) for v in R[k]] for k in('hl','kl','hr','kr','sl','el','sr','er','hd','wl','wr')}; d['oog']=[round(float(v),4) for v in r['oog']]; d['lijf']=[];d['haar']=[]
         KEN={}
         def stuk(o):
