@@ -47,12 +47,14 @@ class Vlak:  # the surface of the clothed body: where is the front of the chest 
     def tref(s,o,d):
         o=np.atleast_2d(np.asarray(o,float)); d=np.broadcast_to(np.asarray(d,float),o.shape); q=s.r.intersects_location(o,d,multiple_hits=False); r=np.full(o.shape,np.nan); r[q[1]]=q[0]; return r
     def voor(s,x,y,uit=.004): r=s.tref([[a,b,.6] for a,b in zip(np.atleast_1d(x),np.atleast_1d(y))],[0,0,-1.]); return r+[0,0,uit]
-def bril(L,K,kl,zon=False):  # K: eye centre, half distance, front of the eye, ear x, y, z
+def bril(L,K,kl,zon=False,dicht=False):  # K: eye centre, half distance, front of the eye, ear x, y, z
     (ex,ey,ez,ox,oy,oz)=K; z=ez+.0125; w,h=.0245,.0185 if not zon else .0205
     for s in(-1,1):
         t=np.linspace(0,2*np.pi,29)[:-1]; n=3.2; cx=np.sign(np.cos(t))*np.abs(np.cos(t))**(2/n); cy=np.sign(np.sin(t))*np.abs(np.sin(t))**(2/n); q=np.stack([s*(ex+.001)+cx*w,ey-.003+cy*h*(1-.10*cx*s*0),z-.006*((cx*s+.3)**2)],1); L.add(*buis(q,.00185 if not zon else .0021,6,True),kl,'leer','hd')
         if zon: m=len(q); c=q.mean(0)+[0,0,.002]; V=np.concatenate([q-[0,0,.0005],[c]]); L.add(V,[[i,(i+1)%m,m] if s>0 or True else [(i+1)%m,i,m] for i in range(m)],'#0b0c0f','oog','hd')
-        a=np.array([s*(ex+w+.001),ey+.004,z-.008]); b=np.array([s*(ox+.004),oy+.010,oz+.004]); L.add(*buis([a,a+[s*.006,.001,-.006],(a*.45+b*.55)+[s*.004,0,0],b,b+[0,-.006,-.016],b+[-s*.002,-.022,-.026]],[.002,.0021,.002,.002,.002,.0016],6,plat=([1,0,0],.7)),kl,'leer','hd')
+        a=np.array([s*(ex+w+.001),ey+.004,z-.008]); b=np.array([s*(ox+.004),oy+.010,oz+.004]); ar=[a,a+[s*.006,.001,-.006],(a*.45+b*.55)+[s*.004,0,0],b,b+[0,-.006,-.016],b+[-s*.002,-.022,-.026]]
+        if dicht: ar=[a,a+[s*.005,.001,-.006],(a*.6+b*.4)+[s*.001,0,0],(a*.25+b*.75)+[-s*.010,0,0]]   # into the hair
+        L.add(*buis(ar,[.002,.0021,.002,.002,.002,.0016][:len(ar)],6,plat=([1,0,0],.7)),kl,'leer','hd')
     L.add(*buis([[-(ex-w+.001),ey+.001,z-.002],[-.005,ey+.0045,z+.001],[.005,ey+.0045,z+.001],[ex-w+.001,ey+.001,z-.002]],.0018,6),kl,'leer','hd')
 def koptelefoon(L,top,ox,oy,oz,kl='#1d1e22',kl2='#3a3d44',mic=False,grijs='#b9bec6'):
     r=ox+.014; t=np.linspace(-.08,np.pi+.08,23); cy=oy+.02; h=top+.012-cy; q=np.stack([np.cos(t)*r,cy+np.sin(t)*h,np.full_like(t,oz-.004)],1); L.add(*buis(q,[.0075]*len(t),8,plat=([0,0,1.],1.5)),kl,'leer','hd')
@@ -129,7 +131,12 @@ def sjaal(L,V,kl,nek,donker):
         L.add(*bol([.022,nek-.030,k[2]+.012],[.019,.017,.014],2),kl,'stof','body')
         for dx,l in((.012,.12),(.040,.095)): y=np.linspace(nek-.040,nek-.040-l,6); q=V.voor(np.linspace(.022,.022+dx,6),y,.007); L.add(*buis(q,np.linspace(.010,.021,6),6,plat=([0,0,1.],.18)),kl if dx<.02 else donker,'stof','body')
 def ketting(L,V,kl,pts,r=.0013,steen=None):  # a chain that follows the skin
-    q=V.voor([p[0] for p in pts],[p[1] for p in pts],.0022); q=q[~np.isnan(q).any(1)]; L.add(*buis(q,r,5),kl,'metaal','body')
+    from scipy.interpolate import CubicSpline
+    P=np.asarray(pts,float); u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; u/=u[-1]; XY=CubicSpline(u,P)(np.linspace(0,1,49)); q=V.voor(XY[:,0],XY[:,1],0); q=q[~np.isnan(q).any(1)]
+    for _ in range(2): q[1:-1]=q[1:-1]*.5+(q[:-2]+q[2:])*.25
+    vn=V.m.vertex_normals
+    for _ in range(3): cp,ds,ti=trimesh.proximity.closest_point(V.m,q); bc=np.clip(trimesh.triangles.points_to_barycentric(V.m.triangles[ti],cp),0,1); n=(vn[V.m.faces[ti]]*bc[...,None]).sum(1); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; d=((q-cp)*n).sum(1); q=q+n*np.clip(.0024-d,0,.02)[:,None]
+    L.add(*buis(q,r,5),kl,'metaal','body')
     if steen is not None: k=V.voor([steen[0]],[steen[1]],.005)[0]; L.add(*bol(k,[.0055,.0055,.004],1),steen[2],'oog','body')
 def oorbel(L,ox,oy,oz,kl,steen='#fcfdff'):
     for s in(-1,1): L.add(*bol([s*(ox+.0015),oy-.027,oz+.006],.0042,1),steen,'oog','hd'); t=np.linspace(0,2*np.pi,15)[:-1]; L.add(*buis(np.stack([np.full(14,s*(ox+.001)),oy-.038+np.cos(t)*.0095,oz+.006+np.sin(t)*.0095],1),.0012,5,True),kl,'metaal','hd')

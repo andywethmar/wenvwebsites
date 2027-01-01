@@ -30,6 +30,13 @@ def _oct(n):
     n=n/np.maximum(np.abs(n).sum(1,keepdims=True),1e-9); x,y=n[:,0].copy(),n[:,1].copy(); q=n[:,2]<0; x[q],y[q]=((1-np.abs(n[q,1]))*np.where(n[q,0]>=0,1,-1),(1-np.abs(n[q,0]))*np.where(n[q,1]>=0,1,-1)); return np.stack([x,y],1)
 def blad(hex_): return tuple(int(hex_.lstrip('#')[i:i+2],16) for i in(0,2,4))
 CELLEN=[]
+def zonderlok(n,lok):  # leave out loose locks of a head of hair: pieces that hang on their own, counted from the widest
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    u=U[n]; q=u['pos']; _,inv=np.unique(np.round(q/.0002).astype('i8'),axis=0,return_inverse=True); inv=inv.ravel(); t=u['lod'][0]; w=inv[t]; e=np.concatenate([w[:,[0,1]],w[:,[1,2]]]); nc,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(inv.max()+1,)*2),directed=False); lp=lab[inv]
+    br=[(-np.ptp(q[np.unique(t[lp[t[:,0]]==c])][:,0]) if (lp[t[:,0]]==c).any() else 9.) for c in range(nc)]; ord_=np.argsort(br); weg=[ord_[i] for i in lok]; u['lod']=[l[~np.isin(lp[l[:,0]],weg)] for l in u['lod']]; return [(int(c),round(-br[c],3)) for c in ord_]
+zonderlok('haar_long01_f',(9,10,11,12))
+OORDICHT=('long01','elvs_french_braid_variation','elvs_reverse_french_braid_bun','toigo_curled_under_bob','toigo_blunt_bob_with_bangs')   # hair over the ears
+LANG=('long01','elvs_french_braid_variation','toigo_curled_under_bob','toigo_blunt_bob_with_bangs','ponytail01')   # hair that reaches the neck
 EIGEN=[('nose/nose-scale-horiz',.30),('nose/nose-scale-vert',.30),('nose/nose-hump',.28),('nose/nose-volume',.22),('mouth/mouth-scale-horiz',.30),('mouth/mouth-scale-vert',.22),('chin/chin-width',.30),('chin/chin-height',.30),('chin/chin-prominent',.25),('lr:eyes/eye-scale',.16),('lr:cheek/cheek-bones',.30),('lr:cheek/cheek-volume',.28),('forehead/forehead-scale-vert',.25),('head/head-scale-horiz',.22),('head/head-fat',.16),('lr:ears/ear-scale',.25),('neck/neck-scale-horiz',.18),('mouth/mouth-lowerlip-volume',.25),('mouth/mouth-upperlip-volume',.22)]
 def maak(id_,q,nr,tegels):
     g=q['g']; b=dict(GEM[g]); ex=dict(b.pop('extra',{})); ex.update(q.get('ex',{})); lk=q.get('lach',1.); 
@@ -67,6 +74,16 @@ def maak(id_,q,nr,tegels):
         mm=trimesh.Trimesh(pp,tt,process=False)
         for o in wat:
             cp,ds,ti=trimesh.proximity.closest_point(mm,o['pos']); bc=trimesh.triangles.points_to_barycentric(mm.triangles[ti],cp); op=((bc>.02)*randv[tw[ti]]).sum(1)>=(bc>.02).sum(1); n=mm.face_normals[ti]; d=((o['pos']-cp)*n).sum(1); v=(ds<.03)&(d>-.006)&~op&(o['pos'][:,1]<R['hd'][1]-.112); o['pos'][v]-=n[v]*(d[v]+.0065)[:,None]
+    # straps on bare shoulders and long hair in the neck lie on the skin: no point, and no middle of a triangle, goes under it
+    def overhuid(pos,t,mm,d0,keus,keer=5,zacht=2):
+        vn=mm.vertex_normals
+        for _ in range(keer):
+            k=np.unique(np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1),axis=0); k=k[keus[k].any(1)]; pr=np.concatenate([pos,pos[k].mean(1)]); cp,ds,ti=trimesh.proximity.closest_point(mm,pr); bc=np.clip(trimesh.triangles.points_to_barycentric(mm.triangles[ti],cp),0,1); n=(vn[mm.faces[ti]]*bc[...,None]).sum(1); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+            d=((pr-cp)*n).sum(1); l=np.clip(d0-d,0,.02)*(ds<.03); lv=l[:len(pos)]*keus; lm=l[len(pos):]
+            for i in(0,1): np.maximum.at(lv,k[:,i],lm*keus[k[:,i]])
+            if lv.max()<.0004: break
+            pos=pos+n[:len(pos)]*lv[:,None]
+        return pos
     def stukken(lijst):  # the parts of an outfit; what lies under the cloth goes in a little
         weg=np.zeros(NV,bool); r=[]
         for s in lijst:
@@ -74,9 +91,17 @@ def maak(id_,q,nr,tegels):
         for s in lijst:
             u,p=stuk(s); pos=p[u['v']].copy()
             if s in('kop','arm','romp','been'): inn=weg[u['v']]; pos[inn]-=fn[u['v']][inn]*(.011 if s!='kop' else .009)
+            if s=='kop' and q.get('haar') in OORDICHT:
+                E0=R['oog']; a=np.abs(pos[:,0]); hg=np.abs(pos[:,1]-E0[1]+.005); oz_=pos[np.argmax(np.where(hg<.022,a,0)),2]; x0=a[(hg<.030)&(pos[:,2]>oz_+.018)&(pos[:,2]<oz_+.034)].max(); k=(pos[:,1]>E0[1]-.085)&(pos[:,1]<E0[1]+.045)&(np.abs(pos[:,2]-oz_+.006)<.036)&(a>x0-.004); pos[k,0]=np.sign(pos[k,0])*(x0-.004+.16*(a[k]-x0+.004))
+            if s=='hemdkraag':
+                _,w_=np.unique(np.round(pos/.0001).astype('i8'),axis=0,return_inverse=True); w_=w_.ravel(); t=w_[u['lod'][0]]; e=np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1); ue,ct=np.unique(e,axis=0,return_counts=True); rd=ue[ct==1]; m_=w_.max()+1; Q=np.zeros((m_,3)); Q[w_]=pos; n_=np.zeros(m_); np.add.at(n_,rd.ravel(),1); ok=n_==2
+                for k_ in range(14): S_=np.zeros((m_,3)); np.add.at(S_,rd[:,0],Q[rd[:,1]]); np.add.at(S_,rd[:,1],Q[rd[:,0]]); Q[ok]+=(S_[ok]/2-Q[ok])*(.55 if k_%2==0 else -.40)
+                pos=Q[w_]
             r.append(dict(n=s+'_'+g,u=u,pos=pos,s=s))
         return r
     def sluit(r):
+        for o in r:
+            if o['s']=='jurk': h_=[x for x in r if x['s'] in('kop','arm','romp')]; o_=np.cumsum([0]+[len(x['pos']) for x in h_]); o['pos']=overhuid(o['pos'],o['u']['lod'][0],trimesh.Trimesh(np.concatenate([x['pos'] for x in h_]),np.concatenate([x['u']['lod'][0]+a for x,a in zip(h_,o_)]),process=False),.0048,st(R['hd'][1]-.20,R['hd'][1]-.165,o['pos'][:,1]))   # only the straps: the front stays as smooth as it is
         kl=[o for o in r if (o['s'] in STUK and o['s'] not in('schoen','sneaker','hemdkraag')) or o['s']=='zwembroek']
         if kl: onderhuid([o for o in r if o['s'] in('kop','arm','romp','been')],kl)
         br=[o for o in r if o['s'] in('broek','broekv','zwembroek')]; bo=[o for o in r if o['s'] in STUK and o['s'] not in('schoen','sneaker','hemdkraag','broek','broekv','jurk','hemdv')]
@@ -106,9 +131,12 @@ def maak(id_,q,nr,tegels):
     for o in uit:
         if o['n'].startswith('mond'): continue
         lt.append(o['u']['lod'][0]+n); n+=len(o['pos'])
-    V=SP.Vlak(lp,np.concatenate(lt)); L=SP.Los(); nek=R['hd'][1]-.075 if g=='m' else R['hd'][1]-.085
+    V=SP.Vlak(lp,np.concatenate(lt)); L=SP.Los()
+    if HA and q['haar'] in LANG: hp=HA[0]['pos']; HA[0]['pos']=overhuid(hp,HA[0]['u']['lod'][0],V.m,.0055,hp[:,1]<R['hd'][1]-.045)
+    L.k=0; nek=R['hd'][1]-.075 if g=='m' else R['hd'][1]-.085
     L.k=1
-    if q.get('bril'): SP.bril(L,(EL[0],EL[1],voorz,ox-.006,oy+.008,oz+.012),q['bril'],bool(q.get('zon')))
+    dicht=q.get('haar') in OORDICHT
+    if q.get('bril'): SP.bril(L,(EL[0],EL[1],voorz,ox-.006,oy+.008,oz+.012),q['bril'],bool(q.get('zon')),dicht)
     L.k=0
     top=max(kop[:,1].max(),*(HA[0]['pos'][:,1].max(),) if HA else (0,))
     if q.get('koptel'): SP.koptelefoon(L,top,ox-.004,oy-.008,oz+.002,mic=bool(q.get('mic')))
@@ -142,8 +170,9 @@ def maak(id_,q,nr,tegels):
         gk=q['goud']; 
         for dy in(.018,.027,.036): SP.armband(L,armp,R['wr'][0],'er',R['wr'][1]+dy,gk,.0015)
         for dy in(.016,.026): SP.armband(L,armp,R['wl'][0],'el',R['wl'][1]+dy,gk if dy<.02 else '#eef2f7',.0016)
-        yk=R['hd'][1]-.062; SP.ketting(L,V,gk,[(-.058,yk+.006),(-.045,yk-.022),(-.028,yk-.044),(-.012,yk-.058),(0,yk-.063),(.012,yk-.058),(.028,yk-.044),(.045,yk-.022),(.058,yk+.006)],steen=(0,yk-.070,'#fcfdff')); SP.oorbel(L,ox,oy+.004,oz,gk)
-    if q.get('oorb'): SP.oorbel(L,ox,oy+.004,oz,'#d4af37','#d4af37')
+        yk=R['hd'][1]-.062; SP.ketting(L,V,gk,[(-.058,yk+.006),(-.045,yk-.022),(-.028,yk-.044),(-.012,yk-.058),(0,yk-.063),(.012,yk-.058),(.028,yk-.044),(.045,yk-.022),(.058,yk+.006)],steen=(0,yk-.070,'#fcfdff'))
+        if not dicht: SP.oorbel(L,ox,oy+.004,oz,gk)
+    if q.get('oorb') and not dicht: SP.oorbel(L,ox,oy+.004,oz,'#d4af37','#d4af37')
     # the face
     sd=sum(ord(c)*(i+7) for i,c in enumerate(id_)); qq=dict(q); 
     if g=='m' and q.get('snor'): qq['baard']=max(q.get('baard',0),.12)
