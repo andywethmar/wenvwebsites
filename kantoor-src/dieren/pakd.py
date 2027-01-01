@@ -97,8 +97,8 @@ def maakdier(naam):
         for j in range(ks): F.append([(n-1)*ks+j,(n-1)*ks+(j+1)%ks,q])
         P=kop(np.array(P)); F=np.array(F); mm=trimesh.Trimesh(P,F,process=False); F=F if mm.volume>0 else F[:,[0,2,1]]; E.add(P,F,strook(2),'tong',.30,0,0)
         for sg in(1,-1):
-            for b,e,r_,bn in(((.0150*sg,-.0115,.2010),(.0155*sg,-.0270,.2030),.0030,'kop'),((.0135*sg,-.0300,.2045),(.0140*sg,-.0165,.2100),.0028,'kaak')): b,e=np.array(b),np.array(e); mi=(b+e)/2+[0,0,-.0012]; E.add(*kegel(kop(np.array([b,mi,e])),[r_,r_*.72,r_*.12],7),strook(5),bn,.28,0,0)
-            for i in range(3): x=(.0028+.0050*i)*sg; E.add(*kegel(kop(np.array([[x,-.0115,.2125-.0028*i],[x,-.0185,.2140-.0028*i]])),[.0021,.0014],5),strook(5),'kop',.28,0,0); E.add(*kegel(kop(np.array([[x*.8,-.0265,.2060-.0024*i],[x*.8,-.0205,.2085-.0024*i]])),[.0019,.0013],5),strook(5),'kaak',.28,0,0)
+            for b,e,r_,bn in(((.0150*sg,-.0115,.2010),(.0155*sg,-.0270,.2030),.0030,'kop'),((.0112*sg,-.0320,.1880),(.0116*sg,-.0200,.1925),.0026,'kaak')): b,e=np.array(b),np.array(e); mi=(b+e)/2+[0,0,-.0012]; E.add(*kegel(kop(np.array([b,mi,e])),[r_,r_*.72,r_*.12],7),strook(5),bn,.28,0,0)
+            for i in range(3): x=(.0028+.0050*i)*sg; E.add(*kegel(kop(np.array([[x,-.0115,.2125-.0028*i],[x,-.0185,.2140-.0028*i]])),[.0021,.0014],5),strook(5),'kop',.28,0,0); E.add(*kegel(kop(np.array([[x*.72,-.0290,.1935-.0022*i],[x*.72,-.0235,.1950-.0022*i]])),[.0017,.0011],5),strook(5),'kaak',.28,0,0)
     if not hond:  # whiskers
         g=np.random.default_rng(8)
         for sg in(1,-1):

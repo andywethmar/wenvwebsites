@@ -79,7 +79,8 @@ export class Dier {
       if (voor) { a.copy(S).sub(P2).applyQuaternion(iv.copy(q2).invert()); B[b1].position.copy(a); } loc(b1, qo, w1); loc(b2, w1, w2); loc(b3, w2, w3); loc(b4, w3, w4); }
     for (let i = 1; i < 5; i++) stand(B['st' + i].quaternion, v('s' + i + 'p'), v('s' + i + 'w')); // tail: up is minus, sideways
     for (const [k, z] of [['L', 1], ['R', -1]]) { const o = v(k === 'L' ? 'ol' : 'or'); stand(B['oor' + k].quaternion, o * .4, v('oy') * z, o * z); stand(B['og' + k].quaternion, (1 - v('oog')) * 2.15 + this.kijk.dp, this.kijk.dw * (v('oog') > .5 ? 1 : 0)); }
-    stand(B.kaak.quaternion, v('k')); const tg = v('tg'); B.tong.scale.set(1 - .04 * tg, 1, .80 + .42 * tg); stand(B.tong.quaternion, tg * .16); }
+    stand(B.kaak.quaternion, v('k') - (this.o.soort === 'golden' ? .065 * (1 - kl(v('k') * 8, 0, 1)) : 0)); // (the jaw was built with the mouth a little open)
+    const tg = v('tg'); B.tong.scale.set(1 - .04 * tg, 1, .80 + .42 * tg); stand(B.tong.quaternion, tg * .16); }
   // glide to a pose: name from HOUDING, in t seconds
   ga(naam, t = 1.2) { const h = typeof naam === 'string' ? HOUDING[this.o.soort][naam] : naam; if (!h) return; this.hou = naam; this.van.set(this.P0 || this.P); vulpose(h, this.naar); this.tp = 0; this.duur = Math.max(t, .01); }
   // one step in time. o: v (speed while walking, m/s), draai (turn, rad/s), kijk ([yaw, pitch] of something worth looking at, or nothing), kwispel (0..1), hijg (0..1)
