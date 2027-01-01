@@ -30,19 +30,26 @@ class Kaart:  # where every pixel of a tile lies on the head, once per sex
         s.oor=vm([f'ears/{q}-ear-{k}' for q in 'lr' for k in('scale-incr',)],None); s.lipv=vm(['mouth/mouth-lowerlip-volume-incr','mouth/mouth-upperlip-volume-incr'],.02)
 def smp(f,K):
     a=cv2.imread(TX+f)[...,::-1].astype('f4')/255; a=cv2.GaussianBlur(a,(0,0),.55); S=a.shape[0]; return cv2.remap(a,(K.uv[...,0]*S-.5).astype('f4'),((1-K.uv[...,1])*S-.5).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-def ruisje(seed,s): r=np.random.default_rng(seed).normal(size=(int(TH/s)+2,int(TW/s)+2)).astype('f4'); return cv2.resize(r,(TW,TH),interpolation=cv2.INTER_CUBIC)
-def gezicht(q,K,seed=1):
+def ruisje(seed,s,S=1): r=np.random.default_rng(seed).normal(size=(int(TH/s)+2,int(TW/s)+2)).astype('f4'); return cv2.resize(r,(TW*S,TH*S),interpolation=cv2.INTER_CUBIC)
+def groter(K,S):  # the map of the face, S times as fine
+    import copy; G=copy.copy(K)
+    for k,v in vars(K).items():
+        if isinstance(v,np.ndarray) and v.shape[:2]==(TH,TW): setattr(G,k,cv2.resize(v.astype('f4'),(TW*S,TH*S),interpolation=cv2.INTER_LINEAR).astype('f8' if v.dtype!=bool else 'f4')); 
+    G.kop=np.zeros((TH*S,TW*S),bool); G.kop[:575*S]=True; return G
+def gezicht(q,K,seed=1,S=1):
+    def ruisje(sd,s_): return globals()['ruisje'](sd,s_ if s_>2 else s_/S if s_>=1 else s_,S)
+    def gb(a_,sg): return cv2.GaussianBlur(a_,(0,0),sg*S)
     f=q['huidtex']; bare=lin(smp(f+'_bare.jpg',K)); oud=lin(smp(f+'.jpg',K)); a,x,z=K.a,K.x,K.z; kop=K.kop
     Lb,Lo=bare@[.2126,.7152,.0722],oud@[.2126,.7152,.0722]
     wang=kop&(a>.1)&(a<1.7)&(x<1.1)&(z>-1.)&(x>.35); mu=np.median(bare[wang],0); doel=hx(q['skin'])*q.get('licht',1.0)
     r=np.clip(bare/mu,.02,3.); kr=q.get('contrast',.82); c=doel*r**kr
     # the face is a little warmer and darker round the eyes in the scan than we like: soften that
-    oogk=np.exp(-((x-K.ox/K.E)/.42)**2-((a-1.0)/.30)**2)*(z>-.9)*kop; zacht=doel*np.clip(cv2.GaussianBlur(r.astype('f4'),(0,0),7),.05,3)**.6; m=oogk[...,None]*.25; c=c*(1-m)+zacht*m
+    oogk=np.exp(-((x-K.ox/K.E)/.42)**2-((a-1.0)/.30)**2)*(z>-.9)*kop; zacht=doel*np.clip(gb(r.astype('f4'),7),.05,3)**.6; m=oogk[...,None]*.25; c=c*(1-m)+zacht*m
     n1,n2,n3=ruisje(seed,1.),ruisje(seed+1,2.3),ruisje(seed+2,18.); c*=(1+.018*n1+.014*n2+.03*n3)[...,None]
     # blush on cheeks, nose and ears
     bl=q.get('blos',.5); m=np.exp(-((x-.72)/.34)**2-((a-.42)/.26)**2)*(z>-1.3)*kop*.34+np.exp(-(x/.2)**2-((a-.5)/.18)**2)*(z>.1)*kop*.22; c*=1+(m*bl)[...,None]*np.array([.10,-.17,-.14])
     # lips: where the scan is redder than the cheek, close to the mouth
-    rood=(bare[...,0]/np.maximum(bare[...,1],1e-3))/(mu[0]/mu[1]); m=st(1.10,1.42,rood)*np.exp(-np.maximum(0,(x-.30)/.16)**4)*st(-.32,-.2,a)*st(.27,.16,a)*(z>-.5)*kop; m=np.maximum(m*.8,np.clip(cv2.GaussianBlur(K.lipv.astype('f4'),(0,0),2.2)*1.35,0,1)*st(1.02,1.16,rood)); m=np.clip(cv2.GaussianBlur(m.astype('f4'),(0,0),.9)*1.25,0,1)
+    rood=(bare[...,0]/np.maximum(bare[...,1],1e-3))/(mu[0]/mu[1]); m=st(1.10,1.42,rood)*np.exp(-np.maximum(0,(x-.30)/.16)**4)*st(-.32,-.2,a)*st(.27,.16,a)*(z>-.5)*kop; m=np.maximum(m*.8,np.clip(gb(K.lipv.astype('f4'),2.2)*1.35,0,1)*st(1.02,1.16,rood)); m=np.clip(gb(m.astype('f4'),.9)*1.25,0,1)
     if q.get('lip'): lc=hx(q['lip']); ll=(r@[.2126,.7152,.0722]); ll=ll/np.median(ll[m>.5]) if (m>.5).any() else ll; c=c*(1-m[...,None]*q.get('lipk',.75))+lc*(ll**.9)[...,None]*m[...,None]*q.get('lipk',.75)
     K.lip=m
     hc=hx(q['hair']); 
@@ -56,9 +63,9 @@ def gezicht(q,K,seed=1):
         lipz=np.clip(K.lip*1.5,0,1)*(x<.48)*(np.abs(a)<.3); rond=np.exp(-((x)/.40)**4-((a+.0)/.20)**4); m=np.maximum(m*(1-rond*.9),snor*(z>-.4)); m*=1-lipz; m*=1-.45*np.exp(-((x-.62)/.2)**2-((a-.05)/.18)**2); bk=st(1.62,1.2,a)*st(1.28,1.42,x)*st(-2.1,-1.6,z)*(a>.0); m=np.maximum(m,bk*q.get('bakke',.8))*kop
         d=.80+.20*st(-.7,.9,ruisje(seed+9,.8)*.9+ruisje(seed+10,1.3)*.5); w=np.clip(m*q['baard']*d,0,.94)[...,None]; c=c*(1-w)+(hc*.55+doel*.10)*w; K.bm=m
     # the scalp takes the colour of the hair: thin for a shaved head, nearly closed under a head of hair
-    hm=np.clip((Lb-Lo)/np.maximum(Lb,1e-3)*q.get('haarm',3.2),0,1); hm=cv2.GaussianBlur(hm.astype('f4'),(0,0),1.1); 
-    oor=np.clip(cv2.GaussianBlur(K.oor.astype('f4'),(0,0),2.5)*1.6,0,1); hm=hm*kop*(a>.15)*(1-oor)
+    hm=np.clip((Lb-Lo)/np.maximum(Lb,1e-3)*q.get('haarm',3.2),0,1); hm=gb(hm.astype('f4'),1.1); 
+    oor=np.clip(gb(K.oor.astype('f4'),2.5)*1.6,0,1); hm=hm*kop*(a>.15)*(1-oor)
     if q.get('kaal'): hm=hm*q['kaal']*(1 if q['kaal']>1 else 1-.75*st(1.5,2.0,a)*(z>-4)); 
     dk=(.70+.30*np.clip(ruisje(seed+20,1.)*.7+.5,0,1))*hm*q.get('haardicht',.93); dk=np.clip(dk,0,.97)[...,None]; c=c*(1-dk)+hc*q.get('haarlicht',.62 if hc.mean()<.25 else .8)*dk
-    bo=~kop; w=cv2.GaussianBlur(c[575:].astype('f4'),(0,0),9); c[575:]=w*(1+.018*n1[575:]+.02*n2[575:])[...,None]
+    bo=~kop; w=gb(c[575*S:].astype('f4'),9); c[575*S:]=w*(1+.018*n1[575*S:]+.02*n2[575*S:])[...,None]
     return srgb(c).astype('f4')

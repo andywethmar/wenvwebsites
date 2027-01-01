@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { lit } from './licht.js';
+import { rand, vachtStof, schillen, lagen } from './vacht.js';
 
 export const BOT = ['body', 'hl', 'kl', 'hr', 'kr', 'sl', 'el', 'sr', 'er', 'hd', 'ol', 'or'];
 const PAR = { hl: 'body', kl: 'hl', hr: 'body', kr: 'hr', sl: 'body', el: 'sl', sr: 'body', er: 'sr', hd: 'body', ol: 'hd', or: 'hd', eyes: 'hd', cup: 'er', phone: 'el' };
@@ -28,8 +29,7 @@ class Pak { // the packed file: a header and rows of numbers (bytes of a number 
   som(d, k) { const r = this.rij(d), n = r.length / k; for (let c = 0; c < k; c++) for (let i = 1; i < n; i++) r[c * n + i] += r[c * n + i - 1]; return r; } // undo the steps, per component
   eenheid(i) { const e = this.H.eenheden[i]; if (e.klaar) return e; const u = this.som(e.uv, 2); e.U = new Uint16Array(u.buffer, u.byteOffset, u.length); e.S = this.rij(e.slot); e.F = this.rij(e.so); e.I = this.rij(e.wi); e.W = this.rij(e.ww); e.P = this.som(e.pos, 3); e.N = this.rij(e.nor); const x = this.som(e.ix, 1); e.X = new Uint16Array(x.buffer, x.byteOffset, x.length); e.klaar = 1; return e; } }
 
-// soft edges through coverage: the picture itself stays closed there, otherwise the page shines through as a light rim
-export const rand = m => Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+export { rand } from './vacht.js';
 
 const oct = (x, y, o, i) => { let z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a >= 0 ? 1 : -1); y = (1 - Math.abs(a)) * (y >= 0 ? 1 : -1); } const l = 127 / (Math.hypot(x, y, z) || 1); o[i] = Math.round(x * l); o[i + 1] = Math.round(y * l); o[i + 2] = Math.round(z * l); };
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -67,7 +67,8 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
     haar.customProgramCacheKey = () => 'menshaar'; lijf.customProgramCacheKey = () => 'mens' + (gezicht ? 1 : 0); return { lijf, haar }; }
 
   async function laad(naam, plaatjes) { const [b, g, s, h] = await Promise.all([fetch(base + naam + '.bin' + q).then(r => { if (!r.ok) throw new Error(naam + ' ' + r.status); return r.arrayBuffer(); }).then(x => uitpakken(new Uint8Array(x))), plaat(naam + '-gezicht', true), gedeeld.stof || plaat('mens-stof', false), gedeeld.haar || plaat('mens-haar', false, true)]);
-    gedeeld.stof = s; gedeeld.haar = h; const P = new Pak(b), M = stoffen(g, s, h), wie = {}; for (const d of P.H.mensen) wie[d.id] = { d, P, M }; return wie; }
+    gedeeld.stof = s; gedeeld.haar = h; const P = new Pak(b), M = stoffen(g, s, h), wie = {}; for (const d of P.H.mensen) wie[d.id] = { d, P, M };
+    await Promise.all(P.H.mensen.filter(d => d.eigen).map(d => plaat('mens-' + d.id, true).then(t => { wie[d.id].M = { lijf: stoffen(t, s, h).lijf, haar: M.haar }; }).catch(() => { d.eigen = 0; }))); return wie; } // a sharper face picture of their own; without it the small one does
 
   // the skeleton of a person; the meshes come when the file is in
   function skelet(d) { const B = {}, O = { body: [0, 0, 0], ...(d ? d.bot : {}) }; const oog = d ? d.oog : [.03, 1.66, .136];
@@ -77,7 +78,7 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
   // soort: 'lijf' (everything solid) or 'haar'; pak: nothing = what they wear at work, 'sport' or 'zwem'
   function lijf(D, soort, pak) { const { d, P } = D, H = P.H, pal = d.pal.map(hex), delen = soort === 'haar' ? d.haar : pak ? d.ander[pak] : d.lijf, L = []; let n = 0;
     const dof = (i, k, op = 0) => { const c = pal[i], g = c[0] * .3 + c[1] * .59 + c[2] * .11; pal[i] = c.map(v => Math.max(0, Math.min(255, g + op + (v - g) * k))); }; // dyed cloth and hair are never as bright as paint
-    for (const i of [2, 3, 4, 14]) dof(i, .84); dof(HAARSLOT, .74, d.licht ? 0 : 5);
+    for (const i of d.haarecht ? [2, 3, 4] : [2, 3, 4, 14]) dof(i, .84); if (!d.haarecht) dof(HAARSLOT, .74, d.licht ? 0 : 5);
     pal[ZWEMSLOT] = [34, 37, 46]; if (pak === 'sport') { pal[6] = [232, 231, 226]; pal[7] = [250, 250, 250]; } // shorts are dark, sports shoes white
     for (const [e, pos, nor] of delen) { const u = P.eenheid(e); L.push({ u, e, pos: P.som(pos, 3), nor: nor && P.rij(nor), n: u.nv, o: n }); n += u.nv; }
     const og = soort === 'haar' ? null : d.ogen, lo = soort === 'haar' ? null : d.los, sc = soort === 'haar' ? d.schil : null, oO = n; if (og) n += og.n; const oL = n; if (lo) n += lo.n; const oS = n; if (sc) n += sc.n; if (!n) return null;
@@ -88,7 +89,7 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
     for (const { u, e, pos: dp, nor: dn, n: m, o } of L) { const gz = u.n.startsWith('kop'), hr = soort === 'haar', N = dn || u.N, ruit = d.ruit && /^(hemd|blouse)_/.test(u.n), a0 = plek[e];
       for (let i = 0; i < m; i++) { const j = o + i, x = (u.P[i] + dp[i]) * STAP, y = (u.P[m + i] + dp[m + i]) * STAP, z = (u.P[2 * m + i] + dp[2 * m + i]) * STAP; pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
         if (hr) { const a = x - mid[0], b = Math.max(-.06, y - mid[1]), c = z - mid[2], l = 127 / (Math.hypot(a, b, c) || 1); nor[j * 4] = a * l; nor[j * 4 + 1] = b * l; nor[j * 4 + 2] = c * l; } else oct(N[i] / 127, N[m + i] / 127, nor, j * 4);
-        uv[j * 2] = u.U[i] + (gz ? tx : 0); uv[j * 2 + 1] = u.U[m + i] - (gz ? ty : 0); const s = u.S[i], p = pal[s]; kl[j * 4] = p[0]; kl[j * 4 + 1] = p[1]; kl[j * 4 + 2] = p[2]; kl[j * 4 + 3] = 255;
+        if (gz && d.eigen) { uv[j * 2] = Math.min(65535, u.U[i] * 6); uv[j * 2 + 1] = Math.max(0, 65535 - (65535 - u.U[m + i]) * 3); } else { uv[j * 2] = u.U[i] + (gz ? tx : 0); uv[j * 2 + 1] = u.U[m + i] - (gz ? ty : 0); } const s = u.S[i], p = pal[s]; kl[j * 4] = p[0]; kl[j * 4 + 1] = p[1]; kl[j * 4 + 2] = p[2]; kl[j * 4 + 3] = 255;
         af[j * 4] = a0 === undefined || pak && y < d.bot.hd[1] - .05 ? 232 : ao[a0 + i]; af[j * 4 + 1] = Math.round(u.F[i] / 8 * 255); af[j * 4 + 2] = hr ? 118 : gz ? 255 : 0;
         if (bloot) { // bare shoulders: the painted chest runs over into the plain skin of arms and back
           if (gz && y < d.bot.hd[1] - .07) { const t = glijd(.075, .135, Math.hypot(x, z - .01)); af[j * 4 + 2] = Math.round(255 - 245 * t); kl[j * 4] = pal[0][0]; kl[j * 4 + 1] = pal[0][1]; kl[j * 4 + 2] = pal[0][2]; af[j * 4] += (222 - af[j * 4]) * t; }
@@ -96,7 +97,7 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
       if (vorm && /^(kop|mond)_/.test(u.n)) ['knip', 'praat', 'lach'].forEach((k, q2) => { const v = P.rij(H.vorm[u.n + '_' + k]), t = vorm[q2]; for (let i = 0; i < m; i++) for (let c = 0; c < 3; c++) t[(o + i) * 4 + c] = Math.max(-32767, Math.min(32767, v[c * m + i] * VORM / MAXV * 32767)); });
       if (vorm && u.n.startsWith('hand_')) { const v = P.rij(H.vorm[u.n + '_greep']), w = P.rij(H.vorm[u.n + '_greepn']), q3 = [0, 0, 0]; for (let i = 0; i < m; i++) { oct(w[i] / 127, w[m + i] / 127, q3, 0); for (let c = 0; c < 3; c++) { vorm[0][(o + i) * 4 + c] = Math.max(-32767, Math.min(32767, v[c * m + i] * VORM / MAXH * 32767)); vorm[1][(o + i) * 4 + c] = q3[c] * 258; } } } }
     const los = (o, s, st, f) => { const p = P.som(s.pos, 3), N = s.nor && P.rij(s.nor), m = s.n; for (let i = 0; i < m; i++) { const j = o + i; for (let c = 0; c < 3; c++) pos[j * 3 + c] = p[c * m + i] * st; if (N) oct(N[i] / 127, N[m + i] / 127, nor, j * 4); sw[j * 4] = 255; f(i, j, m); } };
-    if (og) { const u = P.rij(og.uv), k = P.rij(og.kant); los(oO, og, 1e-4, (i, j, m) => { uv[j * 2] = u[i]; uv[j * 2 + 1] = u[m + i]; kl.fill(255, j * 4, j * 4 + 4); af[j * 4] = 205; af[j * 4 + 1] = 128; af[j * 4 + 2] = 255; si[j * 4] = k[i] ? 11 : 10; }); }
+    if (og) { const u = P.rij(og.uv), k = P.rij(og.kant); los(oO, og, 1e-4, (i, j, m) => { uv[j * 2] = u[i] * (d.eigen ? 2 : 1); uv[j * 2 + 1] = u[m + i]; kl.fill(255, j * 4, j * 4 + 4); af[j * 4] = 205; af[j * 4 + 1] = 128; af[j * 4 + 2] = 255; si[j * 4] = k[i] ? 11 : 10; }); }
     if (lo) { const k = P.rij(lo.kl), s = P.rij(lo.so), b = P.rij(lo.bot); los(oL, lo, STAP, (i, j) => { const p = pal[k[i]]; uv[j * 2] = 128 / 2048 * 65535; uv[j * 2 + 1] = (1 - 1920 / 2048) * 65535; kl[j * 4] = p[0]; kl[j * 4 + 1] = p[1]; kl[j * 4 + 2] = p[2]; kl[j * 4 + 3] = 255; af[j * 4] = ao[ai++]; af[j * 4 + 1] = Math.round(s[i] / 8 * 255); si[j * 4] = b[i]; }); }
     if (sc) { const u = P.rij(sc.uv), a = P.rij(sc.al), p = pal[HAARSLOT], lg = 1 / 255; los(oS, sc, STAP, (i, j, m) => { const x = pos[j * 3] - mid[0], y = pos[j * 3 + 1] - mid[1] + .02, z = pos[j * 3 + 2] - mid[2], l = 127 / (Math.hypot(x, y, z) || 1); nor[j * 4] = x * l; nor[j * 4 + 1] = y * l; nor[j * 4 + 2] = z * l; uv[j * 2] = u[i]; uv[j * 2 + 1] = u[m + i]; kl[j * 4] = p[0]; kl[j * 4 + 1] = p[1]; kl[j * 4 + 2] = p[2]; af[j * 4] = 70 + a[i] * .72; af[j * 4 + 1] = 64; af[j * 4 + 2] = a[i]; si[j * 4] = 9; }); }
     // three levels of detail behind each other in one index
@@ -113,8 +114,12 @@ export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht =
     sk.boneMatrices = new Float32Array((n + 1) * 16); sk.gez = [0, 0, 0]; sk.greep = [0, 0]; sk.update = function () { oud.call(this); const m = this.boneMatrices, o = n * 16; m[o] = this.gez[0]; m[o + 1] = this.gez[1]; m[o + 2] = this.gez[2]; m[o + 4] = this.greep[0]; m[o + 5] = this.greep[1]; };
     const grp = new THREE.Group(), ms = [], kast = {}; let nu = 0;
     for (const s of ['lijf', 'haar']) { const g = lijf(D, s); if (!g) continue; const m = new THREE.SkinnedMesh(g, D.M[s]); m.bind(sk, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; grp.add(m); ms.push(m); } kast[''] = ms[0].geometry;
-    const lod = l => { nu = l; for (const m of ms) m.geometry.setDrawRange(...m.geometry.userData.lod[l]); };
-    return { grp, ms, sk, haar: ms[1] || null, lod, get niveau() { return nu; }, tris: l => ms.reduce((s, m) => s + m.geometry.userData.lod[l][1] / 3, 0),
+    let kort = null; if (D.d.kort) { const k = D.d.kort, P = D.P, n = k.n, g = new THREE.BufferGeometry(), p = P.som(k.pos, 3), N = P.rij(k.nor), K = P.rij(k.kam), L = P.rij(k.lang), C = P.rij(k.kl), h = D.d.bot.hd, pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), kam = new Int8Array(n * 4), kl = new Uint8Array(n * 4);
+      for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = p[c * n + i] * STAP - h[c]; kam[i * 4 + c] = K[c * n + i]; kl[i * 4 + c] = C[c * n + i]; } kl[i * 4 + 3] = C[3 * n + i]; kam[i * 4 + 3] = L[i] >> 1; oct(N[i] / 127, N[n + i] / 127, nor, i * 4); }
+      const x = P.som(k.ix, 1); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('kam', new THREE.BufferAttribute(kam, 4, true)); g.setAttribute('kl', new THREE.BufferAttribute(kl, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(x.buffer, x.byteOffset, x.length), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .08, 0), .3);
+      const st = vachtStof({ lagen: k.lagen, lang: k.max, haar: k.haar, donker: .42, glans: .6 }); kort = new THREE.Mesh(schillen(g, st), st); kort.receiveShadow = true; kort.frustumCulled = false; B.hd.add(kort); }
+    const lod = l => { nu = l; for (const m of ms) m.geometry.setDrawRange(...m.geometry.userData.lod[l]); if (kort) lagen(kort, D.d.kort.lagen * [1, .5, .25][l]); };
+    return { grp, ms, sk, haar: ms[1] || null, kort, lod, get niveau() { return nu; }, tris: l => ms.reduce((s, m) => s + m.geometry.userData.lod[l][1] / 3, 0),
       kleed(pak = '') { if (!D.d.ander || !D.d.ander[pak]) pak = ''; if (!kast[pak]) kast[pak] = lijf(D, 'lijf', pak); if (ms[0].geometry !== kast[pak]) { ms[0].geometry = kast[pak]; lod(nu); } } }; } // change clothes: made the first time somebody goes there
   return { laad, skelet, bouw };
 }

@@ -87,7 +87,7 @@ def pak(namen,BRON,uitnaam,groot=2048):
             if 'afro' in h['n']: hh=h['pos']; rr=np.linalg.norm(hh-np.array([0,R['oog'][1]+.02,R['hd'][2]+.03]),axis=1); ao[o0:o0+len(hh)]=np.clip(.45+.5*(rr-np.percentile(rr,8))/(np.percentile(rr,92)-np.percentile(rr,8)),.35,.95)   # layers over each other: no dark squares
             o0+=len(h['pos'])
         ao8=np.round(ao*255).astype('u1')
-        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),'ao':X.zet(ao8,'u1')}
+        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),**({'eigen':1} if r['id'] in persoon.EIGENG else {}),**({'haarecht':1} if q.get('lokken') else {}),'ao':X.zet(ao8,'u1')}
         d['bot']={k:[round(float(v),4) for v in R[k]] for k in('hl','kl','hr','kr','sl','el','sr','er','hd','wl','wr')}; d['oog']=[round(float(v),4) for v in r['oog']]; d['lijf']=[];d['haar']=[]
         KEN={}
         def stuk(o):
@@ -112,10 +112,15 @@ def pak(namen,BRON,uitnaam,groot=2048):
         if los is not None: d['los']={'n':len(los[0]),'pos':X.zet(dlt(np.round(los[0]/.0002)).T.astype('<i2'),'<i2'),'nor':X.zet(np.round(_oct(lnor)*127).T.astype('i1'),'i1'),'kl':X.zet(np.array(kl),'u1'),'so':X.zet(los[3],'u1'),'bot':X.zet(los[4],'u1'),'s':X.zet(los[5],'u1'),'ix':X.zet(dlt(np.concatenate([l.ravel() for l in LL[r['id']]])).astype('<i2'),'<i2'),'lod':[int(l.size) for l in LL[r['id']]]}
         sc=next((h for h in r['haar'] if h['n']=='schil'),None)
         if sc is not None: d['schil']={'n':len(sc['pos']),'pos':X.zet(dlt(np.round(sc['pos']/.0002)).T.astype('<i2'),'<i2'),'uv':X.zet(np.round(sc['uv']*65535).T.astype('<u2'),'<u2'),'al':X.zet(np.round(sc['al']*255),'u1'),'ix':X.zet(dlt(sc['tri'].ravel()).astype('<i2'),'<i2'),'ni':int(sc['tri'].size),'blok':sc['blok']}
+        kh=r.get('kort')
+        if kh is not None: d['kort']={'n':len(kh['pos']),'pos':X.zet(dlt(np.round(kh['pos']/.0002)).T.astype('<i2'),'<i2'),'nor':X.zet(np.round(_oct(kh['nor'])*127).T.astype('i1'),'i1'),'kam':X.zet(np.round(kh['kam']*127).T.astype('i1'),'i1'),'lang':X.zet(np.round(kh['lang']*255),'u1'),'kl':X.zet(np.round(kh['kl']*255).T,'u1'),'ix':X.zet(dlt(kh['ix'].ravel()).astype('<i2'),'<i2'),'max':kh['max'],'haar':kh['haar'],'lagen':kh['lagen']}
         H['mensen'].append(d); tot+=sum(len(o['pos']) for o in r['uit']+r['haar'])+len(ep)+(len(los[0]) if los is not None else 0)
     A8=np.zeros((groot,groot,3),'u1'); 
     for i in T: x,y=(i%6)*341,(i//6)*640; A8[y:y+640,x:x+341]=T[i]
     A8[1920:]=oogtegels(groot); cv2.imwrite(f'/tmp/mh/uit/{uitnaam}-gezicht.jpg',A8[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,86,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
+    for id_,G_ in persoon.EIGENG.items():
+        if id_ not in namen: continue
+        E8=np.zeros((2048,1024,3),'u1'); E8[:1920,:1023]=G_; E8[:1920,1023]=G_[:,-1]; E8[1920:]=oogtegels(groot)[:,:1024]; f_=f'/tmp/mh/uit/mens-{id_}.jpg'; cv2.imwrite(f_,E8[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]); print('eigen gezicht',id_,os.path.getsize(f_)//1024,'kB')
     gr={}
     for e_ in H['eenheden']:
         for k_,v_ in e_.items():
@@ -134,6 +139,6 @@ if __name__=='__main__':
     if wie in('team','alles'): pak(list(P),P,'mens')
     if wie in('spaar','alles'): pak(list(SPAR),SPAR,'mens2')
     import atlas; atlas.haar(persoon.CELLEN)
-    for n_ in('mens-gezicht','mens2-gezicht','mens-stof','mens-haar'):  # half size, for phones
+    for n_ in['mens-gezicht','mens2-gezicht','mens-stof','mens-haar']+['mens-'+k_ for k_ in persoon.EIGENG]:  # half size, for phones
         i_=cv2.imread(f'/tmp/mh/uit/{n_}.jpg',cv2.IMREAD_UNCHANGED); cv2.imwrite(f'/tmp/mh/uit/{n_}-k.jpg',cv2.resize(i_,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,86,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
     print('haar',os.path.getsize('/tmp/mh/uit/mens-haar.jpg')//1024,'kB, cellen',len(persoon.CELLEN))

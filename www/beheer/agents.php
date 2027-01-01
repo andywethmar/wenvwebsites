@@ -16,7 +16,7 @@ header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
-$gz = '../kantoor/gezichten/'; $gv = @filemtime(__DIR__ . '/../kantoor/gezichten/noor.webp') ?: 1;
+$gz = '../kantoor/gezichten/'; $gv = max(1, 1, ...array_map('filemtime', glob(__DIR__ . '/../kantoor/gezichten/*-kop.webp') ?: [])); // the newest portrait sets the version, so a changed face shows at once
 $ic = fn(string $p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
 $balk = wv_team_balk(); $gezichten = array_map(fn($g) => ['id' => $g[0], 'kleur' => $g[1]], WV_GEZICHTEN);
 $nav = [['vandaag', 'Vandaag'], ['organisatie', 'Organisatie'], ['kennis', 'Kennis'], ['gezondheid', 'Gezondheid']];

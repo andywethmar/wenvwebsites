@@ -10,6 +10,7 @@ These scripts run once on a computer and write what the website loads (`www/kant
 | `mens-gezicht.jpg` | a face and a chest for each of them, and the eyes |
 | `mens2.bin`, `mens2-gezicht.jpg` | the 16 faces for colleagues hired in the portal (fetched with the first one) |
 | `mens-stof.jpg` | light and folds of all cloth, leather and skin (the colour comes from the person) |
+| `mens-andy.jpg`, `mens-sophie.jpg` | a sharper face of their own for Andy and Daphne |
 | `mens-haar.jpg` | hair: light above, holes below; the last row is for beards |
 | `*-k.jpg` | the same pictures at half size, for phones |
 
@@ -30,3 +31,14 @@ Rules: everybody wears decent clothes, also in the wellness (a shirt and shorts)
 ## The steps
 
 `mhlib.py` shapes a body · `rig.py` turns the arms down and puts it on our twelve bones (hip at .95 m, knee at .52 m for everybody) · `eenheden.py` cuts garments and body parts into building blocks that people share, in three levels of detail · `atlas.py` makes the pictures for cloth and hair · `gezicht.py` + `kaart.py` paint a face · `spullen.py` makes glasses, lanyards, belts, hoods, caps · `persoon.py` dresses one person and keeps skin and shirts under the cloth · `inpak.py` works out how open every point lies and packs the lot.
+
+## A face from a photo
+
+Andy's head follows his own photo (1 January 2027: 'ik kijk er niet echt meer op'). `portret/` holds the steps; the photo itself is not in the repository.
+
+1. `lm.py` finds 468 points of a face in a picture (MediaPipe face mesh, npm `@mediapipe/face_mesh`, in headless Chromium). `corr.py` does the same on our own heads and so learns which point of the head belongs to which point of a face (`corr.npz`).
+2. `fit.py` works out how strong each MakeHuman target has to be, with the camera and the laugh of the photo apart (targets that only change depth are left out: one photo does not show it). `fit_andy.py` adds the outline of head and jaw, read off the photo. `andy_maak.py` runs it, takes the laugh away, sets the size against the body and writes `andy-vorm.npz` (the difference with a plain body).
+3. `foto.py` looks up every pixel of the face tile in the photo, `tegel.py` takes the light out, fills the far side from the near side, paints the lips and evens the stubble. `andy_tegel.py` writes `andy-tegel.jpg` (three times the size of a normal tile).
+4. In `mensen.py`: `eigen=1` uses both files, `scherp=1` paints a normal face three times as sharp. Such a person gets a picture of their own (`mens-<id>.jpg`, `d.eigen` in `mens.js`); without it the small tile does.
+
+Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals). Long loose hair (`lokken`) is made lock by lock in `kapsel.py`: from the parting, along the head, over the shoulders.

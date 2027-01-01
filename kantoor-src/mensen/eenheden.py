@@ -93,7 +93,9 @@ def bouw():
             P,R,_=BD[g]; p=glad(zet(x.fit(P),w,R),x.fv,w); t=delen(x,ke,tl)
             if nm in('hemdv','hemdkraag'):  # only what is seen stays: under Andy's jacket, under a sweater
                 from mensen import P as WIE; q_=dict(GEM[g]); e_=dict(q_.pop('extra',{}))
-                if nm=='hemdv': e_.update(WIE['andy']['ex']); q_.update(WIE['andy']['bod']); P2=body(**q_,extra=e_); R2=retarget(P2,smal=SMAL[g]); bu='jasje'
+                if nm=='hemdv': e_.update(WIE['andy']['ex']); q_.update(WIE['andy']['bod']); P2=body(**q_,extra=e_)
+                if nm=='hemdv' and WIE['andy'].get('eigen') and g=='m': z_=np.load('/tmp/mh/w/andy-vorm.npz'); P2=body(**{**json.loads(str(z_['basis'])),'prop':q_.get('prop',.7)},extra=dict(GEM[g]).get('extra',{}))+z_['d'].astype('f8')*float(z_['stap'])
+                if nm=='hemdv': R2=retarget(P2,smal=SMAL[g]); bu='jasje'
                 else: P2,R2,bu=P,R,'trui'
                 xo=Proxy(STUK[bu][0]); wo=xo.skin(); wo/=wo.sum(1,keepdims=True); po=glad(zet(xo.fit(P2),wo,R2),xo.fv,wo); to=delen(xo,STUK[bu][1],STUK[bu][2])[:,:,0]; pi=glad(zet(x.fit(P2),w,R2),x.fv,w); ti=t[:,:,0]
                 if nm=='hemdv': fl_=eilanden(x.fu,len(x.uv)); tk=np.zeros(len(pi),bool); tk[np.unique(x.fv[np.isin(fl_,[11,14])])]=1; KRAAG[g]=tk; pi=onderjas(pi,tk,po,to,zet(P2,WN,R2),tris(FV,FU)[:,:,0],R2['hd'])
@@ -107,7 +109,7 @@ def bouw():
             unit(nm,g,t,p,lambda u,x=x,tl=tl:teg(x.uv[u[:,1]],tl),ow_,(lambda u:np.where(np.isin(u[:,2],[SLOT['schoen'],SLOT['zool'],SLOT['knoop']]),3,0)),tg,bron=f)
     for i,h in enumerate(HT):
         x=Proxy('hair_'+h); w=x.skin(); w/=w.sum(1,keepdims=True); t=tris(x.fv,x.fu); t=np.concatenate([t,np.full(t.shape[:2]+(1,),SLOT['haar'])],2); o=np.zeros((len(w),10)); 
-        for g in 'mf': P,R,_=BD[g]; p=zet(x.fit(P),w,R); ow=onze(w); unit('haar_'+h,g,t,p,lambda u,x=x,i=i:hteg(x.uv[u[:,1]],i),ow,2,HK[h],bron='hair_'+h,haar=1,flags=[],nrmW=.25,uvW=1.)
+        for g in 'mf': P,R,_=BD[g]; p=zet(x.fit(P),w,R); ow=onze(w); unit('haar_'+h,g,t,p,lambda u,x=x,i=(9 if i==10 else i):hteg(x.uv[u[:,1]],i),ow,2,HK[h],bron='hair_'+h,haar=1,flags=[],nrmW=.25,uvW=1.)
     # the body
     fl=eilanden(FU,len(UV)) ; isl={}
     for i in range(9): q=fl==i; isl[i]=(UV[FU[q]].reshape(-1,2).min(0),q.sum())

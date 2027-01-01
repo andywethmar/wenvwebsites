@@ -1,8 +1,8 @@
 import sys; sys.path[:0]=['/tmp/mh/w']
 from mensen import *
-import trimesh
+import trimesh, json
 U,BD,KRAAG,ZOOM=pickle.load(open('/tmp/mh/w/eenheden.pkl','rb')); KM,KF=pickle.load(open('/tmp/mh/w/kaart.pkl','rb')); KA={'m':KM,'f':KF}
-from eenheden import onderjas
+from eenheden import onderjas, SLOT, ORDER
 import eenheden; eenheden.ZOOM.update(ZOOM)
 PROX={}
 def prox(n):
@@ -12,7 +12,7 @@ def rasteruv(tile,tuv,tri,src,su,kl,sterk=1.):  # draw a textured mesh (alpha) i
     H,W=tile.shape[:2]; lay=np.zeros((H*2,W*2),'f4'); sh=src.shape
     for t in tri:
         a=(tuv[t]*2).astype('f4'); b=np.stack([su[t][:,0]*sh[1],(1-su[t][:,1])*sh[0]],1).astype('f4'); x0,y0=np.floor(a.min(0)).astype(int)-1; x1,y1=np.ceil(a.max(0)).astype(int)+2
-        if x1-x0>160 or y1-y0>160: continue
+        if x1-x0>480 or y1-y0>480: continue
         x0c,y0c=max(x0,0),max(y0,0); x1c,y1c=min(x1,W*2),min(y1,H*2); 
         if x1c<=x0c or y1c<=y0c: continue
         M=cv2.getAffineTransform(a-np.array([x0c,y0c],'f4'),b); im_=cv2.warpAffine(src,M,(x1c-x0c,y1c-y0c),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP); ms=np.zeros((y1c-y0c,x1c-x0c),'u1'); cv2.fillConvexPoly(ms,np.round((a-[x0c,y0c])*16).astype('i4'),1,shift=4); r=lay[y0c:y1c,x0c:x1c]; np.maximum(r,im_*ms,out=r)
@@ -30,11 +30,24 @@ def _oct(n):
     n=n/np.maximum(np.abs(n).sum(1,keepdims=True),1e-9); x,y=n[:,0].copy(),n[:,1].copy(); q=n[:,2]<0; x[q],y[q]=((1-np.abs(n[q,1]))*np.where(n[q,0]>=0,1,-1),(1-np.abs(n[q,0]))*np.where(n[q,1]>=0,1,-1)); return np.stack([x,y],1)
 def blad(hex_): return tuple(int(hex_.lstrip('#')[i:i+2],16) for i in(0,2,4))
 CELLEN=[]
+EIGENG={}   # face pictures three times as large, each in a file of its own
 def zonderlok(n,lok):  # leave out loose locks of a head of hair: pieces that hang on their own, counted from the widest
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     u=U[n]; q=u['pos']; _,inv=np.unique(np.round(q/.0002).astype('i8'),axis=0,return_inverse=True); inv=inv.ravel(); t=u['lod'][0]; w=inv[t]; e=np.concatenate([w[:,[0,1]],w[:,[1,2]]]); nc,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(inv.max()+1,)*2),directed=False); lp=lab[inv]
     br=[(-np.ptp(q[np.unique(t[lp[t[:,0]]==c])][:,0]) if (lp[t[:,0]]==c).any() else 9.) for c in range(nc)]; ord_=np.argsort(br); weg=[ord_[i] for i in lok]; u['lod']=[l[~np.isin(lp[l[:,0]],weg)] for l in u['lod']]; return [(int(c),round(-br[c],3)) for c in ord_]
 zonderlok('haar_long01_f',(9,10,11,12))
+def rechtaf(n,y0):  # cut a dress off at one height: everything above goes, the edge is straight
+    u=U[n]; q=u['pos']; 
+    for i,l in enumerate(u['lod']): u['lod'][i]=l[(q[l][:,:,1]<y0+.022).all(1)]
+    u['rand']=(q[:,1]>y0-.012,y0)
+JURKLIJN=1.352
+def pomp(n='schoen_f'):  # a low pump: the shoe, cut open over the instep
+    import copy; u=copy.deepcopy(U[n]); q=u['pos']; rim=np.full(len(q),.2); mm=np.zeros(len(q),bool)
+    for s_ in(-1,1): k=q[:,0]*s_>0; z0,z1=q[k][:,2].min(),q[k][:,2].max(); f=(q[:,2]-z0)/(z1-z0); rim[k]=np.interp(f[k],[0,.10,.24,.42,.60,.68,.73],[.068,.066,.046,.033,.031,.040,.2])
+    for i,l in enumerate(u['lod']): u['lod'][i]=l[((q[l][:,:,1]-rim[l])<.014).all(1)]
+    u['rim']=rim; U['pump_f']=u
+pomp()
+rechtaf('jurk_f',JURKLIJN)
 OORDICHT=('long01','elvs_french_braid_variation','elvs_reverse_french_braid_bun','toigo_curled_under_bob','toigo_blunt_bob_with_bangs')   # hair over the ears
 LANG=('long01','elvs_french_braid_variation','toigo_curled_under_bob','toigo_blunt_bob_with_bangs','ponytail01')   # hair that reaches the neck
 EIGEN=[('nose/nose-scale-horiz',.30),('nose/nose-scale-vert',.30),('nose/nose-hump',.28),('nose/nose-volume',.22),('mouth/mouth-scale-horiz',.30),('mouth/mouth-scale-vert',.22),('chin/chin-width',.30),('chin/chin-height',.30),('chin/chin-prominent',.25),('lr:eyes/eye-scale',.16),('lr:cheek/cheek-bones',.30),('lr:cheek/cheek-volume',.28),('forehead/forehead-scale-vert',.25),('head/head-scale-horiz',.22),('head/head-fat',.16),('lr:ears/ear-scale',.25),('neck/neck-scale-horiz',.18),('mouth/mouth-lowerlip-volume',.25),('mouth/mouth-upperlip-volume',.22)]
@@ -43,7 +56,7 @@ def maak(id_,q,nr,tegels):
     for k,v in LACH.items(): ex[k]=v*(1. if lk is True else lk if lk!=1. else 1.)
     if g=='f':  # softer than the neutral face: a narrower jaw and nose, bigger eyes, fuller lips
         for k,v in {'chin/chin-width-decr':.30,'chin/chin-height-decr':.22,'chin/chin-prominent-decr':.15,'chin/chin-jaw-drop-decr':.25,'nose/nose-scale-horiz-decr':.30,'nose/nose-scale-vert-decr':.18,'nose/nose-volume-decr':.25,'nose/nose-hump-decr':.25,'lr:eyes/eye-scale-incr':.34,'mouth/mouth-lowerlip-volume-incr':.34,'mouth/mouth-upperlip-volume-incr':.30,'lr:cheek/cheek-bones-incr':.22,'neck/neck-scale-horiz-decr':.35,'eyebrows/eyebrows-trans-up':.22,'head/head-scale-horiz-decr':.10,'forehead/forehead-nubian-incr':.10}.items(): ex[k]=ex.get(k,0)+v
-    if id_ not in('andy','alex'):  # everybody a face of their own
+    if id_ not in('andy','alex') and not q.get('eigenkop'):  # everybody a face of their own
         rg=np.random.default_rng(sum(ord(c)*(37**i) for i,c in enumerate(id_))%2**32)
         for nm,am in EIGEN:
             v=float(np.clip(rg.normal(),-1.6,1.6))*am; k=nm+('-incr' if v>0 else '-decr'); ex[k]=ex.get(k,0)+abs(v)
@@ -51,13 +64,17 @@ def maak(id_,q,nr,tegels):
             v=float(np.clip(rg.normal(),-1.6,1.6))*am
             for s_ in 'lr': ex[(p_ if v>0 else n_)%s_]=abs(v)
         v=float(rg.normal())*.22; ex['eyebrows/eyebrows-trans-up' if v>0 else 'eyebrows/eyebrows-trans-down']=abs(v)
-    b.update(q['bod']); BP=body(**b,extra=ex); R=retarget(BP,smal=SMAL[g]); rp=zet(BP,WN,R); grond=0.; K=KA[g]; 
+    b.update(q['bod'])
+    if q.get('eigen'):  # shape and face picture made from the person's own photo (portret/): the difference with a plain body
+        z_=np.load(f'/tmp/mh/w/{id_}-vorm.npz'); b0=json.loads(str(z_['basis'])); b0.update({k:b[k] for k in('prop',) if k in b}); BP=body(**b0,extra={**dict(GEM[g]).get('extra',{}),**ex})+z_['d'].astype('f8')*float(z_['stap'])
+    else: BP=body(**b,extra=ex)
+    R=retarget(BP,smal=SMAL[g]); rp=zet(BP,WN,R); grond=0.; K=KA[g]; 
     fn=normalen(rp,tris(FV,FU)[:,:,0]); delen_=[]; pal=[]; 
     def kleur(h): 
         h=h.lower(); 
         if h not in pal: pal.append(h)
         return pal.index(h)
-    huid=q['skin']; slotk={'huid':huid,'gezicht':'#ffffff','top':q['top'],'binnen':q.get('binnen','#f4f1ea'),'broek':q.get('broek','#2b2f3a'),'riem':q.get('riem','#1d1e22'),'schoen':q.get('schoen','#2a2b30'),'zool':q.get('zool','#1d1c1a' if q.get('schoen','#2a2b30')!=SN else '#ffffff'),'haar':q['hair'],'oog':'#ffffff','wit':'#ffffff','zwem':q.get('zwem',q['top']),'knoop':q.get('knoop','#2a2622'),'mond':'#7a2f2c','accent':q.get('accent',q['top']),'extra':'#888888'}
+    huid=q['skin']; slotk={'huid':huid,'gezicht':'#ffffff','top':q['top'],'binnen':q.get('binnen','#f4f1ea'),'broek':q.get('broek','#2b2f3a'),'riem':q.get('riem','#1d1e22'),'schoen':q.get('schoen','#2a2b30'),'zool':q.get('zool','#1d1c1a' if q.get('schoen','#2a2b30')!=SN else '#ffffff'),'haar':q['hair'],'oog':'#ffffff','wit':'#ffffff','zwem':q.get('zwem',q['top']),'knoop':q.get('knoop','#2a2622'),'mond':'#7a2f2c','accent':q.get('accent',q['top']),'extra':q.get('goudhaar','#888888')}
     hc=srgb(hx(q['hair'])*1.0); 
     E=['kop','mond','hand']+(['arm'] if q.get('armen') else [])+(['romp'] if q.get('romp') else [])+(['been','voet'] if q.get('benen') else [])+q['kl']
     if 'voet' in E and any(x in E for x in('schoen','sneaker')): E.remove('voet')
@@ -90,6 +107,8 @@ def maak(id_,q,nr,tegels):
             if s in STUK: weg[prox(STUK[s][0])[0].dele]=1
         for s in lijst:
             u,p=stuk(s); pos=p[u['v']].copy()
+            if 'rim' in u: pos[:,1]=np.minimum(pos[:,1],u['rim']+p[:,1].min())
+            if 'rand' in u: k=u['rand'][0]&(pos[:,1]>u['rand'][1]-.016); pos[k,1]=u['rand'][1]+.004*np.cos(np.clip(pos[k,0]/.13,-1,1)*3.14)
             if s in('kop','arm','romp','been'): inn=weg[u['v']]; pos[inn]-=fn[u['v']][inn]*(.011 if s!='kop' else .009)
             if s=='kop' and q.get('haar') in OORDICHT:
                 E0=R['oog']; a=np.abs(pos[:,0]); hg=np.abs(pos[:,1]-E0[1]+.005); oz_=pos[np.argmax(np.where(hg<.022,a,0)),2]; x0=a[(hg<.030)&(pos[:,2]>oz_+.018)&(pos[:,2]<oz_+.034)].max(); k=(pos[:,1]>E0[1]-.085)&(pos[:,1]<E0[1]+.045)&(np.abs(pos[:,2]-oz_+.006)<.036)&(a>x0-.004); pos[k,0]=np.sign(pos[k,0])*(x0-.004+.16*(a[k]-x0+.004))
@@ -97,14 +116,15 @@ def maak(id_,q,nr,tegels):
                 _,w_=np.unique(np.round(pos/.0001).astype('i8'),axis=0,return_inverse=True); w_=w_.ravel(); t=w_[u['lod'][0]]; e=np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),1); ue,ct=np.unique(e,axis=0,return_counts=True); rd=ue[ct==1]; m_=w_.max()+1; Q=np.zeros((m_,3)); Q[w_]=pos; n_=np.zeros(m_); np.add.at(n_,rd.ravel(),1); ok=n_==2
                 for k_ in range(14): S_=np.zeros((m_,3)); np.add.at(S_,rd[:,0],Q[rd[:,1]]); np.add.at(S_,rd[:,1],Q[rd[:,0]]); Q[ok]+=(S_[ok]/2-Q[ok])*(.55 if k_%2==0 else -.40)
                 pos=Q[w_]
+            if s=='been' and 'zwembroek' in lijst: k=st(.66,.74,pos[:,1])[:,None]; pos-=fn[u['v']]*.011*k   # hips stay inside the shorts, also when somebody runs
             r.append(dict(n=s+'_'+g,u=u,pos=pos,s=s))
         return r
     def sluit(r):
         for o in r:
             if o['s']=='jurk': h_=[x for x in r if x['s'] in('kop','arm','romp')]; o_=np.cumsum([0]+[len(x['pos']) for x in h_]); o['pos']=overhuid(o['pos'],o['u']['lod'][0],trimesh.Trimesh(np.concatenate([x['pos'] for x in h_]),np.concatenate([x['u']['lod'][0]+a for x,a in zip(h_,o_)]),process=False),.0048,st(R['hd'][1]-.20,R['hd'][1]-.165,o['pos'][:,1]))   # only the straps: the front stays as smooth as it is
-        kl=[o for o in r if (o['s'] in STUK and o['s'] not in('schoen','sneaker','hemdkraag')) or o['s']=='zwembroek']
+        kl=[o for o in r if (o['s'] in STUK and o['s'] not in('schoen','sneaker','pump','hemdkraag')) or o['s']=='zwembroek']
         if kl: onderhuid([o for o in r if o['s'] in('kop','arm','romp','been')],kl)
-        br=[o for o in r if o['s'] in('broek','broekv','zwembroek')]; bo=[o for o in r if o['s'] in STUK and o['s'] not in('schoen','sneaker','hemdkraag','broek','broekv','jurk','hemdv')]
+        br=[o for o in r if o['s'] in('broek','broekv','zwembroek')]; bo=[o for o in r if o['s'] in STUK and o['s'] not in('schoen','sneaker','pump','hemdkraag','broek','broekv','jurk','hemdv')]
         if br and bo: (onderhuid(bo,br) if bo[0]['s']=='hemd' else onderhuid(br,bo))   # a shirt goes into the trousers, everything else falls over them
         return r
     uit=stukken(E)
@@ -133,6 +153,9 @@ def maak(id_,q,nr,tegels):
         lt.append(o['u']['lod'][0]+n); n+=len(o['pos'])
     V=SP.Vlak(lp,np.concatenate(lt)); L=SP.Los()
     if HA and q['haar'] in LANG: hp=HA[0]['pos']; HA[0]['pos']=overhuid(hp,HA[0]['u']['lod'][0],V.m,.0055,hp[:,1]<R['hd'][1]-.045)
+    if q.get('lokken'):
+        import kapsel; lk=dict(q['lokken']); lk['top']=kop[:,1].max(); lp_,lu,lt_,lg,nk_=kapsel.kapsel(R,V,lk); nm_='haar_lok_'+id_; gd=lg[:,0]*1.15+(lg[:,1]-.5)*.75+(lg[:,2]-1)*.12; wh=st(R['hd'][1]-.115,R['hd'][1]-.035,lp_[:,1]); w8=np.round(wh*255).astype(int); per=len(lp_)//nk_; lay=lg[lt_[:,0],2]
+        U[nm_]=dict(v=np.arange(len(lp_)),uv=eenheden.hteg(lu,10),slot=np.where(gd<.22,SLOT['haar'],np.where(gd<.62,SLOT['accent'],SLOT['extra'])),so=np.full(len(lp_),2),pos=lp_,nor=normalen(lp_,lt_),wi=np.stack([np.full(len(lp_),ORDER.index('hd')),np.full(len(lp_),ORDER.index('body')),np.zeros(len(lp_),int),np.zeros(len(lp_),int)],1).astype('u1'),ww=np.stack([w8,255-w8,0*w8,0*w8],1).astype('u1'),lod=[lt_,lt_[lay!=1],lt_[lay==2]],g=g); HA.append(dict(n=nm_,u=U[nm_],pos=lp_)); print(id_,'lokken',nk_,'driehoeken',len(lt_))
     L.k=0; nek=R['hd'][1]-.075 if g=='m' else R['hd'][1]-.085
     L.k=1
     dicht=q.get('haar') in OORDICHT
@@ -166,6 +189,10 @@ def maak(id_,q,nr,tegels):
             x0,x1=(.052,.118) if s>0 else (-.118,-.052); SP.lap(L,V,x0,x1,1.262,1.335,q['top'],.004,5,4); SP.lap(L,V,x0-.002,x1+.002,1.318,1.342,q['top'],.0065,5,3); SP.lapboven(L,V,.092 if s>0 else -.150,.150 if s>0 else -.092,-.032,.014,q['pet'][1],.0085)
         c=V.voor([-.085],[1.37],.004)[0]; W=[c+[0,0,.004]]+[c+[np.cos(np.pi/2+i*np.pi/5)*(.018 if i%2==0 else .010),np.sin(np.pi/2+i*np.pi/5)*(.018 if i%2==0 else .010),0] for i in range(10)]; L.add(W,[[0,1+i,1+(i+1)%10] for i in range(10)],q['pet'][2],'metaal','body'); c=V.voor([.085],[1.36],.005)[0]; L.add(*SP.doos(c,[.052,.013,.004]),'#f4f4f4','leer','body')
     L.k=2
+    if 'jurk' in q['kl']:
+        for sx in(-1,1):
+            x0=.098*sx; an=np.radians(np.linspace(-28,208,40)); c_=np.array([x0,R['hd'][1]-.235,R['hd'][2]-.005]); dr=np.stack([np.zeros_like(an),np.sin(an),np.cos(an)],1); h_=V.tref(c_+dr*.42,-dr); ok=~np.isnan(h_).any(1); h_=h_[ok]; ok=h_[:,1]>JURKLIJN-.012; h_=h_[ok]; h_[:,0]+=sx*.012*st(JURKLIJN,R['hd'][1]-.11,h_[:,1])
+            if len(h_)>4: SP.koord_(L,V,h_,q.get('goud','#d4af37'),.0021)
     if q.get('sieraad'):
         gk=q['goud']; 
         for dy in(.018,.027,.036): SP.armband(L,armp,R['wr'][0],'er',R['wr'][1]+dy,gk,.0015)
@@ -177,12 +204,22 @@ def maak(id_,q,nr,tegels):
     sd=sum(ord(c)*(i+7) for i,c in enumerate(id_)); qq=dict(q); 
     if g=='m' and q.get('snor'): qq['baard']=max(q.get('baard',0),.12)
     G=gezicht(qq,K,sd); GL=lin(G)
+    if q.get('scherp'): K3=groter(K,3); GL=lin(gezicht(qq,K3,sd,3))
+    S_=3 if q.get('eigen') or q.get('scherp') else 1
+    if q.get('eigen'): GL=lin(cv2.imread(f'/tmp/mh/w/{id_}-tegel.jpg')[...,::-1]/255.)
+    if q.get('korthaar') or q.get('lokken'):  # the skin under the hair takes its colour, less where it is clipped short
+        m_=haarmasker(q if q.get('korthaar') else dict(korthaar=q['lokken'].get('huid',{})),K); w_=m_*(.62+.34*st(1.5,2.2,K.a)); w_=cv2.resize(w_.astype('f4'),(TW*S_,TH*S_),interpolation=cv2.INTER_LINEAR)[...,None]; ko=.75+.5*cv2.resize(np.random.default_rng(5).random((TH*S_,TW*S_)).astype('f4'),(TW*S_,TH*S_))[...,None]; hc_=hx(q['hair'])*(1.35 if q.get('lokken') else 1.); huid_=hx(q['skin']); GL=GL*(1-w_)+(hc_*.8*ko*.85+huid_*.06)*w_
     # brows: the cards of MakeHuman drawn on the skin
-    x,w=prox(f"eyebrows_eyebrow{q.get('wenk',1):03d}"); fl=eilanden(FU,len(UV)); hf=[i for i in range(9) if UV[FU[fl==i]].reshape(-1,2).min(0)[0]>.63 and (fl==i).sum()>3000][0]; VU=np.zeros((NV,2)); VU[FV[fl==hf].ravel()]=UV[FU[fl==hf].ravel()]
-    tuv=hoofdxy((VU[x.ref]*x.w[...,None]).sum(1)/x.w.sum(1,keepdims=True)); al=cv2.imread(TX+x.mat['diffuse'],-1)[...,3].astype('f4')/255; u,ix=weld(tris(x.fv,x.fu)); GL=rasteruv(GL,tuv[u[:,0]],ix,al,x.uv[u[:,1]],hx(q.get('brow',q['hair']))*.55,q.get('wk',.9)*1.15)
+    if not q.get('eigen'): x,w=prox(f"eyebrows_eyebrow{q.get('wenk',1):03d}"); fl=eilanden(FU,len(UV)); hf=[i for i in range(9) if UV[FU[fl==i]].reshape(-1,2).min(0)[0]>.63 and (fl==i).sum()>3000][0]; VU=np.zeros((NV,2)); VU[FV[fl==hf].ravel()]=UV[FU[fl==hf].ravel()]
+    if not q.get('eigen'): tuv=S_*hoofdxy((VU[x.ref]*x.w[...,None]).sum(1)/x.w.sum(1,keepdims=True)); al=cv2.imread(TX+x.mat['diffuse'],-1)[...,3].astype('f4')/255; u,ix=weld(tris(x.fv,x.fu)); GL=rasteruv(GL,tuv[u[:,0]],ix,al,x.uv[u[:,1]],hx(q.get('brow',q['hair']))*.55,q.get('wk',.9)*1.15)
     # the line of the lashes along the upper lid
     for xy,an,d in RAND[g]:
-        o=(an>-.25)&(an<np.pi+.1); pt=xy[o]; B=np.zeros((TH*4,TW*4),'f4'); pp=np.round(pt*4*16).astype('i4').reshape(-1,1,2); cv2.polylines(B,[pp],False,1.,int(5 if g=='f' else 3),cv2.LINE_AA,4); pp=np.round(xy*4*16).astype('i4').reshape(-1,1,2); B2=np.zeros_like(B); cv2.polylines(B2,[pp],True,1.,2,cv2.LINE_AA,4); B=np.maximum(B*(.9 if g=='f' else .62),B2*.35); B=cv2.resize(cv2.GaussianBlur(B,(0,0),1.6),(TW,TH),interpolation=cv2.INTER_AREA)[...,None]*1.15; B=np.clip(B,0,.95); GL=GL*(1-B)+np.array([.012,.007,.005])*B
+        o=(an>-.25)&(an<np.pi+.1); pt=xy[o]; q4=4 if S_==1 else 2; B=np.zeros((TH*S_*q4,TW*S_*q4),'f4'); pp=np.round(pt*S_*q4*16).astype('i4').reshape(-1,1,2); cv2.polylines(B,[pp],False,1.,int((5 if g=='f' else 3)*S_*q4/4),cv2.LINE_AA,4); pp=np.round(xy*S_*q4*16).astype('i4').reshape(-1,1,2); B2=np.zeros_like(B); cv2.polylines(B2,[pp],True,1.,int(2*S_*q4/4),cv2.LINE_AA,4); B=np.maximum(B*(.9 if g=='f' else .62),B2*.35); B=cv2.resize(cv2.GaussianBlur(B,(0,0),1.6*S_*q4/4),(TW*S_,TH*S_),interpolation=cv2.INTER_AREA)[...,None]*1.15; B=np.clip(B,0,.95); GL=GL*(1-B)+np.array([.012,.007,.005])*B
+    if S_>1:  # the rims of the eyes: as light as they are, but no redder than the cheek
+        ro=np.zeros((TH*S_,TW*S_),'u1')
+        for xy,an,d in RAND[g]: cv2.fillPoly(ro,[np.round(xy*S_*16).astype('i4').reshape(-1,1,2)],1,cv2.LINE_8,4)
+        af=cv2.distanceTransform(1-ro,cv2.DIST_L2,5)/S_; m_=(st(13,2.5,af)*q.get('ooglid',.62))[...,None]; lu=GL@[.2126,.7152,.0722]; hd=hx(q['skin']); kl_=hd/(hd@[.2126,.7152,.0722])*lu[...,None]; GL=GL*(1-m_)+kl_*m_
+    if S_>1: EIGENG[id_]=(np.clip(srgb(GL),0,1)*255+.5).astype('u1'); GL=cv2.resize(GL.astype('f4'),(TW,TH),interpolation=cv2.INTER_AREA)
     G=srgb(GL); tegels[nr]=(np.clip(G,0,1)*255+.5).astype('u1')
     bc=np.median(np.concatenate([tegels[nr][584:632,8:158].reshape(-1,3),tegels[nr][584:632,180:332].reshape(-1,3)]),0); slotk['huid']='#%02x%02x%02x'%tuple(int(v) for v in bc)   # arms and hands take the colour of the chest
     # a full beard, a moustache or a shaved head: thin shells over the skin. Their holes come from a picture of their own (a cell in the hair sheet): strands of different length
@@ -200,4 +237,19 @@ def maak(id_,q,nr,tegels):
         n=0; tr=[]; blok=[]; w=0
         for d_ in DL: tr.append(d_[1]+n); n+=len(d_[0]); blok.append([w,d_[4],d_[5]]); w+=d_[4]*d_[5]
         HA.append(dict(n='schil',u=None,pos=np.concatenate([d_[0] for d_ in DL]),tri=np.concatenate(tr),al=np.concatenate([d_[2] for d_ in DL]),uv=np.concatenate([d_[3] for d_ in DL]),blok=blok))
-    return dict(id=id_,ander=ander,q=q,R=R,BP=BP,uit=uit,haar=HA,los=L.uit(),slot=slotk,fn=fn,rp=rp,oog=EL)
+    kort=korthaar(id_,q,g,K,uit,fn,R) if q.get('korthaar') else None
+    return dict(id=id_,ander=ander,q=q,R=R,BP=BP,uit=uit,haar=HA,los=L.uit(),slot=slotk,fn=fn,rp=rp,oog=EL,kort=kort)
+def haarmasker(q,K):  # where short hair grows on a tile: a round hairline over the forehead, the temples, a sideburn, round the ear, the nape. a: height (eyes 1, mouth 0), x: sideways, z: to the back
+    a,x,z=K.a,K.x,K.z; kh=q['korthaar']; aL=kh.get('lijn',2.30)-kh.get('boog',.28)*(x/.9)**2.5; zL=kh.get('slaap',-1.04)-.10*st(1.9,1.0,a); s1=st(aL-.05,aL+.05,a)*st(-.2,.0,-z+.9); s2=st(zL+.06,zL-.06,z)*st(1.10,1.22,a); s3=st(zL+.05,zL-.05,z)*st(-1.42,-1.30,z)*st(.52,.74,a); s4=st(-1.96,-2.12,z)*st(-.22,.04,a)
+    return np.clip(cv2.GaussianBlur((np.maximum.reduce([s1,s2,s3*(a<1.25),s4])*K.kop).astype('f4'),(0,0),.8),0,1)
+def fijner(t,*V):  # every triangle in four
+    e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]); es=np.sort(e,1); ue,inv=np.unique(es,axis=0,return_inverse=True); inv=inv.ravel(); n=len(V[0]); m=(inv+n).reshape(3,-1); a,b,c=t.T; ab,bc,ca=m; return np.concatenate([np.stack([a,ab,ca],1),np.stack([ab,b,bc],1),np.stack([ca,bc,c],1),np.stack([ab,bc,ca],1)]),*[np.concatenate([v,(v[ue[:,0]]+v[ue[:,1]])/2]) for v in V]
+def korthaar(id_,q,g,K,uit,fn,R):  # hair of a few centimetres: shells over the scalp (vacht.js); how long it is and which way it lies, per point
+    kh=q['korthaar']; u=U['kop_'+g]; kp=next(o for o in uit if o['n'].startswith('kop')); xy=np.stack([u['uv'][:,0]*2048,(1-u['uv'][:,1])*2048],1); mk=haarmasker(q,K); sm=lambda m,xy:cv2.remap(m.astype('f4'),(xy[:,0]-.5).astype('f4').reshape(1,-1),(xy[:,1]-.5).astype('f4').reshape(1,-1),cv2.INTER_LINEAR)[0]
+    hl=xy[:,1]<575; M=sm(cv2.dilate(mk.astype('f4'),np.ones((7,7))),xy)*hl; t=u['lod'][0]; t=t[(M[t]>.05).any(1)&hl[t].all(1)]; use=np.unique(t); mp=-np.ones(len(M),int); mp[use]=np.arange(len(use)); t,P0,N0,xy=fijner(mp[t],kp['pos'][use],fn[u['v']][use],xy[use]); N0/=np.linalg.norm(N0,axis=1,keepdims=True)
+    M=sm(mk,xy); a,x,z=sm(K.a,xy),sm(K.x,xy),sm(K.z,xy); top=st(*kh.get('hoog',(1.45,2.55)),a)**1.25; laag=.34+.66*st(1.05,1.7,a); laag=np.where(z<-2.,.34+.66*st(-.1,1.3,a),laag); lang=(kh['zij']*laag*(1-top)+kh['top']*top)*(.35+.65*st(.1,1.,M)); mx=max(kh['top'],kh['zij'])
+    voor=st(-1.1,.0,z)*top; C=np.zeros_like(P0); C[:,2]=kh.get('voor',.55)*top; C[:,1]+=kh.get('op',.25)*voor-.55*(1-top); C[:,0]+=kh.get('zijwaarts',.18)*top; C-=N0*(C*N0).sum(1,keepdims=True); C*=(.45+.55*top)[:,None]; C=np.clip(C,-1,1)
+    rg=np.random.default_rng(3); hc=srgb(hx(q['hair'])); kl=np.clip(hc[None]*(1+.10*(rg.random((len(M),1))-.5)),0,1)
+    if kh.get('licht'): kl=kl*(1-top[:,None]*.5)+srgb(hx(kh['licht']))*top[:,None]*.5
+    t=t[(M[t]>.02).any(1)]; use=np.unique(t); mp=-np.ones(len(M),int); mp[use]=np.arange(len(use)); print(id_,'kort haar: driehoeken',len(t),'punten',len(use))
+    return dict(pos=P0[use],nor=N0[use],kam=C[use],lang=np.clip(lang[use]/mx,0,1),kl=np.c_[kl[use],np.clip(M[use],0,1)],ix=mp[t],max=mx,haar=kh.get('haar',.0010),lagen=kh.get('lagen',16))

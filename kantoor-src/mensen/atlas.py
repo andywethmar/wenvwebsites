@@ -46,6 +46,7 @@ def haar(cellen=None):
     from eenheden import HS,CEL
     H=np.zeros((HS*2,2048),'f4')
     for i,h in enumerate(HT):
+        if i==10: continue
         mt=Proxy('hair_'+h).mat; q=mt['diffuse']; d=q.rsplit('.',1)[0]+'_dye.'+q.rsplit('.',1)[1]; a=im(d); rgb=grijs(a); al=a[...,3].astype('f4') if a.ndim==3 and a.shape[2]==4 else np.full(rgb.shape,255.,'f4')
         b=im(q); al2=b[...,3].astype('f4') if b.ndim==3 and b.shape[2]==4 else al; 
         if al.shape!=rgb.shape: al=cv2.resize(al,rgb.shape[::-1])
@@ -57,6 +58,8 @@ def haar(cellen=None):
         if h=='afro01':  # small curls: rings of light
             g=np.random.default_rng(8); c=sum(np.cos(cv2.GaussianBlur(g.normal(size=(510,510)).astype('f4'),(0,0),sg)*sg*am) for sg,am in((2.2,9.),(3.4,7.),(1.5,8.))); r=np.clip(122*(1+.17*(c-c.mean())/c.std()),40,225)
         x,y=(i%4)*512,(i//4)*512; H[y:y+512,x:x+512]=cv2.copyMakeBorder(r,1,1,1,1,cv2.BORDER_REPLICATE); H[HS+y:HS+y+512,x:x+512]=cv2.copyMakeBorder(al,1,1,1,1,cv2.BORDER_REPLICATE)
+    from kapsel import lokcel
+    l_,a_=lokcel(); x,y=(10%4)*512,(10//4)*512; H[y:y+512,x:x+512]=l_; H[HS+y:HS+y+512,x:x+512]=a_   # cell 10: loose locks
     for i,c in enumerate(cellen or []): x=i*CEL; H[1538:1538+CEL,x:x+CEL]=128+ruis(CEL,CEL,1,i)*16; H[HS+1538:HS+1538+CEL,x:x+CEL]=c*255
     cv2.imwrite('/tmp/mh/uit/mens-haar.jpg',np.clip(H+.5,0,255).astype('u1'),[cv2.IMWRITE_JPEG_QUALITY,80]); return H
 if __name__=='__main__':

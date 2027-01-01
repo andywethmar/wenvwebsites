@@ -147,3 +147,10 @@ def riem(L,broek,kl):  # a belt over the trousers, with a buckle
     r=np.nanmax(np.array(r),0); r=np.where(np.isnan(r),np.nanmedian(r),r); 
     for _ in range(3): r=np.maximum(r,(np.roll(r,1)+np.roll(r,-1))/2)
     P=np.stack([c[0]+np.sin(a)*(r+.0015),np.full_like(a,y),c[1]+np.cos(a)*(r+.0015)],1); L.add(*buis(P,.0032,6,True,plat=([0,1.,0],5.2)),kl,'leer','body'); z=P[0]; L.add(*doos(z+[0,0,.0042],[.044,.040,.0035]),'#b9bdc2','metaal','body'); L.add(*doos(z+[0,0,.0052],[.030,.026,.0035]),kl,'leer','body')
+
+def koord_(L,V,q,kl,r):  # a thin strap along points on the body
+    from scipy.interpolate import CubicSpline
+    for _ in range(3): q[1:-1]=q[1:-1]*.5+(q[:-2]+q[2:])*.25
+    vn=V.m.vertex_normals
+    for _ in range(3): cp,ds,ti=trimesh.proximity.closest_point(V.m,q); bc=np.clip(trimesh.triangles.points_to_barycentric(V.m.triangles[ti],cp),0,1); n=(vn[V.m.faces[ti]]*bc[...,None]).sum(1); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; d=((q-cp)*n).sum(1); q=q+n*np.clip(r+.0008-d,0,.02)[:,None]
+    L.add(*buis(q,r,5),kl,'metaal','body')
