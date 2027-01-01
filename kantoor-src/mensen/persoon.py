@@ -97,7 +97,7 @@ def maak(id_,q,nr,tegels):
     if q.get('haar'):
         u=U['haar_'+q['haar']+'_'+g]; x,w=prox(u['bron']); p=zet(x.fit(BP),w,R); pos=p[u['v']].copy(); c=np.array([0,R['oog'][1]+.02,R['hd'][2]+.045])
         if q.get('afro'): r=pos-c; l=np.linalg.norm(r,axis=1,keepdims=True); k=st(-.02,.05,r[:,1:2]+.5*np.maximum(0,-r[:,2:3])); pos=c+r*(1+(q['afro']-1)*np.maximum(.35,k))
-        if q.get('golf'): y=pos[:,1]; k=st(R['oog'][1]-.02,R['oog'][1]-.16,y); d=pos-c; an=np.arctan2(d[:,0],d[:,2]); pos[:,0]+=k*np.sin(y*46+an*2.)*.009*np.sign(np.cos(an*.5)+1e-6); pos[:,2]+=k*np.cos(y*41+an*3)*.008; rr=np.hypot(d[:,0],d[:,2]); pos[:,0]+=k*d[:,0]/np.maximum(rr,.03)*.008
+        if q.get('golf'): y=pos[:,1]; k=st(R['oog'][1]-.02,R['oog'][1]-.16,y); d=pos-c; an=np.arctan2(d[:,0],d[:,2]); pos[:,0]+=k*np.sin(y*46+an*2.)*.0045*np.sign(np.cos(an*.5)+1e-6); pos[:,2]+=k*np.cos(y*41+an*3)*.0045; rr=np.hypot(d[:,0],d[:,2]); pos[:,0]+=k*d[:,0]/np.maximum(rr,.03)*.008
         if q.get('kort'): y0=R['hd'][1]-.05; k=pos[:,1]<y0; pos[k,1]=y0-(y0-pos[k,1])*q['kort']
         HA.append(dict(n='haar_'+q['haar']+'_'+g,u=u,pos=pos))
     # points of the head for the things you wear

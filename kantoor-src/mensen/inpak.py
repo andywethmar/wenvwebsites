@@ -95,6 +95,7 @@ def pak(namen,BRON,uitnaam,groot=2048):
             if sl in KEN: return KEN[sl]
             e=eenheid(o['n']); u=o['u']; dp=np.round(o['pos']/.0002)-np.round(u['pos']/.0002); z=[e,X.zet(dlt(dp).T.astype('<i2'),'<i2')]
             if o['n'].startswith('kop'): z.append(KEN.setdefault('kopn',None) or X.zet(np.round(_oct(r['fn'][u['v']])*127).T.astype('i1'),'i1')); KEN['kopn']=z[2]
+            elif q.get('romp') and o.get('s') in('arm','romp'): z.append(X.zet(np.round(_oct(r['fn'][u['v']])*127).T.astype('i1'),'i1'))   # bare shoulders: the same light on both sides of the seam
             KEN[sl]=z; return z
         AL={id(o):0 for o in ()}; sets=[r['uit']]+list(r['ander'].values()); nm=[]
         for st in sets:
