@@ -42,11 +42,19 @@ Andy's head follows his own photos (1 January 2027: 'ik kijk er niet echt meer o
 4. `andy3_vorm.py` puts the head on his own body and writes `andy-vorm.npz` (the difference with a plain body, and the teeth). `andy-tegel.jpg` is the face picture, three times the size of a normal tile; `andy-haar.npz` says how thick the hair stands.
 5. In `mensen.py`: `eigen=1` uses these files, `haarfoto` the map of the hair, `lach=0` because the laugh is in the shape already, `mimiek` how strong blinking, talking and laughing still are. `scherp=1` paints a normal face three times as sharp. Such a person gets a picture of their own (`mens-<id>.jpg`, `d.eigen` in `mens.js`); without it the small tile does.
 
+Daphne's head follows three photos too; she agreed to it (1 January 2027). None of them was made for this (pursed lips, a laugh in black and white, a laugh seen from below), so the road was a little different:
+
+1. `corrf.py`: the points of a face looked up again on our women's heads (`corrf.npz`; set `CORR` to use it). With the map made on the men everything sat a few millimetres off.
+2. `daph_basis.py` starts from the calm head her figure already had, and `daph4.py` lets the three photos move it only where they say so. Starting from a plain head gave the right front and an ugly side: three photos from the front know nothing about depth.
+3. `daph_vorm.py`: what the photos have in common, a smaller version of her laugh with the folds smoothed, both sides alike, a fuller upper lip, and drawn teeth. `meet_d.py` runs the same detector on a render from the same angle and puts the proportions next to those of the photos: eyes, brows, nose, mouth, jaw.
+4. `daph_tegel.py`: the colours of the photo straight on with the light of the day taken out, the far side from the near side, the shade of the pursed mouth smoothed away, brows drawn hair by hair in the shape of the photo, and a soft hairline.
+5. `wimpers=1` in `mensen.py`: lashes along both lids, which go down with a blink (`mens.js`). `oogbeeld`: an eye of her own, with the shadow of the lid over it: that took the stare away.
+
 His glasses are a thing of their own (`../montuur.js`, `montuur=dict(kl, dek, glas)` in `mensen.py`): a clear beige frame cut from a sheet, arms with a wire inside, and light blue lenses in two passes (first the tint, then the shine). `persoon.py` measures on his own head where the lenses and the arms go. He always wears them, also in the gym. His suit follows a photo too: black, black shirt, small white buttons (`pareltjes`); `boordje` in `spullen.py` is the shirt collar round the neck.
 
 `portret/stoppel.py` draws the stubble, the sideburns and the fade: thousands of hairs of 2 to 3 mm, each one a short line. How full the hair of the head is stands in `andy-haar.npz` (`d`), and the shells follow it: length, number and colour go down together, so there is no edge. Near the hairline the scalp has finer triangles.
 
-Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals); `pluk` makes it stand in tufts. Long loose hair (`lokken`) is made lock by lock in `kapsel.py`: from the parting, along the head, over the shoulders.
+Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals); `pluk` makes it stand in tufts. Long loose hair (`lokken`) is one flowing sheet per side of the head (`sluier.py`): from the parting over the head, in front of the shoulder and behind it, kept clear of skin and clothes, with waves and ridges in it, loose locks over it, and edges and ends where the hairs thin out (cell 10 of the hair sheet). It uses its own normals, so the waves catch the light. `kapsel.py` is the older version, lock by lock.
 
 A hand has two shapes: closed (`greep`) and round a glass or a mug (`glas`, `glasgreep` in `inpak.py`). The glass stands in the closed hand, along its axis, and tilts with the arm when somebody drinks.
 

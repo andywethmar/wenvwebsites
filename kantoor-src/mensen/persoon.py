@@ -29,7 +29,7 @@ OCT=lambda n:_oct(n)
 def _oct(n):
     n=n/np.maximum(np.abs(n).sum(1,keepdims=True),1e-9); x,y=n[:,0].copy(),n[:,1].copy(); q=n[:,2]<0; x[q],y[q]=((1-np.abs(n[q,1]))*np.where(n[q,0]>=0,1,-1),(1-np.abs(n[q,0]))*np.where(n[q,1]>=0,1,-1)); return np.stack([x,y],1)
 def blad(hex_): return tuple(int(hex_.lstrip('#')[i:i+2],16) for i in(0,2,4))
-CELLEN=[]
+CELLEN=[]; WIMPERCEL=None
 EIGENG={}   # face pictures three times as large, each in a file of its own
 def zonderlok(n,lok):  # leave out loose locks of a head of hair: pieces that hang on their own, counted from the widest
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -170,8 +170,21 @@ def maak(id_,q,nr,tegels):
     V=SP.Vlak(lp,np.concatenate(lt)); L=SP.Los()
     if HA and q['haar'] in LANG: hp=HA[0]['pos']; HA[0]['pos']=overhuid(hp,HA[0]['u']['lod'][0],V.m,.0055,hp[:,1]<R['hd'][1]-.045)
     if q.get('lokken'):
-        import kapsel; lk=dict(q['lokken']); lk['top']=kop[:,1].max(); lp_,lu,lt_,lg,nk_=kapsel.kapsel(R,V,lk); nm_='haar_lok_'+id_; gd=lg[:,0]*1.15+(lg[:,1]-.5)*.75+(lg[:,2]-1)*.12; wh=st(R['hd'][1]-.115,R['hd'][1]-.035,lp_[:,1]); w8=np.round(wh*255).astype(int); per=len(lp_)//nk_; lay=lg[lt_[:,0],2]
-        U[nm_]=dict(v=np.arange(len(lp_)),uv=eenheden.hteg(lu,10),slot=np.where(gd<.22,SLOT['haar'],np.where(gd<.62,SLOT['accent'],SLOT['extra'])),so=np.full(len(lp_),2),pos=lp_,nor=normalen(lp_,lt_),wi=np.stack([np.full(len(lp_),ORDER.index('hd')),np.full(len(lp_),ORDER.index('body')),np.zeros(len(lp_),int),np.zeros(len(lp_),int)],1).astype('u1'),ww=np.stack([w8,255-w8,0*w8,0*w8],1).astype('u1'),lod=[lt_,lt_[lay!=1],lt_[lay==2]],g=g); HA.append(dict(n=nm_,u=U[nm_],pos=lp_)); print(id_,'lokken',nk_,'driehoeken',len(lt_))
+        import sluier; lk=dict(q['lokken']); lk['top']=kop[:,1].max(); u_=U['kop_'+g]; kp_=next(o for o in uit if o['n'].startswith('kop')); xy_=np.stack([u_['uv'][:,0]*2048,(1-u_['uv'][:,1])*2048],1); a_=cv2.remap(K.a.astype('f4'),(xy_[:,0]-.5).astype('f4').reshape(1,-1),(xy_[:,1]-.5).astype('f4').reshape(1,-1),cv2.INTER_LINEAR)[0]; md_=(np.abs(kp_['pos'][:,0])<.012)&(xy_[:,1]<575)&(kp_['pos'][:,2]>R['hd'][2]+.03)&(kp_['pos'][:,1]>oog[1]); o_=np.argsort(a_[md_]); lk['rand']=[float(np.interp(lk.get('huid',{}).get('lijn',2.14)-.005,a_[md_][o_],kp_['pos'][md_][o_,i_])) for i_ in(1,2)]; print('haarrand y z',lk['rand'])
+        lp_,lu,LT_,lg=sluier.sluier(R,V,lk); nm_='haar_lok_'+id_; gd=lg[:,0]; wh=st(R['hd'][1]-.115,R['hd'][1]-.035,lp_[:,1]); w8=np.round(wh*255).astype(int)
+        U[nm_]=dict(v=np.arange(len(lp_)),uv=eenheden.hteg(lu,10),slot=np.where(gd<.20,SLOT['haar'],np.where(gd<.50,SLOT['accent'],SLOT['extra'])),so=np.full(len(lp_),2),pos=lp_,nor=normalen(lp_,LT_[0]),wi=np.stack([np.full(len(lp_),ORDER.index('hd')),np.full(len(lp_),ORDER.index('body')),np.zeros(len(lp_),int),np.zeros(len(lp_),int)],1).astype('u1'),ww=np.stack([w8,255-w8,0*w8,0*w8],1).astype('u1'),lod=LT_,g=g); HA.append(dict(n=nm_,u=U[nm_],pos=lp_)); print(id_,'haar: punten',len(lp_),'driehoeken',[len(t_) for t_ in LT_])
+    if q.get('wimpers'):  # lashes: the strips of MakeHuman along both lids, their picture in a cell of the hair sheet; only close by
+        xw,ww_=prox('eyelashes_eyelashes02'); pw=zet(xw.fit(BP),ww_,R); ew=eilanden(xw.fu,len(xw.uv)); uw,iw=weld(tris(xw.fv,xw.fu)); uvw=xw.uv[uw[:,1]].copy(); hoog_=np.array([pw[np.unique(xw.fv[ew==i])][:,1].mean() for i in range(4)]); isl=np.full(len(xw.uv),-1); 
+        for i in range(4): isl[np.unique(xw.fu[ew==i])]=i
+        global WIMPERCEL
+        if WIMPERCEL is None:
+            a_=cv2.imread(TX+'eyelashes_eyelashes02.png',-1)[...,3].astype('f4')/255; WIMPERCEL=len(CELLEN); ce=np.zeros((204,204),'f4')
+            for (u0,u1,v0,v1),(r0,r1) in (((.071,.730,.687,.961),(0,126)),((.394,.978,.031,.274),(126,204))): t_=a_[int((1-v1)*512):int((1-v0)*512),int(u0*512):int(u1*512)]; ce[r0+2:r1-2,2:202]=np.clip(cv2.resize(t_,(200,r1-r0-4),interpolation=cv2.INTER_AREA)*(1.30 if r0==0 else .48),0,1)
+            CELLEN.append(ce)
+        vak_={0:(.067,.726,.419,.693,0,126),1:(.071,.730,.687,.961,0,126),2:(.394,.978,.031,.274,126,204),3:(.357,.941,.238,.480,126,204)}; cu=np.zeros((len(uw),2))
+        for i,(u0,u1,v0,v1,r0,r1) in vak_.items(): k=isl[uw[:,1]]==i; cu[k,0]=(WIMPERCEL*204+2+np.clip((uvw[k,0]-u0)/(u1-u0),0,1)*200)/2048; cu[k,1]=1-(1538+r0+2+np.clip((v1-uvw[k,1])/(v1-v0),0,1)*(r1-r0-4))/HS
+        pos_=pw[uw[:,0]]; nm_='haar_wimper_'+id_; nw=len(pos_); bo_=np.isin(isl[uw[:,1]],(0,1)); af_=trimesh.proximity.closest_point(V.m,pos_)[1]; af_=np.clip(af_/af_[bo_].max(),0,1); knip_=np.where(bo_,np.round((.0075+.0085*af_)/.02*255),0).astype(int)   # how far a point goes down in a blink: the tips furthest (mens.js reads it from the fourth bone)
+        nn_=np.tile([0,.35,.94],(nw,1)); U[nm_]=dict(v=np.arange(nw),uv=cu,slot=np.full(nw,SLOT['riem']),so=np.full(nw,2),pos=pos_,nor=nn_,wi=np.stack([np.full(nw,ORDER.index('hd')),np.zeros(nw,int),np.zeros(nw,int),knip_],1).astype('u1'),ww=np.stack([np.full(nw,255),np.zeros(nw,int),np.zeros(nw,int),np.zeros(nw,int)],1).astype('u1'),lod=[iw,iw[:0],iw[:0]],g=g); HA.append(dict(n=nm_,u=U[nm_],pos=pos_))
     L.k=0; nek=R['hd'][1]-.075 if g=='m' else R['hd'][1]-.085
     L.k=1
     dicht=q.get('haar') in OORDICHT

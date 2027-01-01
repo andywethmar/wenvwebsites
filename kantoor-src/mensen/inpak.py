@@ -24,6 +24,13 @@ def oogtegels(S=2048):
         e=cv2.imread(TX+'eyes_grey.png',cv2.IMREAD_UNCHANGED)[...,:3][...,::-1].astype('f4')/255; s=e.shape[0]; cx,cy,r=.706*s,(1-.704)*s,.285*s; c=e[int(cy-r):int(cy+r),int(cx-r):int(cx+r)]; c=cv2.resize(c,(128,128),interpolation=cv2.INTER_AREA); g=c.mean(2,keepdims=True); yy,xx=np.mgrid[0:128,0:128]; d=np.hypot(xx-63.5,yy-63.5)/64; iris=(d<.42)[...,None]; pup=(d<.125)[...,None]; mid=np.median(g[(d<.38)&(d>.15)]); kl=srgb(hx(OOG[k])*1.0)
         c=np.where(iris&~pup,np.clip(kl*(g/mid)**.8,0,1),np.where(pup,.015,np.clip((g+(c-g)*.35)*1.06,0,1)*np.array([1,.985,.965]))); warm=np.exp(-((d-.19)/.06)**2)[...,None]*iris*.35; c=c*(1-warm)+np.array([.55,.42,.20])*warm*(.4+g); ring=np.exp(-((d-.40)/.035)**2)[...,None]; c=c*(1-.45*ring); a[:,i*128:(i+1)*128]=(np.clip(c,0,1)*255).astype('u1')
     return a
+def oogbeeld(iris='#8b9a86',hart='#a59a6c',schaduw=.5,F=6):  # an eye of her own: fibres, a dark ring, a warm heart, and the shadow of the upper lid and its lashes over the top of it
+    n=128*F; yy,xx=np.mgrid[0:n,0:n]; X=(xx+.5)/n*2-1; Y=(yy+.5)/n*2-1; d=np.hypot(X,Y); an=np.arctan2(Y,X); rg=np.random.default_rng(12); K=lambda h:np.array([int(h[j:j+2],16) for j in(1,3,5)])/255.
+    v=np.zeros(d.shape)
+    for k in range(5,46): v+=np.cos(an*k+rg.random()*6.28+d*rg.normal(0,7))*rg.normal()/k**.35
+    v=v/v.std(); c=np.ones((n,n,3))*K('#dfd6cc')*(1-.30*st_(.45,1.,d))[...,None]*(1-np.array([0,.05,.05])*st_(.45,.95,d)[...,None]); r=d/.42; ir=K(iris)*(1+.085*v*st_(.25,.5,r))[...,None]; ir=ir*(1-.35*np.exp(-((r-.42)/.20)**2))[...,None]+K(hart)*(.35*np.exp(-((r-.42)/.20)**2)*(1+.25*v))[...,None]; ir=ir*(1-.62*st_(.74,1.0,r))[...,None]*(1+.16*st_(-.1,.9,Y/.42))[...,None]; m=st_(1.03,.95,r)[...,None]; c=c*(1-m)+ir*m; p=st_(.38,.32,r)[...,None]; c=c*(1-p)+.02*p
+    c=c*(1-schaduw*st_(-.06,-.40,Y))[...,None]*(1-.10*st_(.1,.45,Y))[...,None]; return (np.clip(cv2.resize(c.astype('f4'),(128,128),interpolation=cv2.INTER_AREA),0,1)*255+.5).astype('u1')
+def st_(a,b,v): t=np.clip((v-a)/(b-a),0,1); return t*t*(3-2*t)
 # a hand round a glass or a mug: bent per finger, the thumb on the other side
 GLASHOEK=((1,(.80,.34,.30)),(2,(.22,.70,.48)),(3,(.24,.74,.50)),(4,(.22,.76,.52)),(5,(-.04,.76,.60)))
 def glasgreep(g,HK=GLASHOEK):
@@ -139,6 +146,8 @@ def pak(namen,BRON,uitnaam,groot=2048):
         if id_ not in namen: continue
         E8=np.zeros((2048,1024,3),'u1'); E8[:1920,:1023]=G_; E8[:1920,1023]=G_[:,-1]; E8[1920:]=oogtegels(groot)[:,:1024]
         if id_ in TAND: E8[1922:2046,258:510]=TAND[id_]
+        q_=next(r_['q'] for r_ in M if r_['id']==id_)
+        if q_.get('oogbeeld'): x_=OOGT[q_['oog']]*128; E8[1920:2048,x_:x_+128]=oogbeeld(**q_['oogbeeld'])
         f_=f'/tmp/mh/uit/mens-{id_}.jpg'; cv2.imwrite(f_,E8[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,84,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]); print('eigen gezicht',id_,os.path.getsize(f_)//1024,'kB')
     gr={}
     for e_ in H['eenheden']:

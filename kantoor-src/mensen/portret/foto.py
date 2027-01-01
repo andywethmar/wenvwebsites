@@ -9,7 +9,7 @@ def tegelkaart(val,S,g='m'):  # values per vertex -> per pixel of the head part 
     if n.any(): a[n]=NearestNDInterpolator(UV[uq],val[vq])(uv[n])
     return a.reshape(575*S,TW*S,-1),uv.reshape(575*S,TW*S,2)
 def foto(fit,img,S=3,sigma=.7):
-    r=fit; H_,W_=img.shape[:2]; k=W_/r['W']; P=r['Pe']; C=np.load('/tmp/gz/corr.npz'); ok=C['ok']&(C['sp']<.02); ii=np.where(ok)[0]; ii=ii[ii<468]; c0=(r['P0'][C['ix'][ii]]*C['wt'][ii][...,None]).sum(1).mean(0); R_=rotv(r['cam'][:3]); f=r['f']
+    r=fit; H_,W_=img.shape[:2]; k=W_/r['W']; P=r['Pe']; C=np.load(__import__('os').environ.get('CORR','/tmp/gz/corr.npz')); ok=C['ok']&(C['sp']<.02); ii=np.where(ok)[0]; ii=ii[ii<468]; c0=(r['P0'][C['ix'][ii]]*C['wt'][ii][...,None]).sum(1).mean(0); R_=rotv(r['cam'][:3]); f=r['f']
     N=normalen(P,tris(FV,FU)[:,:,0]); M,uv=tegelkaart(np.concatenate([P,N],1),S); p,n=M[...,:3],M[...,3:]; n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9
     Y=((p-c0)@R_.T)*[1,-1,-1]+r['cam'][3:6]; px=np.stack([(f*Y[...,0]/Y[...,2]+r['W']/2)*k,(f*Y[...,1]/Y[...,2]+r['H']/2)*k],-1); ny=(n@R_.T)*[1,-1,-1]; vw=-(ny*Y).sum(-1)/np.linalg.norm(Y,axis=-1)   # how far it looks at the camera
     im=cv2.GaussianBlur(lin(img.astype('f8')/255).astype('f4'),(0,0),sigma); kl=cv2.remap(im,(px[...,0]-.5).astype('f4'),(px[...,1]-.5).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); kl=np.clip(kl,1e-4,1)

@@ -22,7 +22,7 @@ NAMEN=[n+e for n in ID for e in('-incr','-decr')]+[x for p in PAAR for x in p]+V
 UIT=('forehead-nubian','eyebrows-trans-forward','eyebrows-trans-backward','mouth-trans-forward','mouth-trans-backward','nose-trans-forward','nose-trans-backward','chin-prognathism','forehead-trans','head-trans','head-scale-depth','head-age','mouth-scale-depth','nose-greek','nose-septum','head-fat-decr','eye-push','nose-scale-depth-decr','head-triangular','head-invertedtriangular','head-diamond'); NAMEN=[n for n in NAMEN if not any(u in n for u in UIT)]
 ENAMEN=['expression/units/caucasian/'+e for e in EXP]
 def pas(lm,basis,W_,H_,f=None,lam=2.2,lame=1.0,extra=None,keer=5,verb=1,vast={},rand=(),kopv=None,mx=1.0,maxi={}):
-    C=np.load('/tmp/gz/corr.npz'); ok=C['ok']&(C['sp']<.02); ix,wt=C['ix'],C['wt']; ii=np.where(ok)[0]; ii=ii[ii<468]
+    C=np.load(__import__('os').environ.get('CORR','/tmp/gz/corr.npz')); ok=C['ok']&(C['sp']<.02); ix,wt=C['ix'],C['wt']; ii=np.where(ok)[0]; ii=ii[ii<468]
     P0=body(**basis); F=[veld(n) for n in NAMEN+ENAMEN]; nid=len(NAMEN); K=len(F)
     pt=lambda D: (D[ix[ii]]*wt[ii][...,None]).sum(1); A0=pt(P0); A=np.stack([pt(d) for d in F]); c0=A0.mean(0)
     lx=np.array(lm)[ii,:2]; gew=np.ones(len(ii)); ov=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]; oog=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]; lip=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191]; wb=[70,63,105,66,107,55,65,52,53,46,300,293,334,296,336,285,295,282,283,276]; nz=[1,2,4,5,6,19,94,98,97,326,327,168,195,197,48,278,64,294,129,358,49,279,115,344,220,440]
@@ -89,7 +89,7 @@ def spiegel(P0):  # which point lies opposite which
     d,i=cKDTree(P0).query(P0*[-1,1,1]); return i
 def bijwerk(r,lm,W_,H_,sterk=1.,glad=.35,straal=1.1,punten=None,rand=(),kopv=None):
     from scipy.interpolate import RBFInterpolator
-    C=np.load('/tmp/gz/corr.npz'); ok=C['ok']&(C['sp']<.02); ii=np.where(ok)[0]; ii=ii[ii<468]; X=(r['Pe'][C['ix'][ii]]*C['wt'][ii][...,None]).sum(1); R_=rotv(r['cam'][:3]); pr=r['proj']
+    C=np.load(__import__('os').environ.get('CORR','/tmp/gz/corr.npz')); ok=C['ok']&(C['sp']<.02); ii=np.where(ok)[0]; ii=ii[ii<468]; X=(r['Pe'][C['ix'][ii]]*C['wt'][ii][...,None]).sum(1); R_=rotv(r['cam'][:3]); pr=r['proj']
     lx=np.array(lm)[ii,:2]; P0=r['P0']; c0=(P0[C['ix'][ii]]*C['wt'][ii][...,None]).sum(1).mean(0); Y=((X-c0)@R_.T)*[1,-1,-1]+r['cam'][3:6]; d2=(lx-pr(X,r['cam']))*Y[:,2:3]/r['f']; D=(np.c_[d2,np.zeros(len(d2))]*[1,-1,-1])@R_
     Xn=(r['P'][C['ix'][ii]]*C['wt'][ii][...,None]).sum(1); XX=[Xn]; DD=[D]; 
     if len(rand):

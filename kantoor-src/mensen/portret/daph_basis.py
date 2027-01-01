@@ -1,0 +1,7 @@
+# the head Daphne's figure had: a calm, pretty head to start from; the photos only move it where they say so
+import sys; sys.path[:0]=['/tmp/gz','/tmp/mh/w']
+from mhlib import *
+ZACHT={'chin/chin-width-decr':.30,'chin/chin-height-decr':.22,'chin/chin-prominent-decr':.15,'chin/chin-jaw-drop-decr':.25,'nose/nose-scale-horiz-decr':.30,'nose/nose-scale-vert-decr':.18,'nose/nose-volume-decr':.25,'nose/nose-hump-decr':.25,'lr:eyes/eye-scale-incr':.34,'mouth/mouth-lowerlip-volume-incr':.34,'mouth/mouth-upperlip-volume-incr':.30,'lr:cheek/cheek-bones-incr':.22,'neck/neck-scale-horiz-decr':.35,'eyebrows/eyebrows-trans-up':.22,'head/head-scale-horiz-decr':.10,'forehead/forehead-nubian-incr':.10}
+EIG={'head/head-oval':.45,'head/head-scale-horiz-decr':.20,'head/head-invertedtriangular':.18,'chin/chin-width-decr':.38,'chin/chin-bones-decr':.45,'chin/chin-jaw-drop-decr':.20,'lr:cheek/cheek-bones-incr':.34,'lr:cheek/cheek-volume-incr':.08,'mouth/mouth-scale-horiz-incr':.12,'mouth/mouth-lowerlip-volume-incr':.28,'mouth/mouth-upperlip-volume-incr':.24,'nose/nose-scale-horiz-decr':.30,'nose/nose-scale-depth-decr':.20,'nose/nose-point-up':.18,'nose/nose-point-width-decr':.22,'lr:eyes/eye-scale-incr':.30,'lr:eyes/eye-corner2-up':.22,'eyebrows/eyebrows-angle-up':.15,'neck/neck-scale-vert-incr':.25}
+ex={k:ZACHT.get(k,0)+EIG.get(k,0) for k in {**ZACHT,**EIG}}
+b=dict(female=1,muscle=.48,weight=.40,height=.5,prop=.85,age=.49,cup=.50,extra=ex)

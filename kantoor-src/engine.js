@@ -78,6 +78,13 @@ export function start(opts) {
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
       gtao.blendIntensity = licht.can ? .6 : .9; composer.addPass(gtao);
       // glows of light are no surfaces: they stay out of the picture the shading is worked out from
+      // hair close by: a second, small round with only the hair, holes and all. Without it the shade of what stands behind somebody shows through the hair
+      { const ro = gtao.renderOverride.bind(gtao), nm = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending }), tH = { value: null }, pw = new THREE.Vector3();
+        nm.onBeforeCompile = sh => { sh.uniforms.tH = tH; sh.vertexShader = 'attribute vec4 af; varying vec3 vH;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vH = vec3( uv.x, uv.y * .5, af.z );');
+          sh.fragmentShader = 'uniform sampler2D tH; varying vec3 vH;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if ( texture2D( tH, vH.xy ).r < vH.z ) discard;'); };
+        gtao.renderOverride = (r, m, t, ...x) => { ro(r, m, t, ...x); const L = (ctx.haarAO || []).filter(h => { let o = h.parent; while (o) { if (!o.visible) return false; o = o.parent; } return pw.setFromMatrixPosition(h.skeleton.bones[h.hoofd || 0].matrixWorld).distanceToSquared(cam.position) < 70; }); if (!L.length) return;
+          tH.value = L[0].material.map; const mask = cam.layers.mask, ac = r.autoClear, mw = scene.matrixWorldAutoUpdate, bg = scene.background; scene.background = null; for (const h of L) { h.visible = true; h.layers.enable(9); } cam.layers.set(9); scene.overrideMaterial = nm; scene.matrixWorldAutoUpdate = false; r.autoClear = false; r.render(scene, cam);
+          scene.overrideMaterial = null; scene.background = bg; scene.matrixWorldAutoUpdate = mw; r.autoClear = ac; cam.layers.mask = mask; for (const h of L) { h.visible = false; h.layers.disable(9); } }; }
       { const run = gtao.render.bind(gtao); gtao.render = (...a) => { const hid = (ctx.noAO || []).filter(o => o.visible); for (const o of hid) o.visible = false; run(...a); for (const o of hid) o.visible = true; }; }
     }
     bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), .32, .55, .88); composer.addPass(bloom);
