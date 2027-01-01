@@ -78,7 +78,10 @@ def pak(namen,BRON,uitnaam,groot=2048):
         bw=np.concatenate(bw); arm=np.isin(bw,[ORDER.index('el'),ORDER.index('er')]); ao=np.ones(len(PA)); tb=arm[TA].all(1)
         for sel,ts in ((~arm,~tb),(arm,tb)):
             if sel.any(): ao[sel]=schaduw(PA[sel],NA[sel],PA,TA[ts])
-        ao=np.clip(.22+1.02*ao,0,1); o0=sum(len(o['pos']) for o in r['uit'])
+        ao=np.clip(.22+1.02*ao,0,1); o0=0
+        for o in r['uit']:
+            if o['s'] in('hemdv','hemdkraag'): ao[o0:o0+len(o['pos'])]=np.maximum(ao[o0:o0+len(o['pos'])],.66)   # a white collar has no black folds
+            o0+=len(o['pos'])
         for h in r['haar']:
             if h['n']=='schil': continue
             if 'afro' in h['n']: hh=h['pos']; rr=np.linalg.norm(hh-np.array([0,R['oog'][1]+.02,R['hd'][2]+.03]),axis=1); ao[o0:o0+len(hh)]=np.clip(.45+.5*(rr-np.percentile(rr,8))/(np.percentile(rr,92)-np.percentile(rr,8)),.35,.95)   # layers over each other: no dark squares

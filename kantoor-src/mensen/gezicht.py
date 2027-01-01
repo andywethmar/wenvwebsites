@@ -54,7 +54,7 @@ def gezicht(q,K,seed=1):
     if q.get('baard'):
         wl=.10+.62*st(.30,1.35,x); snor=np.exp(-np.maximum(0,(x-.30)/.12)**2)*st(.10,.16,a)*st(.44,.33,a); m=st(wl+.10,wl-.12,a)*st(-1.6,-1.08,a)*st(-1.95,-1.5,z)*st(.0,.28,x+np.where(a<-.2,1,0)+np.where(a>.1,1,0))
         lipz=np.clip(K.lip*1.5,0,1)*(x<.48)*(np.abs(a)<.3); rond=np.exp(-((x)/.40)**4-((a+.0)/.20)**4); m=np.maximum(m*(1-rond*.9),snor*(z>-.4)); m*=1-lipz; m*=1-.45*np.exp(-((x-.62)/.2)**2-((a-.05)/.18)**2); bk=st(1.62,1.2,a)*st(1.28,1.42,x)*st(-2.1,-1.6,z)*(a>.0); m=np.maximum(m,bk*q.get('bakke',.8))*kop
-        d=.62+.38*st(-.7,.9,ruisje(seed+9,1.)*.8+ruisje(seed+10,1.6)*.6); w=np.clip(m*q['baard']*d,0,.94)[...,None]; c=c*(1-w)+(hc*.55+doel*.10)*w; K.bm=m
+        d=.80+.20*st(-.7,.9,ruisje(seed+9,.8)*.9+ruisje(seed+10,1.3)*.5); w=np.clip(m*q['baard']*d,0,.94)[...,None]; c=c*(1-w)+(hc*.55+doel*.10)*w; K.bm=m
     # the scalp takes the colour of the hair: thin for a shaved head, nearly closed under a head of hair
     hm=np.clip((Lb-Lo)/np.maximum(Lb,1e-3)*q.get('haarm',3.2),0,1); hm=cv2.GaussianBlur(hm.astype('f4'),(0,0),1.1); 
     oor=np.clip(cv2.GaussianBlur(K.oor.astype('f4'),(0,0),2.5)*1.6,0,1); hm=hm*kop*(a>.15)*(1-oor)
