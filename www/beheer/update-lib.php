@@ -5,7 +5,7 @@
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 
 const WV_UPDATE_BESCHERMD = ['#^beheer/data(/|$)#', '#^beheer/hunter-config\.php$#', '#^google[a-f0-9]+\.html$#'];
-const WV_UPDATE_TYPES = ['html', 'php', 'css', 'js', 'json', 'txt', 'xml', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'woff2', 'htaccess', 'md'];
+const WV_UPDATE_TYPES = ['html', 'php', 'css', 'js', 'json', 'txt', 'xml', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'woff2', 'bin', 'htaccess', 'md'];
 
 function wv_update_instelling(): array { return wv_lees('update', []) + ['repo' => 'andywethmar/wenvwebsites', 'tak' => 'main', 'laatst' => 0, 'versie' => '', 'auto' => true, 'fout' => '']; }
 
