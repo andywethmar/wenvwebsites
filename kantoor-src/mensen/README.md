@@ -34,11 +34,16 @@ Rules: everybody wears decent clothes, also in the wellness (a shirt and shorts)
 
 ## A face from a photo
 
-Andy's head follows his own photo (1 January 2027: 'ik kijk er niet echt meer op'). `portret/` holds the steps; the photo itself is not in the repository.
+Andy's head follows his own photos (1 January 2027: 'ik kijk er niet echt meer op'). `portret/` holds the steps; the photos themselves are not in the repository. What made the difference: **keep the laugh of the photo**. The first version took the laugh away and painted the lips; then nobody recognised him.
 
 1. `lm.py` finds 468 points of a face in a picture (MediaPipe face mesh, npm `@mediapipe/face_mesh`, in headless Chromium). `corr.py` does the same on our own heads and so learns which point of the head belongs to which point of a face (`corr.npz`).
-2. `fit.py` works out how strong each MakeHuman target has to be, with the camera and the laugh of the photo apart (targets that only change depth are left out: one photo does not show it). `fit_andy.py` adds the outline of head and jaw, read off the photo. `andy_maak.py` runs it, takes the laugh away, sets the size against the body and writes `andy-vorm.npz` (the difference with a plain body).
-3. `foto.py` looks up every pixel of the face tile in the photo, `tegel.py` takes the light out, fills the far side from the near side, paints the lips and evens the stubble. `andy_tegel.py` writes `andy-tegel.jpg` (three times the size of a normal tile).
-4. In `mensen.py`: `eigen=1` uses both files, `scherp=1` paints a normal face three times as sharp. Such a person gets a picture of their own (`mens-<id>.jpg`, `d.eigen` in `mens.js`); without it the small tile does.
+2. `fit.py` works out how strong each MakeHuman target has to be for one photo, `veel.py` for several at once: one shape, and for every photo its own camera and expression. `andy4.py` does that for three photos (three quarters, straight on, the other side), with the outline of head and jaw read off each of them; where hair covers the skull the outline lies a few millimetres inside it. `rond.py` takes the corners off the top of the skull.
+3. `foto.py` looks up every pixel of the face tile in the first photo (`andy3_ruw.py`). `andy3_tegel.py` evens the light of the studio a little, fills the far side from the near side, reads the hairline from the photo, draws the short sides, and cuts out the teeth. The teeth are a sheet of 17 by 6 points behind the lips (`lus.py` finds the edge of the lips), with the piece of photo on it.
+4. `andy3_vorm.py` puts the head on his own body and writes `andy-vorm.npz` (the difference with a plain body, and the teeth). `andy-tegel.jpg` is the face picture, three times the size of a normal tile; `andy-haar.npz` says how thick the hair stands.
+5. In `mensen.py`: `eigen=1` uses these files, `haarfoto` the map of the hair, `lach=0` because the laugh is in the shape already, `mimiek` how strong blinking, talking and laughing still are. `scherp=1` paints a normal face three times as sharp. Such a person gets a picture of their own (`mens-<id>.jpg`, `d.eigen` in `mens.js`); without it the small tile does.
 
-Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals). Long loose hair (`lokken`) is made lock by lock in `kapsel.py`: from the parting, along the head, over the shoulders.
+Short hair (`korthaar`) is a set of shells on the scalp (`../vacht.js`, also used for the coats of the animals); `pluk` makes it stand in tufts. Long loose hair (`lokken`) is made lock by lock in `kapsel.py`: from the parting, along the head, over the shoulders.
+
+A hand has two shapes: closed (`greep`) and round a glass or a mug (`glas`, `glasgreep` in `inpak.py`). The glass stands in the closed hand, along its axis, and tilts with the arm when somebody drinks.
+
+Real people stay decently dressed, whatever somebody asks for, and a face is only copied from a photo when that person agrees.

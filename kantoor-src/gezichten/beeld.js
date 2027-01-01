@@ -17,14 +17,14 @@ const cam = new THREE.PerspectiveCamera(20, 1, .1, 30);
 const POSE = { sta: { sl: -.05, el: -.20, slz: -.14, sr: -.03, er: -.24, srz: .14, look: -.14, nod: .02, turn: .32, greep: [.26, .26], lach: .5 },
   hoi: { sl: -.05, el: -.22, slz: -.14, sr: -.62, er: -2.15, ry: .12, srz: .42, look: -.14, nod: -.02, turn: .22, greep: [.26, .02], lach: 1 },
   lezen: { sl: -.55, el: -1.45, slz: .0, ly: .42, sr: -.03, er: -.26, srz: .14, look: -.1, nod: .1, turn: .36, phone: 1, greep: [.62, .26], lach: .35 },
-  koffie: { sl: -.05, el: -.20, slz: -.14, sr: -.42, er: -1.42, ry: -.3, srz: .06, look: -.16, nod: .02, turn: .3, cup: 1, greep: [.26, .74], lach: .6 },
+  koffie: { sl: -.05, el: -.20, slz: -.14, sr: -.34, er: -1.26, ry: -.34, srz: .06, look: -.16, nod: .02, turn: .3, cup: 1, greep: [.26, 0, 1], lach: .6 },
   kop: { sl: .0, el: -.15, slz: -.12, sr: .0, er: -.15, srz: .12, look: -.24, nod: .02, turn: .40, greep: [.3, .3], lach: .55 } };
 const MM = makeMensen('k/', '', { aniso: 8 });
 Promise.all([MM.laad('mens'), MM.laad('mens2')]).then(([a, b]) => { const wie = { ...a, ...b }; for (const k in wie) { const h = wie[k].M.haar; h.blending = THREE.NormalBlending; h.needsUpdate = true; } // here nothing lies behind the hair: its edges keep their own openness
   window.BEELD = { ids: all.map(x => x.id).filter(i => wie[i]), maak(id, soort, pose, w, h) {
     const x = all.find(q => q.id === id), D = wie[id], L = MM.skelet(D.d), m = MM.bouw(D, L), g = new THREE.Group(), p = POSE[pose], sc = (x.h || 1) * (x.f ? 1.775 : 1.785) / D.d.top; if (m.kort) m.kort.material.blendSrcAlpha = m.kort.material.blendDstAlpha = THREE.OneFactor; g.add(L.body, m.grp); g.scale.setScalar(sc); S.add(g); if (soort === 'heel') S.add(schaduw); else S.remove(schaduw);
     L.sl.rotation.set(p.sl, p.ly || 0, p.slz); L.sr.rotation.set(p.sr, p.ry || 0, p.srz); L.el.rotation.x = p.el; L.er.rotation.x = p.er; L.hd.rotation.set(p.nod, p.look, 0); L.ol.rotation.set(0, -p.turn - p.look, 0); L.or.rotation.set(0, -p.turn - p.look, 0); L.hl.rotation.set(-.04, 0, -.02); L.hr.rotation.set(.05, 0, .02); g.rotation.y = p.turn;
-    m.sk.gez = [0, 0, p.lach]; m.sk.greep = p.greep; if (p.cup) { const b = beker(); L.cup.add(b); L.cup.rotation.x = -(p.sr + p.er); } if (p.phone) { L.phone.add(mobiel()); L.phone.rotation.x = -.35; }
+    m.sk.gez = [0, 0, p.lach]; m.sk.greep = p.greep; if (p.cup) { const b = beker(); L.cup.add(b); L.cup.rotation.x = Math.max(1.27, Math.min(1.87, -(p.sr + p.er))); } if (p.phone) { L.phone.add(mobiel()); L.phone.rotation.x = -.35; }
     g.updateMatrixWorld(true); const hd = new THREE.Vector3(); L.hd.getWorldPosition(hd); R.setPixelRatio(1); R.setSize(w, h, false); cam.aspect = w / h;
     if (soort === 'kop') { const y = hd.y + .068; cam.fov = 14; cam.position.set(hd.x * .5, y + .04, 1.82); cam.lookAt(hd.x * .5, y, 0); } else { cam.fov = 13; cam.position.set(0, 1.2, 8.75); cam.lookAt(0, .925, 0); }
     cam.updateProjectionMatrix(); R.render(S, cam); R.render(S, cam); const u = R.domElement.toDataURL('image/png'); S.remove(g); for (const q of m.ms) q.geometry.dispose(); return u; } }; }).catch(e => { window.MIS = String(e); });
