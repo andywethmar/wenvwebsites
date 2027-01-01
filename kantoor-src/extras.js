@@ -135,8 +135,10 @@ export function buildExtras(k, M, ctx, env) {
     { const d = grp(X0 - .3, LZ, 0, 0); cbox(.07, .13, .2, .012, dark, 0, 0, 0, d); box(.16, .008, .2, ring, .1, 0, 0, d); bake(d); }
     const HOMEWARD = [[X0 + .6, -10.05], [-7.6, -10.05], [-7.6, -9], [-7.6, -4.8], [-5.05, -6.3]], OUT = [[-5.05, -6.3], [-7.6, -4.8], [-7.6, -9], [-7.6, -10.05], [X0 + .6, -10.05], [X0 + .12, LZ + .34]];
     const rider = () => (ctx.pets || []).find(p => p.rider);
+    // round the signs in the strip by the wall: a little way out over the edge of the carpet and back
+    const BORD = [-7.45, -.95, 6.55, 10.55], baan = x => { let o = 0; for (const b of BORD) { const t = Math.min(1, Math.max(0, 1.72 - Math.abs(x - b) / .6)); o = Math.max(o, t * t * (3 - 2 * t)); } return LZ + .30 * o; };
     let st = 'dock', t = 4, x = X0, yaw = 0, turn = 0, to = X1, runs = 0, riding = null;
-    const blocked = () => { const dx = Math.cos(yaw), near = (px, pz) => Math.abs(pz - LZ) < .6 && (px - x) * dx > -.2 && (px - x) * dx < .95;
+    const blocked = () => { const dx = Math.cos(yaw), near = (px, pz) => Math.abs(pz - baan(x)) < .6 && (px - x) * dx > -.2 && (px - x) * dx < .95;
       for (const a of env.people()) if (a.g && a.g.visible && Math.abs(a.g.position.y) < .5 && near(a.g.position.x, a.g.position.z)) return true;
       const w = env.walker(); return !!w && near(w.x, w.z); };
     TICK.push((dt, T) => { const c = rider();
@@ -153,8 +155,8 @@ export function buildExtras(k, M, ctx, env) {
         if (blocked()) { ledM.emissive.setHex(0xffa62b); ledM.emissiveIntensity = Math.sin(T * 9) > 0 ? 2.6 : .4; }
         else { ledM.emissive.setHex(0x3ddc84); ledM.emissiveIntensity = 2.2; x += Math.sign(to - x) * Math.min(far, .36 * Math.min(1, .25 + far * 1.5) * dt); }
         if (Math.abs(to - x) < .004) { turn = 0; if (to === X1) { st = 'turn'; to = X0; } else st = 'turn2'; } }
-      g.position.x = x; g.rotation.y = -yaw + (st === 'go' ? Math.sin(T * 1.7) * .03 : 0);
-      if (riding) riding.op = [x + Math.cos(yaw) * .02, .088, LZ - Math.sin(yaw) * .02, PI / 2 + yaw];
+      const z = baan(x), ya = yaw + Math.atan((baan(x + .05) - baan(x - .05)) / .1); g.position.x = x; g.position.z = z; g.rotation.y = -ya + (st === 'go' ? Math.sin(T * 1.7) * .03 : 0);
+      if (riding) riding.op = [x, .088, z, PI / 2 - ya];
     });
     ctx.vacuum = g;
   }
