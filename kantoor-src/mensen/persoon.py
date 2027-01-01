@@ -47,6 +47,10 @@ def pomp(n='schoen_f'):  # a low pump: the shoe, cut open over the instep
     for i,l in enumerate(u['lod']): u['lod'][i]=l[((q[l][:,:,1]-rim[l])<.014).all(1)]
     u['rim']=rim; U['pump_f']=u
 pomp()
+def achterweg(n,slot):  # a jacket brings bits of a white shirt of its own: gone at the back, where they stick out of the collar
+    u=U[n]; w=(u['slot']==SLOT[slot])&(u['pos'][:,2]<.02)
+    for i,l in enumerate(u['lod']): u['lod'][i]=l[~w[l].any(1)]
+achterweg('jasje_m','binnen'); achterweg('hemdv_m','binnen')
 rechtaf('jurk_f',JURKLIJN)
 OORDICHT=('long01','elvs_french_braid_variation','elvs_reverse_french_braid_bun','toigo_curled_under_bob','toigo_blunt_bob_with_bangs')   # hair over the ears
 LANG=('long01','elvs_french_braid_variation','toigo_curled_under_bob','toigo_blunt_bob_with_bangs','ponytail01')   # hair that reaches the neck
@@ -208,7 +212,7 @@ def maak(id_,q,nr,tegels):
     S_=3 if q.get('eigen') or q.get('scherp') else 1
     if q.get('eigen'): GL=lin(cv2.imread(f'/tmp/mh/w/{id_}-tegel.jpg')[...,::-1]/255.)
     if q.get('korthaar') or q.get('lokken'):  # the skin under the hair takes its colour, less where it is clipped short
-        m_=haarmasker(q if q.get('korthaar') else dict(korthaar=q['lokken'].get('huid',{})),K); w_=m_*(.62+.34*st(1.5,2.2,K.a)); w_=cv2.resize(w_.astype('f4'),(TW*S_,TH*S_),interpolation=cv2.INTER_LINEAR)[...,None]; ko=.75+.5*cv2.resize(np.random.default_rng(5).random((TH*S_,TW*S_)).astype('f4'),(TW*S_,TH*S_))[...,None]; hc_=hx(q['hair'])*(1.35 if q.get('lokken') else 1.); huid_=hx(q['skin']); GL=GL*(1-w_)+(hc_*.8*ko*.85+huid_*.06)*w_
+        m_=haarmasker(q if q.get('korthaar') else dict(korthaar=q['lokken'].get('huid',{})),K); w_=m_*((.62+.34*st(1.5,2.2,K.a)) if q.get('korthaar') else .97); w_=cv2.resize(w_.astype('f4'),(TW*S_,TH*S_),interpolation=cv2.INTER_LINEAR)[...,None]; ko=.75+.5*cv2.resize(np.random.default_rng(5).random((TH*S_,TW*S_)).astype('f4'),(TW*S_,TH*S_))[...,None]; hc_=hx(q['hair'])*(.95 if q.get('lokken') else 1.); huid_=hx(q['skin']); GL=GL*(1-w_)+(hc_*.8*ko*.85+huid_*.06)*w_
     # brows: the cards of MakeHuman drawn on the skin
     if not q.get('eigen'): x,w=prox(f"eyebrows_eyebrow{q.get('wenk',1):03d}"); fl=eilanden(FU,len(UV)); hf=[i for i in range(9) if UV[FU[fl==i]].reshape(-1,2).min(0)[0]>.63 and (fl==i).sum()>3000][0]; VU=np.zeros((NV,2)); VU[FV[fl==hf].ravel()]=UV[FU[fl==hf].ravel()]
     if not q.get('eigen'): tuv=S_*hoofdxy((VU[x.ref]*x.w[...,None]).sum(1)/x.w.sum(1,keepdims=True)); al=cv2.imread(TX+x.mat['diffuse'],-1)[...,3].astype('f4')/255; u,ix=weld(tris(x.fv,x.fu)); GL=rasteruv(GL,tuv[u[:,0]],ix,al,x.uv[u[:,1]],hx(q.get('brow',q['hair']))*.55,q.get('wk',.9)*1.15)
