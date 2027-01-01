@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/jost.css">
-<link rel="preload" href="kantoor/kantoor.js?v=2027010106" as="script"><link rel="preload" href="kantoor/licht.jpg?v=2027010106" as="image"><link rel="preload" href="kantoor/licht-vloer.jpg?v=2027010106" as="image"><link rel="preload" href="kantoor/mens.bin?v=2027010106" as="fetch" crossorigin>
+<link rel="preload" href="kantoor/kantoor.js?v=2027010107" as="script"><link rel="preload" href="kantoor/licht.jpg?v=2027010107" as="image"><link rel="preload" href="kantoor/licht-vloer.jpg?v=2027010107" as="image"><link rel="preload" href="kantoor/mens.bin?v=2027010107" as="fetch" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live office","url":"https://wenvwebsites.nl/live-office.html","inLanguage":"nl","description":"Kijk live binnen in het kantoor van W&V Websites: Andy en Alex met hun AI-team, met het echte weer en daglicht van Vinkeveen.","primaryImageOfPage":"https://wenvwebsites.nl/kantoor/og-live-office.jpg?v=202701","isPartOf":{"@type":"WebSite","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"about":{"@type":"ProfessionalService","name":"W&V Websites","url":"https://wenvwebsites.nl/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://wenvwebsites.nl/"},{"@type":"ListItem","position":2,"name":"Live office","item":"https://wenvwebsites.nl/live-office.html"}]}}</script>
 <link rel="stylesheet" href="kantoor/kantoor.css?v=2026121317">
 <style>
@@ -224,7 +224,7 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   <div id="aiklaar" hidden><h2>Bedankt, je bericht is verstuurd</h2><p>Andy of Alex neemt contact met je op.</p><button type="button" class="knop" id="aiterug">Terug naar het kantoor</button></div>
 </div></dialog>
 
-<script src="kantoor/kantoor.js?v=2027010106"></script>
+<script src="kantoor/kantoor.js?v=2027010107"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -295,7 +295,7 @@ dialog::backdrop{background:rgba(17,17,17,.6)}
   /* ---------- who is where ---------- */
   const status = a => a.state === 'work' ? 'Aan het werk' : a.state === 'idle' ? (a.dir ? 'Op kantoor' : 'Beschikbaar') : (a.note || 'Onderweg');
   const kleur = a => a.state === 'work' ? '#2bd46a' : a.state === 'idle' ? 'rgba(255,255,255,.34)' : '#ffbe0b';
-  const beeld = a => `<img src="${esc(a.photo || 'kantoor/gezichten/' + a.id + '-kop.webp?v=2027010106')}" alt="" loading="lazy">`; // the faces of the 3D office; a letter if the picture does not come
+  const beeld = a => `<img src="${esc(a.photo || 'kantoor/gezichten/' + a.id + '-kop.webp?v=2027010107')}" alt="" loading="lazy">`; // the faces of the 3D office; a letter if the picture does not come
   $('#wie').innerHTML = P.people.map(a => `<button type="button" data-id="${a.id}" style="--c:${a.color}" aria-label="${esc(a.name)}, ${esc(a.role)}">${beeld(a)}</button>`).join('');
   $('#raster').innerHTML = P.people.map(a => `<button class="kaart" type="button" data-id="${a.id}" style="--c:${a.color}"><span class="av">${beeld(a)}</span><b>${esc(a.name)}</b><span class="rol">${esc(a.role)}${a.dir ? '' : ', AI-collega'}</span><small><i></i><em></em></small></button>`).join('');
   for (const im of $$('#wie img, #raster img')) im.addEventListener('error', () => { const p = im.parentElement, a = P.byId(p.closest('[data-id]').dataset.id); im.remove(); p.textContent = a.name[0]; });

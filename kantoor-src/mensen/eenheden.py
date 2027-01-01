@@ -102,7 +102,9 @@ def bouw():
                 if nm=='hemdv': h|=tk[ti].all(1)&(pi[ti].mean(1)[:,2]<R2['hd'][2]-.004)
                 if nm=='hemdkraag': fl_=eilanden(x.fu,len(x.uv)); bd=np.zeros(len(pi),bool); bd[np.unique(x.fv[fl_==14])]=1; cz=pi[ti].mean(1); h|=bd[ti].all(1)&(cz[:,2]>R2['hd'][2]+.035)
                 nb=np.zeros(len(pi),bool); nb[ti[~h].ravel()]=1; h&=(~nb[ti].any(1))|(nm=='hemdkraag')|(tk[ti].all(1)&(pi[ti].mean(1)[:,2]<R2['hd'][2]-.004) |((~tk[ti].any(1))&(np.abs(pi[ti].mean(1)[:,0])>.088)) if nm=='hemdv' else False); print(nm,g,'van',len(t),'blijft',int((~h).sum())); t=t[~h]
-            unit(nm,g,t,p,lambda u,x=x,tl=tl:teg(x.uv[u[:,1]],tl),onze(w),(lambda u:np.where(np.isin(u[:,2],[SLOT['schoen'],SLOT['zool'],SLOT['knoop']]),3,0)),tg,bron=f)
+            ow_=onze(w)
+            if nm=='jurk': a_=[ORDER.index(k) for k in('sl','el','sr','er')]; ow_[:,ORDER.index('body')]+=ow_[:,a_].sum(1); ow_[:,a_]=0   # a dress without sleeves does not follow the arms
+            unit(nm,g,t,p,lambda u,x=x,tl=tl:teg(x.uv[u[:,1]],tl),ow_,(lambda u:np.where(np.isin(u[:,2],[SLOT['schoen'],SLOT['zool'],SLOT['knoop']]),3,0)),tg,bron=f)
     for i,h in enumerate(HT):
         x=Proxy('hair_'+h); w=x.skin(); w/=w.sum(1,keepdims=True); t=tris(x.fv,x.fu); t=np.concatenate([t,np.full(t.shape[:2]+(1,),SLOT['haar'])],2); o=np.zeros((len(w),10)); 
         for g in 'mf': P,R,_=BD[g]; p=zet(x.fit(P),w,R); ow=onze(w); unit('haar_'+h,g,t,p,lambda u,x=x,i=i:hteg(x.uv[u[:,1]],i),ow,2,HK[h],bron='hair_'+h,haar=1,flags=[],nrmW=.25,uvW=1.)
