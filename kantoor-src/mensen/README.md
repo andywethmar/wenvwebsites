@@ -50,6 +50,8 @@ Daphne's head follows three photos too; she agreed to it (1 January 2027). None 
 4. `daph_tegel.py`: the colours of the photo straight on with the light of the day taken out, the far side from the near side, the shade of the pursed mouth smoothed away, brows drawn hair by hair in the shape of the photo, and a soft hairline.
 5. `wimpers=1` in `mensen.py`: lashes along both lids, which go down with a blink (`mens.js`). `oogbeeld`: an eye of her own, with the shadow of the lid over it: that took the stare away.
 
+The other women have the lashes too (`wimpers=0` switches them off), fuller brows whose inner ends lie a little higher (so nobody looks angry), a slimmer jaw, and every eye in the office is drawn by `oogbeeld` now. `draadweg` takes single long hairs out of a hair model: they looked like wire. The colour of the lashes stands behind the sixteen colours of `SLOT` (`wimperkleur`).
+
 His glasses are a thing of their own (`../montuur.js`, `montuur=dict(kl, dek, glas)` in `mensen.py`): a clear beige frame cut from a sheet, arms with a wire inside, and light blue lenses in two passes (first the tint, then the shine). `persoon.py` measures on his own head where the lenses and the arms go. He always wears them, also in the gym. His suit follows a photo too: black, black shirt, small white buttons (`pareltjes`); `boordje` in `spullen.py` is the shirt collar round the neck.
 
 `portret/stoppel.py` draws the stubble, the sideburns and the fade: thousands of hairs of 2 to 3 mm, each one a short line. How full the hair of the head is stands in `andy-haar.npz` (`d`), and the shells follow it: length, number and colour go down together, so there is no edge. Near the hairline the scalp has finer triangles.

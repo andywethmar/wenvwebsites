@@ -20,9 +20,7 @@ def ogen(r):
     return x,n,uvA,ix,k
 def oogtegels(S=2048):
     a=np.zeros((128,S,3),'u1')
-    for k,i in OOGT.items():
-        e=cv2.imread(TX+'eyes_grey.png',cv2.IMREAD_UNCHANGED)[...,:3][...,::-1].astype('f4')/255; s=e.shape[0]; cx,cy,r=.706*s,(1-.704)*s,.285*s; c=e[int(cy-r):int(cy+r),int(cx-r):int(cx+r)]; c=cv2.resize(c,(128,128),interpolation=cv2.INTER_AREA); g=c.mean(2,keepdims=True); yy,xx=np.mgrid[0:128,0:128]; d=np.hypot(xx-63.5,yy-63.5)/64; iris=(d<.42)[...,None]; pup=(d<.125)[...,None]; mid=np.median(g[(d<.38)&(d>.15)]); kl=srgb(hx(OOG[k])*1.0)
-        c=np.where(iris&~pup,np.clip(kl*(g/mid)**.8,0,1),np.where(pup,.015,np.clip((g+(c-g)*.35)*1.06,0,1)*np.array([1,.985,.965]))); warm=np.exp(-((d-.19)/.06)**2)[...,None]*iris*.35; c=c*(1-warm)+np.array([.55,.42,.20])*warm*(.4+g); ring=np.exp(-((d-.40)/.035)**2)[...,None]; c=c*(1-.45*ring); a[:,i*128:(i+1)*128]=(np.clip(c,0,1)*255).astype('u1')
+    for k,j in OOGT.items(): a[:,j*128:(j+1)*128]=oogbeeld(iris=OOG[k],hart='#%02x%02x%02x'%tuple(int(min(255,int(OOG[k][c:c+2],16)*.72+v*.28)) for c,v in((1,176),(3,148),(5,88))),schaduw=.50)
     return a
 def oogbeeld(iris='#8b9a86',hart='#a59a6c',schaduw=.5,F=6):  # an eye of her own: fibres, a dark ring, a warm heart, and the shadow of the upper lid and its lashes over the top of it
     n=128*F; yy,xx=np.mgrid[0:n,0:n]; X=(xx+.5)/n*2-1; Y=(yy+.5)/n*2-1; d=np.hypot(X,Y); an=np.arctan2(Y,X); rg=np.random.default_rng(12); K=lambda h:np.array([int(h[j:j+2],16) for j in(1,3,5)])/255.
@@ -78,7 +76,7 @@ def pak(namen,BRON,uitnaam,groot=2048):
     for g in 'mf': u=U['hand_'+g]; H['vorm'][f'hand_{g}_glas']=X.zet(np.round(glasgreep(g)[1][u['v']]/.0001).T.astype('<i2'),'<i2')
     tot=0
     for i,r in enumerate(M):
-        q,R=r['q'],r['R']; pal=[r['slot'][k] for k in SLOT]; s2=dict(SLOT); los=r['los']; 
+        q,R=r['q'],r['R']; pal=[r['slot'][k] for k in SLOT]+[q.get('wimperkleur','#17110e')]; s2=dict(SLOT); los=r['los']; 
         if los is not None:
             kl=[]; 
             for c in los[2]:
@@ -111,7 +109,7 @@ def pak(namen,BRON,uitnaam,groot=2048):
             if 'afro' in h['n']: hh=h['pos']; rr=np.linalg.norm(hh-np.array([0,R['oog'][1]+.02,R['hd'][2]+.03]),axis=1); ao[o0:o0+len(hh)]=np.clip(.45+.5*(rr-np.percentile(rr,8))/(np.percentile(rr,92)-np.percentile(rr,8)),.35,.95)   # layers over each other: no dark squares
             o0+=len(h['pos'])
         ao8=np.round(ao*255).astype('u1')
-        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),**({'eigen':1} if r['id'] in persoon.EIGENG else {}),**({'haarecht':1} if q.get('lokken') else {}),**({'mimiek':q['mimiek']} if q.get('mimiek') else {}),**({'montuur':r['montuur']} if r.get('montuur') else {}),'ao':X.zet(ao8,'u1')}
+        d={'id':r['id'],'g':q['g'],'tegel':i,'pal':pal,'h':q['h'],'top':float(r['rp'][np.unique(FV)][:,1].max()),'ruit':int(q.get('ruit',0)),**({'eigen':1} if r['id'] in persoon.EIGENG else {}),**({'haarecht':1} if q.get('lokken') else {}),**({'mimiek':q.get('mimiek',[1,.9,.42])} if q.get('mimiek') or q['g']=='f' else {}),**({'montuur':r['montuur']} if r.get('montuur') else {}),'ao':X.zet(ao8,'u1')}
         d['bot']={k:[round(float(v),4) for v in R[k]] for k in('hl','kl','hr','kr','sl','el','sr','er','hd','wl','wr')}; d['oog']=[round(float(v),4) for v in r['oog']]; d['lijf']=[];d['haar']=[]
         KEN={}
         def stuk(o):

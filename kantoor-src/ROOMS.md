@@ -86,7 +86,7 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
 
 - 1 January 2027, evening: Andy from his own photos (face from three photos at once, glasses, fade, stubble, black suit) and a new outfit for Daphne. New modules: `vacht.js` (fur and short hair in shells), `montuur.js` (glasses you look through). A hand has a second shape for a glass or a mug. See `mensen/README.md`.
 
-- 1 January 2027, late evening: Daphne has her own face (from photos, she agreed), lashes and new long hair (`mensen/sluier.py`). Hair close by now takes part in the shading pass (`ctx.haarAO` in `engine.js`: a second small round with only the hair, holes and all); before that the shade of what stood behind somebody showed through the hair.
+- 1 January 2027, late evening: Daphne has her own face (from photos, she agreed), lashes and new long hair (`mensen/sluier.py`). Hair close by now takes part in the shading pass (`ctx.haarAO` in `engine.js`: a second small round with only the hair, holes and all); before that the shade of what stood behind somebody showed through the hair. The other women got lashes, clearer brows and softer faces, Noor the same kind of hair; all portraits are new.
 
 - 1 January 2027, evening: the animals are new (`dieren/README.md`): real bodies on bones with a coat, their own behaviour in `huisdieren.js`. The old `kat()` and `hond()` in `fun.js` are gone, only the cushion, the name plates and the beds are still there. Carly rides the robot vacuum through `roep`, `op` and `klaar` (`extras.js`).
 
