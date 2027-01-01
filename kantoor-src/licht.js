@@ -67,7 +67,9 @@ const MAPS = `
 #endif
 `;
 // called for every material that takes light (own shader changes of a material call it too)
-export function lit(sh) { Object.assign(sh.uniforms, U); sh.fragmentShader = sh.fragmentShader.replace('void main() {', PARS + 'void main() {').replace('#include <lights_fragment_maps>', MAPS); return sh; }
+export function lit(sh) { Object.assign(sh.uniforms, U); sh.fragmentShader = sh.fragmentShader.replace('void main() {', PARS + 'void main() {').replace('#include <lights_fragment_maps>', MAPS)
+  // nothing painted white gives back all the light it gets: with a little less, white furniture keeps its shape in the sun
+  .replace('#include <lights_physical_fragment>', '{ float w = dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) ); if ( w > .6 ) diffuseColor.rgb *= ( .6 + ( w - .6 ) * .5 ) / w; }\n#include <lights_physical_fragment>'); return sh; }
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) { lit(sh); };
 
 // the pictures, turned into six small blocks of light on the graphics card (two houses of three)

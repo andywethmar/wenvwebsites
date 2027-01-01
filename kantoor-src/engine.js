@@ -42,7 +42,7 @@ export function start(opts) {
   TX.setAniso(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new THREE.Scene();
   // the light in the rooms is worked out beforehand (licht.js); only a device that cannot read it gets lamps without shadows instead
-  const licht = makeLicht(renderer, BASE, VER); if (quality === 'high') softSun();
+  const tablet = coarse && Math.min(screen.width, screen.height) >= 700; const licht = makeLicht(renderer, BASE, VER); if (quality === 'high' || tablet) softSun();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = .45;
@@ -120,7 +120,7 @@ export function start(opts) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x4a4036, .5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true;
   const SM = quality === 'high' ? 4096 : 2048; sun.shadow.mapSize.set(SM, SM);
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 26, bottom: -26, near: 1, far: 150 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = 3;
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 26, bottom: -26, near: 1, far: 150 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = quality === 'high' ? 3 : 1;
   scene.add(sun); scene.add(sun.target); sun.target.position.set(1.5, 0, -4);
 
   /* ---------- merge everything that never moves ---------- */
@@ -228,7 +228,7 @@ export function start(opts) {
     const night = 1 - dayF; lamps.forEach(l => l.intensity = l.userData.street ? (dayF < .62 || (cl > .9 && dayF < .75) ? l.userData.i * STREET : 0) : l.userData.i * lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1));
     licht.U.gLamp.value = lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1);
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
-    renderer.toneMappingExposure = lerp(1.2, .92, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
+    renderer.toneMappingExposure = lerp(1.22, .965, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;
     const wxNl = k => k === 'clear' && sp.el < -3 ? 'helder' : WXNL[k]; // after sunset a clear sky is not 'sunny'
@@ -395,8 +395,10 @@ export function start(opts) {
     kpiT -= dt; if (kpiT <= 0) { kpiT = 2; kpiNow(); }
     if (P.meeting) { meetT += dt; if (meetT > 7) { meetT = 0; SC.drawMeet(undefined, ++meetSlide); } }
   }
-  // a tablet starts careful; if it keeps up with ease it gets the full picture, and goes back once if that turns out too much
-  let tried = 0; const toHigh = () => { quality = 'high'; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); setupPost(); size(); }, toMid = () => { quality = 'mid'; sun.shadow.radius = 1; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); setupPost(); size(); };
+  // from everything to the bare office: 1 without the mirror in the floor, 2 with a plain edge on the shadows, 3 'mid', 4 'low'. A tablet starts at 3 and goes up if it keeps up with ease;
+  // so does a page that only seemed slow because it stood in the background. Three times at most, then it stays where it is
+  const TOP = quality === 'high' || tablet ? 0 : quality === 'mid' ? 3 : 4; let step = quality === 'high' ? 0 : quality === 'mid' ? 3 : 4, ups = 0, rounds = 0;
+  function setStep(n) { step = n; mirrorOK = n < 1; sun.shadow.radius = n < 2 ? 3 : 1; const q = n < 3 ? 'high' : n < 4 ? 'mid' : 'low', pr = Math.min(devicePixelRatio, n < 3 ? (coarse ? 1.75 : 2) : n < 4 ? 1.5 : 1); if (q !== quality || renderer.getPixelRatio() !== pr) { quality = q; renderer.setPixelRatio(pr); setupPost(); size(); } }
   let frameErr = 0, paused = false;
   function frame(now) {
     // the first timestamp after a long start-up can lie before 'last'; never let time run backwards
@@ -411,8 +413,10 @@ export function start(opts) {
       if (frameErr++ < 3 && typeof console !== 'undefined') console.error('[kantoor]', e);
       if (intro) { try { endIntro(); } catch (e2) { intro = null; viewMode = 'overview'; controls.enabled = true; } }
     }
-    // adaptive quality: drop post effects when the device can't keep up (measured in real time)
-    fpsN++; fpsT += Math.min(raw, 1); if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (fps < 38 && mirrorOK && mirror && GROUPS.ceil.visible && quality === 'high') mirrorOK = false; else if (fps < 32 && sun.shadow.radius > 2 && quality === 'high') sun.shadow.radius = 1; else if (tried && fps < 40 && quality === 'high') { toMid(); } else if (!tried && coarse && quality === 'mid' && fps > 52 && Math.min(screen.width, screen.height) >= 700 && T > 8) { tried = 1; toHigh(); } else if (fps < 26 && quality === 'high') { quality = 'mid'; setupPost(); size(); } else if (fps < 22 && quality === 'mid') { quality = 'low'; setupPost(); renderer.setPixelRatio(1); size(); } }
+    // can the device keep up? Measured in real time, every four seconds (the first round is the start-up and does not count)
+    fpsN++; fpsT += Math.min(raw, 1); if (fpsT > 4 && !opts.capture) { const fps = fpsN / fpsT, inside = GROUPS.ceil.visible; fpsN = 0; fpsT = 0; if (rounds++ < 1) { }
+      else if (step < 1 && inside && fps < 38) setStep(1); else if (step < 2 && fps < 32) setStep(2); else if (step < 3 && fps < 27) setStep(3); else if (step < 4 && fps < 22) setStep(4);
+      else if (step > TOP && ups < 3 && fps > 52) { ups++; setStep(TOP); } }
     if (running) requestAnimationFrame(frame);
   }
   const lichtKlaar = licht.start().then(ok => { if (!ok && licht.can) { interior.forEach(p => plight(...p)); if (gtao) gtao.blendIntensity = .9; applyLight(); } return ok; });
