@@ -23,6 +23,7 @@ import { buildTuin } from './tuin.js';
 import { buildGreen, wild } from './groen.js';
 import { buildPeople } from './people.js';
 import { makeLicht, makeMirror, softSun } from './licht.js';
+import { makeMensen } from './mens.js';
 
 // where this script lives: the directors' photos sit next to it
 const BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })(), VER = (() => { try { return new URL(document.currentScript.src).search; } catch (e) { return ''; } })();
@@ -44,6 +45,8 @@ export function start(opts) {
   const scene = new THREE.Scene();
   // the light in the rooms is worked out beforehand (licht.js); only a device that cannot read it gets lamps without shadows instead
   const tablet = coarse && Math.min(screen.width, screen.height) >= 700; const licht = makeLicht(renderer, BASE, VER); if (quality === 'high' || tablet) softSun();
+  // the people are fetched while the office is being built: by the time it stands, they are in
+  const MM = BASE ? makeMensen(BASE, VER, { klein: quality !== 'high' && !tablet, aniso: quality === 'high' ? 8 : 4 }) : null, mensen = MM && MM.laad('mens'); if (mensen) mensen.catch(() => { });
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = .45;
@@ -137,7 +140,7 @@ export function start(opts) {
   applyBuckets();
 
   /* ---------- people ---------- */
-  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), ctx, isWet: () => weatherNow().wet, ver: VER, fijn: { klein: quality !== 'high' && !tablet, aniso: quality === 'high' ? 8 : 4 },
+  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), ctx, isWet: () => weatherNow().wet, MM, mensen,
     hooks: { onMeeting: m => meetChanged(m), onLunch: on => { if (!P.meeting) SC.drawMeet(on ? { lunch: 1 } : null); } } });
   const { people, team, dirs } = P;
   // colleagues hired in the portal, each at the flex table with a laptop of their own (the table seats four)
@@ -404,16 +407,16 @@ export function start(opts) {
   // so does a page that only seemed slow because it stood in the background. Three times at most, then it stays where it is
   const TOP = quality === 'high' || tablet ? 0 : quality === 'mid' ? 3 : 4; let step = quality === 'high' ? 0 : quality === 'mid' ? 3 : 4, ups = 0, rounds = 0;
   function setStep(n) { step = n; mirrorOK = n < 1; sun.shadow.radius = n < 2 ? 3 : 1; const q = n < 3 ? 'high' : n < 4 ? 'mid' : 'low', pr = Math.min(devicePixelRatio, n < 3 ? (coarse ? 1.75 : 2) : n < 4 ? 1.5 : 1); if (q !== quality || renderer.getPixelRatio() !== pr) { quality = q; renderer.setPixelRatio(pr); setupPost(); size(); } }
-  let frameErr = 0, paused = false;
+  let frameErr = 0, paused = false, gereed = !!opts.capture, eerste = null; const beeld = new Promise(r => { eerste = r; });
   function frame(now) {
     // the first timestamp after a long start-up can lie before 'last'; never let time run backwards
     const raw = Math.max(0, (now - last) / 1000) || 0, dt = Math.min(.05, raw), dtCam = Math.min(.2, raw); last = now; T += dt;
-    if (document.hidden || paused) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background or the page says the office is out of sight
+    if (document.hidden || paused || !gereed) { requestAnimationFrame(frame); return; }   // nothing to draw: tab in the background, the page says the office is out of sight, or the people are not in yet (drawing would only hold them up)
     try {
       licht.step(dt); weatherStep(dt, T); P.sim(dt, T); for (const f of ctx.TICK) f(dt, T); fxStep(dt); camStep(); doorStep(dt); if (intro) introStep(dtCam); else if (viewMode === 'walk') walkStep(walk.tween ? dtCam : dt); else controls.update();
       screensStep(dt);
       draw(dt);
-      tags();
+      tags(); if (eerste) { eerste(); eerste = null; }
     } catch (e) { // one bad frame must not freeze the office: note it once, drop out of the film if that is where it happened, carry on
       if (frameErr++ < 3 && typeof console !== 'undefined') console.error('[kantoor]', e);
       if (intro) { try { endIntro(); } catch (e2) { intro = null; viewMode = 'overview'; controls.enabled = true; } }
@@ -425,10 +428,12 @@ export function start(opts) {
     if (running) requestAnimationFrame(frame);
   }
   const lichtKlaar = licht.start().then(ok => { if (!ok && licht.can) { interior.forEach(p => plight(...p)); if (gtao) gtao.blendIntensity = .9; applyLight(); } return ok; });
+  // ready: the light and the people are in, and the first picture is drawn (with everything the graphics card has to prepare for it)
+  const straks = ms => new Promise(r => setTimeout(r, ms)), klaar = Promise.race([Promise.all([lichtKlaar, P.klaar]), straks(opts.capture ? 60000 : 9000)]).then(() => { gereed = true; return opts.capture ? true : Promise.race([beeld, straks(4000)]); });
   if (opts.capture) running = false; else requestAnimationFrame(frame);
 
   return {
-    people, team, dirs, P, hire, focus, licht, lichtKlaar, klaar: Promise.all([lichtKlaar, P.klaar]), resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
+    people, team, dirs, P, hire, focus, licht, lichtKlaar, klaar, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, nieuwjaar: NY, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },

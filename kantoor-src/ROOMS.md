@@ -120,7 +120,7 @@ Status 1 January 2027 (garden):
 
 Status 1 January 2027 (people):
 - The figures of `character.js` are replaced by people made from MakeHuman shapes (CC0): `mens.js` in the browser, `mensen/` makes the files (see `mensen/README.md`; one line per person in `mensen/mensen.py`). `character.js` is only the fallback when `mens.bin` does not load.
-- Files: `www/kantoor/mens.bin` + three pictures (4 MB; phones get the `-k` pictures, 2.4 MB). `.bin` had to be added to the list in `www/beheer/update-lib.php`, or the website does not fetch it. The page waits for `K.klaar` (light and people) before it opens, nine seconds at most.
+- Files: `www/kantoor/mens.bin` + three pictures (4 MB; phones get the `-k` pictures, 2.4 MB). `.bin` had to be added to the list in `www/beheer/update-lib.php`, or the website does not fetch it. The people are fetched while the office is built, nothing is drawn until they are in (nine seconds at most), and the page opens on `K.klaar`: light and people in, first picture drawn.
 - Rig: hip at .95 m (was .9): use `a.hy`, never the number. Seat height goes through `seatAt(a, x, z, r, top)`. Everybody is scaled to the same lengths as before (`a.sc`).
 - The thirteenth matrix of a skeleton is no bone: it carries the face (`sk.gez` = blink, talk, smile) and the hands (`sk.greep` = their right, their left; 0 open, 1 closed). Poses set them through `GREEP`, `NAAR` (arms inwards) and `GLAS` in `people.js`.
 - Clothes change by act: `a.k.kleed('sport' | 'zwem' | '')`, done by `kleed(a)` on arrival and departure. In the wellness everybody wears a shirt and shorts: keep it decent, two of them are real people.
@@ -128,4 +128,4 @@ Status 1 January 2027 (people):
 - Detail by size in the picture: `P.detail(cam, pixels)` picks one of three levels (about 15k, 6k and 2.5k triangles a person). Hair is in `ctx.noAO`.
 - Soft edges with `alphaToCoverage` write alpha into the picture, and then the page shines through as a light rim: use `rand(material)` from `mens.js` (the leaves do the same in `groen.js`).
 - Portraits for the portal and the team list on the website: `python3 gezichten/beeld.py` after every change in the people.
-- Checked in the sandbox: 27 activities one by one, 20 minutes of office life without an invalid position, 'mid', night, December, four hired colleagues, portal pages. Speed on phone and iPad still has to be measured.
+- Checked in the sandbox: 27 activities one by one, 20 minutes of office life without an invalid position, 'mid', night, December, four hired colleagues, portal pages. On Andy's PC (RTX 5080, 2400 x 1500 pixels) the people cost about 2 ms of a frame. Speed on phone and iPad still has to be measured.

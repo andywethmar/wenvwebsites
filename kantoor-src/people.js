@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import * as TX from './textures.js';
 let PB = null, PBt = 0; // the ping-pong ball: made the first time somebody plays
 import { buildCharacter } from './character.js';
-import { makeMensen, HY } from './mens.js';
+import { HY } from './mens.js';
 import { beker, glas, mobiel, muts, DINGEN } from './inhand.js';
 import { makePadel } from './padel.js';
 import { COURT, inCourt } from './tuin.js';
 import { team as TEAM, dirs as DIRS, staff as STAFF, faces as FACES } from './roster.js';
 
-export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base, isWet, hooks = {}, EX, outY = -.275, autoLunch = true, ctx = {}, ver = '', fijn = {} }) {
+export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base, isWet, hooks = {}, EX, outY = -.275, autoLunch = true, ctx = {}, MM = null, mensen = null }) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const team = TEAM.map(a => ({ ...a })), dirs = DIRS.map(a => ({ ...a })), guards = STAFF.map(a => ({ ...a }));
   const people = [...dirs, ...team], all = [...people, ...guards];
@@ -22,7 +22,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   /* ---------- build ---------- */
   const blobM = new THREE.MeshBasicMaterial({ map: TX.draw(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false }), blobG = new THREE.PlaneGeometry(1, 1);
   // The people come from a file (mens.js). Until it is in, the poses turn an empty doll; if it does not come, everybody gets the figure built here (character.js).
-  const MM = base ? makeMensen(base, ver, fijn) : null, LEDEN = ['body', 'hl', 'kl', 'hr', 'kr', 'sl', 'el', 'sr', 'er', 'hd', 'eyes', 'cup', 'phone'], SPORT = { run: 1, cycle: 1, lift: 1, squat: 1, boxing: 1, padel: 1 }, WET = { swim: 1, tub: 1, sauna: 1, lounge: 1 };
+  const LEDEN = ['body', 'hl', 'kl', 'hr', 'kr', 'sl', 'el', 'sr', 'er', 'hd', 'eyes', 'cup', 'phone'], SPORT = { run: 1, cycle: 1, lift: 1, squat: 1, boxing: 1, padel: 1 }, WET = { swim: 1, tub: 1, sauna: 1, lounge: 1 };
   let mislukt = !MM;
   const pop = () => { const o = {}; for (const k of LEDEN) o[k] = new THREE.Object3D(); return o; };
   const over = (van, naar) => { for (const k in van) for (const c of van[k].children.slice()) if (!LEDEN.includes(c.name)) naar[k].add(c); }; // what somebody holds goes along
@@ -48,7 +48,7 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   for (const a of people) a.seat = W.SEATS[a.id];
   for (const g of guards) { if (g.recep) g.seat = W.SEATS[g.id]; else { g.post = { x: EX + (g.id === 'kees' ? -1.55 : 1.55), z: 11.6, r: g.id === 'kees' ? .2 : -.2 }; g.seat = { x: g.post.x, z: g.post.z, r: g.post.r, at: 'out' }; } }
   dirs.forEach((d, i) => build(d, i + 20)); team.forEach((a, i) => build(a, i)); guards.forEach((d, i) => build(d, i + 30));
-  const klaar = mislukt ? Promise.resolve(false) : MM.laad('mens').then(wie => { for (const a of all) if (!a.k && !a.extra) { if (wie[a.id]) trek(a, wie[a.id]); else oud(a); } return true; }).catch(e => { mislukt = true; if (typeof console !== 'undefined') console.warn('[kantoor] mensen', e); for (const a of all) if (!a.k && !a.meshes) oud(a); return false; });
+  const klaar = mislukt ? Promise.resolve(false) : mensen.then(wie => { for (const a of all) if (!a.k && !a.extra) { if (wie[a.id]) trek(a, wie[a.id]); else oud(a); } return true; }).catch(e => { mislukt = true; if (typeof console !== 'undefined') console.warn('[kantoor] mensen', e); for (const a of all) if (!a.k && !a.meshes) oud(a); return false; });
   let reserve = null; // the faces for colleagues hired in the portal: a file of their own, fetched with the first one
   const nieuweling = a => { if (mislukt) return; (reserve || (reserve = MM.laad('mens2'))).then(wie => trek(a, wie[a.gezicht] || wie.g01)).catch(() => oud(a)); };
 

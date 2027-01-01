@@ -87,7 +87,7 @@ export function makeLicht(renderer, base, ver = '') {
     renderer.setRenderTarget(old); renderer.autoClear = auto; q.dispose(); m.dispose(); src.dispose(); return { open: r[0], walk: r[1] }; }
   const bind = () => { if (!houses) return; const h = houses[now]; U.gA.value = h[0].texture; U.gB.value = h[1].texture; U.gC.value = h[2].texture; U.gWalk.value = now === 'walk' ? 1 : 0; };
   return { can, U, house(n) { if (n !== now) { now = n; bind(); } },
-    async start() { if (!can) return false; try { const [a, b] = await Promise.all([load('licht.jpg'), load('licht-vloer.jpg')]); await Promise.all([a, b].map(i => i.decode ? i.decode().catch(() => { }) : 0)); houses = unpack(a); U.gF.value = pic(b, true); bind(); return true; } catch (e) { return false; } },
+    async start() { if (!can) return false; try { const [a, b] = await Promise.all([load('licht.jpg'), load('licht-vloer.jpg')]); await Promise.all([a, b].map(i => i.decode ? Promise.race([i.decode().catch(() => { }), new Promise(r => setTimeout(r, 1200))]) : 0)); houses = unpack(a); U.gF.value = pic(b, true); bind(); return true; } catch (e) { return false; } },
     step(dt) { if (houses && U.gOn.value < 1) U.gOn.value = Math.min(1, U.gOn.value + dt * 1.6); }, now() { if (houses) U.gOn.value = 1; } };
 }
 

@@ -36,7 +36,7 @@ const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pars
 
 export function makeMensen(base, ver = '', { klein = false, aniso = 8, gezicht = true } = {}) {
   const q = ver, HAARSLOT = 8, ZWEMSLOT = 11;
-  const plaat = (naam, srgb, red) => new Promise((ok, fout) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (red) t.format = THREE.RedFormat; t.anisotropy = aniso; t.needsUpdate = true; ok(t); }; im.onerror = () => fout(new Error(naam)); im.src = base + naam + (klein ? '-k' : '') + '.jpg' + q; });
+  const plaat = (naam, srgb, red) => new Promise((ok, fout) => { const im = new Image(); im.onload = async () => { if (im.decode) await Promise.race([im.decode().catch(() => { }), new Promise(r => setTimeout(r, 800))]); const t = new THREE.Texture(im); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (red) t.format = THREE.RedFormat; t.anisotropy = aniso; t.needsUpdate = true; ok(t); }; im.onerror = () => fout(new Error(naam)); im.src = base + naam + (klein ? '-k' : '') + '.jpg' + q; });
   const gedeeld = { stof: null, haar: null }; // pictures every set of people uses
   function stoffen(tGez, tStof, tHaar) {
     const lijf = new THREE.MeshStandardMaterial({ map: tGez, roughness: .8, metalness: 0, side: THREE.DoubleSide }); lijf.name = 'mens';

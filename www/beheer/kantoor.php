@@ -573,7 +573,7 @@ function start3d() {
       const welkom = location.hash.startsWith('#welkom=') ? location.hash.slice(8) : '';
       K = WVKantoor.start({ mode: 'portal', extra: ROSTER.filter(r => r.extra), welcome: welkom, stage, tags: $('#tags'), onSelect: a => kies(a.id, true),
         onWeather: w => { $('#chip').textContent = w.preview ? 'Voorbeeld: ' + w.preview : w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; } });
-      P = K.P; bezig3d = false; { const open = () => $('#laden')?.remove(); Promise.resolve(K.klaar).then(open, open); setTimeout(open, 9000); } zetTaken(); render(); if (welkom && P.byId(welkom)) { K.focus(P.byId(welkom)); meld(`${naam(welkom)} loopt binnen en krijgt een plek aan de flextafel in de lounge.`); }
+      P = K.P; bezig3d = false; { const open = () => $('#laden')?.remove(); Promise.resolve(K.klaar).then(open, open); setTimeout(open, 14000); } zetTaken(); render(); if (welkom && P.byId(welkom)) { K.focus(P.byId(welkom)); meld(`${naam(welkom)} loopt binnen en krijgt een plek aan de flextafel in de lounge.`); }
       if ('IntersectionObserver' in window) new IntersectionObserver(es => K.pause(!es[0].isIntersecting)).observe(stage);
     } catch (e) { console.error(e); fout3d(); } };
   if (window.WVKantoor) return void setTimeout(klaar, 30);
