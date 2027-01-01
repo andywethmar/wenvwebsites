@@ -12,6 +12,26 @@ const WV_TEAM_INFO = [
     'bram' => ['Bram', 'Testen', '#3f7d3a'], 'bob' => ['Bob', 'IT & datacenter', '#8ac926'], 'sophie' => ['Daphne', 'Executive assistant', '#6d8fb3'],
     'andy' => ['Andy', 'Directeur', '#ff6b4a'], 'alex' => ['Alex', 'Directeur', '#7b61ff'],
 ];
+// Collega's die Andy of Alex in het portaal aannam (pagina Team, Organisatie). Hun gegevens staan in data/agents, zie agents-lib.php.
+function wv_team_nieuw(bool $vers = false): array
+{
+    static $n = null;
+    if ($n === null || $vers) { $a = wv_lees('agents', []); $n = is_array($a['nieuw'] ?? null) ? $a['nieuw'] : []; }
+    return $n;
+}
+function wv_team_ids(): array { return array_merge(WV_KANTOOR_TEAM, array_keys(wv_team_nieuw())); }
+function wv_team_info(): array { $i = WV_TEAM_INFO; foreach (wv_team_nieuw() as $id => $a) $i[$id] = [$a['naam'], $a['rol'], $a['kleur']]; return $i; }
+// De gezichten voor nieuwe collega's, met hun kleur: dezelfde als 'faces' in kantoor-src/roster.js. De beelden staan in kantoor/gezichten/.
+const WV_GEZICHTEN = [['g01', '#6fa287'], ['g02', '#c9683f'], ['g03', '#e0a526'], ['g04', '#5b7a9d'], ['g05', '#3f8f63'], ['g06', '#8c7b6a'], ['g07', '#5aa0d8'], ['g08', '#4a6fa5'], ['g09', '#9a4257'], ['g10', '#6c7783'], ['g11', '#f09a7a'], ['g12', '#b0522c'], ['g13', '#a98fc4'], ['g14', '#2a9d8f'], ['g15', '#7e8cd6'], ['g16', '#c8a468']];
+// Een ronde die onder een andere naam draait, hoort bij de collega die het werk doet: de TikTok-ronde heet nog Jesse en is van Fenna.
+function wv_team_alias(string $id): string { return ['jesse' => 'fenna', 'finn' => 'hunter'][$id] ?? $id; }
+// De vaste rondes, zoals ze in Claude staan ingesteld: [wie, weekdagen (1 = maandag), tijd, wat]. Verandert daar een tijd, pas hem dan hier aan.
+const WV_RONDES = [
+    ['hunter', '12345', '07:40', 'Ochtendronde: bedrijven zoeken en mailen'], ['iris', '1234567', '08:37', 'De cijfers van gisteren'], ['sophie', '1234567', '09:12', 'Ochtendmail aan Andy en Alex'],
+    ['sem', '1', '09:40', 'Staat alles online?'], ['daan', '1', '09:40', 'Kloppen alle pagina’s?'], ['mila', '1234567', '10:23', 'De site beter vindbaar maken'], ['lotte', '12345', '11:47', 'Antwoorden klaarzetten'],
+    ['hunter', '12345', '13:12', 'Middagronde: bedrijven zoeken en mailen'], ['bram', '12345', '13:52', 'Bedrijven op de lijst nakijken'], ['noor', '12345', '15:43', 'Concepten keuren'], ['noor', '5', '16:20', 'Teamoverleg van de week'],
+    ['fenna', '14', '18:31', 'TikTok-video’s maken'],
+];
 const WV_KANTOOR_START = [
     ['hunter', 'Dagelijkse prospectie rond Vinkeveen en Dongen'],
     ['hunter', 'Vriendelijke mails opstellen: de klant bepaalt zelf de prijs'],
@@ -64,7 +84,7 @@ function wv_team_bericht(string $van, string $aan, string $tekst, string $taak =
 {
     $tekst = wv_crm_schoon($tekst, 400);
     if ($tekst === '') return false;
-    $aan = in_array($aan, WV_KANTOOR_TEAM, true) ? $aan : 'team';
+    $aan = in_array($aan, wv_team_ids(), true) ? $aan : 'team';
     $o = wv_team_berichten();
     $r = ['t' => time(), 'wie' => $van, 'aan' => $aan, 'tekst' => $tekst];
     if ($taak !== '') $r['taak'] = $taak;
@@ -92,10 +112,10 @@ function wv_team_feed(array $k, int $n = 120): array
         $txt = (string)($l['txt'] ?? '');
         if (str_starts_with($txt, 'overleg > ')) continue;   // staat er al als bericht in
         $soort = str_starts_with($txt, 'Concept ') ? 'concept' : (($l['wie'] ?? '') === 'sophie' && preg_match('/^(kosten genoteerd|verrekend door)|haalde weg: /', $txt) ? 'kosten' : 'taak');
-        $uit[] = ['t' => (int)$l['t'], 'wie' => (string)($l['wie'] ?? ''), 'txt' => $txt, 'soort' => $soort];
+        $uit[] = ['t' => (int)$l['t'], 'wie' => wv_team_alias((string)($l['wie'] ?? '')), 'txt' => $txt, 'soort' => $soort];
     }
     foreach (array_slice(wv_team_berichten(), 0, 80) as $r) if (empty($r['taak'])) $uit[] = [   // een taak staat al in het logboek
-        't' => (int)$r['t'], 'wie' => (string)$r['wie'], 'aan' => (string)($r['aan'] ?? 'team'), 'txt' => (string)$r['tekst'], 'soort' => 'bericht'];
+        't' => (int)$r['t'], 'wie' => wv_team_alias((string)$r['wie']), 'aan' => wv_team_alias((string)($r['aan'] ?? 'team')), 'txt' => (string)$r['tekst'], 'soort' => 'bericht'];
     foreach (array_slice(wv_agent_log(), 0, 80) as $l) {
         $tekst = (string)($l['tekst'] ?? '');
         if (($l['soort'] ?? '') === 'status' && str_contains($tekst, ' · Concept ')) continue;   // staat er al als concept in
@@ -109,33 +129,19 @@ function wv_team_feed(array $k, int $n = 120): array
 function wv_team_laatst(array $k): array
 {
     $uit = [];
-    $zet = function (string $wie, int $t) use (&$uit) { if (in_array($wie, WV_KANTOOR_TEAM, true) && $t > ($uit[$wie] ?? 0)) $uit[$wie] = $t; };
+    $ids = wv_team_ids();
+    $zet = function (string $wie, int $t) use (&$uit, $ids) { $wie = wv_team_alias($wie); if (in_array($wie, $ids, true) && $t > ($uit[$wie] ?? 0)) $uit[$wie] = $t; };
     foreach (wv_team_berichten() as $r) $zet((string)$r['wie'], (int)$r['t']);
     foreach ($k['log'] as $l) if (str_starts_with((string)($l['txt'] ?? ''), 'Concept ')) $zet((string)($l['wie'] ?? ''), (int)$l['t']);
     $h = wv_agent_log(); if ($h) $zet('hunter', (int)$h[0]['t']);
     return $uit;
 }
-// Het rooster uit de werkwijze (werkwijze.php): agent => ['07:40', '13:12']. Staat het er niet in dit formaat, dan blijft de lijst leeg.
-function wv_team_rooster(): array
-{
-    $f = __DIR__ . '/werkwijze.php'; $uit = [];
-    $t = is_file($f) ? (require $f) : '';
-    if (!is_string($t) || !preg_match('/^Rooster op werkdagen: (.+?)\.(\s|$)/m', $t, $m)) return $uit;
-    foreach (explode(',', $m[1]) as $d) if (preg_match('/^\s*(\d\d:\d\d) ([A-Za-z]+)\s*$/', $d, $x) && in_array(strtolower($x[2]), WV_KANTOOR_TEAM, true)) $uit[strtolower($x[2])][] = $x[1];
-    return $uit;
-}
-// De eerstvolgende ronde per agent, als tijdstip. Rondes draaien op werkdagen.
+// De eerstvolgende ronde per agent, als tijdstip.
 function wv_team_volgende(): array
 {
     $uit = []; $nu = time();
-    foreach (wv_team_rooster() as $id => $tijden) {
-        sort($tijden);
-        for ($dag = 0; $dag < 8 && !isset($uit[$id]); $dag++) {
-            $d = new DateTime("today +$dag day");
-            if ((int)$d->format('N') > 5) continue;
-            foreach ($tijden as $hm) { $t = (clone $d)->setTime((int)substr($hm, 0, 2), (int)substr($hm, 3, 2))->getTimestamp(); if ($t > $nu) { $uit[$id] = $t; break; } }
-        }
-    }
+    for ($dag = 0; $dag < 8; $dag++) { $d = new DateTime("today +$dag day");
+        foreach (WV_RONDES as [$id, $dagen, $hm]) if (!isset($uit[$id]) && str_contains($dagen, $d->format('N'))) { $t = (clone $d)->setTime((int)substr($hm, 0, 2), (int)substr($hm, 3, 2))->getTimestamp(); if ($t > $nu) $uit[$id] = $t; } }
     return $uit;
 }
 // Berichten aan deze directeur die nog niet gelezen zijn.
@@ -236,7 +242,7 @@ function wv_team_samenvatting(string $account): array
     $keten = array_fill_keys(array_keys(WV_KETEN), 0);
     foreach ($con as $c) if (isset($keten[$c['fase']])) $keten[$c['fase']]++;
     // wat een agent zelf deed: taken en kosten worden door Andy en Alex in het portaal gezet
-    $eigen = array_values(array_filter($feed, fn($f) => in_array($f['wie'], WV_KANTOOR_TEAM, true) && !in_array($f['soort'], ['taak', 'kosten'], true)));
+    $eigen = array_values(array_filter($feed, fn($f) => in_array($f['wie'], wv_team_ids(), true) && !in_array($f['soort'], ['taak', 'kosten'], true)));
     $per = [];   // laatste eigen actie per agent
     foreach ($eigen as $f) if (!isset($per[$f['wie']])) $per[$f['wie']] = $f;
     return [
@@ -244,5 +250,18 @@ function wv_team_samenvatting(string $account): array
         'ongelezen' => wv_team_ongelezen($k, $ikben), 'wacht' => $keten['mailklaar'], 'keten' => $keten, 'concepten' => $con,
         'per' => array_slice($per, 0, 6, true), 'dag' => count(array_filter($eigen, fn($f) => $f['t'] > $nu - 86400)),
         'kosten' => ['maand' => kosten_maand($ko), 'saldo' => $saldo, 'zin' => kosten_zin($saldo), 'aantal' => count($ko['items'])],
+    ];
+}
+
+// ---------- de balk onderin, op telefoon en tablet: gelijk op alle pagina's van het portaal (zie $hoofd in index.php) ----------
+function wv_team_balk(): array // [link, naam, icoon, teller]
+{
+    return [
+        ['./?p=dashboard', 'Overzicht', '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', count(wv_opvolgen())],
+        ['./?p=bellen', 'Bellen', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>', count(wv_bellijst()['nu'])],
+        ['./?p=aanvragen', 'Aanvragen', '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>', count(array_filter(wv_leads(), fn($l) => ($l['status'] ?? '') === 'nieuw'))],
+        ['./?p=prospects', 'Prospects', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>', 0],
+        ['agents.php', 'Team', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.600c2.5.300 4 2 4.6 5.4"/>', 0],
+        ['./?p=statistieken', 'Cijfers', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 0],
     ];
 }

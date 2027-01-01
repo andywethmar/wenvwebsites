@@ -131,6 +131,8 @@ export function start(opts) {
   const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), isWet: () => weatherNow().wet,
     hooks: { onMeeting: m => meetChanged(m), onLunch: on => { if (!P.meeting) SC.drawMeet(on ? { lunch: 1 } : null); } } });
   const { people, team, dirs } = P;
+  // colleagues hired in the portal, each at the flex table with a laptop of their own (the table seats four)
+  let flexN = 0; function hire(d, walkIn) { if (P.byId(d.id) || flexN > 3) return P.byId(d.id) || null; const f = W.flex(flexN, ['mail', 'doc', 'charts', 'crm'][flexN]); flexN++; DESKS[d.id] = f.scr; return P.hire(d, f.seat, walkIn); }
   const owned = new Set(Object.values(DESKS).flat()); for (const s of SC.SCREENS) if (!owned.has(s)) { s.on = true; s.free = true; }
   // the boardroom screen follows the meeting; the dashboard follows the office
   let meetSlide = 0, meetT = 0, kpiT = 0;
@@ -233,6 +235,7 @@ export function start(opts) {
       dropGeo.attributes.position.needsUpdate = true; }
     if (snow.visible) { for (let k = 0; k < FLAKES; k++) { const o = k * 3; let y = flakePos[o + 1] - 1.2 * dt; flakePos[o] += Math.sin(T + k) * .3 * dt; if (y < -.3) { y = 28; const q = outside(); flakePos[o] = q[0]; flakePos[o + 2] = q[1]; } flakePos[o + 1] = y; } flakeGeo.attributes.position.needsUpdate = true; }
   }
+  (opts.extra || []).forEach(d => hire(d, d.id === opts.welcome));
   applyLight(); setInterval(applyLight, 30000);
 
   /* ---------- camera: overview, follow, walk ---------- */
@@ -402,7 +405,7 @@ export function start(opts) {
   if (opts.capture) running = false; else requestAnimationFrame(frame);
 
   return {
-    people, team, dirs, P, focus, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
+    people, team, dirs, P, hire, focus, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },

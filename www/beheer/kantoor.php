@@ -4,7 +4,9 @@ declare(strict_types=1);
 define('WV_BEHEER', true);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/crm-lib.php';
+require __DIR__ . '/stats-lib.php';
 require __DIR__ . '/team-lib.php';
+require __DIR__ . '/agents-lib.php';
 wv_start_sessie();
 if (!wv_gebruiker()) { header('Location: ./'); exit; }
 $nonce = base64_encode(random_bytes(16));
@@ -16,19 +18,15 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
 $v = @filemtime(__DIR__ . '/../kantoor/kantoor.js') ?: 1;
-// dezelfde balk onderin als de rest van het portaal (zie $hoofd in index.php)
 $ic = fn(string $p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
-$balk = [
-    ['./?p=dashboard', 'Overzicht', '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', count(wv_opvolgen())],
-    ['./?p=bellen', 'Bellen', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>', count(wv_bellijst()['nu'])],
-    ['./?p=aanvragen', 'Aanvragen', '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>', count(array_filter(wv_leads(), fn($l) => ($l['status'] ?? '') === 'nieuw'))],
-    ['./?p=prospects', 'Prospects', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>', 0],
-    ['kantoor.php', 'Team', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.600c2.5.300 4 2 4.6 5.4"/>', 0],
-    ['./?p=statistieken', 'Cijfers', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 0],
-];
+$balk = wv_team_balk();
 $roster = [];
-foreach (WV_TEAM_INFO as $id => [$n, $r, $c]) $roster[] = ['id' => $id, 'name' => $n, 'role' => $r, 'color' => $c] + (in_array($id, WV_KANTOOR_TEAM, true) ? ['agent' => true] : ['dir' => true, 'photo' => '../kantoor/' . $id . '.jpg']);
-foreach ([['kees', 'Kees', 'Beveiliging', '#c9a24a'], ['mo', 'Mo', 'Beveiliging', '#4d72e0'], ['eva', 'Eva', 'Receptie', '#e76f51']] as [$id, $n, $r, $c]) $roster[] = ['id' => $id, 'name' => $n, 'role' => $r, 'color' => $c];
+$nieuw = wv_team_nieuw(); $gz = '../kantoor/gezichten/';
+foreach (wv_team_info() as $id => [$n, $r, $c]) $roster[] = ['id' => $id, 'name' => $n, 'role' => $r, 'color' => $c] + (in_array($id, ['andy', 'alex'], true) ? ['dir' => true, 'photo' => '../kantoor/' . $id . '.jpg'] : ['agent' => true, 'photo' => $gz . ($nieuw[$id]['gezicht'] ?? $id) . '-kop.webp'] + (isset($nieuw[$id]) ? ['face' => $nieuw[$id]['gezicht'], 'extra' => true] : []));
+foreach ([['kees', 'Kees', 'Beveiliging', '#c9a24a'], ['mo', 'Mo', 'Beveiliging', '#4d72e0'], ['eva', 'Eva', 'Receptie', '#e76f51']] as [$id, $n, $r, $c]) $roster[] = ['id' => $id, 'name' => $n, 'role' => $r, 'color' => $c, 'photo' => $gz . $id . '-kop.webp'];
+$brief = WV_AGENT_BRIEF; foreach ($nieuw as $id => $x) $brief[$id] = $x['wat'];
+$pauze = array_values(array_filter(array_keys(wv_team_info()), fn($id) => !in_array($id, ['andy', 'alex'], true) && wv_agent_pauze(wv_agents(), $id)));
+$wacht = count(wv_ochtend(wv_agents(), (string)wv_gebruiker(), wv_team_feed(kantoor(), 200), wv_lees('gezondheid', []))['wacht']);
 ?><!doctype html>
 <html lang="nl">
 <head>
@@ -75,6 +73,8 @@ h2:first-child{margin-top:2px}
 .kop .sp{flex:1}
 .klok{font:300 1.5rem/1 Jost,sans-serif;font-variant-numeric:tabular-nums}
 #kantoorknop{display:none}
+/* de onderdelen van Team: gelijk aan agents.php. Op een breed scherm staan ze in de kop */
+.nav{position:fixed;top:0;left:112px;z-index:31;height:var(--kh);display:flex;gap:2px;align-items:center}.nav a{display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .9rem;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:500;font-size:.98rem;white-space:nowrap}.nav a:hover{color:var(--ink)}.nav a.on{background:var(--s3);color:var(--ink)}
 /* indeling */
 main{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100% - var(--kh))}
 #stage{height:100%}
@@ -208,6 +208,7 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
   .kop{position:sticky;top:0;z-index:30;height:auto;min-height:var(--kh);padding-top:env(safe-area-inset-top);background:var(--glas);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
   .klok{display:none}#kantoorknop{display:grid}
   main{display:block;height:auto}
+  .nav{position:static;height:48px;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--s1);border-bottom:1px solid var(--line)}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;padding:0 .8rem}
   #stage{height:38vh;min-height:250px;max-height:430px}
   .groot #stage{height:calc(100dvh - var(--kh) - var(--bh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none}
   .zonder #stage{display:none}
@@ -231,11 +232,13 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
 <header class="kop">
   <a class="ik" href="./" aria-label="Terug naar het overzicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
   <h1>Team</h1>
-  <p id="teltop"></p>
   <span class="sp"></span>
+  <p id="teltop"></p>
   <button type="button" class="ik" id="kantoorknop" aria-pressed="true" aria-label="3D-kantoor tonen of verbergen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
   <span class="klok" id="klok">--:--</span>
 </header>
+<nav class="nav" aria-label="Onderdelen"><?php foreach ([['vandaag', 'Vandaag'], ['organisatie', 'Organisatie'], ['kennis', 'Kennis'], ['gezondheid', 'Gezondheid']] as [$id, $naam]): ?><a href="agents.php#<?= $id ?>"><?= $naam ?><?= $id === 'vandaag' && $wacht ? '<span class="punt">' . $wacht . '</span>' : '' ?></a><?php endforeach; ?><a class="on" href="#team" aria-current="page">Kantoor</a></nav>
+<script nonce="<?= $nonce ?>">{ const n = document.querySelector('.nav'); n.scrollLeft = n.scrollWidth; }</script>
 <main>
   <div id="stage" class="ko-stage">
     <div class="ko-loading" id="laden">Het kantoor wordt ingericht…</div><div class="ko-tags" id="tags"></div><div class="ko-chip" id="chip"></div>
@@ -321,7 +324,7 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
 </main>
 
 <button type="button" class="knop fab" data-geef>+ Taak geven</button>
-<nav class="mtab" aria-label="Menu"><?php foreach ($balk as [$href, $naam, $pad, $tel]): ?><a class="<?= $href === 'kantoor.php' ? 'on' : '' ?>" href="<?= $href ?>"<?= $href === 'kantoor.php' ? ' id="navteam"' : '' ?>><?= $ic($pad) ?><span><?= $naam ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
+<nav class="mtab" aria-label="Menu"><?php foreach ($balk as [$href, $naam, $pad, $tel]): ?><a class="<?= $href === 'agents.php' ? 'on' : '' ?>" href="<?= $href ?>"<?= $href === 'agents.php' ? ' id="navteam"' : '' ?>><?= $ic($pad) ?><span><?= $naam ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
 
 <dialog class="vel" id="geefdlg" aria-labelledby="geefkop"><form method="dialog" id="geefform">
   <h3 id="geefkop">Taak geven</h3>
@@ -347,33 +350,7 @@ dialog.vel::backdrop{background:rgba(0,0,0,.55)}
 const CSRF = <?= json_encode($_SESSION['csrf']) ?>, V = <?= json_encode((string)$v) ?>, ROSTER = <?= json_encode($roster, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BRIEF = {
-  noor: 'Projectleider en eindcontrole. Stap 4 van de concept-keten: keurt elk concept van Sanne goed of stuurt het met feedback terug (feiten, spelling, toon, foto’s, kleuren, links). Leidt elke vrijdag het teamoverleg en stelt Andy verbeteringen voor.',
-  hunter: 'Sales en prospectie. Zoekt elke werkdag bedrijven rond Vinkeveen (Andy) en Dongen (Alex) en stuurt de korte eerste mail: over AI, of over een website. Vier varianten worden tegen elkaar getest. Een tweede lezer loopt elke mail na voor hij weggaat. De concept-keten staat op pauze.',
-  sanne: 'Design. Stap 3 van de concept-keten: bouwt de conceptwebsite op basis van de feiten van Bram, met de eigen foto’s en kleuren van het bedrijf (anders passende rechtenvrije foto’s). Verwerkt de feedback van Noor. Nooit verzonnen reviews of gegevens.',
-  daan: 'Frontend. Controleert elke maandag alle pagina’s en de nieuwste concepten technisch: fouten, mobiel, links, gewicht. Bouwt de site verder af zodra een klant ja zegt op een concept.',
-  sem: 'Hosting. Controleert elke maandag of site, portaal, sitemap en de automatische updates via GitHub werken, en telt afleverproblemen van de mail. Meldt wat Andy bij TransIP moet regelen.',
-  lotte: 'Klantenservice. Zet elke werkdag voor elke reactie van een ondernemer en elke nieuwe aanvraag een conceptantwoord klaar in Gmail; Andy of Alex verstuurt. Deelt in het teamoverleg welke vragen en bezwaren terugkomen.',
-  mila: 'SEO en teksten. Bekijkt elke dag wenvwebsites.nl en voert kleine verbeteringen door: titels, beschrijvingen, interne links, landingspagina’s en blog. Stemt af met Iris (cijfers) en geeft Hunter en Sanne tekstadvies via het teamoverleg.',
-  fenna: 'Beheert de socials als @wenvwebsites: Instagram is live, Facebook, LinkedIn en TikTok volgen.',
-  iris: 'Analytics. Maakt elke ochtend een snapshot met dashboard en KPI’s (bezoekers, bronnen, Google Ads, aanvragen, de mailcampagne en de concept-keten), geeft feedback en stuurt A/B-tests op de homepage. Deelt in het teamoverleg wat werkt.',
-  bram: 'Factcheck en test. Stap 2 van de concept-keten: controleert of het bedrijf nog bestaat en of naam, adres, telefoon en openingstijden kloppen, en levert feiten, foto’s en kleuren aan Sanne. Test sites op telefoon, tablet, formulieren en snelheid.',
-  bob: 'Beheert de serverruimte en de werkplekken: back-ups, updates, beveiliging en monitoring. Lost storingen op voordat iemand er last van heeft.',
-  sophie: 'Executive assistant van Andy en Alex. Stuurt elke ochtend om 09:12 één mail met de updates van gisteren, wat op jullie wacht, dashboard-snapshots, kosten, gemaakte video’s en posts, en de planning van vandaag.'};
-// Skills en gratis hulpmiddelen per teamlid (zelfde lijst als in werkwijze.php). t = gratis hulpmiddel.
-const SKILLS = {
-  noor: ['Website-review', 'Design-kritiek', 'Merkcheck', 'Weekoverzicht', 'Pipeline-review'],
-  hunter: ['Bedrijfsonderzoek', 'Lead-triage', 'Outreach schrijven'],
-  sanne: ['Frontend-design', 'Landingspagina', 'Designsysteem', 'Motion (GSAP)', 'Micro-interacties', 't:Unsplash'],
-  daan: ['Website-review', 'Toegankelijkheid', '60 fps-animatie', 't:Lighthouse', 't:Playwright'],
-  sem: ['Website-review', 't:Playwright'],
-  lotte: ['Inbox-sweep', 'UX-teksten'],
-  mila: ['SEO-audit', 'Content schrijven', 'Merkcheck', 't:Google Search Console'],
-  fenna: ['Content schrijven', 'Campagneplan', 'Video maken', 't:Canva'],
-  iris: ['Dashboard bouwen', 'Datavisualisatie', 'Prestatierapport', 't:Eigen statistieken'],
-  bram: ['Bedrijfsonderzoek', 'Toegankelijkheid', 't:axe-core', 't:KvK en Google Maps'],
-  bob: [],
-  sophie: ['Dagbriefing', 'Grafieken', 'Datavisualisatie']};
+const BRIEF = <?= json_encode($brief, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>, SKILLS = <?= json_encode(WV_AGENT_SKILLS, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;   // uit agents-lib.php; t: = gratis hulpmiddel
 const SNEL = {
   noor: ['Eindcontrole van een concept', 'Projectplan voor een nieuwe klant', 'Status-update naar De Buurt Fietsenmaker'], hunter: ['10 prospects rond Vinkeveen', '10 prospects rond Dongen', 'Mail voor een eenmanszaak'],
   sanne: ['De Buurt Fietsenmaker in het portfolio', 'Startpagina Van Doorn Schreuder'], daan: ['Zakelijk/particulier startpagina bouwen', 'wenvwebsites.nl sneller maken'],
@@ -385,7 +362,7 @@ const SNEL = {
 const byId = Object.fromEntries(ROSTER.map(r => [r.id, r])), team = ROSTER.filter(r => r.agent), overig = ROSTER.filter(r => !r.agent);
 const smal = matchMedia('(max-width:980px)'), root = document.documentElement;
 let K = null, P = null, geladen = false, sel = null, gsel = 'hunter', tab = 'team', filter = 'alles', periode = 'maand';
-const wacht = new Set(), mSel = new Set();
+const wacht = new Set(), mSel = new Set(), stand = a => PAUZE.has(a.id) && a.state === 'idle' ? 'Op pauze' : P.status(a);
 let data = { taken: [], briefs: {}, feed: [], laatst: {}, volgende: {}, concepten: [], keten: {}, hunter: {}, cijfers: {}, ongelezen: 0, gelezen: 0, kosten: { items: [], verrekend: [], saldo: 0, zin: '', maand: 0, soorten: {}, ikben: '' } };
 
 // ---------- klein gereedschap ----------
@@ -399,7 +376,8 @@ const eur = c => '€ ' + (Math.abs(c) / 100).toLocaleString('nl-NL', { minimumF
 const naam = id => byId[id]?.name || (id === 'team' ? 'het team' : id === 'portaal' ? 'Beheer' : id ? id[0].toUpperCase() + id.slice(1) : '');
 const av = (r, cls = '') => `<span class="av ${cls}" style="--c:${r.color}">${r.photo ? `<img src="${esc(r.photo)}" alt="" data-i="${esc(r.name[0])}">` : esc(r.name[0])}</span>`;
 document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.dataset.i) i.replaceWith(document.createTextNode(i.dataset.i)); }, true);
-const ST = a => !a ? '#8a93a0' : a.guard ? '#8a93a0' : a.state === 'work' ? '#2bd46a' : a.state === 'idle' ? '#8a93a0' : '#ffbe0b';
+const PAUZE = new Set(<?= json_encode($pauze) ?>);   // staat op pauze in Team: blijft op kantoor, maar werkt niet aan taken
+const ST = a => !a || PAUZE.has(a.id) ? '#8a93a0' : a.guard ? '#8a93a0' : a.state === 'work' ? '#2bd46a' : a.state === 'idle' ? '#8a93a0' : '#ffbe0b';
 const ikben = () => data.kosten?.ikben || '';
 const voorMij = f => f.soort === 'bericht' && f.wie !== ikben() && (ikben() ? f.aan === ikben() : f.aan === 'andy' || f.aan === 'alex');
 let toastT;
@@ -416,7 +394,7 @@ async function api(body) {
   data = await r.json(); geladen = true; zetTaken(); render(); return data;
 }
 const laad = () => api().catch(() => { if (!geladen) meld('De gegevens laden niet. Ik probeer het zo weer.', true); });
-function zetTaken() { if (!P) return; const m = {}; for (const t of data.taken) if (t.status === 'open' && !wacht.has(t.id)) (m[t.wie] ||= []).push(t); P.setTasks(m); }
+function zetTaken() { if (!P) return; const m = {}; for (const t of data.taken) if (t.status === 'open' && !wacht.has(t.id) && !PAUZE.has(t.wie)) (m[t.wie] ||= []).push(t); P.setTasks(m); }
 
 // ---------- team ----------
 const lijstEl = $('#teamlijst'), kaart = $('#kaart');
@@ -427,7 +405,7 @@ const kort = f => f.soort === 'bericht' ? `Aan ${naam(f.aan)}: ${f.txt}` : f.txt
 function renderTeam() {
   for (const li of lijstEl.children) { const id = li.dataset.id, open = data.taken.filter(t => t.wie === id && t.status === 'open' && !t.auto), l = data.feed.find(f => f.wie === id && eigen(f));
     li.querySelector('.av').style.setProperty('--st', ST(P && P.byId(id)));
-    li.querySelector('.nu').textContent = l ? `${geleden(l.t)} · ${kort(l)}` : open.length ? 'Taak: ' + open[0].txt : 'Geen open taken';
+    li.querySelector('.nu').textContent = PAUZE.has(id) ? 'Op pauze' + (open.length ? ` · ${open.length} open` : '') : l ? `${geleden(l.t)} · ${kort(l)}` : open.length ? 'Taak: ' + open[0].txt : 'Geen open taken';
     const tel = li.querySelector('.tel'); tel.hidden = !open.length; tel.textContent = open.length; tel.title = open.length + ' open'; }
   const open = data.taken.filter(t => t.status === 'open' && !t.auto).length;
   $('#teltop').textContent = geladen ? `${open} open ${open === 1 ? 'taak' : 'taken'}` + (data.ongelezen ? ` · ${data.ongelezen} nieuw voor jou` : '') : '';
@@ -452,10 +430,10 @@ const feedLi = f => { const r = byId[f.wie], mij = voorMij(f);
   return `<li class="s-${f.soort}${mij ? ' mij' : ''}"><time>${uur(f.t)}</time><div><i class="dot" style="background:${r ? r.color : 'var(--dim)'}"></i><b>${esc(naam(f.wie))}</b>${f.soort === 'bericht' ? ` <span class="aan">aan ${esc(f.aan === ikben() ? 'jou' : naam(f.aan))}</span>` : ''}${mij && f.t > data.gelezen ? '<em class="nw">nieuw</em>' : ''}<p>${esc(f.txt)}</p></div></li>`; };
 const feedHTML = l => { let dag = '', h = ''; for (const f of l) { const d = dagKop(f.t); if (d !== dag) { dag = d; h += `<li class="dag">${d}</li>`; } h += feedLi(f); } return h; };
 const straks = t => { const d = new Date(t * 1000), n = new Date(); return (zelfdeDag(d, n) ? 'vandaag' : zelfdeDag(d, new Date(n.getTime() + 864e5)) ? 'morgen' : ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][d.getDay()]) + ' om ' + uur(t); };
-const rondeTekst = id => (data.volgende?.[id] ? `${naam(id)} leest nieuwe taken bij de volgende ronde: ${straks(data.volgende[id])}.` : data.laatst[id] ? `${naam(id)} leest nieuwe taken aan het begin van de volgende ronde.` : `${naam(id)} heeft nog geen eigen ronde gedraaid. Een taak blijft op het bord staan tot die er is.`) + (data.laatst[id] ? ` Laatst zelf actief: ${geleden(data.laatst[id])}.` : '');
+const rondeTekst = id => (PAUZE.has(id) ? `${naam(id)} staat op pauze en slaat de rondes over. Aanzetten kan bij Organisatie.` : data.volgende?.[id] ? `${naam(id)} leest nieuwe taken bij de volgende ronde: ${straks(data.volgende[id])}.` : data.laatst[id] ? `${naam(id)} leest nieuwe taken aan het begin van de volgende ronde.` : `${naam(id)} heeft nog geen eigen ronde gedraaid. Een taak blijft op het bord staan tot die er is.`) + (data.laatst[id] ? ` Laatst zelf actief: ${geleden(data.laatst[id])}.` : '');
 function renderKaart(nieuw) {
   if (!sel) return; const r = byId[sel], a = P && P.byId(sel);
-  $('#knu').hidden = !a; if (a) { $('#knu').style.setProperty('--st', ST(a)); $('#kstat').textContent = P.status(a); }
+  $('#knu').hidden = !a; if (a) { $('#knu').style.setProperty('--st', ST(a)); $('#kstat').textContent = stand(a); }
   const mijn = data.taken.filter(t => t.wie === sel && t.status === 'open');
   $('#ktaken').innerHTML = mijn.length ? mijn.map(taakLi).join('') : '<li class="leeg">Geen open taken.</li>';
   if (nieuw) { const sk = SKILLS[sel] || []; $('#kskills').innerHTML = sk.length ? '<b>Skills en hulpmiddelen</b>' + sk.map(x => x.startsWith('t:') ? `<span class="t">${esc(x.slice(2))}</span>` : `<span>${esc(x)}</span>`).join('') : ''; }
@@ -592,9 +570,10 @@ function fout3d() { bezig3d = false; mislukt3d = true; const l = $('#laden'); if
 function start3d() {
   if (K || bezig3d || mislukt3d || (smal.matches && root.classList.contains('zonder'))) return; bezig3d = true;
   const klaar = () => { try {
-      K = WVKantoor.start({ mode: 'portal', stage, tags: $('#tags'), onSelect: a => kies(a.id, true),
+      const welkom = location.hash.startsWith('#welkom=') ? location.hash.slice(8) : '';
+      K = WVKantoor.start({ mode: 'portal', extra: ROSTER.filter(r => r.extra), welcome: welkom, stage, tags: $('#tags'), onSelect: a => kies(a.id, true),
         onWeather: w => { $('#chip').textContent = w.preview ? 'Voorbeeld: ' + w.preview : w.label; }, onView: v => { $('#binnen').hidden = v === 'walk'; } });
-      P = K.P; bezig3d = false; $('#laden')?.remove(); zetTaken(); render();
+      P = K.P; bezig3d = false; $('#laden')?.remove(); zetTaken(); render(); if (welkom && P.byId(welkom)) { K.focus(P.byId(welkom)); meld(`${naam(welkom)} loopt binnen en krijgt een plek aan de flextafel in de lounge.`); }
       if ('IntersectionObserver' in window) new IntersectionObserver(es => K.pause(!es[0].isIntersecting)).observe(stage);
     } catch (e) { console.error(e); fout3d(); } };
   if (window.WVKantoor) return void setTimeout(klaar, 30);
@@ -630,7 +609,7 @@ function render() { renderTeam(); renderKaart(); renderTaken(); renderFeed(); re
 setInterval(() => { const d = new Date(); $('#klok').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()); if (!P || K.paused || document.hidden) return;
   for (const li of lijstEl.children) li.querySelector('.av').style.setProperty('--st', ST(P.byId(li.dataset.id)));
   $('#telwerk').textContent = `${P.team.filter(a => a.state === 'work').length} aan het werk`;
-  if (sel) { const a = P.byId(sel); $('#kstat').textContent = P.status(a); $('#knu').style.setProperty('--st', ST(a)); } }, 1000);
+  if (sel) { const a = P.byId(sel); $('#kstat').textContent = stand(a); $('#knu').style.setProperty('--st', ST(a)); } }, 1000);
 toon(location.hash.slice(1), true); render();
 if (!smal.matches) kies('hunter');
 laad(); setInterval(laad, 20000);

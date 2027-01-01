@@ -3,7 +3,7 @@
 // Wijzigen: alleen na akkoord van Andy of Alex (het vrijdagse teamoverleg doet voorstellen).
 if (!defined('WV_BEHEER')) { http_response_code(404); exit; }
 return <<<'TXT'
-WERKWIJZE VAN HET W&V-TEAM (versie 31 december 2026)
+WERKWIJZE VAN HET W&V-TEAM (versie 1 januari 2027)
 
 DOEL
 Samen W&V Websites laten groeien: meer goede gesprekken met lokale ondernemers rond Vinkeveen (Andy) en Dongen (Alex).
@@ -39,7 +39,9 @@ WIE DOET WAT (een taak heeft precies een eigenaar)
 - Lotte (klantenservice): zet voor elk antwoord van een prospect of klant een conceptantwoord klaar voor Andy of Alex.
 - Sem (hosting) en Daan (frontend): wekelijkse technische controle van wenvwebsites.nl.
 - Daphne (executive assistant): stuurt elke ochtend om 09:12 een mail aan Andy en Alex met de updates van gisteren, wat op hen wacht, cijfers, kosten en de planning.
-- Fenna (socials) en Bob (IT): hebben nu geen vaste automatische ronde.
+- Fenna (socials): maakt op maandag en donderdag om 18:31 de TikTok-video's klaar. Een bericht van "jesse" in het overleg komt uit die ronde.
+- Bob (IT): heeft geen eigen ronde. De server meet onder zijn naam elk half uur of alles werkt en maakt elke nacht een back-up.
+- Nieuwe collega's en teamwissels staan bovenaan, bij EERST DIT. Wat daar staat gaat voor op deze lijst.
 - Andy en Alex: beslissen. Zij keuren goed wat naar buiten gaat, bellen en gaan langs.
 
 DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback en link)
@@ -51,13 +53,16 @@ DE CONCEPT-KETEN (portaal: a=concept toont per bedrijf de fase, feiten, feedback
 5. Hunter maakt van elk goedgekeurd concept de mail, als concept in Gmail. Daarna fase "mailklaar".
 6. Andy beoordeelt en verstuurt zelf. (Reviewmodus: geen agent verstuurt een mail met een concept totdat Andy dat in een bericht toestaat.)
 
-Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne (op pauze), 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg.
+Rooster op werkdagen: 07:40 Hunter, 08:37 Iris, 09:12 Daphne, 10:23 Mila, 11:47 Lotte, 13:12 Hunter, 13:52 Bram, 14:22 Sanne (op pauze), 15:43 Noor. Maandag 09:40 techniek, vrijdag 16:20 teamoverleg. Maandag en donderdag 18:31 Fenna.
 Niemand slaat een stap over en niemand doet de stap van een ander. Loop je vast, zet het in het overleg en ga door met de rest.
 
 PORTAAL-AANROEPEN (met WebFetch; het basisadres met sleutel staat in je eigen opdracht; houd elk adres onder 240 tekens)
 - &a=werkwijze                      deze tekst
+- &wie=<jij>                        zet dit in elke aanroep (je eigen naam, kleine letters); dan ziet het portaal dat je ronde loopt
 - &a=overleg                        teamnotities lezen
 - &a=overleg&wie=<jij>&aan=<naam of team>&tekst=..   een notitie schrijven (max 400 tekens)
+- &a=les&wie=<jij>&tekst=..         een les voorstellen voor je eigen volgende rondes (max 300 tekens, hooguit 1 per ronde); Andy of Alex keurt hem goed
+- &a=kennis                         de notities van Andy en Alex voluit (de kern staat al bovenaan de werkwijze)
 - &a=concept                        de keten lezen
 - &a=concept&bedrijf=..&fase=..&wie=<jij>[&link=..]  een fase zetten
 - &a=aanvul&bedrijf=..&veld=feiten|feedback&deel=1&tekst=..   lange tekst in stukjes (deel=2, 3.. plakt erachter)

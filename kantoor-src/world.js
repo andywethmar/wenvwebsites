@@ -264,6 +264,8 @@ export function buildWorld(k, M, P1, P2, ctx) {
     ['cW', 'cWC'], ['cW', 'cG'], ['cG', 'cH'], ['cH', 'cS'], ['cS', 'cT'], ['cT', 'stI'], ['stI', 'stC'], ['cS', 'sI'], ['cWC', 'wI'], ['wI', 'wC'], ['cG', 'gI'], ['gI', 'gW'], ['gI', 'gE'], ['gE', 'gSE'], ['cH', 'hN'], ['hN', 'hK'], ['hK', 'hM'], ['hM', 'hS'], ['hM', 'mD'], ['mD', 'mE'], ['mE', 'mEN'], ['mE', 'mES'], ['mES', 'mSW'], ['mSW', 'mW'], ['mW', 'mWN'], ['gI', 'gM'], ['gM', 'gN1'], ['gN1', 'gDo'], ['gDo', 'gyD'], ['gyD', 'gyC'], ['gyC', 'gyW'], ['gyC', 'gyE'], ['gyW', 'gyNW'], ['gyNW', 'gyND'], ['gyND', 'crD'], ['crD', 'crI'], ['crI', 'crC'], ['gyE', 'wlG1'], ['wlG1', 'wlG2'], ['wlG2', 'wlD'], ['wlD', 'wlA'], ['wlA', 'wlC'], ['wlC', 'wlE'], ['wlE', 'wlS'], ['hK', 'kN'], ['kN', 'kC'], ['kC', 'kM'], ['kM', 'kS2'], ['kS2', 'kS'], ['hS', 'kS']];
   const backs = [...XS.map((x, i) => ['n' + i, x]), ['ooL', -7.6], ['ooNE', -1.85]].sort((a, b) => a[1] - b[1]); XS.forEach((x, i) => { N['n' + i] = [x, .55]; N['s' + i] = [x, 7.2]; });
   for (let i = 0; i < backs.length - 1; i++) E.push([backs[i][0], backs[i + 1][0]]); for (let i = 0; i < 4; i++) E.push(['s' + i, 's' + (i + 1)]); E.push(['s4', 'ooSE']);
+  // the flex table in the lounge: only there for colleagues hired in the portal (see flex below); its routes are always in the network
+  N.fxN = [-11.2, -4.8]; N.fxS = [-9.75, -3.3]; E.push(['lgC', 'fxN'], ['fxN', 'lgW'], ['lgC', 'fxS']);
   ROWN.forEach((id, i) => { SEATS[id].at = 'n' + i; SEATS[id].talk = { x: XS[i] + .72, z: .68 }; }); ROWS.forEach((id, i) => { SEATS[id].at = 's' + i; SEATS[id].talk = { x: XS[i] - .74, z: 6.95 }; });
   SEATS.andy.at = 'dA'; SEATS.alex.at = 'dB'; SEATS.sophie.at = 'dI'; SEATS.sophie.talk = { x: 6.75, z: 6.85 }; SEATS.bob.at = 'sI'; SEATS.bob.talk = { x: 6.55, z: -13.5 }; SEATS.eva.at = 'rec'; SEATS.eva.talk = { x: 2.6, z: 4.35 };
   const S = (x, z, r, act, at, o = {}) => ({ x, z, r, act, at, ...o });
@@ -299,5 +301,11 @@ export function buildWorld(k, M, P1, P2, ctx) {
   dynamic(() => { for (const s of SPOTS.pool) { const g = grp(s.x, s.z, s.r), q = grp(0, 0, 0, 0, g); rod([.12, .98, -.1], [-.1, 1.0, 1.3], .013, R('#c9a06a', .5), q, 6, .006); rod([.12, .98, -.1], [.075, .984, .18], .0135, R('#2a1c14', .5), q, 6, .0125); g.visible = false; s.prop = g; } const bm = c => R(c, .15), cb = ico(.028, bm('#f7f5ef'), -10.65, .863, -6.55, null, 1), ob = ico(.028, bm('#e63946'), -9.75, .863, -6.72, null, 1); SPOTS.poolBalls = { cb, ob }; });
   const PATROL = ['door', 'lobS', 'lobW', 'ooD', 'ooSE', 's2', 's0', 's2', 'ooSE', 'ooE', 'ooNE', 'ooL', 'lgS', 'lgC', 'lgN', 'lgD', 'cW', 'cG', 'cH', 'hN', 'hM', 'hS', 'lobN', 'lobM', 'lobE', 'lobS', 'door', 'out'];
   buildFun(k, M, ctx); buildGym(k, M, ctx); buildRooms(k, M, P1, P2, { ...ctx, SPOTS });
-  return { WALLS, DESKS, SEATS, SPOTS, NAV: { N, E }, DOORS, PATROL, CUT, WH };
+  // a place for a new colleague: two seats on each side of a walnut table between the bar and the reading corner. Built while the office runs, one place at a time
+  let flexT = false; const FLEX = [[-11.75, -4.2, 0], [-10.65, -4.2, 0], [-10.65, -2.8, PI], [-11.75, -2.8, PI]], CHAIR = ['#7a4526', '#8a5230', '#3f5a48', '#33475e'];
+  function flex(i, kind) { const p = FLEX[i]; if (!p) return null; const [x, z, r] = p; let scr = null;
+    dynamic(() => { const g = grp(0, 0); if (!flexT) { flexT = true; const t = P1.tableRect(-11.2, -3.5, 0, 2.5, .8, { top: M.walnutTop, leg: M.woodK, base: 'panel' }); g.add(t); box(.9, .012, .16, M.brass, 0, .741, 0, t); cbox(.3, .05, .1, .01, M.woodK, 0, .745, 0, t); P1.miniPlant(t, -.34, .745, 0, 1.3); P1.miniPlant(t, .34, .745, 0, 1.1); }
+      g.add(P1.chairOffice(x, z, r, { c: CHAIR[i] })); const d = grp(x, -3.5, r + PI); g.add(d); const s = P2.laptop(d, 0, .745, .2, 0, kind, M.dark); scr = [s]; cyl(.036, .032, .085, R('#efe9dd', .4), .34, .745, .22, 10, d); box(.19, .012, .25, R(CHAIR[(i + 2) % 4], .6), -.36, .745, .2, d); k.bake(g); });
+    return { scr, seat: { x, z, r, at: r ? 'fxS' : 'fxN', talk: { x: x + (x < -11 ? -.85 : .85), z } } }; }
+  return { WALLS, DESKS, SEATS, SPOTS, NAV: { N, E }, DOORS, PATROL, CUT, WH, flex };
 }

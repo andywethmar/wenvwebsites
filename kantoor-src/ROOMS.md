@@ -79,6 +79,8 @@ Goal (Andy, 12 Dec 2026): bring every room to the level of the canteen kitchen: 
   - Body: the shoulder dome is lower and the torso ring under it wider, so the line from the neck runs on into the arm (no step). `loafer: 1` in the roster (Andy, Alex): heel, strap with its slot, rolled collar.
   - 136k triangles for 17 people (+340). For portraits in a test: `K.P.send('andy', 'outside', 0, 900)` puts someone on the terrace, clear of desks and monitors.
 
+- [x] New colleagues (1 January 2027): an agent hired in the portal (`www/beheer/agents.php`) gets a place in the office. `K.hire({id, name, role, color, face}, walkIn)` in `engine.js` builds one seat at the flex table in the lounge (`W.flex()` in `world.js`, four seats, each with its own laptop), `P.hire()` in `people.js` takes the looks from `faces` in `roster.js`. The page passes them as `extra`, and `welcome: id` makes that one walk in from the street. Nothing is built when nobody was hired, so the public office stays as it is; only the route nodes `fxN` and `fxS` are always there
+
 ## Open work (handover, 13 December 2026)
 
 Andy's wishes that are not built yet, in the order to pick them up. He has given standing approval to improve the office, commit, push and deploy without asking.

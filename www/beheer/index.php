@@ -601,8 +601,8 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <div class="app">
 <aside class="zij">
   <a class="logo" href="./"><i>W&amp;V</i><span><b>W&amp;V Websites</b><small>Beheer</small></span></a>
-  <?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?>
-  <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
+  <?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'agents.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?>
+  <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'agents.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
   <div class="zij-voet">
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
     <?= $themaKnop ?><?= $uitKnop ?>
@@ -613,7 +613,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <header class="mkop">
   <a class="logo" href="./"><i>W&amp;V</i><span><b>W&amp;V</b><small>Beheer</small></span></a>
   <details class="meer"><summary aria-label="Meer"><?= ico('meer') ?></summary><div>
-    <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
+    <?php foreach ($extra as $k => [$n, $ic]): ?><a class="nv<?= $pagina === $k ? ' on' : '' ?>" href="<?= $k === 'team' ? 'agents.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span></a><?php endforeach; ?>
     <a class="nv" href="../" target="_blank" rel="noopener"><?= ico('ext') ?><span>Bekijk site</span></a>
     <a class="nv alsapp" href="./?p=account#app"><?= ico('home') ?><span>Op je beginscherm</span></a>
     <?= $themaKnop ?><?= $uitKnop ?>
@@ -679,13 +679,13 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
       </div>
     </section>
     <section class="paneel w7">
-      <div class="pkp"><h2>Team</h2><a href="kantoor.php">Naar het team <?= ico('pijl') ?></a></div>
+      <div class="pkp"><h2>Team</h2><a href="agents.php">Naar het team <?= ico('pijl') ?></a></div>
       <?php if ($tm['concepten']): ?><ol class="keten" aria-label="Concepten per stap"><?php foreach (WV_KETEN as $kf => [$kn]): if ($kf === 'afgekeurd') continue; $kc = $tm['keten'][$kf]; ?><li class="<?= $kc ? 'heeft' : '' ?><?= $kf === 'mailklaar' && $kc ? ' jij' : '' ?>"><b class="num"><?= $kc ?></b><span><?= $kf === 'mailklaar' ? 'Wacht op jou' : wv_e($kn) ?></span></li><?php endforeach; ?></ol><?php endif; ?>
       <p class="klein" style="margin:0 0 .7rem"><?= $tm['open'] ?> open <?= $tm['open'] === 1 ? 'taak' : 'taken' ?> · <?= $tm['dag'] ?> <?= $tm['dag'] === 1 ? 'melding' : 'meldingen' ?> van het team in de laatste 24 uur</p>
       <div class="lijst">
         <?php if (!$tm['per']): ?><div><span class="klein">Het team heeft nog niets gemeld. Geef iemand een taak, dan zie je hier wat ermee gebeurt.</span></div><?php endif; ?>
         <?php foreach ($tm['per'] as $tid => $tf): ?>
-          <a href="kantoor.php#activiteit"><span class="taak"><span class="st" style="background:<?= WV_TEAM_INFO[$tid][2] ?>"></span><span><b style="font-weight:600"><?= wv_e(WV_TEAM_INFO[$tid][0]) ?></b> <span class="klein">· <?= wv_e(wv_team_geleden($tf['t'])) ?></span><br><span class="klein"><?= wv_e(mb_strimwidth(($tf['soort'] === 'bericht' ? 'Aan ' . (WV_TEAM_INFO[$tf['aan'] ?? ''][0] ?? 'het team') . ': ' : '') . $tf['txt'], 0, 120, '…')) ?></span></span></span></a>
+          <a href="kantoor.php#activiteit"><span class="taak"><span class="st" style="background:<?= wv_team_info()[$tid][2] ?>"></span><span><b style="font-weight:600"><?= wv_e(wv_team_info()[$tid][0]) ?></b> <span class="klein">· <?= wv_e(wv_team_geleden($tf['t'])) ?></span><br><span class="klein"><?= wv_e(mb_strimwidth(($tf['soort'] === 'bericht' ? 'Aan ' . (wv_team_info()[$tf['aan'] ?? ''][0] ?? 'het team') . ': ' : '') . $tf['txt'], 0, 120, '…')) ?></span></span></span></a>
         <?php endforeach; ?>
       </div>
     </section>
@@ -1346,7 +1346,7 @@ button.link,.nv{letter-spacing:.01em;text-transform:none;font-size:.92rem}.faqr 
 <?php endif; ?>
 </main>
 </div></div>
-<nav class="mtab" aria-label="Menu"><?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="<?= $pagina === $k ? 'on' : '' ?>" href="<?= $k === 'team' ? 'kantoor.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
+<nav class="mtab" aria-label="Menu"><?php foreach ($hoofd as $k => [$n, $ic, $tel]): ?><a class="<?= $pagina === $k ? 'on' : '' ?>" href="<?= $k === 'team' ? 'agents.php' : './?p=' . $k ?>"><?= ico($ic) ?><span><?= $n ?></span><?= $tel ? '<span class="tel">' . $tel . '</span>' : '' ?></a><?php endforeach; ?></nav>
 <?php endif; ?>
 <script nonce="<?= $nonce ?>">
 (function(){

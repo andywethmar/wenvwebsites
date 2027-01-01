@@ -20,4 +20,6 @@ if (function_exists('fastcgi_finish_request') && is_file(__DIR__ . '/beheer/upda
     fastcgi_finish_request();
     require __DIR__ . '/beheer/update-lib.php';
     try { wv_update_auto('automatisch'); } catch (Throwable $e) {}
+    // en om het half uur meten of alles werkt, met in de nacht een back-up van het portaal (Gezondheid op de pagina Team)
+    try { foreach (['crm-lib', 'stats-lib', 'team-lib', 'agents-lib'] as $b) require_once __DIR__ . "/beheer/$b.php"; wv_agents_achtergrond(); } catch (Throwable $e) {}
 }

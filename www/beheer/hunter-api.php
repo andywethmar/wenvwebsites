@@ -13,6 +13,9 @@
 //   ?k=SLEUTEL&a=log&soort=notitie|fout&tekst=..                                  -> losse activiteit
 //   ?k=SLEUTEL&a=concept[&bedrijf=..&fase=..&wie=..&link=..]  -> concept-keten lezen of een fase zetten
 //   ?k=SLEUTEL&a=overleg[&wie=..&aan=..&tekst=..]            -> teamnotities lezen of schrijven
+//   ?k=SLEUTEL&a=les&wie=..&tekst=..                          -> een les voorstellen (Andy of Alex keurt hem goed in het portaal)
+//   ?k=SLEUTEL&a=kennis[&id=..]                               -> de notities van Andy en Alex voluit
+//   Overal mag &wie=<naam> bij: dan ziet het portaal dat de ronde van die agent loopt.
 //   ?k=SLEUTEL&a=stats                                                            -> bezoekersstatistieken + trechter (JSON, alleen lezen)
 //   ?k=SLEUTEL&a=aanvul&bedrijf=..&veld=bericht|notitie|reden&deel=1&tekst=..     -> lange tekst in stukjes
 //       (WebFetch kan alleen korte GET-adressen; deel=1 begint, deel=2,3,.. plakken eraan vast. Bij bericht mag
@@ -21,6 +24,9 @@ declare(strict_types=1);
 define('WV_BEHEER', true);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/crm-lib.php';
+require __DIR__ . '/stats-lib.php';
+require __DIR__ . '/team-lib.php';
+require __DIR__ . '/agents-lib.php';
 require __DIR__ . '/hunter-config.php';
 
 header('Content-Type: text/plain; charset=utf-8');
@@ -33,14 +39,18 @@ $k = (string)($_GET['k'] ?? $_POST['k'] ?? '');
 if (!WV_HUNTER_SLEUTEL || !hash_equals(WV_HUNTER_SLEUTEL, $k)) { usleep(400000); http_response_code(403); echo "geen toegang\n"; exit; }
 $in = $_GET + $_POST;
 wv_agent_contact();
+// na het antwoord, zodat de agent er niet op wacht: meten of alles werkt en in de nacht een back-up
+register_shutdown_function(function () { if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); try { wv_agents_achtergrond(); } catch (Throwable $e) {} } });
 
 const WV_TEAM_AGENTS = ['noor', 'hunter', 'finn', 'sanne', 'daan', 'sem', 'lotte', 'mila', 'fenna', 'iris', 'bram', 'bob', 'sophie', 'jesse'];
 const WV_CONCEPT_FASE = ['factcheck' => 'Bram: factcheck', 'ontwerp' => 'Sanne: ontwerp', 'controle' => 'Noor: eindcontrole', 'goedgekeurd' => 'Hunter: mail maken',
     'mailklaar' => 'Andy: mail beoordelen', 'verstuurd' => 'Verstuurd', 'afgekeurd' => 'Afgekeurd'];
+// Alle namen die mogen melden: het vaste team en de collega's die in het portaal zijn aangenomen.
+function wv_api_namen(): array { return array_merge(WV_TEAM_AGENTS, array_keys(wv_team_nieuw())); }
 function wv_team_log(string $wie, string $txt): void
 {
     $k = wv_lees('kantoor', null);
-    if (!is_array($k) || !isset($k['log']) || !in_array($wie, WV_TEAM_AGENTS, true)) return;
+    if (!is_array($k) || !isset($k['log']) || !in_array($wie, wv_api_namen(), true)) return;
     array_unshift($k['log'], ['t' => time(), 'wie' => $wie, 'txt' => wv_crm_schoon($txt, 300)]);
     $k['log'] = array_slice($k['log'], 0, 80);
     wv_schrijf('kantoor', $k);
@@ -151,7 +161,12 @@ function wv_api_actie(array $in): void
         wv_schrijf('prospects', $alle);
         echo "OK aangevuld ($veld, deel $deel)\n"; return;
     }
-    if ($a === 'werkwijze') { echo require __DIR__ . '/werkwijze.php'; echo "\n"; return; }
+    if ($a === 'werkwijze') { echo wv_agents_blok(), "\n", require __DIR__ . '/werkwijze.php', "\n"; return; }
+    if ($a === 'kennis') {
+        $n = wv_agents()['notities']; $id = (string)($in['id'] ?? ''); if ($id !== '') $n = array_filter($n, fn($x) => $x['id'] === $id);
+        echo "NOTITIES VAN ANDY EN ALEX\n"; foreach ($n as $x) echo "\n== " . $x['titel'] . ' (voor ' . (in_array('team', $x['voor'], true) ? 'iedereen' : implode(', ', $x['voor'])) . ', ' . date('d-m-Y', (int)$x['t']) . ") ==\n" . $x['tekst'] . "\n"; if (!$n) echo "(nog geen)\n"; return;
+    }
+    if ($a === 'les') { echo wv_les_voorstel(strtolower((string)($in['wie'] ?? '')), (string)($in['tekst'] ?? '')); return; }
     if ($a === 'draaiboek') { echo require __DIR__ . '/draaiboek.php'; echo "\n"; return; }
     if ($a === 'concept') {
         // Concept-keten: Hunter kiest -> Bram factcheckt -> Sanne ontwerpt -> Noor controleert -> Hunter maakt de mail -> Andy beoordeelt.
@@ -180,7 +195,7 @@ function wv_api_actie(array $in): void
         $fase = (string)($in['fase'] ?? '');
         if (!isset(WV_CONCEPT_FASE[$fase])) { echo "FOUT: fase moet een van: " . implode(', ', array_keys(WV_CONCEPT_FASE)) . "\n"; return; }
         if (($alle[$i]['status'] ?? '') === 'geen') { echo "FOUT: geen interesse, niet benaderen\n"; return; }
-        $wie = in_array($in['wie'] ?? '', WV_TEAM_AGENTS, true) ? $in['wie'] : 'hunter';
+        $wie = in_array($in['wie'] ?? '', wv_api_namen(), true) ? $in['wie'] : 'hunter';
         $oud = (string)($alle[$i]['c_fase'] ?? '');
         if ($oud === 'controle' && $fase === 'ontwerp') $alle[$i]['c_terug'] = (int)($alle[$i]['c_terug'] ?? 0) + 1;
         $alle[$i]['c_fase'] = $fase; $alle[$i]['c_tijd'] = time();
@@ -203,9 +218,9 @@ function wv_api_actie(array $in): void
             if (!$o) echo "(nog leeg)\n";
             return;
         }
-        $wie = in_array($in['wie'] ?? '', WV_TEAM_AGENTS, true) ? $in['wie'] : '';
+        $wie = in_array($in['wie'] ?? '', wv_api_namen(), true) ? $in['wie'] : '';
         if ($wie === '') { echo "FOUT: wie ontbreekt of onbekend\n"; return; }
-        $aan = in_array($in['aan'] ?? '', WV_TEAM_AGENTS, true) || in_array($in['aan'] ?? '', ['andy', 'alex'], true) ? $in['aan'] : 'team';
+        $aan = in_array($in['aan'] ?? '', wv_api_namen(), true) || in_array($in['aan'] ?? '', ['andy', 'alex'], true) ? $in['aan'] : 'team';
         array_unshift($o, ['t' => time(), 'wie' => $wie, 'aan' => $aan, 'tekst' => $tekst]);
         wv_schrijf('overleg', array_slice($o, 0, 400));
         wv_team_log($wie, 'overleg > ' . $aan . ': ' . $tekst);
@@ -228,7 +243,6 @@ function wv_api_actie(array $in): void
     }
     if ($a === 'stats') {
         // Alleen lezen, voor de analytics- en SEO-agent: bezoekers, bronnen, acties, A/B-tellingen en de prospect-trechter.
-        require_once __DIR__ . '/stats-lib.php';
         header('Content-Type: application/json; charset=utf-8');
         $o = wv_stats_overzicht();
         foreach (['vandaag', 'week', 'maand'] as $p) { foreach (['pag', 'bron'] as $x) $o[$p][$x] = array_slice($o[$p][$x], 0, 25, true); }
@@ -252,6 +266,11 @@ function wv_api_actie(array $in): void
 }
 
 $a = (string)($in['a'] ?? 'lijst');
+// De hartslag: wie las of meldde wanneer iets. Hiermee ziet het portaal of een ronde echt heeft gedraaid.
+$wieNu = strtolower((string)($in['wie'] ?? '')); if (!in_array($wieNu, wv_api_namen(), true)) $wieNu = '';
+wv_hartslag($a, $wieNu);
+if (isset(wv_team_nieuw()[$wieNu]) && empty(wv_team_nieuw()[$wieNu]['actief'])) { $ag = wv_agents(); $ag['nieuw'][$wieNu]['actief'] = time(); wv_agents_schrijf($ag); }   // de eerste keer dat een nieuwe collega zich meldt
+if (in_array($a, ['nieuw', 'reeks'], true) && ($pz = wv_agent_pauze(wv_agents(), 'hunter'))) echo 'LET OP: hunter staat op pauze' . (!empty($pz['reden']) ? ' (' . $pz['reden'] . ')' : '') . ". Dit is opgeslagen, maar verstuur niets meer.\n";
 // Het portaal is voor de agents traag en wisselend bereikbaar. Daarom twee aanroepen die veel werk in een keer doen.
 if ($a === 'start') {
     // Alles wat een agent aan het begin van een ronde leest, in een antwoord. "== EINDE ==" bewijst dat het compleet is.
@@ -271,7 +290,7 @@ if ($a === 'reeks') {
     foreach (array_slice($ops, 0, 80) as $i => $op) {
         $act = is_array($op) ? (string)($op['a'] ?? '') : '';
         echo '== ' . ($i + 1) . ' ' . wv_crm_schoon($act, 20) . (is_array($op) && !empty($op['bedrijf']) && is_scalar($op['bedrijf']) ? ' ' . wv_crm_schoon((string)$op['bedrijf'], 80) : '') . " ==\n";
-        if (!in_array($act, ['nieuw', 'status', 'check', 'overleg', 'ronde', 'log'], true)) { echo "FOUT: deze actie kan niet in een reeks\n"; continue; }
+        if (!in_array($act, ['nieuw', 'status', 'check', 'overleg', 'ronde', 'log', 'les'], true)) { echo "FOUT: deze actie kan niet in een reeks\n"; continue; }
         $veld = []; foreach ($op as $k2 => $v2) if (is_scalar($v2)) $veld[(string)$k2] = (string)$v2;
         wv_api_actie($veld); $n++;
     }

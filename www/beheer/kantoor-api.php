@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $in = json_decode((string)file_get_contents('php://input'), true);
     if (!is_array($in) || !hash_equals((string)($_SESSION['csrf'] ?? ''), (string)($in['csrf'] ?? ''))) { http_response_code(403); echo '{"ok":false,"fout":"csrf"}'; exit; }
     $k = kantoor(); $actie = (string)($in['actie'] ?? ''); $naam = kantoor_naam($wie); $ikben = kantoor_wie($wie);
-    $agent = in_array($in['wie'] ?? '', WV_KANTOOR_TEAM, true) ? $in['wie'] : '';
+    $agent = in_array($in['wie'] ?? '', wv_team_ids(), true) ? $in['wie'] : '';
     $txt = wv_crm_schoon($in['txt'] ?? '', 300);
     if (str_starts_with($actie, 'kost_')) {
         if (!kosten_actie($actie, $in, $naam, $k)) { http_response_code(400); echo '{"ok":false}'; exit; }

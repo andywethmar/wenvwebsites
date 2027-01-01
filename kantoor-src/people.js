@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as TX from './textures.js';
 let PB = null, PBt = 0; // the ping-pong ball: made the first time somebody plays
 import { buildCharacter } from './character.js';
-import { team as TEAM, dirs as DIRS, staff as STAFF } from './roster.js';
+import { team as TEAM, dirs as DIRS, staff as STAFF, faces as FACES } from './roster.js';
 
 export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base, isWet, hooks = {}, EX, outY = -.275, autoLunch = true }) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,6 +31,10 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   for (const a of people) a.seat = W.SEATS[a.id];
   for (const g of guards) { if (g.recep) g.seat = W.SEATS[g.id]; else { g.post = { x: EX + (g.id === 'kees' ? -1.55 : 1.55), z: 11.6, r: g.id === 'kees' ? .2 : -.2 }; g.seat = { x: g.post.x, z: g.post.z, r: g.post.r, at: 'out' }; } }
   dirs.forEach((d, i) => build(d, i + 20)); team.forEach((a, i) => build(a, i)); guards.forEach((d, i) => build(d, i + 30));
+
+  // a colleague hired in the portal: gets one of the spare faces and a place at the flex table, and on the first day walks in from the street
+  function hire(d, seat, walkIn) { if (byId(d.id)) return byId(d.id); const a = { ...(FACES.find(f => f.id === d.face) || FACES[0]), id: d.id, name: d.name, role: d.role, color: d.color || '#a8814a', extra: 1, seat }; team.push(a); people.push(a); all.push(a); build(a, 40 + all.length);
+    if (walkIn) { a.g.position.set(N.out[0], groundY(...N.out), N.out[1]); a.note = 'Eerste werkdag'; walk(a, [...route('out', seat.at).map(pt), { x: seat.x, z: seat.z }], () => sit(a)); a.note = 'Eerste werkdag'; } return a; }
 
   /* ---------- routes ---------- */
   const N = W.NAV.N, adj = {}; for (const [a, b] of W.NAV.E) { const d = Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]); (adj[a] || (adj[a] = [])).push([b, d]); (adj[b] || (adj[b] = [])).push([a, d]); }
@@ -203,5 +207,5 @@ export function buildPeople({ scene, SHOW, rnd, pick, tagsEl, onSelect, W, base,
   const status = a => ({ work: 'Aan het werk: ' + a.task, walk: a.note || 'Onderweg', talk: a.note || 'In gesprek', stand: a.note || 'In gesprek', away: a.note || 'Even weg', idle: a.recep ? 'Aan de balie' : a.guard ? 'Op post' : isDir(a) ? 'Op kantoor' : 'Beschikbaar' })[a.state] + (a.queue.length ? ` · ${a.queue.length} wachtend` : '');
   // send someone to a spot by hand (used to stage stills and to test)
   const send = (id, kind, i = 0, dur = 60) => { const a = byId(id), sp = SP[kind] && SP[kind][i]; if (!a || !sp || sp.busy || (a.state !== 'idle' && a.state !== 'work')) return false; outing(a, sp, dur); return true; };
-  return { people, all, guards, team, dirs, byId, sim, pose, tagUpdate, status, deliver, brief, startMeeting, endMeeting, startLunch, endLunch, startBorrel, endBorrel, record, patrol, send, get meeting() { return meeting; }, get lunch() { return !!lunch; }, get borrel() { return !!borrel; }, get recording() { return !!rec; }, setTasks(t) { TASKS = t || {}; }, openOf };
+  return { people, all, guards, team, dirs, byId, hire, sim, pose, tagUpdate, status, deliver, brief, startMeeting, endMeeting, startLunch, endLunch, startBorrel, endBorrel, record, patrol, send, get meeting() { return meeting; }, get lunch() { return !!lunch; }, get borrel() { return !!borrel; }, get recording() { return !!rec; }, setTasks(t) { TASKS = t || {}; }, openOf };
 }
