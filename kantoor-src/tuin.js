@@ -73,7 +73,7 @@ export function buildTuin(k, M, P1, ctx, W) {
     // floodlights: four slim masts with a flat lamp that looks inwards
     const led = std('padelLed', { color: '#f2f5fa', emissive: '#eaf1ff', emissiveIntensity: .1, roughness: .4 });
     for (const e of [-1, 1]) for (const s of [-1, 1]) { const x = e * (w + .28), z = s * 4.8; cyl(.045, .065, 5.2, zwart, x, gY, z, 10, g); cbox(.26, .03, .26, .01, zwart, x, gY + .03, z, g); const a = grp(x, z, 0, gY + 5.2, g); a.rotation.z = e * .34; cbox(.62, .05, .34, .015, zwart, -e * .22, 0, 0, a); noSh(box(.54, .012, .28, led, -e * .22, -.014, 0, a)); for (let i = 0; i < 5; i++) noSh(box(.012, .03, .32, zwart, -e * .22 - .22 + i * .11, .05, 0, a)); }
-    const P = ctx.plight(cx, 4.6, cz, 16, 3.3); if (P) { P.color.set('#eaf1ff'); P.userData.nacht = 1; }
+    const P = ctx.plight(cx, 5.2, cz, 22, 9); if (P) { P.color.set('#eaf1ff'); P.userData.nacht = 1; }
     NIGHT.push(n => { const q = Math.max(0, n - .2) / .8; led.emissiveIntensity = .1 + 4.2 * q; turf.emissiveIntensity = (P ? .2 : .44) * q; });
     // a scoreboard on the far side, above the mesh: the names and the points of whoever is playing (padel.js fills it in)
     const B = { a: 'W&V', b: 'PADEL', pa: '0', pb: '0', ga: 0, gb: 0, on: false };

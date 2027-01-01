@@ -10,7 +10,10 @@ Bron van `www/kantoor/kantoor.js`, gebruikt door `www/live-office.html` (website
 | `props1.js`, `props2.js` | Meubels, planten en lampen; werkplekken, schermen, keuken, spellen, studio |
 | `world.js` | Het gebouw: indeling, inrichting per ruimte, zitplaatsen, pauzeplekken en looproutes |
 | `outdoor.js` | Straat, gracht, parkeerplaats met de auto's, bomen, terras en de entree |
-| `character.js`, `roster.js` | De poppetjes (één mesh met botten) en wie er werken |
+| `mens.js`, `mensen/` | De mensen: echte menselijke vormen (MakeHuman, CC0). `mensen/` maakt de bestanden, `mens.js` bouwt ze in de browser |
+| `inhand.js` | Wat ze vasthouden: beker, glas, telefoon, halters, batje, microfoon, bokshandschoenen |
+| `roster.js` | Wie er werken |
+| `character.js` | De oude poppetjes: alleen nog als het bestand met mensen niet laadt |
 | `people.js` | Gedrag: werken, lopen, pauzes, overleg, lunch, de ronde van de beveiliging |
 | `screens.js` | Alles wat oplicht: monitoren, projectbord, dashboard van de directie, scherm in de boardroom |
 | `rooms.js`, `gym.js`, `fun.js` | Inrichting per kamer, de gym, en de grappen en huisdieren (regels en stand: `ROOMS.md`) |

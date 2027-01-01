@@ -26,7 +26,9 @@ const bough = snow => (c, W, H) => { const G = ['#c9d8c4', '#b3c8ae', '#dfe8d6',
 const leaves = (c, W, H) => { const G = ['#e6efcf', '#cfe0b2', '#bcd29c', '#f2f7dd', '#aac489']; for (let i = 0; i < 74; i++) { const a = hs(i * 3.1) * 2 * PI, r = Math.sqrt(hs(i * 5.3)) * W * .38, x = W / 2 + Math.cos(a) * r, y = H / 2 + Math.sin(a) * r, l = W * (.07 + hs(i * 7.7) * .05), d = a + (hs(i * 9.1) - .5) * 2.2;
     c.save(); c.translate(x, y); c.rotate(d); c.fillStyle = G[Math.floor(hs(i * 11.3) * 5)]; c.beginPath(); c.moveTo(-l, 0); c.quadraticCurveTo(-l * .1, -l * .72, l, 0); c.quadraticCurveTo(-l * .1, l * .72, -l, 0); c.fill(); c.strokeStyle = 'rgba(90,110,60,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-l, 0); c.lineTo(l * .9, 0); c.stroke(); c.restore(); } };
 
-function leafMaterial(map, rough) { const m = new THREE.MeshStandardMaterial({ map, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: rough });
+// soft edges through coverage, while the picture itself stays closed there (otherwise the page shines through as a light rim)
+const dicht = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+function leafMaterial(map, rough) { const m = new THREE.MeshStandardMaterial({ ...dicht, map, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: rough });
   // both sides of a leaf are lit as the outside of the tree is, and some of the sun comes through it
   m.onBeforeCompile = sh => { lit(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float snow = smoothstep( .9, .97, min( min( sampledDiffuseColor.r, sampledDiffuseColor.g ), sampledDiffuseColor.b ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .72, .76, .8 ), snow ); }').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

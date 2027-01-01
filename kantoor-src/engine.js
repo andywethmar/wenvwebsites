@@ -82,7 +82,7 @@ export function start(opts) {
     // and a little crisper: each pixel is set off against its four neighbours (never by more than a few steps, so edges do not ring)
     grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, vig: { value: .2 }, con: { value: 1.05 }, sat: { value: 1.08 }, shp: { value: .15 }, px: { value: new THREE.Vector2(1 / 1600, 1 / 1000) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, con, sat, shp; uniform vec2 px; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 nb = texture2D(tDiffuse, vUv + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv + vec2(0., px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0., px.y)).rgb; c.rgb += clamp((c.rgb * 4. - nb) * shp, -.07, .07); float l = dot(c.rgb, vec3(.2126, .7152, .0722)); vec3 k = mix(vec3(l), c.rgb, sat); k = (k - .5) * con + .5; vec2 d = (vUv - .5) * vec2(1., .9); k *= 1. - vig * smoothstep(.38, .8, length(d)); gl_FragColor = vec4(clamp(k, 0., 1.), c.a); }' });
+      fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, con, sat, shp; uniform vec2 px; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 nb = texture2D(tDiffuse, vUv + vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.)).rgb + texture2D(tDiffuse, vUv + vec2(0., px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0., px.y)).rgb; c.rgb += clamp((c.rgb * 4. - nb) * shp, -.07, .07); float l = dot(c.rgb, vec3(.2126, .7152, .0722)); vec3 k = mix(vec3(l), c.rgb, sat); k = (k - .5) * con + .5; vec2 d = (vUv - .5) * vec2(1., .9); k *= 1. - vig * smoothstep(.38, .8, length(d)); gl_FragColor = vec4(clamp(k, 0., 1.), 1.); }' });
     composer.addPass(grade);
   }
   setupPost();
@@ -137,7 +137,7 @@ export function start(opts) {
   applyBuckets();
 
   /* ---------- people ---------- */
-  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), ctx, isWet: () => weatherNow().wet,
+  const P = buildPeople({ scene, SHOW, rnd, pick, tagsEl, W, base: BASE, EX, outY: OUT.gY + .025, autoLunch: !opts.capture, onSelect: a => opts.onSelect && opts.onSelect(a), ctx, isWet: () => weatherNow().wet, ver: VER, fijn: { klein: quality !== 'high' && !tablet, aniso: quality === 'high' ? 8 : 4 },
     hooks: { onMeeting: m => meetChanged(m), onLunch: on => { if (!P.meeting) SC.drawMeet(on ? { lunch: 1 } : null); } } });
   const { people, team, dirs } = P;
   // colleagues hired in the portal, each at the flex table with a laptop of their own (the table seats four)
@@ -232,7 +232,7 @@ export function start(opts) {
     licht.U.gLamp.value = lerp(.9, 2.4, night) * (viewMode === 'walk' ? 1.2 : 1);
     M.bulb.emissiveIntensity = lerp(.6, 3, night); M.panel.emissiveIntensity = lerp(.6, 2.2, night); M.glass.emissiveIntensity = .16 * night; if (MATS.hwin) MATS.hwin.emissiveIntensity = .5 * night; if (MATS.vwin) { MATS.vwin.emissiveIntensity = 1.1 * night; MATS.vlamp.emissiveIntensity = 2.6 * night; MATS.vpool.emissiveIntensity = .15 + .9 * night; MATS.vfire.emissiveIntensity = .6 + 2.6 * night; } // the villas across the water
     for (const f of ctx.NIGHT) f(night);
-    renderer.toneMappingExposure = lerp(1.22, .965, dayF) * (1 + .1 * cl); scrK = lerp(1.6, .9, dayF);
+    renderer.toneMappingExposure = lerp(1.22, .965, dayF) * (1 + .1 * cl); scrK = lerp(1.05, .9, dayF);
     M.grass.color.setScalar(w.wet ? .75 : 1); M.lawn.color.setScalar(w.wet ? .75 : 1); roadM.roughness = w.wet ? .42 : .9; roadM.color.setScalar(w.wet ? .7 : 1); M.klinker.roughness = w.wet ? .35 : .85; M.klinker.color.setScalar(w.wet ? .8 : 1);
     puddles.forEach(p => p.visible = w.wet); rain.visible = ['drizzle', 'rain', 'storm'].includes(w.kind); snow.visible = w.kind === 'snow' || (festive && !['rain', 'storm', 'drizzle'].includes(w.kind)); rain.material.opacity = w.kind === 'drizzle' ? .2 : .36;
     const wxNl = k => k === 'clear' && sp.el < -3 ? 'helder' : WXNL[k]; // after sunset a clear sky is not 'sunny'
@@ -390,7 +390,7 @@ export function start(opts) {
   /* ---------- loop ---------- */
   // one picture: indoors the floor first gets its reflection of the room (only on fast devices); the sun's shadows are then already there
   const mirror = licht.can ? makeMirror(renderer, scene) : null; let mirrorOK = true;
-  function draw(dt) { const m = mirror && mirrorOK && quality === 'high' && GROUPS.ceil.visible && licht.U.gOn.value > 0; if (m) { mirror.draw(cam); renderer.shadowMap.autoUpdate = false; } else if (mirror) mirror.off();
+  function draw(dt) { P.detail(cam, stage.clientHeight * renderer.getPixelRatio(), quality === 'high' ? 1 : .6); const m = mirror && mirrorOK && quality === 'high' && GROUPS.ceil.visible && licht.U.gOn.value > 0; if (m) { mirror.draw(cam); renderer.shadowMap.autoUpdate = false; } else if (mirror) mirror.off();
     if (composer) composer.render(dt); else renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true; }
   let T = 0, last = performance.now(), scrI = 0, fpsN = 0, fpsT = 0, running = true;
   function screensStep(dt) { // one monitor per frame gets fresh pixels, so there is never a hitch
@@ -428,7 +428,7 @@ export function start(opts) {
   if (opts.capture) running = false; else requestAnimationFrame(frame);
 
   return {
-    people, team, dirs, P, hire, focus, licht, lichtKlaar, resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
+    people, team, dirs, P, hire, focus, licht, lichtKlaar, klaar: Promise.all([lichtKlaar, P.klaar]), resetView, zoom, enterWalk, exitWalk, startIntro, endIntro, get introRunning() { return !!intro; }, seekIntro(kk) { if (intro) intro.t = kk * intro.dur; }, get view() { return viewMode; },
     setWeather(kd) { wxPick = kd; applyLight(); }, setFestive(v) { festive = !!v; applyLight(); }, get festive() { return festive; }, nieuwjaar: NY, setBoard(title, rows) { SC.drawBoard(title, rows); }, setKpis(d) { SC.setKpis(d); }, setTime(kd) { todPick = kd; applyLight(); },
     get quality() { return quality; }, setQuality(q) { quality = q; setupPost(); size(); },
     pause(v) { paused = !!v; }, get paused() { return paused; },
@@ -436,6 +436,7 @@ export function start(opts) {
     // for tests and stills: run the office forward without drawing, then draw one frame
     advance(sec, step = .05) { for (let t = 0; t < sec; t += step) { T += step; P.sim(step, T); for (const f of ctx.TICK) f(step, T); fxStep(step); doorStep(step); } },
     renderOnce(t) { running = false; if (t != null) T = t; if (intro) introStep(0); for (let i = 0; i < 40; i++) doorStep(.05); P.sim(.016, T); for (const f of ctx.TICK) f(.016, T); fxStep(.016); for (const a of P.all) for (const s of (DESKS[a.id] || [])) s.on = a.screenOn(); for (const s of SC.SCREENS) { s.m.emissiveIntensity = s.on ? scrK : .03; if (s.kind === 'game') SC.paintGame(s, T); else if (s.on) SC.paintScreen(s, T); } kpiNow(); draw(.016); tags(); },
+    vrij(a, b) { const d = new THREE.Vector3(...b).sub(tmp.set(...a)), l = d.length(); ray.set(new THREE.Vector3(...a), d.normalize()); ray.far = l; const t = ray.intersectObjects(Object.values(GROUPS).filter(g => g.visible).concat(GREENERY || []), true).some(h => h.distance > .25 && !(h.object.material && h.object.material.transparent)); ray.far = Infinity; return !t; }, // is there nothing between two points
     stats: () => ({ tris: TRIS, calls: renderer.info.render.calls, drawn: renderer.info.render.triangles, lights: lamps.length, screens: SC.SCREENS.length }),
     cam, controls, scene, renderer, walk, world: W, ctx,
   };

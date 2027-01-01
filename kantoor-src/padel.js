@@ -27,7 +27,7 @@ export function makePadel(scene, ctx = {}) {
 
   // somebody steps on the court / leaves it again
   function erbij(a, slot) { maak(); const zij = slot % 2 ? -1 : 1, x = C.x + (slot === 0 || slot === 3 ? -1.9 : 1.9); // even places play on the south side
-    a.pd = { slot, zij, hx: x, hz: C.z + zij * 5.0, vx: 0, vz: 0, ph: slot, run: 0, yaw: 0, tik: 9, na: 9, soort: 'fore', blij: 0 }; const b = bat(); b.position.set(0, -.305, .012); b.rotation.set(-.5, .25, 0); a.L.el.add(b); a.pd.bat = b; list.push(a); stand(); }
+    a.pd = { slot, zij, hx: x, hz: C.z + zij * 5.0, vx: 0, vz: 0, ph: slot, run: 0, yaw: 0, tik: 9, na: 9, soort: 'fore', blij: 0 }; const b = bat(); b.position.set(0, a.hand || -.305, .012); b.rotation.set(-.5, .25, 0); a.L.el.add(b); a.pd.bat = b; list.push(a); stand(); }
   function eraf(a) { if (!a.pd) return; if (a.pd.bat && a.pd.bat.parent) a.pd.bat.parent.remove(a.pd.bat); a.pd = null; list = list.filter(x => x !== a); fase = 'leeg'; if (ball) ball.visible = schim.visible = false; stand(); }
   const zijde = z => list.filter(a => a.pd.zij === z), naam = l => l.map(a => a.name.toUpperCase()).join(' · ');
   function stand() { const z = zijde(1), no = zijde(-1), vol = z.length && no.length, w = list.map(a => a.id).sort().join(); if (w !== wie) { wie = w; pt = [0, 0]; gm = [0, 0]; } if (ctx.padelBord) ctx.padelBord(vol ? { on: true, a: naam(z), b: naam(no), pa: PUNT[pt[0]], pb: PUNT[pt[1]], ga: gm[0], gb: gm[1] } : { on: false }); }

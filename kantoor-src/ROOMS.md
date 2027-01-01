@@ -90,7 +90,7 @@ Andy's wishes that are not built yet, in the order to pick them up. He has given
 
 1. ~~Changing room~~ done 13 December (see Status).
 2. **Life in the new rooms.** ~~Pets~~ and ~~wellness~~ done 13 December (see Status). Still open: the cold plunge: add spots (swim, whirlpool, sauna, daybed, plunge) and route nodes from the gym door (x = 4, z -18.75..-17.65) and the east door (x = 14, z -21.15..-20.05).
-3. ~~Clothing~~: jacket over shirt and loafers read now (27 December, see Status). Still open in the figures (`character.js`): hands are mittens, trousers have no folds.
+3. ~~Clothing, hands, faces~~ done 1 January 2027: everybody is made from real human shapes (see Status).
 4. **Dogs**: more detail in coat and head; Andy finds them too simple. The cats were redone with painted coats and were accepted.
 
 Smaller points:
@@ -117,3 +117,15 @@ Status 1 January 2027 (garden):
 - Things that change with the hour outside: push a function on `ctx.NIGHT` (gets 0 by day, 1 by night). Lamps that only burn at night: `plight(...).userData.nacht = 1`. What you cannot walk through outside: `ctx.SOLID`.
 - The shower of the wellness stood in the doorway to the garden; it is against the south wall now.
 - Ground outside changed (trees gone, court added): `bake/` again for `licht-vloer.jpg` (ground only takes seconds: `./bake scene.bin open 2 480`, then put `open.grond` next to the other results and run `pack.py`).
+
+Status 1 January 2027 (people):
+- The figures of `character.js` are replaced by people made from MakeHuman shapes (CC0): `mens.js` in the browser, `mensen/` makes the files (see `mensen/README.md`; one line per person in `mensen/mensen.py`). `character.js` is only the fallback when `mens.bin` does not load.
+- Files: `www/kantoor/mens.bin` + three pictures (4 MB; phones get the `-k` pictures, 2.4 MB). `.bin` had to be added to the list in `www/beheer/update-lib.php`, or the website does not fetch it. The page waits for `K.klaar` (light and people) before it opens, nine seconds at most.
+- Rig: hip at .95 m (was .9): use `a.hy`, never the number. Seat height goes through `seatAt(a, x, z, r, top)`. Everybody is scaled to the same lengths as before (`a.sc`).
+- The thirteenth matrix of a skeleton is no bone: it carries the face (`sk.gez` = blink, talk, smile) and the hands (`sk.greep` = their right, their left; 0 open, 1 closed). Poses set them through `GREEP`, `NAAR` (arms inwards) and `GLAS` in `people.js`.
+- Clothes change by act: `a.k.kleed('sport' | 'zwem' | '')`, done by `kleed(a)` on arrival and departure. In the wellness everybody wears a shirt and shorts: keep it decent, two of them are real people.
+- Things in the hands: `VAST` in `people.js` (act -> right, left), shapes in `inhand.js`. The cue of the pool table is laid through both hands every frame.
+- Detail by size in the picture: `P.detail(cam, pixels)` picks one of three levels (about 15k, 6k and 2.5k triangles a person). Hair is in `ctx.noAO`.
+- Soft edges with `alphaToCoverage` write alpha into the picture, and then the page shines through as a light rim: use `rand(material)` from `mens.js` (the leaves do the same in `groen.js`).
+- Portraits for the portal and the team list on the website: `python3 gezichten/beeld.py` after every change in the people.
+- Checked in the sandbox: 27 activities one by one, 20 minutes of office life without an invalid position, 'mid', night, December, four hired colleagues, portal pages. Speed on phone and iPad still has to be measured.

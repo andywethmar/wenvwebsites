@@ -1,15 +1,18 @@
 # Makes the portraits for the portal: python3 beeld.py   (run in kantoor-src; writes ../www/kantoor/gezichten/<id>-kop.webp and <id>.webp)
-import base64, io, json, os, subprocess, sys, tempfile
+import base64, functools, http.server, io, json, os, subprocess, sys, tempfile, threading
 from PIL import Image, ImageFilter
 from playwright.sync_api import sync_playwright
 here = os.path.dirname(os.path.abspath(__file__)); src = os.path.dirname(here); out = os.path.join(src, '..', 'www', 'kantoor', 'gezichten'); os.makedirs(out, exist_ok=True)
 wie = sys.argv[1:]; tmp = tempfile.mkdtemp(); js = os.path.join(tmp, 'b.js')
 subprocess.run(['npx', 'esbuild', 'gezichten/beeld.js', '--bundle', '--minify', '--format=iife', '--target=es2020', '--outfile=' + js], cwd=src, check=True, stderr=subprocess.DEVNULL)
-open(os.path.join(tmp, 'i.html'), 'w').write('<!doctype html><meta charset=utf-8><body><script src="b.js"></script>')
+open(os.path.join(tmp, 'i.html'), 'w').write('<!doctype html><meta charset=utf-8><body><script src="b.js"></script>'); os.symlink(os.path.abspath(os.path.join(out, '..')), os.path.join(tmp, 'k'))
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=tmp)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 POSE = {'sophie': 'lezen', 'hunter': 'hoi', 'mila': 'lezen', 'fenna': 'lezen', 'lotte': 'hoi', 'alex': 'koffie', 'sem': 'koffie', 'iris': 'lezen', 'g03': 'hoi', 'g08': 'koffie', 'g12': 'koffie', 'g05': 'hoi', 'g10': 'lezen', 'g13': 'lezen', 'g16': 'koffie', 'g07': 'hoi'}
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'])
-    pg = b.new_page(); pg.on('pageerror', lambda e: print('FOUT', str(e)[:300])); pg.goto('file://' + tmp + '/i.html'); pg.wait_for_function('window.BEELD')
+    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    pg = b.new_page(); pg.on('pageerror', lambda e: print('FOUT', str(e)[:300])); pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/i.html'); pg.wait_for_function('window.BEELD || window.MIS'); print(pg.evaluate('window.MIS || ""'))
     for i in pg.evaluate('BEELD.ids'):
         if wie and i not in wie: continue
         for soort, w, h in (('kop', 320, 320), ('heel', 360, 720)):
